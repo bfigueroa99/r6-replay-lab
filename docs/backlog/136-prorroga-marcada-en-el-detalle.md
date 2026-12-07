@@ -1,7 +1,7 @@
 # 136. La prorroga marcada en el detalle de la partida
 
-estado: con hallazgos
-candado: dev 2026-12-07T19:01Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/136-prorroga-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F25 (la tira de Partidas, ficha 103, ya corta antes de la prorroga; el detalle no)
 archivos: backend/replays/views.py, backend/tests/test_prorroga_en_detalle.py, frontend/src/prorrogaDetalle.js, frontend/src/prorrogaDetalle.test.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js
-turnos: po 20261113T2157Z-cG2vDSe, arquitecto 20261114T0040Z-chQsvnq, dev 20261114T0104Z-choi73m, revisor 20261114T0104Z-cWK4yQD, qa 20261115T0219Z-i32143169
+turnos: po 20261113T2157Z-cG2vDSe, arquitecto 20261114T0040Z-chQsvnq, dev 20261114T0104Z-choi73m, revisor 20261114T0104Z-cWK4yQD, qa 20261115T0219Z-i32143169, dev 20261207T1839Z-sf5dbine
 
 ## PR
 
@@ -157,6 +157,37 @@ e2e), ux-copy ("Prórroga" calcado de la tira de Partidas);
 modern-web-guidance no se consulto: el marcado sigue el patron del propio
 selector y de `.solo-lector`.
 OMC: plan=— · revisión=1 LOW (0 arreglados) · verificación=—
+
+### Correccion del hallazgo de QA 2026-12-07
+
+(dev 20261207T1839Z-sf5dbine, sobre la rama con `origin/dev` fe104a9
+mergeado sin conflicto)
+
+- Hallazgo de la QA 2026-11-15 (WCAG 1.4.11, borde de prorroga a 1,26:1):
+  `frontend/src/styles.css` suma `.round-tab.overtime:not(.active) {
+  border-color: var(--muted); }` debajo del trazo punteado. El `:not(.active)`
+  deja el acento de la pestana activa, como pedia el arreglo sugerido.
+- Medido en Chromium (headless 1243, `styles.css` real sobre una pagina con
+  `.panel`, una pestana normal, una de prorroga en reposo y una activa;
+  script en el scratchpad): prorroga en reposo `rgb(139,152,169)` punteado,
+  **5,71:1** contra el fondo del panel y **5,21:1** contra el de la propia
+  pestana (pide 3:1); la normal sigue `rgb(38,48,65)` liso (1,26:1, como
+  antes: no es marca de nada); la activa de prorroga sigue con el acento
+  `rgb(255,138,61)` y punteada.
+- Sin test automatico nuevo: el e2e no puede (el seed no tiene prorroga,
+  lo dice la QA) y un vitest sobre una hoja de estilos no mide contraste. La
+  proxima QA lo vuelve a medir con su base.
+- Guia aplicada (modern-web-guidance): `guides/visual-design/color.md`
+  ("non-text contrast ... 3:1 for user interface component boundaries and
+  states").
+- Revision ciega: no disponible (el turno corre como subagente, sin
+  herramienta para lanzar `omc-code-reviewer`); pasada propia con
+  `revision.md` sobre el diff de esta correccion (2 lineas de CSS): sin
+  hallazgos.
+
+Skills: no aplica (correccion de un hallazgo con arreglo sugerido).
+Skills del repo: modern-web-guidance (`visual-design/color.md`, 3:1 para bordes de componentes), verification-before-completion (contraste medido en Chromium y `verificar.sh` en verde antes de `implementado`).
+OMC: plan=— · revisión=no disponible (sin subagentes; pasada propia: 0 hallazgos) · verificación=—
 
 ## Revision 2026-11-14 sobre 5053227
 
