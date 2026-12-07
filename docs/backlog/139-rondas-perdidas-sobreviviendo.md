@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-07T18:40Z
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
