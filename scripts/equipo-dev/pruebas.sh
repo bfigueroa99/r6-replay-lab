@@ -213,6 +213,9 @@ casos=(
 '|pedidos=2 implementado=1 hora=0301|rol=revisor motivo=por estado: 1 implementado reloj=po franja=1'
 '|pedidos=1 espera_humano=1 hora=0001|rol=release motivo=reloj: release, 1 en espera reloj=release franja=0'
 '|pedidos=1 huerfanas=1 hora=0905|rol=dev motivo=por estado: 0 con_hallazgos, 1 huerfanas reloj=dev franja=3'
+'|propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 hora=1801|rol=arquitecto motivo=por estado: 1 propuesto de un issue, 3 disenado de 3 (un pedido no espera al tope) reloj=qa franja=6'
+'|propuesto=2 pedidos_papel=1 disenado=3 cola=1 total=1 hora=1801|rol=dev motivo=por estado: 3 disenado, lugar en cola reloj=qa franja=6'
+'|propuesto=2 pedidos_papel=1 disenado=1 cola=4 total=4 hora=1801|rol=arquitecto motivo=por estado: 2 propuesto, 1 disenado de 3 reloj=qa franja=6'
 )
 malos=0
 for c in "${casos[@]}"; do
@@ -259,6 +262,8 @@ casos_s=(
 'hechos=dev implementado=1 pedido_antes=si|fin=el rol vino pedido a mano: no encadena'
 'hechos=release pedidos=1 propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50|sigue=po motivo=sigue: pedidos de GitHub: 1 sin triar'
 'hechos=po pedidos=1 propuesto=3 disenado=1 cola=1 total=1|sigue=dev motivo=sigue: por estado: 1 disenado, lugar en cola'
+'hechos=dev propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 ideas_libres=50|sigue=arquitecto motivo=sigue: por estado: 1 propuesto de un issue, 3 disenado de 3 (un pedido no espera al tope)'
+'hechos=po propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 ideas_libres=50|fin=nada mas que tomar por estado'
 )
 malos=0
 for c in "${casos_s[@]}"; do
@@ -627,7 +632,7 @@ ts=$(mktemp -d)
 rm -rf "$ts"
 cierra independencia "$det"
 
-# 11. resumen: contra el remoto real, la linea existe y trae los 22 pares en
+# 11. resumen: contra el remoto real, la linea existe y trae los 23 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico
 # estable: la rama del playbook no aparece como rama de trabajo.
 if [ "${PRUEBAS_SIN_RED:-}" = 1 ]; then
@@ -637,7 +642,7 @@ else
     salida=$(bash "$es" --resumen 2>/dev/null)
     lineas=$(printf '%s\n' "$salida" | grep -c .)
     claves=$(printf '%s\n' "$salida" | grep -m1 '^RESUMEN ' | sed 's/^RESUMEN //' | tr ' ' '\n' | grep -E '^[a-z_0-9]+=[^ ]+$' | cut -d= -f1 | tr '\n' ' ')
-    esperadas='propuesto disenado en_curso huerfanas implementado revisado con_hallazgos aprobado entregado espera_humano cola total tope_cola tope_total tope_propuesto tope_disenado ideas_libres sin_merge pausa sin_rastro_48h bloqueadas pedidos '
+    esperadas='propuesto disenado en_curso huerfanas implementado revisado con_hallazgos aprobado entregado espera_humano cola total tope_cola tope_total tope_propuesto tope_disenado ideas_libres sin_merge pausa sin_rastro_48h bloqueadas pedidos_papel pedidos '
     [ "$lineas" -eq 1 ] || det="$det $lineas lineas en vez de 1;"
     [ "$claves" = "$esperadas" ] || det="$det pares: '${claves:-ninguno}';"
     filas=$(bash "$es" 2>/dev/null | grep -c 'equipo-dev/playbook |')
@@ -1004,6 +1009,8 @@ COMENT
     sec=$(sed -n '/^== issues/,/^== cola/p' <<< "$completa")
     [ "$(grupos <<< "$sec")" = "$esperado" ] || echo "estado.sh, == issues: '$(grupos <<< "$sec")' (esperado '$esperado')"
     grep -q '^RESUMEN .* pedidos=6$' <<< "$completa" || echo "RESUMEN sin pedidos=6 al final: $(grep '^RESUMEN' <<< "$completa")"
+    # La 140 es un propuesto que cita un issue: cuenta en pedidos_papel (M27).
+    grep -q '^RESUMEN .* pedidos_papel=1 pedidos=6$' <<< "$completa" || echo "RESUMEN sin pedidos_papel=1: $(grep '^RESUMEN' <<< "$completa")"
     [ "$(EQUIPO_AHORA=$ahora bash "$es" --resumen 2>/dev/null)" = "$(grep '^RESUMEN' <<< "$completa")" ] || echo "--resumen no da la misma linea"
     # El recorte de --seguir trae la seccion: el PO que sigue la necesita.
     grep -q "== issues" <<< "$(sed -n '/^== papel/,/^== ramas del playbook/p;/^== destraba/,/^== alcance/p;/^== resumen/,/^== entorno/p' <<< "$completa")" || echo "el estado recortado de --seguir no trae == issues"

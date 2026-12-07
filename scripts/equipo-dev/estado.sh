@@ -231,6 +231,9 @@ fichas_issue=""
 tipo_de() { local t; t=$(campo "$1" "$2" tipo); echo "${t:-sin tipo}"; }
 echo "== papel (rama backlog)"
 papel_func=0; papel_otro=0; propuesto=0; disenado=0; frenadas=0; lista_frenadas=""
+# Los propuesto que citan un issue en `fuente:`: turno.sh los manda a disenar
+# aunque haya tope_disenado (MAQUINARIA M27).
+pedidos_papel=0
 # frena[NN]: las fichas `disenado` que esperan a la NN (para la linea DESTRABA).
 declare -A frena=()
 en_dev=" $(git ls-tree --name-only origin/dev docs/backlog/ 2>/dev/null | sed -n 's#^docs/backlog/\([0-9][0-9]*\)-.*#\1#p' | tr '\n' ' ')"
@@ -241,7 +244,8 @@ if git rev-parse -q --verify "$B" >/dev/null 2>&1; then
         # La copia de una ficha que ya esta en dev no la mantiene viva: la de dev manda.
         nn=$(basename "$f" | cut -d- -f1)
         case "$estado" in descartado*) cual=descartado ;; *) case "$en_dev" in *" $nn "*) cual="" ;; *) cual=curso ;; esac ;; esac
-        if [ -n "$cual" ]; then for i in $(campo "$B" "$f" fuente | issues_de); do fichas_issue="$fichas_issue $i:$nn:$cual"; done; fi
+        de_issue=""
+        if [ -n "$cual" ]; then for i in $(campo "$B" "$f" fuente | issues_de); do fichas_issue="$fichas_issue $i:$nn:$cual"; de_issue=si; done; fi
         # P8 tambien en el papel: un candado sin commits sobre la ficha en 3 h
         # es de una sesion muerta (el del arquitecto sobre la 102 quedo 6 dias).
         case "$estado" in
@@ -273,7 +277,7 @@ if git rev-parse -q --verify "$B" >/dev/null 2>&1; then
         # Solo el papel cuenta aca; el espejo "en curso" de una ficha reclamada
         # no manda: la rama de trabajo si.
         case "$estado" in
-            propuesto*) propuesto=$((propuesto + 1)) ;;
+            propuesto*) propuesto=$((propuesto + 1)); [ -n "$de_issue" ] && pedidos_papel=$((pedidos_papel + 1)) ;;
             disenado*)
                 if [ -n "$falta" ]; then frenadas=$((frenadas + 1)); lista_frenadas="$lista_frenadas; la $num espera a$falta"
                 else disenado=$((disenado + 1)); fi ;;
@@ -555,7 +559,7 @@ echo "ROTACION=saturadas (${tope_rotacion} o mas de las ultimas ${ventana_rotaci
 echo "== resumen"
 # Una linea con todo lo que turno.sh necesita para elegir el rol. Mismo orden
 # siempre: pruebas.sh cuenta los 22 pares.
-linea_resumen="RESUMEN propuesto=$propuesto disenado=$disenado en_curso=$en_curso huerfanas=$huerfanas implementado=$implementado revisado=$revisado con_hallazgos=$con_hallazgos aprobado=$aprobado entregado=$entregado espera_humano=$espera_humano cola=$cola total=$total tope_cola=$tope_cola tope_total=$tope_total tope_propuesto=$tope_propuesto tope_disenado=$tope_disenado ideas_libres=$libres sin_merge=$sin_merge pausa=$pausa sin_rastro_48h=$sin_rastro_48h bloqueadas=$bloqueadas pedidos=$pedidos"
+linea_resumen="RESUMEN propuesto=$propuesto disenado=$disenado en_curso=$en_curso huerfanas=$huerfanas implementado=$implementado revisado=$revisado con_hallazgos=$con_hallazgos aprobado=$aprobado entregado=$entregado espera_humano=$espera_humano cola=$cola total=$total tope_cola=$tope_cola tope_total=$tope_total tope_propuesto=$tope_propuesto tope_disenado=$tope_disenado ideas_libres=$libres sin_merge=$sin_merge pausa=$pausa sin_rastro_48h=$sin_rastro_48h bloqueadas=$bloqueadas pedidos_papel=$pedidos_papel pedidos=$pedidos"
 echo "$linea_resumen"
 
 echo "== entorno"

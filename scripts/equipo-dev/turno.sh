@@ -139,7 +139,7 @@ fi
 # Contadores del pipeline. Lo que RESUMEN no traiga vale 0; los topes, lo que
 # dice el playbook. Son siempre enteros validados: por eso se comparan sin comillas.
 propuesto=0 disenado=0 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0
-aprobado=0 entregado=0 espera_humano=0 cola=0 total=0 bloqueadas=0 pedidos=0
+aprobado=0 entregado=0 espera_humano=0 cola=0 total=0 bloqueadas=0 pedidos=0 pedidos_papel=0
 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3
 ideas_libres=0 sin_merge=no pausa=no sin_rastro_48h=0
 hora=""; fecha=""
@@ -150,7 +150,7 @@ cargar() {
     for kv in $1; do
         k=${kv%%=*}; v=${kv#*=}
         case "$k" in
-            propuesto|disenado|en_curso|huerfanas|implementado|revisado|con_hallazgos|aprobado|entregado|espera_humano|cola|total|tope_cola|tope_total|tope_propuesto|tope_disenado|ideas_libres|sin_rastro_48h|bloqueadas|pedidos)
+            propuesto|disenado|en_curso|huerfanas|implementado|revisado|con_hallazgos|aprobado|entregado|espera_humano|cola|total|tope_cola|tope_total|tope_propuesto|tope_disenado|ideas_libres|sin_rastro_48h|bloqueadas|pedidos|pedidos_papel)
                 [[ "$v" =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;;
             sin_merge|pausa) printf -v "$k" '%s' "$v" ;;
             hora) [[ "$v" =~ ^[0-9]{4}$ ]] && hora=$v ;;
@@ -216,6 +216,11 @@ elegir_rol() {
     elif [ $(( propuesto + disenado )) -eq 0 ]; then rol=po; motivo="papel vacio"
     elif [ $disenado -gt 0 ] && [ $cola -lt $tope_cola ] && [ $total -lt $tope_total ]; then rol=dev; motivo="por estado: $disenado disenado, lugar en cola"
     elif [ $propuesto -gt 0 ] && [ $disenado -lt $tope_disenado ]; then rol=arquitecto; motivo="por estado: $propuesto propuesto, $disenado disenado de $tope_disenado"
+    # Un propuesto que vino de un issue (pedidos_papel) no espera al tope de
+    # disenado: con prioridad 1 el Arquitecto ya lo elige primero, pero con el
+    # papel lleno y la cola llena nadie lo disenaba hasta que un Dev tomara
+    # otra (MAQUINARIA M27).
+    elif [ $propuesto -gt 0 ] && [ $pedidos_papel -gt 0 ]; then rol=arquitecto; motivo="por estado: $pedidos_papel propuesto de un issue, $disenado disenado de $tope_disenado (un pedido no espera al tope)"
     elif [ $propuesto -lt $tope_propuesto ]; then rol=po; motivo="papel corto: $propuesto propuesto de $tope_propuesto"
     elif [ $ideas_libres -lt 10 ]; then rol=investigador; motivo="ideas libres: $ideas_libres de 10"
     else rol=$reloj; motivo="nada tomable: reloj"
@@ -240,8 +245,8 @@ seguir_rol() {
             dev) con_hallazgos=0; huerfanas=0; cola=$tope_cola ;;
             # Quien diseno no implementa lo que diseno (puede arreglar los
             # hallazgos de otra ficha), y quien propuso no disena.
-            arquitecto) tope_disenado=0; cola=$tope_cola ;;
-            po) tope_propuesto=0; tope_disenado=0; pedidos=0 ;;
+            arquitecto) tope_disenado=0; pedidos_papel=0; cola=$tope_cola ;;
+            po) tope_propuesto=0; tope_disenado=0; pedidos_papel=0; pedidos=0 ;;
             investigador) ideas_libres=10 ;;
         esac
     done
