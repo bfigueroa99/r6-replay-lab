@@ -1,6 +1,6 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: revisado
+estado: con hallazgos
 candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
@@ -308,6 +308,37 @@ Veredicto: aprobar -> `revisado`.
 Skills: no aplica (Revisor: vara fija, `skills-del-repo.md`).
 Skills del repo: omc (receta 2 con el prompt de `revision.md`, hecha por el lider: sin subagentes), verification-before-completion (el veredicto sale de `verificar.sh` en verde a la vista en este turno).
 OMC: plan=— · revisión=no disponible (sin herramienta de subagentes; pasada propia con `revision.md`: 0 hallazgos) · verificación=—
+
+### Rama roja contra dev (2026-12-07, P4)
+
+(revisor 20261207T1839Z-sf5dbine, en la misma sesion, despues del veredicto)
+
+Mientras corria esta revision entro a `dev` la ficha 79 (fe104a9, PR #144:
+excluir una partida de los agregados). Con ese `dev` la rama mergea sin
+conflicto, pero queda roja: la 79 suma
+`backend/tests/test_excluir_partida.py`, que exige que toda ruta de
+`replays/urls.py` este clasificada, y `lost-alive` no lo esta.
+
+- Repro: `git checkout --detach origin/claude/equipo-dev/139-rondas-perdidas-sobreviviendo`,
+  `git merge --no-commit --no-ff origin/dev` (fe104a9),
+  `cd backend && ../.venv/bin/python manage.py test tests.test_excluir_partida`
+  -> `FAIL: test_toda_ruta_esta_clasificada` (`AssertionError: Items in the
+  first set but not the second: 'lost-alive'`); 1 de 20.
+- Hallazgo [regla] HIGH `backend/tests/test_excluir_partida.py:67` (al
+  mergear dev): la ruta nueva no entra a ningun grupo, y la regla nueva de
+  `CLAUDE.md` ("Una partida excluida no cuenta en nada") pide que cada ruta
+  compare contra la base sin la partida.
+- Arreglo sugerido (Dev): `git merge origin/dev` en la rama, sumar
+  `"lost-alive"` a `COMPARADAS` y `"lost-alive": "/api/rounds/lost-alive/"`
+  al diccionario de rutas que captura el test (junto a `"trends"`, linea
+  ~163), y correr `check.sh`. `lost_alive` ya sale de `base_queryset`, que en
+  ese `dev` arranca de `rondas_contables()`, asi que no deberia hacer falta
+  tocar el agregado; si `test_cada_get_agregado_da_lo_mismo_que_sin_la_partida`
+  cae con la ruta sumada, el agregado si tiene que cambiar.
+
+Veredicto queda en `corregir` por este punto: `con hallazgos`. El resto de
+la revision de arriba sigue valiendo; la proxima revision mira solo el
+merge con dev y este arreglo.
 
 ## QA
 
