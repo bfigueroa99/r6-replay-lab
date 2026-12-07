@@ -379,6 +379,8 @@ te=$(mktemp -d)
     # Un directorio vacio no se commitea: dev no trae docs/backlog.
     rama() { git checkout -q -B "$1" "$2" && mkdir -p docs/backlog; }
     rama papel origin/dev
+    # El ultimo turno con rastro fue hace 20 dias: la rutina esta parada.
+    echo '# Estado' > docs/backlog/ESTADO.md && git add -A && GIT_COMMITTER_DATE="@$(( $(date -u +%s) - 20 * 86400 ))" git commit -qm 'Estado: viejo' || exit 9
     printf 'estado: disenado\ncandado: -\ntipo: funcionalidad\nturnos: arquitecto 20261101T0000Z-cARQ001\n\n**Implementar despues de que #79 se mergee**: usa su columna.\n' > docs/backlog/83-tramo-dos.md
     printf 'estado: propuesto\ncandado: arquitecto 2026-11-06T06:49Z\ntipo: funcionalidad\nturnos: po 20261101T0000Z-cPO0001\n' > docs/backlog/102-pool.md
     # Con ideas libres de sobra: sin ellas el estado pediria un investigador.
@@ -396,6 +398,8 @@ te=$(mktemp -d)
     grep -qF 'FRENADAS=1 (la 83 espera a la 79)' <<< "$completa" || echo "sin 'FRENADAS=1 (la 83 espera a la 79)': $(grep -m1 '^FRENADAS' <<< "$completa")"
     grep -F '83-tramo-dos.md' <<< "$completa" | grep -qF 'frenada: espera a la 79' || echo "la linea de la 83 en el papel no dice que esta frenada"
     grep -E '^DESTRABA: ficha 79, entregado \(PR pendiente de merge: toca CLAUDE.md' <<< "$completa" | grep -qF '| frena a: 83 |' || echo "sin la linea DESTRABA de la 79 con 'frena a: 83': $(grep -m1 '^DESTRABA' <<< "$completa")"
+    grep -q '^DESTRABA: la rutina esta parada: sin rastro desde .* (480 h, 160 cadencias)' <<< "$completa" || echo "sin la linea DESTRABA de la rutina parada: $(grep -E '^(RUTINA_PARADA|DESTRABA)' <<< "$completa" | tr '\n' ' ')"
+    sed -n '/^== destraba/{n;p;q;}' <<< "$completa" | grep -q '^DESTRABA: la rutina esta parada: ' || echo "la rutina parada no va primera en == destraba"
     grep -F '102-pool.md' <<< "$completa" | grep -qF 'candado muerto' && echo "un candado recien puesto en el papel sale como muerto"
     EQUIPO_AHORA=$(( $(date -u +%s) + 14400 )) bash "$es" 2>/dev/null | grep -F '102-pool.md' | grep -qF 'candado muerto: si' || echo "un candado de 4 h en el papel no sale como muerto"
 
@@ -463,6 +467,9 @@ te=$(mktemp -d)
     rama d origin/dev
     printf 'estado: entregado\ncandado: -\ntipo: funcionalidad\nturnos: dev 20261101T0100Z-cDEV001\n' > docs/backlog/79-tramo-uno.md
     git add -A && git commit -qm 'entra la 79' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    # Y el Release que la mergeo dejo su rastro: la rutina ya no esta parada.
+    rama papel origin/claude/equipo-dev/backlog && echo '# Estado de hoy' > docs/backlog/ESTADO.md
+    sube 'Estado: release' claude/equipo-dev/backlog || exit 9
     s=$(e --resumen | pares 'disenado|espera_humano')
     [ "$s" = 'disenado=1 espera_humano=0 ' ] || echo "con la 79 en dev: '$s' (esperado 'disenado=1 espera_humano=0 ')"
     completa=$(e)
@@ -496,6 +503,8 @@ rcasos=(
 "turno en curso a los 130 min|$((b0 + 240 + 48 * 4 * h + 130 * 60))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 42 en 7 dias"
 "4 h y hace 30 h pasa a 1 h|$((b0 + 240 + 24 * 4 * h + 30 * h + 60))|$(serie $((b0 + 240)) $((4 * h)) 24) $(serie $((b0 + 240 + 24 * 4 * h)) $h 30)|CADENCIA=0h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 53 en 7 dias"
 "cada sesion commitea dos veces|$((b0 + 240 + 48 * 4 * h + 60))|$(serie $((b0 + 240)) $((4 * h)) 48) $(for x in $(serie $((b0 + 240)) $((4 * h)) 48); do echo $((x + 600)); done)|CADENCIA=3h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 42 en 7 dias"
+"4 h y se para: 16 dias sin rastro|$((b0 + 240 + 47 * 4 * h + 16 * 24 * h))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=11 en 48 h (~10-22T22:29Z ~10-23T02:25Z ~10-23T06:21Z ~10-23T10:17Z ~10-23T14:13Z ~10-23T18:09Z ~10-23T22:05Z ~10-24T02:01Z ~10-24T05:57Z ~10-24T09:53Z ~10-24T13:49Z) | 42 de 43 en 7 dias RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie dispara o cada disparo muere antes de cerrar"
+"4 h, el ultimo rastro hace 2 cadencias: todavia no esta parada|$((b0 + 240 + 47 * 4 * h + 2 * 4 * h))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=1 en 48 h (~10-09T00:09Z) | 1 de 42 en 7 dias"
 )
 malos=0
 for c in "${rcasos[@]}"; do
