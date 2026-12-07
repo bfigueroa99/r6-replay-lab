@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: implementado
-candado: revisor 2026-12-07T18:40Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_perdidas_vivo.py, frontend/src/perdidasVivo.js, frontend/src/perdidasVivo.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv
+turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv, revisor 20261207T1839Z-sf5dbine
 
 ## PR
 
@@ -243,7 +243,71 @@ el enlace dice a que ronda va); sql-queries no hizo falta (patron vecino
 `thrown_advantage`, con `assertNumQueries`).
 OMC: plan=— · revisión=no disponible (sin subagentes) · verificación=—
 
-## Revision
+## Revision 2026-12-07 sobre db7d399
+
+(revisor 20261207T1839Z-sf5dbine; la rama con `origin/dev` 0f3b42c
+mergeado, sin conflictos)
+
+Partida en verde: `verificar.sh` VERDE db7d39907 en 485s (1428 tests
+backend, 467 vitest, 124 e2e).
+
+Revision ciega (eje de estandares, prompt de `revision.md`) sobre
+`git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (9 archivos, +438):
+los subagentes `omc-code-reviewer` no estaban disponibles en esta sesion (el
+turno corre como subagente, sin herramienta para lanzar otro), asi que la
+pasada la hizo el lider con la misma lista y la misma escala, antes de leer
+`## Implementacion`. Tampoco hubo eje de intencion aparte (el diff pasa de
+150 lineas): lo cubre la revision de la ficha de abajo, contra los criterios.
+Seguridad: no aplica (solo un GET nuevo, sin `externo/`, `.rec`, rutas de
+archivos, Electron ni dependencias).
+
+Hallazgos: ninguno CRITICAL, HIGH, MEDIUM ni LOW confirmado. Lo que se miro y
+se descarto, con su evidencia:
+
+- `played_at.isoformat()` en las recientes no rompe: `Match.played_at` no
+  admite nulo (`models.py:74`).
+- La tabla por mapa agrupa por `(slug, map_id, map_name)` como `by_map` y
+  `by_site`: mismo patron que el resto de las tablas por mapa, nada nuevo.
+- El "% vivo" de la UI (`pct` de `ui.jsx`, `toFixed(0)`) y el del e2e (escrito
+  a mano con `toFixed(0)`) redondean igual.
+- El enlace va a `#ronda-N` con `anclaDeRonda` y no a `?ronda=` como dice el
+  criterio 3: es el ancla que usan los demas enlaces a ronda (`records.js`,
+  `ventajaTirada.js`) y la que pedia el Diseno. El texto del criterio quedo
+  viejo; el comportamiento es el del resto de la app.
+- Calculado al consultar sobre columnas que ya se guardan al importar
+  (`survived`, `my_team_won`): es agregacion, como `by_round_length`; sin
+  migracion ni `recompute`.
+- Sin dependencias, sin POST, sin red; identificadores y comentarios sin
+  tildes, UI con tildes; sin `print` ni `console.log`.
+
+Criterios de aceptacion:
+
+1. Agregado por lado y total sobre las perdidas, sin las de ganador nulo:
+   `test_cuenta_perdidas_vivo_sobre_perdidas`, `test_parte_por_lado`,
+   `test_una_ronda_sin_lado_cuenta_en_el_total_y_no_en_los_lados`. Cubierto.
+2. Por mapa con version y filtros globales: `test_por_mapa_con_version`,
+   `test_el_filtro_de_lado_aplica`, `test_el_filtro_de_mapa_aplica`. Cubierto.
+3. Las 10 mas recientes con enlace a la ronda:
+   `test_las_recientes_van_de_la_mas_nueva_a_la_mas_vieja_con_tope_de_10`,
+   vitest del enlace y el clic del e2e. Cubierto (ver el ancla, arriba).
+4. Panel en Tendencias con ayuda y e2e sobre `seed_demo` con los numeros de
+   la API y consola limpia: e2e "Tendencias muestra las rondas perdidas
+   sobreviviendo" (en verde arriba). Cubierto.
+5. Fila en `docs/metricas.md`, mas su corte en `## Muestra minima`. Cubierto.
+
+`archivos:`: el diff no toca nada fuera de la lista.
+
+Tests de casos borde que agregue (pasan; no cambian codigo):
+`test_a_igual_perdidas_los_mapas_van_por_nombre` (el comentario de
+`test_por_mapa_con_version` decia el desempate por nombre pero no lo
+afirmaba) y `test_un_companero_vivo_no_cuenta_como_tuyo` (las filas de los
+demas jugadores de la ronda no entran: solo `is_me`).
+
+Veredicto: aprobar -> `revisado`.
+
+Skills: no aplica (Revisor: vara fija, `skills-del-repo.md`).
+Skills del repo: omc (receta 2 con el prompt de `revision.md`, hecha por el lider: sin subagentes), verification-before-completion (el veredicto sale de `verificar.sh` en verde a la vista en este turno).
+OMC: plan=— · revisión=no disponible (sin herramienta de subagentes; pasada propia con `revision.md`: 0 hallazgos) · verificación=—
 
 ## QA
 
