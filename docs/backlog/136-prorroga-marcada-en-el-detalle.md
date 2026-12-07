@@ -184,6 +184,8 @@ mergeado sin conflicto)
   herramienta para lanzar `omc-code-reviewer`); pasada propia con
   `revision.md` sobre el diff de esta correccion (2 lineas de CSS): sin
   hallazgos.
+- Verificacion: `verificar.sh` VERDE f0ecdc768 en 677s (1441 tests backend,
+  468 vitest, 124 e2e).
 
 Skills: no aplica (correccion de un hallazgo con arreglo sugerido).
 Skills del repo: modern-web-guidance (`visual-design/color.md`, 3:1 para bordes de componentes), verification-before-completion (contraste medido en Chromium y `verificar.sh` en verde antes de `implementado`).
