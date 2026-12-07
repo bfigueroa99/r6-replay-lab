@@ -424,6 +424,8 @@ td.dim { color: var(--muted); }
 .round-tab.active { border-color: var(--accent); background: var(--accent-soft); }
 /* la prorroga se marca con el trazo y no solo con color, y el corte separa sin ser una pestaña */
 .round-tab.overtime { border-style: dashed; }
+/* el trazo solo no basta: con --border queda a 1,26:1 del fondo y en reposo no se distingue (WCAG 1.4.11 pide 3:1); :not(.active) deja el acento de la activa */
+.round-tab.overtime:not(.active) { border-color: var(--muted); }
 .round-tabs-corte {
   align-self: center;
   font-size: 11px;
