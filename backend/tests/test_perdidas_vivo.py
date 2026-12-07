@@ -79,6 +79,22 @@ class PerdidasVivoTests(TestCase):
         self.assertEqual(mapas[0]["map_id"], 2)
         self.assertEqual(sum(m["lost_alive"] for m in mapas), 2)
 
+    def test_a_igual_perdidas_los_mapas_van_por_nombre(self):
+        oregon = make_match(map_name="Oregon", index=6)
+        bank = make_match(map_name="Bank", index=7)
+        self._ronda(ganada=False, vivo=True, match=oregon)
+        self._ronda(ganada=False, vivo=False, match=bank)
+        self.assertEqual([m["map"] for m in agg.lost_alive()["maps"]], ["Bank", "Oregon"])
+
+    def test_un_companero_vivo_no_cuenta_como_tuyo(self):
+        # solo tu fila: que un companero sobreviva una ronda que moriste no la
+        # vuelve "perdida vivo"
+        fila = self._ronda(ganada=False, vivo=False)
+        make_round_player(fila.round, username="companero", is_me=False, died=False)
+        data = agg.lost_alive()
+        self.assertEqual(self._celda(data["total"]), (1, 0, 0.0))
+        self.assertEqual(data["recent"], [])
+
     def test_el_filtro_de_lado_aplica(self):
         self._ronda(ganada=False, vivo=True)
         self._ronda(ganada=False, vivo=False, side="Defense")
