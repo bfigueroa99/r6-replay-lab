@@ -99,7 +99,8 @@ Directiva de alcance.
    `loop:en-curso`. Sin herramientas, la ficha ya es el reclamo.
 
 El pedido no salta la cola de codigo ni la independencia: entra como ficha con
-`prioridad: 1`, y el Arquitecto y el Dev ya eligen por prioridad.
+`prioridad: 1`, y el Arquitecto y el Dev ya eligen por prioridad; su
+`propuesto` se disena aunque haya 3 `disenado` (`pedidos_papel=`).
 
 ## Enlazar
 

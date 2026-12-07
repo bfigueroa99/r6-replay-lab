@@ -37,7 +37,14 @@ from pydissect.header import etiqueta_de_version
 from .. import unknowns
 from ..models import Event, Match, Player, Round, RoundPlayer, match_result
 from . import reglas_partida
-from .metrics import PLAYER_LEAVE, estado_al_morir, trade_window, ventaja_maxima
+from .metrics import (
+    PLAYER_LEAVE,
+    bajas_despues_de_caer,
+    estado_al_matar,
+    estado_al_morir,
+    trade_window,
+    ventaja_maxima,
+)
 
 # --------------------------------------------------------------------- filtros
 
@@ -61,9 +68,30 @@ def filtro_mapa(valor: str, prefijo: str = "round__match__") -> dict:
     return {f"{prefijo}map_slug": valor}
 
 
+def rondas_contables() -> QuerySet[RoundPlayer]:
+    """Tus rondas que cuentan: sin las de partidas excluidas. Raiz de todo agregado."""
+    return RoundPlayer.objects.filter(is_me=True, round__match__excluded=False)
+
+
+def partidas_contables(*, incluir_excluidas: bool = False) -> QuerySet[Match]:
+    """Unica raiz de Match en los agregados. `incluir_excluidas` es para lo que
+    muestra partidas (listado, detalle), nunca para un numero."""
+    return Match.objects.all() if incluir_excluidas else Match.objects.filter(excluded=False)
+
+
+def _mia_en_la_ronda() -> QuerySet[RoundPlayer]:
+    """Tu fila de una ronda, para correlacionar con OuterRef("round_id").
+
+    Solo vale dentro de una consulta cuya ronda externa ya sale de
+    `base_queryset`/`rondas_contables`: por eso no filtra excluidas, y asi el
+    join round->match no se repite por cada evento en los duelos.
+    """
+    return RoundPlayer.objects.filter(is_me=True)
+
+
 def base_queryset(**filters) -> QuerySet[RoundPlayer]:
-    """Rondas del jugador principal, con los filtros de la request aplicados."""
-    qs = RoundPlayer.objects.filter(is_me=True).select_related("round", "round__match")
+    """Rondas del jugador principal que cuentan, con los filtros de la request aplicados."""
+    qs = rondas_contables().select_related("round", "round__match")
 
     if filters.get("side"):
         qs = qs.filter(side=filters["side"])
@@ -98,7 +126,8 @@ def match_queryset(**filters) -> QuerySet[Match]:
     conteo no coincide con el del Resumen, que cuenta partidas con rondas que
     los cumplen.
     """
-    qs = Match.objects.all()
+    # El listado muestra las excluidas: siguen siendo tus partidas.
+    qs = partidas_contables(incluir_excluidas=True)
     if filters.get("map"):
         qs = qs.filter(**filtro_mapa(filters["map"], prefijo=""))
     if filters.get("match_type"):
@@ -167,13 +196,13 @@ def rating_points_expr():
 
 
 def rating_baseline() -> float | None:
-    """Los puntos promedio del jugador en **todo** su historial: el 1.00.
+    """Los puntos promedio del jugador en **todo** su historial que cuenta: el 1.00.
 
     Va sin filtros a proposito. Si el promedio se recalculara con cada filtro,
     el rating de un mapa y el de un operador no serian comparables entre si, que
     es justamente para lo unico que sirve este numero.
     """
-    promedio = RoundPlayer.objects.filter(is_me=True).aggregate(v=Avg(rating_points_expr()))
+    promedio = rondas_contables().aggregate(v=Avg(rating_points_expr()))
     return promedio["v"] or None
 
 
@@ -587,7 +616,9 @@ def etiquetas_de_version(filas) -> dict[tuple[str, int], str]:
     return etiquetas
 
 
-def etiquetas_de_mapas(slugs: Iterable[str] | None = None) -> dict[tuple[str, int], str]:
+def etiquetas_de_mapas(
+    slugs: Iterable[str] | None = None, *, incluir_excluidas: bool = False
+) -> dict[tuple[str, int], str]:
     """Etiqueta de cada `(map_slug, map_id)` guardado, la misma que usa Mapas.
 
     Mira todas las partidas del slug y no solo la fila pedida: el "(id N)" de
@@ -595,8 +626,11 @@ def etiquetas_de_mapas(slugs: Iterable[str] | None = None) -> dict[tuple[str, in
     mismo nombre, y una pagina del listado puede tener una sin la otra.
     Acotar por slug no cambia ninguna etiqueta, porque se desambigua dentro
     del slug; solo evita leer los mapas que la pagina no muestra.
+    `incluir_excluidas` es para el listado y el detalle, que las muestran.
     """
-    qs = Match.objects.values("map_slug", "map_name", "map_id")
+    qs = partidas_contables(incluir_excluidas=incluir_excluidas).values(
+        "map_slug", "map_name", "map_id"
+    )
     if slugs is not None:
         qs = qs.filter(map_slug__in=list(slugs))
     return etiquetas_de_version(qs.distinct().order_by("map_name", "map_id"))
@@ -1076,8 +1110,7 @@ def spawn_exits(ataque: QuerySet[RoundPlayer], min_rounds: int) -> tuple[list[di
     if me_ids:
         _, a_favor = _duelos(ataque, me_ids)
         mi_spawn = Subquery(
-            RoundPlayer.objects.filter(round_id=OuterRef("round_id"), is_me=True)
-            .values("spawn")[:1]
+            _mia_en_la_ronda().filter(round_id=OuterRef("round_id")).values("spawn")[:1]
         )
         tempranas = (
             a_favor.filter(_temprano("elapsed"))
@@ -1259,6 +1292,99 @@ def site_after_loss(**filters) -> dict:
         "min_rounds": REPETIR_SITIO_MIN_RONDAS,
         "pairs": pares,
         "total": total,
+        "maps": mapas,
+    }
+
+
+#: Muestra minima de "El sitio con el que abres la defensa": una apertura por
+#: partida, asi que juntar 8 como en `site_after_loss` tarda mucho en un mapa.
+#: Debajo se avisa, no se oculta. Sin calibrar con datos reales.
+APERTURA_DEFENSA_MIN_PARTIDAS = 5
+
+
+def defense_opener(**filters) -> dict:
+    """Por mapa, el sitio que tu equipo defiende en su primera ronda de defensa de cada partida.
+
+    La apertura de defensa es tu primera fila de defensa de la partida, y solo
+    cuenta si se sabe que fue la primera: tu primera fila tiene que ser la
+    ronda mas baja de la partida (de `Round`, no de tus filas) y los numeros
+    seguir sin hueco ni ronda sin lado hasta ella, que ademas necesita sitio.
+    Si no, la partida no aporta apertura, pero sus rondas de defensa si entran
+    al resto, que es el mismo sitio en tus demas rondas de defensa. Como en
+    `site_after_loss`, `side`, `site` y `operator` no filtran: la fila es de la
+    defensa y del equipo, y el sitio partiria la comparacion contra el resto.
+    """
+    base = {k: v for k, v in filters.items() if k not in ("side", "site", "operator")}
+    mias = base_queryset(**base)
+    primeras = dict(
+        Round.objects.filter(match_id__in=mias.values("round__match_id"))
+        .values("match_id")
+        .annotate(primera=Min("number"))
+        .values_list("match_id", "primera")
+    )
+    filas = mias.order_by("round__match_id", "round__number").values_list(
+        "round__match_id", "round__number", "side", "round__site", "round__my_team_won", *_MAPA
+    )
+
+    por_mapa: dict[tuple, dict] = {}
+
+    def sitio_de(mapa_clave: tuple, sitio: str) -> dict:
+        mapa = por_mapa.setdefault(mapa_clave, {
+            **dict(zip(_MAPA_LABELS, mapa_clave, strict=True)), "opens_total": 0, "sites": {},
+        })
+        return mapa["sites"].setdefault(sitio, {
+            "site": sitio, "opens": 0, "opens_decided": 0, "opens_won": 0,
+            "rest_rounds": 0, "rest_decided": 0, "rest_won": 0,
+        })
+
+    con_apertura: set[int] = set()
+    con_defensa: set[int] = set()
+    partida = esperado = None
+    buscando = False  # todavia puede salir la apertura de esta partida
+    for match_id, numero, lado, sitio, ganada, *mapa_clave in filas.iterator():
+        if match_id != partida:
+            partida, esperado, buscando = match_id, primeras.get(match_id), True
+        apertura = False
+        if buscando:
+            # un hueco o una ronda sin lado antes de la defensa: no se sabe donde empezo
+            if numero != esperado or not lado:
+                buscando = False
+            elif lado == "Defense":
+                buscando = False
+                apertura = bool(sitio)
+            else:
+                esperado += 1
+        if lado != "Defense":
+            continue
+        con_defensa.add(match_id)
+        if not sitio:
+            continue
+        fila = sitio_de(tuple(mapa_clave), sitio)
+        prefijo = "opens" if apertura else "rest"
+        fila["opens" if apertura else "rest_rounds"] += 1
+        if ganada is not None:
+            fila[f"{prefijo}_decided"] += 1
+            fila[f"{prefijo}_won"] += int(ganada)
+        if apertura:
+            con_apertura.add(match_id)
+            por_mapa[tuple(mapa_clave)]["opens_total"] += 1
+
+    mapas = []
+    for mapa in por_mapa.values():
+        sitios = list(mapa["sites"].values())
+        for s in sitios:
+            s["opens_winrate"] = _pct(s["opens_won"], s["opens_decided"])
+            s["rest_winrate"] = _pct(s["rest_won"], s["rest_decided"])
+            # sobre las aperturas del mapa: un mapa poco jugado no diluye a otro
+            s["opens_share"] = _pct(s["opens"], mapa["opens_total"])
+        sitios.sort(key=lambda s: (-s["opens"], -s["rest_rounds"], s["site"]))
+        mapas.append({**mapa, "sites": sitios})
+    mapas = _etiquetar(mapas)
+    mapas.sort(key=lambda m: (-m["opens_total"], m["map"]))
+    return {
+        "min_matches": APERTURA_DEFENSA_MIN_PARTIDAS,
+        "matches": len(con_apertura),
+        "skipped": len(con_defensa - con_apertura),
         "maps": mapas,
     }
 
@@ -1636,8 +1762,8 @@ def comebacks(**filters) -> dict:
         )
     }
     filas = (
-        RoundPlayer.objects.filter(is_me=True, round__match_id__in=ids,
-                                   round__match__code_version__gte=Y9S4)
+        rondas_contables().filter(round__match_id__in=ids,
+                                  round__match__code_version__gte=Y9S4)
         .values("round__match_id", "round__number", "round__overtime_number",
                 "round__my_side", "round__score_before", "team_index")
         .order_by("round__match_id", "round__number", "id")
@@ -1758,7 +1884,7 @@ def by_margin(**filters) -> dict:
         n = len(por_tramo[tramo])
         # Todas tus rondas de esas partidas, sin recortar por operador o
         # sitio: la partida se lee entera.
-        t = totals(RoundPlayer.objects.filter(is_me=True, round__match_id__in=por_tramo[tramo]),
+        t = totals(rondas_contables().filter(round__match_id__in=por_tramo[tramo]),
                    baseline)
         filas.append({
             "margin": tramo,
@@ -1823,7 +1949,7 @@ def matches_summary(**filters) -> dict:
     ganadas = sum(1 for p in partidas if p["won"] is True)
     perdidas = sum(1 for p in partidas if p["won"] is False)
     decididas = ganadas + perdidas
-    rondas = RoundPlayer.objects.filter(is_me=True, round__match_id__in=ids).count()
+    rondas = rondas_contables().filter(round__match_id__in=ids).count()
 
     # Por version (`slug`, `map_id`), como la pagina Mapas: un rework es otro
     # layout. Un renombre dentro de la misma version no la parte, y como las
@@ -2356,8 +2482,10 @@ def by_stack(**filters) -> dict:
     """
     # Sin filtros y correlacionada, como `teammate_synergy` (tope de
     # parametros de SQLite con un IN de round_ids).
-    mia = RoundPlayer.objects.filter(
-        is_me=True, round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    # rondas_contables y no _mia_en_la_ronda: `companeros` no esta acotada a
+    # rondas contables, y los habituales se cuentan sin filtros.
+    mia = rondas_contables().filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
     )
     companeros = RoundPlayer.objects.filter(is_me=False).filter(Exists(mia))
     # El nombre sale de Player: un cambio de nick no parte al habitual.
@@ -2549,18 +2677,12 @@ def first_teammate_death(**filters) -> list[dict]:
 ESTADO_AL_MORIR_GRUPOS = ("ahead", "even", "behind")
 
 
-def death_state(**filters) -> dict:
-    """Tus muertes por estado de vivos (tuyos contra rivales) justo antes de caer.
+def _equipos_y_feeds(mias) -> tuple[dict[int, dict[int, int]], dict[int, list[dict]]]:
+    """`team_index` por jugador y feed de salidas (`Kill`, `Death`, `PlayerLeave`) de tus rondas.
 
-    Se calcula al consultar sobre el feed, como `nemesis`: guardarlo en
-    `RoundPlayer` pediria migracion y `recompute`. El algoritmo vive en
-    `metrics.estado_al_morir` para que pasarlo a columna sea mecanico. Sin
-    normalizar a 5v5: se cuentan los jugadores que tiene la ronda.
+    Dos consultas correlacionadas por el tope de parametros de SQLite, como
+    first_teammate_death; las comparten Estado al morir y Estado al matar.
     """
-    mias = base_queryset(**filters).filter(died=True)
-    filas = list(mias.values("round_id", "player_id", "round__my_team_won"))
-
-    # Correlacionadas por el tope de parametros de SQLite, como first_teammate_death.
     en_mis_rondas = Exists(mias.filter(round_id=OuterRef("round_id")))
     equipos: dict[int, dict[int, int]] = {}
     for fila in RoundPlayer.objects.filter(en_mis_rondas).values(
@@ -2576,6 +2698,24 @@ def death_state(**filters) -> dict:
         feeds.setdefault(ev["round_id"], []).append(
             {"kind": ev["kind"], "actor": ev["actor_id"], "target": ev["target_id"]}
         )
+    return equipos, feeds
+
+
+def _grupo_de(aliados: int, rivales: int) -> str:
+    return "ahead" if aliados > rivales else "even" if aliados == rivales else "behind"
+
+
+def death_state(**filters) -> dict:
+    """Tus muertes por estado de vivos (tuyos contra rivales) justo antes de caer.
+
+    Se calcula al consultar sobre el feed, como `nemesis`: guardarlo en
+    `RoundPlayer` pediria migracion y `recompute`. El algoritmo vive en
+    `metrics.estado_al_morir` para que pasarlo a columna sea mecanico. Sin
+    normalizar a 5v5: se cuentan los jugadores que tiene la ronda.
+    """
+    mias = base_queryset(**filters).filter(died=True)
+    filas = list(mias.values("round_id", "player_id", "round__my_team_won"))
+    equipos, feeds = _equipos_y_feeds(mias)
 
     estados: dict[tuple[int, int], dict] = {}
     grupos = {g: _caso_vacio() for g in ESTADO_AL_MORIR_GRUPOS}
@@ -2589,7 +2729,7 @@ def death_state(**filters) -> dict:
             sin_feed += 1
             continue
         aliados, rivales = par
-        grupo = "ahead" if aliados > rivales else "even" if aliados == rivales else "behind"
+        grupo = _grupo_de(aliados, rivales)
         caso = estados.setdefault(par, {
             "state": f"{aliados}v{rivales}", "allies": aliados, "enemies": rivales,
             "group": grupo, **_caso_vacio(),
@@ -2604,6 +2744,62 @@ def death_state(**filters) -> dict:
     return {
         "deaths": sum(g["rounds"] for g in salida_grupos),
         "sin_feed": sin_feed,
+        "states": salida_estados,
+        "groups": salida_grupos,
+    }
+
+
+def kill_state(**filters) -> dict:
+    """Tus bajas a rivales por estado de vivos (tuyos contra rivales) justo antes de cada una.
+
+    El reverso de `death_state`, y como ella se calcula al consultar sobre el
+    feed; el algoritmo vive en `metrics.estado_al_matar` para que pasarlo a
+    columna sea mecanico. Las bajas se cuentan por fila; rondas y winrate
+    sobre rondas distintas de la fila, porque lo que se gana o pierde es la
+    ronda: dos bajas tuyas con ventaja en la misma ronda son 2 bajas y 1 ronda
+    del grupo. `post_mortem` son bajas que el feed atribuye cuando ya caiste
+    (trampas, gadgets): no tienen estado tuyo que contar. `sin_feed` son bajas
+    de `RoundPlayer.kills` que el feed no ubica de ninguna forma.
+    """
+    # `kills` ya excluye teamkills: una ronda solo con teamkills tuyos no entra.
+    mias = base_queryset(**filters).filter(kills__gt=0)
+    filas = list(mias.values("round_id", "player_id", "kills", "round__my_team_won"))
+    equipos, feeds = _equipos_y_feeds(mias)
+
+    estados: dict[tuple[int, int], dict] = {}
+    grupos = {g: {"kills": 0, **_caso_vacio()} for g in ESTADO_AL_MORIR_GRUPOS}
+    sin_feed = post_mortem = 0
+    for fila in filas:
+        round_id = fila["round_id"]
+        feed, equipo = feeds.get(round_id, []), equipos.get(round_id, {})
+        pares = estado_al_matar(feed, equipo).get(fila["player_id"], [])
+        despues = bajas_despues_de_caer(feed, equipo).get(fila["player_id"], 0)
+        post_mortem += despues
+        sin_feed += max(fila["kills"] - len(pares) - despues, 0)
+        ganada = fila["round__my_team_won"]
+        grupos_de_la_ronda = set()
+        for aliados, rivales in pares:
+            grupo = _grupo_de(aliados, rivales)
+            caso = estados.setdefault((aliados, rivales), {
+                "state": f"{aliados}v{rivales}", "allies": aliados, "enemies": rivales,
+                "group": grupo, "kills": 0, **_caso_vacio(),
+            })
+            caso["kills"] += 1
+            # un jugador no repite estado en una ronda: cada estado suma la ronda una vez
+            _sumar_caso(caso, ganada)
+            grupos[grupo]["kills"] += 1
+            if grupo not in grupos_de_la_ronda:
+                grupos_de_la_ronda.add(grupo)
+                _sumar_caso(grupos[grupo], ganada)
+
+    salida_grupos = [{"group": g, **grupos[g]} for g in ESTADO_AL_MORIR_GRUPOS]
+    salida_estados = sorted(estados.values(), key=lambda f: (-f["allies"], f["enemies"]))
+    for caso in [*salida_grupos, *salida_estados]:
+        caso["winrate"] = _pct(caso["won"], caso["decided"])
+    return {
+        "kills": sum(g["kills"] for g in salida_grupos),
+        "sin_feed": sin_feed,
+        "post_mortem": post_mortem,
         "states": salida_estados,
         "groups": salida_grupos,
     }
@@ -2927,10 +3123,11 @@ def teammate_clutches(**filters) -> dict:
     companero: `clutch_vs` se escribe al importar para cada jugador de la
     ronda. Ganado es `my_team_won`: su equipo es el tuyo.
     """
-    # Habitual con la regla de `by_stack` (todo el historial, sin filtros). Se
-    # copia la consulta en vez de extraerla para no tocar esa funcion.
-    mia = RoundPlayer.objects.filter(
-        is_me=True, round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    # Habitual con la regla de `by_stack` (todo el historial, sin filtros ni
+    # partidas excluidas). Se copia la consulta en vez de extraerla para no
+    # tocar esa funcion.
+    mia = rondas_contables().filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
     )
     habituales = (
         RoundPlayer.objects.filter(is_me=False)
@@ -3008,10 +3205,10 @@ def won_without_me(**filters) -> dict:
     sides = [fila(lado, caidas.filter(side=lado)) for lado in lados]
     sides.append(fila("total", caidas))
 
-    # Habitual con la regla de `by_stack`, copiada de `teammate_clutches` en vez
-    # de extraerla: la ficha 79 toca esa consulta y un helper chocaria.
-    mia = RoundPlayer.objects.filter(
-        is_me=True, round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    # Habitual con la regla de `by_stack` (todo el historial, sin filtros ni
+    # partidas excluidas), copiada de `teammate_clutches` en vez de extraerla.
+    mia = rondas_contables().filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
     )
     habituales = (
         RoundPlayer.objects.filter(is_me=False)
@@ -3072,10 +3269,14 @@ def _sessions_raw() -> list[dict]:
     Una sesion se corta cuando pasan mas de `SESSION_GAP_MINUTES` sin jugar. Se
     calcula sobre **todas** las partidas y no sobre las filtradas: si filtras por
     mapa, esa partida sigue siendo la tercera de su noche.
+
+    Las excluidas si quedan afuera, como si no estuvieran importadas: no ocupan
+    posicion ni unen dos bloques, asi que excluir la que los juntaba parte la
+    sesion en dos.
     """
     gap = timedelta(minutes=settings.SESSION_GAP_MINUTES)
     sesiones: list[dict] = []
-    for match_id, played_at in Match.objects.order_by("played_at").values_list(
+    for match_id, played_at in partidas_contables().order_by("played_at").values_list(
         "id", "played_at"
     ):
         if not sesiones or played_at - sesiones[-1]["end"] > gap:
@@ -3282,7 +3483,7 @@ def by_losing_streak(**filters) -> list[dict]:
     """
     resultados = {
         mid: match_result(won, mios, suyos)
-        for mid, won, mios, suyos in Match.objects.values_list(
+        for mid, won, mios, suyos in partidas_contables().values_list(
             "id", "won", "my_score", "opponent_score"
         )
     }
@@ -3319,7 +3520,7 @@ def by_losing_streak(**filters) -> list[dict]:
 
 #: El equipo del jugador en la ronda del evento.
 _MI_EQUIPO = Subquery(
-    RoundPlayer.objects.filter(round_id=OuterRef("round_id"), is_me=True).values("team_index")[:1]
+    _mia_en_la_ronda().filter(round_id=OuterRef("round_id")).values("team_index")[:1]
 )
 
 #: Primer evento de baja de la ronda: el que define el duelo de apertura.
@@ -3452,6 +3653,69 @@ def _duelos(mine: QuerySet[RoundPlayer], me_ids: list[int]):
     contra_mi = _solo_rivales(base.filter(target_id__in=me_ids), "actor_id")
     a_favor = _solo_rivales(base.filter(actor_id__in=me_ids), "target_id")
     return contra_mi, a_favor
+
+
+#: Columnas por lado de Muertes por headshot; `total` se suma aparte.
+MUERTES_HS_LADOS = ("Attack", "Defense")
+
+#: El lado de tu fila en la ronda del evento: tus companeros juegan el mismo.
+_MI_LADO = Subquery(
+    _mia_en_la_ronda().filter(round_id=OuterRef("round_id")).values("side")[:1]
+)
+
+
+def _celda_headshot() -> dict:
+    return {"deaths": 0, "with_data": 0, "headshots": 0, "pct": None}
+
+
+def headshot_deaths(**filters) -> dict:
+    """De tus muertes a manos de rivales, cuantas fueron headshot, y lo mismo de tus companeros.
+
+    El reverso del HS%, que mira tus bajas. Se calcula al consultar, como
+    `nemesis`: es un conteo de eventos del feed, sin columna nueva. Tus
+    companeros son la referencia en las mismas rondas filtradas, para separar
+    "me enganchan la cabeza" de "en este juego todo es headshot". El
+    porcentaje es sobre las muertes con dato: un `headshot` nulo cuenta como
+    muerte pero no entra en el denominador. Conteos sumados, nunca promedio de
+    partidas ni de companeros.
+    """
+    salida = {
+        quien: {lado: _celda_headshot() for lado in (*MUERTES_HS_LADOS, "total")}
+        for quien in ("me", "teammates")
+    }
+    me_ids = _me_ids()
+    if not me_ids:
+        return salida
+    es_mia = Case(When(target_id__in=me_ids, then=Value(1)), default=Value(0),
+                  output_field=IntegerField())
+    filas = (
+        # autor rival (fuera teamkills y bajas sin autor) y victima de tu equipo
+        _solo_rivales(_mis_bajas(base_queryset(**filters)), "actor_id")
+        .annotate(equipo_victima=_equipo_de("target_id"))
+        .filter(Q(target_id__in=me_ids) | Q(equipo_victima=F("mi_equipo")))
+        # solo estas dos en el GROUP BY: las anotaciones de `_solo_rivales` partirian el conteo
+        .annotate(lado=_MI_LADO, es_mia=es_mia)
+        .values("lado", "es_mia")
+        .annotate(
+            n=Count("id"),
+            con_dato=Count("id", filter=Q(headshot__isnull=False)),
+            hs=Count("id", filter=Q(headshot=True)),
+        )
+    )
+    for fila in filas:
+        grupo = salida["me" if fila["es_mia"] else "teammates"]
+        # un lado que no es ataque ni defensa (dato raro) solo suma al total
+        celdas = [grupo["total"]]
+        if fila["lado"] in MUERTES_HS_LADOS:
+            celdas.append(grupo[fila["lado"]])
+        for celda in celdas:
+            celda["deaths"] += fila["n"]
+            celda["with_data"] += fila["con_dato"]
+            celda["headshots"] += fila["hs"]
+    for grupo in salida.values():
+        for celda in grupo.values():
+            celda["pct"] = _pct(celda["headshots"], celda["with_data"])
+    return salida
 
 
 def nemesis(min_duels: int = 3, **filters) -> list[dict]:
@@ -4253,9 +4517,7 @@ def kills_by_time(bucket: int = DEATH_BUCKET, cap: int = DEATH_CAP, **filters) -
     crudas = (
         a_favor.annotate(
             mi_lado=Subquery(
-                RoundPlayer.objects.filter(round_id=OuterRef("round_id"), is_me=True).values(
-                    "side"
-                )[:1]
+                _mia_en_la_ronda().filter(round_id=OuterRef("round_id")).values("side")[:1]
             ),
             tramo=ExpressionWrapper(
                 Floor(F("elapsed") / bucket) * bucket, output_field=IntegerField()

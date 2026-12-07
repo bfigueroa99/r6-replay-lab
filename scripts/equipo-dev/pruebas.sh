@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pruebas del playbook del equipo: que los scripts, la skill, la rutina y las
 # plantillas digan lo mismo, y que la regla del rol siga fija. No escribe en el
-# repo ni en el remoto. Corre antes de empujar a la rama del playbook.
+# repo ni en el remoto. Corre antes de empujar a la rama del playbook y, sin
+# red, como paso [6/6] de scripts/check.sh.
 # Uso:  bash scripts/equipo-dev/pruebas.sh                                   # arbol de trabajo
 #       bash scripts/equipo-dev/pruebas.sh origin/claude/equipo-dev/playbook  # lo que hay en una ref
 #       PRUEBAS_SIN_RED=1 bash scripts/equipo-dev/pruebas.sh                 # sin la prueba contra el remoto
@@ -47,7 +48,7 @@ cierra() { if [ -z "$2" ]; then ok "$1"; else falla "$1" "$2"; fi; }
 
 # 1. sintaxis
 det=""
-for s in scripts/equipo-dev/turno.sh scripts/equipo-dev/estado.sh scripts/equipo-dev/pruebas.sh scripts/equipo-dev/opencode.sh scripts/equipo-dev/verificar.sh scripts/equipo-dev/independencia.sh scripts/check.sh .claude/hooks/session-start.sh; do
+for s in scripts/equipo-dev/turno.sh scripts/equipo-dev/estado.sh scripts/equipo-dev/pruebas.sh scripts/equipo-dev/opencode.sh scripts/equipo-dev/verificar.sh scripts/equipo-dev/independencia.sh scripts/equipo-dev/puerta.sh scripts/check.sh .claude/hooks/session-start.sh; do
     if [ ! -f "$base/$s" ]; then det="$det falta $s"
     elif ! bash -n "$base/$s" 2>/dev/null; then det="$det bash -n $s"
     fi
@@ -114,6 +115,11 @@ else
     done
     pl=$(tr '\n' ' ' < "$bl/ESTADO.plantilla.md" 2>/dev/null | tr -s ' ')
     echo "$pl" | grep -qF -- "COLA=<n>/$tc TOTAL=<n>/$tt" || det="$det ESTADO.plantilla.md sin 'COLA=<n>/$tc TOTAL=<n>/$tt';"
+fi
+# Las vueltas de Dev que estancan una ficha, en estado.sh y en el Arquitecto.
+tv=$(tope tope_vueltas)
+if [ -z "$tv" ]; then det="$det estado.sh sin tope_vueltas;"
+else tr '\n' ' ' < "$ro/arquitecto.md" | tr -s ' ' | grep -qF -- "$tv o mas \`dev\` en \`turnos:\`" || det="$det roles/arquitecto.md sin '$tv o mas \`dev\` en \`turnos:\`';"
 fi
 # El largo del turno tambien vive en los dos lados.
 mt=$(grep -oE 'minutos_turno=[0-9]+' "$tu" 2>/dev/null | head -1 | cut -d= -f2)
@@ -213,6 +219,13 @@ casos=(
 '|pedidos=2 implementado=1 hora=0301|rol=revisor motivo=por estado: 1 implementado reloj=po franja=1'
 '|pedidos=1 espera_humano=1 hora=0001|rol=release motivo=reloj: release, 1 en espera reloj=release franja=0'
 '|pedidos=1 huerfanas=1 hora=0905|rol=dev motivo=por estado: 0 con_hallazgos, 1 huerfanas reloj=dev franja=3'
+'|propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 hora=1801|rol=arquitecto motivo=por estado: 1 propuesto de un issue, 3 disenado de 3 (un pedido no espera al tope) reloj=qa franja=6'
+'|propuesto=2 pedidos_papel=1 disenado=3 cola=1 total=1 hora=1801|rol=dev motivo=por estado: 3 disenado, lugar en cola reloj=qa franja=6'
+'|propuesto=2 pedidos_papel=1 disenado=1 cola=4 total=4 hora=1801|rol=arquitecto motivo=por estado: 2 propuesto, 1 disenado de 3 reloj=qa franja=6'
+'|estancadas=1 propuesto=2 hora=0905|rol=arquitecto motivo=por estado: 1 estancadas reloj=dev franja=3'
+'|estancadas=1 con_hallazgos=1 hora=1201|rol=dev motivo=por estado: 1 con_hallazgos, 0 huerfanas reloj=revisor franja=4'
+'|estancadas=1 implementado=1 hora=0905|rol=revisor motivo=por estado: 1 implementado reloj=dev franja=3'
+'|estancadas=1 pedidos=1 hora=0905|rol=arquitecto motivo=por estado: 1 estancadas reloj=dev franja=3'
 )
 malos=0
 for c in "${casos[@]}"; do
@@ -259,6 +272,10 @@ casos_s=(
 'hechos=dev implementado=1 pedido_antes=si|fin=el rol vino pedido a mano: no encadena'
 'hechos=release pedidos=1 propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50|sigue=po motivo=sigue: pedidos de GitHub: 1 sin triar'
 'hechos=po pedidos=1 propuesto=3 disenado=1 cola=1 total=1|sigue=dev motivo=sigue: por estado: 1 disenado, lugar en cola'
+'hechos=dev propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 ideas_libres=50|sigue=arquitecto motivo=sigue: por estado: 1 propuesto de un issue, 3 disenado de 3 (un pedido no espera al tope)'
+'hechos=po propuesto=2 pedidos_papel=1 disenado=3 cola=4 total=4 ideas_libres=50|fin=nada mas que tomar por estado'
+'hechos=dev estancadas=1 disenado=1 cola=1 total=1|sigue=arquitecto motivo=sigue: por estado: 1 estancadas'
+'hechos=arquitecto estancadas=1 pedidos=1|sigue=po motivo=sigue: pedidos de GitHub: 1 sin triar'
 )
 malos=0
 for c in "${casos_s[@]}"; do
@@ -374,6 +391,8 @@ te=$(mktemp -d)
     # Un directorio vacio no se commitea: dev no trae docs/backlog.
     rama() { git checkout -q -B "$1" "$2" && mkdir -p docs/backlog; }
     rama papel origin/dev
+    # El ultimo turno con rastro fue hace 20 dias: la rutina esta parada.
+    echo '# Estado' > docs/backlog/ESTADO.md && git add -A && GIT_COMMITTER_DATE="@$(( $(date -u +%s) - 20 * 86400 ))" git commit -qm 'Estado: viejo' || exit 9
     printf 'estado: disenado\ncandado: -\ntipo: funcionalidad\nturnos: arquitecto 20261101T0000Z-cARQ001\n\n**Implementar despues de que #79 se mergee**: usa su columna.\n' > docs/backlog/83-tramo-dos.md
     printf 'estado: propuesto\ncandado: arquitecto 2026-11-06T06:49Z\ntipo: funcionalidad\nturnos: po 20261101T0000Z-cPO0001\n' > docs/backlog/102-pool.md
     # Con ideas libres de sobra: sin ellas el estado pediria un investigador.
@@ -391,6 +410,8 @@ te=$(mktemp -d)
     grep -qF 'FRENADAS=1 (la 83 espera a la 79)' <<< "$completa" || echo "sin 'FRENADAS=1 (la 83 espera a la 79)': $(grep -m1 '^FRENADAS' <<< "$completa")"
     grep -F '83-tramo-dos.md' <<< "$completa" | grep -qF 'frenada: espera a la 79' || echo "la linea de la 83 en el papel no dice que esta frenada"
     grep -E '^DESTRABA: ficha 79, entregado \(PR pendiente de merge: toca CLAUDE.md' <<< "$completa" | grep -qF '| frena a: 83 |' || echo "sin la linea DESTRABA de la 79 con 'frena a: 83': $(grep -m1 '^DESTRABA' <<< "$completa")"
+    grep -q '^DESTRABA: la rutina esta parada: sin rastro desde .* (480 h, 160 cadencias)' <<< "$completa" || echo "sin la linea DESTRABA de la rutina parada: $(grep -E '^(RUTINA_PARADA|DESTRABA)' <<< "$completa" | tr '\n' ' ')"
+    sed -n '/^== destraba/{n;p;q;}' <<< "$completa" | grep -q '^DESTRABA: la rutina esta parada: ' || echo "la rutina parada no va primera en == destraba"
     grep -F '102-pool.md' <<< "$completa" | grep -qF 'candado muerto' && echo "un candado recien puesto en el papel sale como muerto"
     EQUIPO_AHORA=$(( $(date -u +%s) + 14400 )) bash "$es" 2>/dev/null | grep -F '102-pool.md' | grep -qF 'candado muerto: si' || echo "un candado de 4 h en el papel no sale como muerto"
 
@@ -458,6 +479,9 @@ te=$(mktemp -d)
     rama d origin/dev
     printf 'estado: entregado\ncandado: -\ntipo: funcionalidad\nturnos: dev 20261101T0100Z-cDEV001\n' > docs/backlog/79-tramo-uno.md
     git add -A && git commit -qm 'entra la 79' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    # Y el Release que la mergeo dejo su rastro: la rutina ya no esta parada.
+    rama papel origin/claude/equipo-dev/backlog && echo '# Estado de hoy' > docs/backlog/ESTADO.md
+    sube 'Estado: release' claude/equipo-dev/backlog || exit 9
     s=$(e --resumen | pares 'disenado|espera_humano')
     [ "$s" = 'disenado=1 espera_humano=0 ' ] || echo "con la 79 en dev: '$s' (esperado 'disenado=1 espera_humano=0 ')"
     completa=$(e)
@@ -491,6 +515,8 @@ rcasos=(
 "turno en curso a los 130 min|$((b0 + 240 + 48 * 4 * h + 130 * 60))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 42 en 7 dias"
 "4 h y hace 30 h pasa a 1 h|$((b0 + 240 + 24 * 4 * h + 30 * h + 60))|$(serie $((b0 + 240)) $((4 * h)) 24) $(serie $((b0 + 240 + 24 * 4 * h)) $h 30)|CADENCIA=0h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 53 en 7 dias"
 "cada sesion commitea dos veces|$((b0 + 240 + 48 * 4 * h + 60))|$(serie $((b0 + 240)) $((4 * h)) 48) $(for x in $(serie $((b0 + 240)) $((4 * h)) 48); do echo $((x + 600)); done)|CADENCIA=3h56 TURNOS_SIN_RASTRO=0 en 48 h | 0 de 42 en 7 dias"
+"4 h y se para: 16 dias sin rastro|$((b0 + 240 + 47 * 4 * h + 16 * 24 * h))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=11 en 48 h (~10-22T22:29Z ~10-23T02:25Z ~10-23T06:21Z ~10-23T10:17Z ~10-23T14:13Z ~10-23T18:09Z ~10-23T22:05Z ~10-24T02:01Z ~10-24T05:57Z ~10-24T09:53Z ~10-24T13:49Z) | 42 de 43 en 7 dias RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie dispara o cada disparo muere antes de cerrar"
+"4 h, el ultimo rastro hace 2 cadencias: todavia no esta parada|$((b0 + 240 + 47 * 4 * h + 2 * 4 * h))|$(serie $((b0 + 240)) $((4 * h)) 48)|CADENCIA=3h56 TURNOS_SIN_RASTRO=1 en 48 h (~10-09T00:09Z) | 1 de 42 en 7 dias"
 )
 malos=0
 for c in "${rcasos[@]}"; do
@@ -622,12 +648,162 @@ ts=$(mktemp -d)
     for c in 'cAAAAA|implementado=0 revisado=1 bloqueadas=1 ' 'cCCCCC|implementado=1 revisado=0 bloqueadas=1 ' 'cBBBBB|implementado=1 revisado=0 bloqueadas=1 ' 'cOTRO1|implementado=1 revisado=1 bloqueadas=0 ' '|implementado=1 revisado=1 bloqueadas=0 '; do
         s=$(r "${c%%|*}"); [ "$s" = "${c#*|}" ] || echo "estado.sh con contexto '${c%%|*}': '$s' (esperado '${c#*|}')"
     done
+    # Estancada (la 81 dio 4 vueltas): tres dev desde el ultimo arquitecto,
+    # notas entre parentesis incluidas, va al Arquitecto; una con un
+    # arquitecto despues de sus tres dev vuelve a contar para el Dev.
+    ficha c 82-estancada 'con hallazgos' 'arquitecto 20261101T0000Z-cA, dev 20261101T0100Z-cD1, revisor 20261101T0200Z-cR1, dev 20261101T0300Z-cD2 (relevo de qa, P7), qa 20261101T0400Z-cQ1, dev 20261101T0500Z-cD3, revisor 20261101T0600Z-cR2'
+    ficha d 83-rehecha 'con hallazgos' 'dev 20261101T0100Z-cD1, dev 20261101T0300Z-cD2, dev 20261101T0500Z-cD3, arquitecto 20261101T0700Z-cA (estancada)'
+    s=$(EQUIPO_AHORA=$(date -u +%s) EQUIPO_INDEPENDENCIA="$in" bash "$es" --resumen 2>/dev/null | grep -oE 'con_hallazgos=[0-9]+|estancadas=[0-9]+' | tr '\n' ' ')
+    [ "$s" = 'con_hallazgos=1 estancadas=1 ' ] || echo "estado.sh con una estancada y una rehecha: '$s' (esperado 'con_hallazgos=1 estancadas=1 ')"
+    EQUIPO_AHORA=$(date -u +%s) EQUIPO_INDEPENDENCIA="$in" bash "$es" 2>/dev/null | grep -F '82-estancada' | grep -qF 'estancada: 3 vueltas de dev' || echo "estado.sh no marca la 82 como estancada en su linea"
 ) > "$ts/fallos" 2>&1
 [ -s "$ts/fallos" ] && det="$det $(tr '\n' ';' < "$ts/fallos")"
 rm -rf "$ts"
 cierra independencia "$det"
 
-# 11. resumen: contra el remoto real, la linea existe y trae los 22 pares en
+# 10f. guardia: el hook PreToolUse que frena el push forzado, el push a main y
+# a dev, el commit sin hooks y core.hooksPath (.claude/hooks/guardia.py, copia
+# vendorizada: no se edita aca). Sus casos propios; que settings.json la
+# registre para Bash, y que esta prueba caiga si se le quita el registro (se
+# lo quita a una copia); y que cada `git push` que el playbook le pide
+# escribir al equipo pase por el hook de verdad (stdin, guardia.json al lado),
+# para que nadie quede trabado por su propio hook. El push a dev y el forzado
+# tienen que frenarse: sin eso la lista pasaria aunque la guardia no frenara
+# nada. La bandera del commit sin hooks va partida para que este archivo no
+# la contenga (frontera.py la marcaria como debilitador).
+registra_guardia() {
+    python3 - "$1" <<'PY'
+import json, re, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        datos = json.load(f)
+except (OSError, ValueError):
+    sys.exit(1)
+for e in (datos.get("hooks") or {}).get("PreToolUse") or []:
+    m = e.get("matcher") or ""
+    if not all(re.fullmatch(m, h) for h in ("Bash", "mcp__github__push_files")):
+        continue
+    if any("/.claude/hooks/guardia.py" in (h.get("command") or "") for h in e.get("hooks") or []):
+        sys.exit(0)
+sys.exit(1)
+PY
+}
+det=""
+gu=$base/.claude/hooks/guardia.py
+if ! command -v python3 >/dev/null 2>&1; then det=" sin python3"
+elif [ ! -f "$gu" ]; then det=" falta .claude/hooks/guardia.py"
+else
+    python3 "$gu" --probar >/dev/null 2>&1 || det="$det guardia.py --probar falla;"
+    registra_guardia "$base/.claude/settings.json" || det="$det settings.json no registra guardia.py como PreToolUse de Bash;"
+    tg=$(mktemp -d)
+    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); d["hooks"].pop("PreToolUse", None); json.dump(d, open(sys.argv[2], "w"))' "$base/.claude/settings.json" "$tg/sin.json" 2>/dev/null
+    registra_guardia "$tg/sin.json" && det="$det la prueba del registro pasa sin el registro;"
+    # El cwd del evento es $base y el log iria a $CLAUDE_PROJECT_DIR/.git, que no existe.
+    guarda() {
+        python3 -c 'import json, sys; print(json.dumps({"tool_name": "Bash", "tool_input": {"command": sys.argv[1]}, "cwd": sys.argv[2]}))' "$2" "$base" \
+            | CLAUDE_PROJECT_DIR="$tg" GUARDIA_RAMA_ACTUAL="$1" python3 "$gu" >/dev/null 2>&1
+        echo $?
+    }
+    pushes=$(cat "${playbook[@]}" "$ru" "$bl/README.md" 2>/dev/null | tr '\n' ' ' | tr -s ' ' | grep -oE '`git push [^`]*`' | tr -d '`' | sed 's/<rama>/claude\/equipo-dev\/99-prueba/g' | sort -u)
+    np=$(printf '%s\n' "$pushes" | grep -c .)
+    [ "$np" -ge 3 ] || det="$det el playbook nombra $np git push (se esperaban al menos 3: el de prueba de acceso, el del reclamo y el borrado);"
+    while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        for r in claude/equipo-dev/99-prueba claude/equipo-dev/backlog; do
+            c=$(guarda "$r" "$p"); [ "$c" = 0 ] || det="$det '$p' parado en $r: la guardia sale $c;"
+        done
+    done <<< "$pushes"$'\n''git push'$'\n''git push origin HEAD'
+    for p in 'git push origin dev' 'git push origin HEAD:main' 'git push --force origin claude/equipo-dev/99-prueba' 'git commit --no-'"verify -m x"; do
+        c=$(guarda claude/equipo-dev/99-prueba "$p"); [ "$c" = 2 ] || det="$det '$p' no lo frena (salida $c);"
+    done
+    c=$(guarda dev 'git push'); [ "$c" = 2 ] || det="$det 'git push' parado en dev no lo frena (salida $c);"
+    # El comando registrado en settings.json, tal cual: en una rama sin guardia.py deja
+    # pasar (python3 sobre un archivo que falta sale 2 y trabaria todo Bash; revision del
+    # PR #587 de cit_sanmiguel), y con ella frena el push a main.
+    reg=$(python3 -c 'import json, sys
+for e in json.load(open(sys.argv[1]))["hooks"]["PreToolUse"]:
+    for h in e["hooks"]:
+        if "/.claude/hooks/guardia.py" in h.get("command", ""): print(h["command"])' "$base/.claude/settings.json" 2>/dev/null | head -1)
+    registrado() {
+        printf '{"tool_name": "Bash", "tool_input": {"command": "git push origin main"}, "cwd": "%s"}' "$tg" \
+            | CLAUDE_PROJECT_DIR="$1" GUARDIA_RAMA_ACTUAL=claude/equipo-dev/99-prueba bash -c "$reg" >/dev/null 2>&1
+        echo $?
+    }
+    c=$(registrado "$tg"); [ "$c" = 0 ] || det="$det el hook registrado sin guardia.py sale $c (traba Bash);"
+    mkdir -p "$tg/con/.claude/hooks" && cp "$gu" "$tg/con/.claude/hooks/"
+    c=$(registrado "$tg/con"); [ "$c" = 2 ] || det="$det el hook registrado con guardia.py no frena el push a main (salida $c);"
+    rm -rf "$tg"
+fi
+cierra guardia "$det"
+
+# 10g. frontera: la condicion d de la puerta de merge (roles/release.md). Los
+# casos propios de frontera.py (copia vendorizada), frontera.json que nombra
+# archivos que existen, el Release que la corre por puerta.sh, y puerta.sh
+# entero sobre un remoto sintetico: una rama que suma una prueba pasa; las que
+# borran o saltan una, la que poda con `Frontera:` (la mergea el humano) y la
+# que toca check.sh aflojando su propio frontera.json (se juzga con el de la
+# ref) no pasan. Y puerta.sh no mueve el checkout ni deja arboles colgados.
+det=""
+fr=$base/scripts/equipo-dev/frontera.py
+pu=$base/scripts/equipo-dev/puerta.sh
+if ! command -v python3 >/dev/null 2>&1; then det=" sin python3"
+elif [ ! -f "$fr" ] || [ ! -f "$pu" ]; then det=" falta scripts/equipo-dev/frontera.py o puerta.sh"
+else
+    python3 "$fr" --probar >/dev/null 2>&1 || det="$det frontera.py --probar falla;"
+    python3 "$fr" --validar-config --config "$base/scripts/equipo-dev/frontera.json" >/dev/null 2>&1 \
+        || det="$det frontera.py --validar-config falla;"
+    rel=$(tr '\n' ' ' < "$ro/release.md" 2>/dev/null | tr -s ' ')
+    for t in 'scripts/equipo-dev/puerta.sh | bash -s -- <rama> --ref $EQUIPO_REF' 'PUERTA_OK d' '`frontera.py`'; do
+        echo "$rel" | grep -qF -- "$t" || det="$det roles/release.md sin '$t';"
+    done
+    grep -qE 'python3 .*frontera\.py' "$pu" || det="$det puerta.sh no corre frontera.py;"
+    tf=$(mktemp -d)
+    (
+        export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+        export GIT_AUTHOR_NAME=Claude GIT_COMMITTER_NAME=Claude GIT_AUTHOR_EMAIL=c@c GIT_COMMITTER_EMAIL=c@c
+        unset EQUIPO_REF
+        cd "$tf" && git init -q --bare origen.git && git clone -q origen.git w 2>/dev/null && cd w || exit 9
+        mkdir -p scripts/equipo-dev backend/tests
+        cp "$fr" "$base/scripts/equipo-dev/frontera.json" scripts/equipo-dev/
+        printf '#!/bin/sh\necho ok\n' > scripts/check.sh
+        printf 'def test_uno():\n    assert 1\n\n\ndef test_dos():\n    assert 2\n' > backend/tests/test_a.py
+        git add -A && git commit -qm base && git push -q origin HEAD:dev || exit 9
+        git fetch -q origin
+        caso() { # rama mensaje salida-esperada texto-esperado
+            git add -A && git commit -qm "$2" && git push -q origin "HEAD:refs/heads/claude/equipo-dev/$1" || { echo "no pude empujar $1"; return; }
+            git checkout -q --detach origin/dev
+            s=$(bash "$pu" "claude/equipo-dev/$1" --ref origin/dev 2>&1); c=$?
+            [ "$c" = "$3" ] && printf '%s\n' "$s" | grep -qF -- "$4" || echo "puerta.sh $1: salida $c, '$(printf '%s\n' "$s" | tail -1)' (esperado $3 con '$4')"
+        }
+        git checkout -q -B a origin/dev
+        printf 'def test_tres():\n    assert 3\n' > backend/tests/test_b.py
+        caso 90-suma 'suma una prueba' 0 'PUERTA_OK d'
+        git checkout -q -B b origin/dev && git rm -q backend/tests/test_a.py
+        caso 91-borra 'borra la prueba' 1 'PUERTA_FALLA d: prueba borrada'
+        git checkout -q -B c origin/dev && printf 'def test_uno():\n    assert 1\n' > backend/tests/test_a.py
+        caso 92-declara $'poda una prueba\n\nFrontera: era de una pagina que ya no existe' 1 'lo mergea el humano'
+        git checkout -q -B d origin/dev
+        printf 'def test_uno(self):\n    self.skipTest("x")\n\n\ndef test_dos():\n    assert 2\n' > backend/tests/test_a.py
+        caso 93-salta 'salta una prueba' 1 'PUERTA_FALLA d: salto'
+        git checkout -q -B e origin/dev && echo 'exit 0' >> scripts/check.sh
+        python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); d["protegidos"] = []; json.dump(d, open(sys.argv[1], "w"))' scripts/equipo-dev/frontera.json
+        caso 94-afloja 'afloja la puerta' 1 'archivo protegido tocado: scripts/check.sh'
+        [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/dev)" ] || echo "puerta.sh movio el checkout"
+        [ "$(git worktree list | wc -l)" -eq 1 ] || echo "puerta.sh dejo arboles de trabajo: $(git worktree list | tr '\n' ' ')"
+    ) > "$tf/fallos" 2>&1
+    [ -s "$tf/fallos" ] && det="$det $(tr '\n' ';' < "$tf/fallos")"
+    rm -rf "$tf"
+fi
+cierra frontera "$det"
+
+# 10h. en check.sh: este archivo corre dentro de la puerta, sin red, para que
+# una rama que rompe el arnes no llegue en verde (antes corria solo a mano).
+det=""
+grep -qF 'PRUEBAS_SIN_RED=1 bash scripts/equipo-dev/pruebas.sh' "$base/scripts/check.sh" 2>/dev/null \
+    || det=" scripts/check.sh no corre pruebas.sh"
+cierra en-check "$det"
+
+# 11. resumen: contra el remoto real, la linea existe y trae los 24 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico
 # estable: la rama del playbook no aparece como rama de trabajo.
 if [ "${PRUEBAS_SIN_RED:-}" = 1 ]; then
@@ -637,7 +813,7 @@ else
     salida=$(bash "$es" --resumen 2>/dev/null)
     lineas=$(printf '%s\n' "$salida" | grep -c .)
     claves=$(printf '%s\n' "$salida" | grep -m1 '^RESUMEN ' | sed 's/^RESUMEN //' | tr ' ' '\n' | grep -E '^[a-z_0-9]+=[^ ]+$' | cut -d= -f1 | tr '\n' ' ')
-    esperadas='propuesto disenado en_curso huerfanas implementado revisado con_hallazgos aprobado entregado espera_humano cola total tope_cola tope_total tope_propuesto tope_disenado ideas_libres sin_merge pausa sin_rastro_48h bloqueadas pedidos '
+    esperadas='propuesto disenado en_curso huerfanas implementado revisado con_hallazgos aprobado entregado espera_humano cola total tope_cola tope_total tope_propuesto tope_disenado ideas_libres sin_merge pausa sin_rastro_48h bloqueadas estancadas pedidos_papel pedidos'
     [ "$lineas" -eq 1 ] || det="$det $lineas lineas en vez de 1;"
     [ "$claves" = "$esperadas" ] || det="$det pares: '${claves:-ninguno}';"
     filas=$(bash "$es" 2>/dev/null | grep -c 'equipo-dev/playbook |')
@@ -919,7 +1095,13 @@ assert all(set(x) == {"numero"} for x in d["sin_confianza"] + d["ignorados"]), d
     printf '#!/bin/sh\necho "HTTP 503: Service Unavailable (https://api.github.com/search/issues)" >&2\nexit 1\n' > "$ti/bin/gh-falla"
     printf '#!/bin/sh\necho "<html>proxy</html>"\n' > "$ti/bin/gh-html"
     printf '#!/bin/sh\necho %s\n' "'{\"message\": \"API rate limit exceeded\"}'" > "$ti/bin/gh-limite"
-    printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "%s"\ncat "%s"\n' "$ti/args" "$fx" > "$ti/bin/gh-ok"
+    # El listado REST devuelve una lista suelta (la busqueda tarda en ver un cierre).
+    python3 -I -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))["items"]))' "$fx" > "$ti/lista.json"
+    printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "%s"\ncat "%s"\n' "$ti/args" "$ti/lista.json" > "$ti/bin/gh-ok"
+    # Control positivo: un listado vacio se cree solo si el mismo endpoint, con
+    # state=all, ve algun issue o PR (el repo ya tiene mas de cien).
+    printf '#!/bin/sh\necho "[]"\n' > "$ti/bin/gh-vacio"
+    printf '#!/bin/sh\nprintf "%%s\\n" "$@" >> "%s"\ncase "$*" in *state=open*) echo "[]" ;; *) echo %s ;; esac\n' "$ti/args-control" "'[{\"number\": 141, \"state\": \"closed\", \"pull_request\": {}}]'" > "$ti/bin/gh-vacio-ok"
     chmod +x "$ti/bin/"*
     while IFS='|' read -r gh motivo; do
         s=$(EQUIPO_GH=$gh python3 -I "$ip" 2>&1); c=$?
@@ -931,12 +1113,18 @@ $ti/bin/gh-falla|gh salio con 1: HTTP 503
 $ti/bin/no-existe|sin gh
 $ti/bin/gh-html|respuesta que no es JSON
 $ti/bin/gh-limite|respuesta sin lista de issues
+$ti/bin/gh-vacio|lista vacia y el control con state=all tambien
 CASOS
     s=$(i --json-de "$ti/no-existe.json"); grep -q '^ISSUES=no se pudieron leer (no se pudo leer ' <<< "$s" || echo "archivo que no existe: $(head -1 <<< "$s")"
     # Con gh andando: la consulta del contrato, y la misma clasificacion.
     s=$(EQUIPO_GH=$ti/bin/gh-ok python3 -I "$ip" --fichas "$fichas" --en-dev 79 --ahora $ahora 2>&1)
     [ "$(grupos <<< "$s")" = "$esperado" ] || echo "via gh: '$(grupos <<< "$s")'"
-    grep -qx 'q=repo:bfigueroa99/r6-replay-lab is:issue is:open' "$ti/args" && grep -qx 'per_page=100' "$ti/args" && grep -qx 'search/issues' "$ti/args" || echo "gh no recibio la consulta del contrato: $(tr '\n' ' ' < "$ti/args")"
+    grep -qx 'repos/bfigueroa99/r6-replay-lab/issues' "$ti/args" && grep -qx 'state=open' "$ti/args" && grep -qx 'per_page=100' "$ti/args" \
+        && ! grep -q 'search/issues' "$ti/args" || echo "gh no recibio el listado REST del contrato: $(tr '\n' ' ' < "$ti/args")"
+    # Vacio con el control en verde: 0 abiertos de verdad, y el control pidio state=all.
+    s=$(EQUIPO_GH=$ti/bin/gh-vacio-ok python3 -I "$ip" 2>&1)
+    grep -q '^ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos ' <<< "$s" && grep -qx 'PEDIDOS=0' <<< "$s" && grep -qx 'state=all' "$ti/args-control" \
+        || echo "vacio con control: $(head -1 <<< "$s") | $(tr '\n' ' ' < "$ti/args-control")"
 
     # --humano: el issue de la cola humana se abre una vez. Solo cuenta el marcador
     # entero de un autor de confianza (el 24 lo falsifica sin serlo).
@@ -992,6 +1180,8 @@ COMENT
     sec=$(sed -n '/^== issues/,/^== cola/p' <<< "$completa")
     [ "$(grupos <<< "$sec")" = "$esperado" ] || echo "estado.sh, == issues: '$(grupos <<< "$sec")' (esperado '$esperado')"
     grep -q '^RESUMEN .* pedidos=6$' <<< "$completa" || echo "RESUMEN sin pedidos=6 al final: $(grep '^RESUMEN' <<< "$completa")"
+    # La 140 es un propuesto que cita un issue: cuenta en pedidos_papel (M27).
+    grep -q '^RESUMEN .* pedidos_papel=1 pedidos=6$' <<< "$completa" || echo "RESUMEN sin pedidos_papel=1: $(grep '^RESUMEN' <<< "$completa")"
     [ "$(EQUIPO_AHORA=$ahora bash "$es" --resumen 2>/dev/null)" = "$(grep '^RESUMEN' <<< "$completa")" ] || echo "--resumen no da la misma linea"
     # El recorte de --seguir trae la seccion: el PO que sigue la necesita.
     grep -q "== issues" <<< "$(sed -n '/^== papel/,/^== ramas del playbook/p;/^== destraba/,/^== alcance/p;/^== resumen/,/^== entorno/p' <<< "$completa")" || echo "el estado recortado de --seguir no trae == issues"
