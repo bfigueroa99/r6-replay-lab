@@ -166,16 +166,16 @@ linea `RESUMEN` de `estado.sh --resumen`, el primero que aplique:
 4. `dev` si hay `con hallazgos` o huerfanas (`en curso` con `candado: -` o
    sin commits sobre la ficha en 3 h).
 5. `release` si hay `entregado (...)` (espera al humano) y el reloj dice
-   release, motivo `reloj: release, N en espera`: lo que quedo `pendiente
-   de merge` por un motivo transitorio (sin herramientas, veto levantado,
-   pregunta respondida) se reintenta una vez por dia.
+   release: lo `pendiente de merge` por un motivo transitorio (sin
+   herramientas, veto levantado) se reintenta una vez por dia.
 6. `po` si hay pedidos de GitHub sin triar (`pedidos=`, `issues.md`).
 7. `investigador` si el reloj dice investigador (franja 7, dia par).
 8. `po` si el papel esta vacio (0 `propuesto` y 0 `disenado`).
 9. `dev` si hay `disenado` y lugar en la cola (`COLA < 4` y `TOTAL < 6`).
    `disenado` no cuenta las `FRENADAS` de `estado.sh`: esperan a una ficha
    que no esta en dev ("Implementar despues de #NN") y un Dev no las toma.
-10. `arquitecto` si hay `propuesto` y menos de 3 `disenado`.
+10. `arquitecto` si hay `propuesto` y menos de 3 `disenado`, o un
+    `propuesto` de un issue (`pedidos_papel=`), que no espera al tope.
 11. `po` si hay menos de 6 `propuesto`.
 12. `investigador` si `ALCANCE.md` tiene menos de 10 ideas libres.
 13. El rol del reloj (tabla de abajo), motivo `nada tomable: reloj`.

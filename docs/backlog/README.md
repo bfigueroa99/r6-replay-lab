@@ -35,7 +35,9 @@ sugerido, ramas borrables con el comando listo, preguntas para el humano.
 equipo no puede mover sin vos (un PR que solo vos mergeas, como el que toca
 `CLAUDE.md`), hace cuanto espera y que fichas tiene frenadas detras; y el
 aviso de que el equipo gira en vacio, si un tercio o mas de los turnos de 48
-horas no dejaron otro commit que `ESTADO.md` (`TURNOS_EN_VACIO`).
+horas no dejaron otro commit que `ESTADO.md` (`TURNOS_EN_VACIO`). Si el
+ultimo turno con rastro tiene 3 cadencias o mas (y 12 horas), la primera
+linea dice que la rutina esta parada (`RUTINA_PARADA`).
 
 ## Quien mergea
 

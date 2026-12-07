@@ -74,9 +74,14 @@ rastros_calc() {
             printf "%d %d %d %d %d%s\n", P, t48, f48, t7, f7, lista
         }'
 }
-# Imprime CADENCIA y TURNOS_SIN_RASTRO a partir de la salida de rastros_calc.
+# Imprime CADENCIA y TURNOS_SIN_RASTRO a partir de la salida de rastros_calc
+# ($1), y RUTINA_PARADA si el ultimo rastro ($2) tiene 3 cadencias o mas y al
+# menos 12 h a "ahora" ($3). Del 2026-11-21 al 2026-12-07 no corrio ningun
+# turno (16 dias) y lo unico que lo decia era TURNOS_SIN_RASTRO=11, con
+# TURNOS_EN_VACIO=0 de 0 al lado: dos o tres disparos perdidos seguidos son
+# una sesion que murio, tres cadencias sin nada es que nadie dispara.
 rastros_lineas() {
-    local p t48 f48 t7 f7 lista="" e
+    local p t48 f48 t7 f7 lista="" e ult=${2:-} ahora_r=${3:-} sin
     read -r p t48 f48 t7 f7 resto <<< "$1"
     for e in ${resto:-}; do lista="$lista ~$(date -u -d "@$e" +%m-%dT%H:%MZ)"; done
     echo "CADENCIA=$((p / 3600))h$(printf '%02d' $(( (p % 3600) / 60 ))) (mediana de los ultimos intervalos entre turnos con rastro)"
@@ -85,9 +90,17 @@ rastros_lineas() {
     else
         echo "TURNOS_SIN_RASTRO=0 en 48 h | $f7 de $t7 en 7 dias"
     fi
+    if [ -n "$ult" ] && [ -n "$ahora_r" ]; then
+        sin=$(( ahora_r - ult ))
+        if [ "$sin" -ge $(( 3 * p )) ] && [ "$sin" -ge 43200 ]; then
+            echo "RUTINA_PARADA=sin rastro desde $(date -u -d "@$ult" +%FT%H:%MZ) ($(( sin / 3600 )) h, $(( sin / p )) cadencias): nadie dispara o cada disparo muere antes de cerrar"
+        fi
+    fi
 }
 if [ "${1:-}" = --rastros ]; then
-    rastros_lineas "$(printf '%s\n' ${2:-} | rastros_calc "${EQUIPO_AHORA:-$(date -u +%s)}")"
+    a_r=${EQUIPO_AHORA:-$(date -u +%s)}
+    rastros_lineas "$(printf '%s\n' ${2:-} | rastros_calc "$a_r")" \
+        "$(printf '%s\n' ${2:-} | awk -v a="$a_r" '$1 <= a && $1 > m { m = $1 } END { if (m) print m }')" "$a_r"
     exit 0
 fi
 # De que fichas depende una ficha del papel: la frase que escriben el
@@ -231,6 +244,9 @@ fichas_issue=""
 tipo_de() { local t; t=$(campo "$1" "$2" tipo); echo "${t:-sin tipo}"; }
 echo "== papel (rama backlog)"
 papel_func=0; papel_otro=0; propuesto=0; disenado=0; frenadas=0; lista_frenadas=""
+# Los propuesto que citan un issue en `fuente:`: turno.sh los manda a disenar
+# aunque haya tope_disenado (MAQUINARIA M27).
+pedidos_papel=0
 # frena[NN]: las fichas `disenado` que esperan a la NN (para la linea DESTRABA).
 declare -A frena=()
 en_dev=" $(git ls-tree --name-only origin/dev docs/backlog/ 2>/dev/null | sed -n 's#^docs/backlog/\([0-9][0-9]*\)-.*#\1#p' | tr '\n' ' ')"
@@ -241,7 +257,8 @@ if git rev-parse -q --verify "$B" >/dev/null 2>&1; then
         # La copia de una ficha que ya esta en dev no la mantiene viva: la de dev manda.
         nn=$(basename "$f" | cut -d- -f1)
         case "$estado" in descartado*) cual=descartado ;; *) case "$en_dev" in *" $nn "*) cual="" ;; *) cual=curso ;; esac ;; esac
-        if [ -n "$cual" ]; then for i in $(campo "$B" "$f" fuente | issues_de); do fichas_issue="$fichas_issue $i:$nn:$cual"; done; fi
+        de_issue=""
+        if [ -n "$cual" ]; then for i in $(campo "$B" "$f" fuente | issues_de); do fichas_issue="$fichas_issue $i:$nn:$cual"; de_issue=si; done; fi
         # P8 tambien en el papel: un candado sin commits sobre la ficha en 3 h
         # es de una sesion muerta (el del arquitecto sobre la 102 quedo 6 dias).
         case "$estado" in
@@ -273,7 +290,7 @@ if git rev-parse -q --verify "$B" >/dev/null 2>&1; then
         # Solo el papel cuenta aca; el espejo "en curso" de una ficha reclamada
         # no manda: la rama de trabajo si.
         case "$estado" in
-            propuesto*) propuesto=$((propuesto + 1)) ;;
+            propuesto*) propuesto=$((propuesto + 1)); [ -n "$de_issue" ] && pedidos_papel=$((pedidos_papel + 1)) ;;
             disenado*)
                 if [ -n "$falta" ]; then frenadas=$((frenadas + 1)); lista_frenadas="$lista_frenadas; la $num espera a$falta"
                 else disenado=$((disenado + 1)); fi ;;
@@ -414,7 +431,7 @@ echo "== rutina (disparos sin commit de ESTADO.md en backlog, a la cadencia medi
 # Cada turno que termina deja un commit de ESTADO.md; un disparo sin ninguno
 # es una sesion que no corrio o murio antes de cerrar. Es lo unico que mide la
 # capa de la rutina desde el repo. El calculo esta en rastros_calc, arriba.
-sin_rastro_48h=0; vacio_48h=0; turnos_48h=0
+sin_rastro_48h=0; vacio_48h=0; turnos_48h=0; parada=""
 rastros=$(git log --format='%ct %s' "$B" -- docs/backlog/ESTADO.md 2>/dev/null)
 if [ -z "$rastros" ]; then
     echo "TURNOS_SIN_RASTRO=? (sin ESTADO.md en backlog)"
@@ -427,7 +444,9 @@ else
     fi
     calculo=$(echo "$rastros" | cut -d' ' -f1 | rastros_calc "$ahora")
     read -r _ _ sin_rastro_48h _ <<< "$calculo"
-    rastros_lineas "$calculo"
+    lineas_rastros=$(rastros_lineas "$calculo" "${ultimo%% *}" "$ahora")
+    printf '%s\n' "$lineas_rastros"
+    parada=$(sed -n 's/^RUTINA_PARADA=//p' <<< "$lineas_rastros")
     # Lo que el equipo firmo (Claude u OpenCode) en la ultima semana fuera de
     # ESTADO.md, en dev y en sus ramas: ver vacio_calc, arriba.
     actividad=$(git log --since="$(date -u -d "@$(( ahora - 615000 ))" +%FT%TZ)" --format=%ct --author='^Claude ' --author='^OpenCode ' \
@@ -446,7 +465,10 @@ echo "== destraba (lo que espera al humano y a quien frena; va primero en ## Par
 # no llega; los 5 de 12 del 2026-11-12, si.
 en_vacio=no
 [ "$turnos_48h" -ge 4 ] && [ $(( vacio_48h * 3 )) -ge "$turnos_48h" ] && en_vacio=si
-if [ "${#esperan[@]}" -eq 0 ] && [ "$en_vacio" = no ]; then echo "nada espera al humano"; fi
+if [ "${#esperan[@]}" -eq 0 ] && [ "$en_vacio" = no ] && [ -z "$parada" ]; then echo "nada espera al humano"; fi
+# Primero, porque sin turnos nada de lo de abajo se mueve: lo lee quien lance
+# un turno a mano o una sesion del humano (README, "Crear o reanudar la rutina").
+[ -n "$parada" ] && echo "DESTRABA: la rutina esta parada: $parada; recrearla o lanzar un turno a mano (docs/backlog/README.md, Crear o reanudar la rutina)"
 for e in ${esperan[@]+"${esperan[@]}"}; do
     IFS='|' read -r r f edad estado <<< "$e"
     num=$(basename "$f" | cut -d- -f1)
@@ -555,7 +577,7 @@ echo "ROTACION=saturadas (${tope_rotacion} o mas de las ultimas ${ventana_rotaci
 echo "== resumen"
 # Una linea con todo lo que turno.sh necesita para elegir el rol. Mismo orden
 # siempre: pruebas.sh cuenta los 22 pares.
-linea_resumen="RESUMEN propuesto=$propuesto disenado=$disenado en_curso=$en_curso huerfanas=$huerfanas implementado=$implementado revisado=$revisado con_hallazgos=$con_hallazgos aprobado=$aprobado entregado=$entregado espera_humano=$espera_humano cola=$cola total=$total tope_cola=$tope_cola tope_total=$tope_total tope_propuesto=$tope_propuesto tope_disenado=$tope_disenado ideas_libres=$libres sin_merge=$sin_merge pausa=$pausa sin_rastro_48h=$sin_rastro_48h bloqueadas=$bloqueadas pedidos=$pedidos"
+linea_resumen="RESUMEN propuesto=$propuesto disenado=$disenado en_curso=$en_curso huerfanas=$huerfanas implementado=$implementado revisado=$revisado con_hallazgos=$con_hallazgos aprobado=$aprobado entregado=$entregado espera_humano=$espera_humano cola=$cola total=$total tope_cola=$tope_cola tope_total=$tope_total tope_propuesto=$tope_propuesto tope_disenado=$tope_disenado ideas_libres=$libres sin_merge=$sin_merge pausa=$pausa sin_rastro_48h=$sin_rastro_48h bloqueadas=$bloqueadas pedidos_papel=$pedidos_papel pedidos=$pedidos"
 echo "$linea_resumen"
 
 echo "== entorno"

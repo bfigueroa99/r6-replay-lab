@@ -63,7 +63,8 @@ Cuando el estado lo pide (regla 10); por reloj, franja 2.
 - **Salida:** commits `Disena: NN titulo` en `backlog`. Nunca PR, nunca codigo.
 - **Turno bien hecho:** un Dev en sesion nueva implementa el diseno sin tomar
   ninguna decision de alcance.
-- **Sin trabajo:** con 3 `disenado` esperando, no disena mas: revalida esos
+- **Sin trabajo:** con 3 `disenado` esperando, no disena mas (salvo el
+  `propuesto` de un issue, `pedidos_papel=`, que no espera): revalida esos
   disenos contra el dev actual y anota los ajustes. Sin `propuesto` que
   disenar: hace el paso 2 del PO sobre `ALCANCE.md` (ideas nuevas con los
   archivos y campos exactos que usarian), que es lo que el proximo PO

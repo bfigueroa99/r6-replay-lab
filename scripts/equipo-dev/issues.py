@@ -62,6 +62,8 @@ MARCADOR = re.compile(r"\s*<!--\s*loop\b")
 HUMANO = re.compile(r"<!--\s*loop\b[^>]*?\bhumano:([a-z0-9-]+)")
 ID_HUMANO = re.compile(r"[a-z0-9][a-z0-9-]{0,60}")
 GH_TIMEOUT_S = 30
+# Paginas de 100 del listado de abiertos (issues y PR): mas de 1000 no es este repo.
+PAGINAS_MAX = 10
 
 
 def plano(texto, tope):
@@ -71,12 +73,14 @@ def plano(texto, tope):
     return t if len(t) <= tope else t[: tope - 3].rstrip() + "..."
 
 
-def gh_buscar(q):
+def gh_api(ruta, *campos):
     """(datos, None) o (None, motivo). Nunca levanta: el turno sigue sin issues."""
     gh = os.environ.get("EQUIPO_GH", "gh")
     if not shutil.which(gh):
         return None, "sin gh"
-    cmd = [gh, "api", "-X", "GET", "search/issues", "-f", "q=" + q, "-f", "per_page=100"]
+    cmd = [gh, "api", "-X", "GET", ruta]
+    for c in campos:
+        cmd += ["-f", c]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=GH_TIMEOUT_S)
     except subprocess.TimeoutExpired:
@@ -87,6 +91,39 @@ def gh_buscar(q):
         lineas = (r.stderr or r.stdout or "").strip().splitlines()
         return None, "gh salio con %d: %s" % (r.returncode, plano(lineas[0] if lineas else "sin mensaje", 120))
     return parsear(r.stdout)
+
+
+def gh_buscar(q):
+    return gh_api("search/issues", "q=" + q, "per_page=100")
+
+
+def gh_abiertos(repo):
+    """Los issues abiertos del listado REST, que trae tambien los PR (clasificar los salta).
+
+    No la busqueda: `search/issues` tarda en ver un cierre (un issue recien cerrado sigue
+    saliendo como pedido) y, sin acceso al repo, devuelve 0 resultados en vez de un error.
+    Un listado vacio tampoco se cree solo: lleva un control positivo, el mismo endpoint
+    con state=all, que en este repo siempre ve algo (los PR cuentan). Si el control
+    tambien vuelve vacio, el listado no se comprobo y el turno lo dice."""
+    ruta = "repos/%s/issues" % repo
+    todos = []
+    for pagina in range(1, PAGINAS_MAX + 1):
+        datos, motivo = gh_api(ruta, "state=open", "per_page=100", "page=%d" % pagina)
+        if motivo is not None:
+            return None, motivo
+        if not isinstance(datos, list):
+            return datos, None
+        todos += datos
+        if len(datos) < 100:
+            break
+    if todos:
+        return todos, None
+    control, motivo = gh_api(ruta, "state=all", "per_page=1")
+    if motivo is not None:
+        return None, "lista vacia y el control con state=all fallo: %s" % motivo
+    if not isinstance(control, list) or not control:
+        return None, "lista vacia y el control con state=all tambien: no comprobado"
+    return todos, None
 
 
 def leer_archivo(ruta):
@@ -265,8 +302,7 @@ def como_json(repo, g, motivo):
 def principal(a):
     ahora = a.ahora if a.ahora is not None else time.time()
     vacio = {k: [] for k in ("pedidos", "en_curso", "esperando", "cerrar", "ignorados", "sin_confianza")}
-    q = "repo:%s is:issue is:open" % a.repo
-    datos, motivo = leer_archivo(a.json_de) if a.json_de else gh_buscar(q)
+    datos, motivo = leer_archivo(a.json_de) if a.json_de else gh_abiertos(a.repo)
     items = items_de(datos, "items", "issues") if motivo is None else None
     if motivo is None and items is None:
         motivo = "respuesta sin lista de issues"
