@@ -251,6 +251,11 @@ def site_after_loss(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def defense_opener(request: HttpRequest) -> JsonResponse:
+    return _ok(agg.defense_opener(**_filters(request)))
+
+
+@require_GET
 def spawn_after_result(request: HttpRequest) -> JsonResponse:
     return _ok(agg.spawn_after_result(**_filters(request)))
 
@@ -458,6 +463,7 @@ def duels(request: HttpRequest) -> JsonResponse:
             ),
             "rivals": agg.repeated_rivals(min_matches=min_matches, **filters),
             "rival_stacks": agg.rival_stacks(min_matches=min_matches, **filters),
+            "headshot_deaths": agg.headshot_deaths(**filters),
         }
     )
 
@@ -466,6 +472,11 @@ def duels(request: HttpRequest) -> JsonResponse:
 def death_state(request: HttpRequest) -> JsonResponse:
     # Endpoint propio y no dentro de `duels`: es un panel aparte de Duelos.
     return _ok(agg.death_state(**_filters(request)))
+
+
+@require_GET
+def kill_state(request: HttpRequest) -> JsonResponse:
+    return _ok(agg.kill_state(**_filters(request)))
 
 
 @require_GET

@@ -609,6 +609,37 @@ test('Duelos muestra el estado de vivos al morir', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Duelos muestra el estado de vivos al matar', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // numeros de la API y no a mano: si cambia seed_demo el test no se toca
+  const datos = await (await page.request.get('/api/duels/kill-state/')).json()
+  await page.goto('/duelos')
+
+  // por el titulo exacto: 'Estado al m' tambien agarraria Estado al morir
+  const titulo = page.getByRole('heading', { name: 'Estado al matar', exact: true })
+  await expect(titulo).toBeVisible()
+  const panel = page.locator('section.panel').filter({ has: titulo })
+  expect(datos.kills).toBeGreaterThan(0)
+  const grupos = panel.locator('table').first()
+  await expect(grupos.locator('tbody tr')).toHaveCount(3)
+  const conBajas = datos.groups.find((g) => g.kills > 0)
+  const etiqueta = { ahead: 'Con ventaja', even: 'En paridad', behind: 'En desventaja' }[conBajas.group]
+  const fila = grupos.locator('tbody tr', { hasText: etiqueta })
+  await expect(fila.locator('td').nth(1)).toHaveText(String(conBajas.kills))
+  await expect(fila.locator('td').nth(2)).toHaveText(String(conBajas.rounds))
+  const estado = datos.states[0]
+  const filaEstado = panel.locator('table').nth(1).locator('tbody tr').first()
+  await expect(filaEstado.locator('td').first()).toHaveText(estado.state)
+  await expect(filaEstado.locator('td').nth(1)).toHaveText(String(estado.kills))
+  await expect(filaEstado.locator('td').nth(2)).toHaveText(String(estado.rounds))
+  // las bajas de trampas tras caer se dicen aparte, no como "no se pueden ubicar"
+  expect(typeof datos.post_mortem).toBe('number')
+  const notaPostMortem = panel.getByText('después de tu caída')
+  await expect(notaPostMortem).toHaveCount(datos.post_mortem > 0 ? 1 : 0)
+
+  expect(errores).toEqual([])
+})
+
 test('Duelos muestra la ventaja numerica tirada', async ({ page }) => {
   const errores = vigilarConsola(page)
   // numeros de la API y no a mano: si cambia seed_demo el test no se toca
@@ -669,6 +700,33 @@ test('Duelos muestra los operadores que te abren', async ({ page }) => {
   const primera = panel.locator('table tbody tr').first()
   await expect(primera.locator('td').nth(0)).toHaveText(filas[0].operator)
   await expect(primera.locator('td').nth(2)).toHaveText(String(filas[0].opened_you))
+
+  expect(errores).toEqual([])
+})
+
+test('Duelos muestra las muertes por headshot', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // numeros de la API y no a mano: si cambia seed_demo el test no se toca
+  const datos = (await (await page.request.get('/api/duels/')).json()).headshot_deaths
+  await page.goto('/duelos')
+
+  const titulo = page.getByRole('heading', { name: 'Muertes por headshot', exact: true })
+  await expect(titulo).toBeVisible()
+  const panel = page.locator('section.panel').filter({ has: titulo })
+  // seed_demo trae muertes tuyas con dato de headshot: sin ellas el test miraria la nota
+  expect(datos.me.total.with_data).toBeGreaterThan(0)
+  const filas = panel.locator('table tbody tr')
+  await expect(filas).toHaveCount(2)
+  // "67% (3)" o raya: escrito aca y no importado, para no probar el helper con el mismo
+  const texto = (c) => (c.with_data ? `${c.pct.toFixed(0)}% (${c.with_data})` : '—')
+  const tu = filas.nth(0)
+  await expect(tu.locator('td').nth(0)).toHaveText('Tú')
+  await expect(tu.locator('td').nth(1)).toHaveText(texto(datos.me.Attack))
+  await expect(tu.locator('td').nth(2)).toHaveText(texto(datos.me.Defense))
+  await expect(tu.locator('td').nth(3)).toHaveText(texto(datos.me.total))
+  const companeros = filas.nth(1)
+  await expect(companeros.locator('td').nth(0)).toHaveText('Tus compañeros')
+  await expect(companeros.locator('td').nth(3)).toHaveText(texto(datos.teammates.total))
 
   expect(errores).toEqual([])
 })
@@ -1831,6 +1889,36 @@ test('el Coach muestra si repites el sitio tras perderlo', async ({ page }) => {
   await expect(club.locator('td').nth(1)).toHaveText('19')
   await expect(club.locator('td').nth(3)).toHaveText('1')
   await expect(panel.locator('tbody tr')).toHaveCount(3)
+
+  expect(errores).toEqual([])
+})
+
+test('el Coach muestra el sitio con el que abres la defensa', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // numeros de la API y no a mano: si cambia seed_demo el test no se toca
+  const datos = await (await page.request.get('/api/positioning/defense-opener/')).json()
+  await page.goto('/coach')
+
+  const panel = page.locator('section.panel', {
+    has: page.getByRole('heading', { name: 'El sitio con el que abres la defensa', exact: true }),
+  })
+  // seed_demo arranca cada partida defendiendo y pierde toda su defensa: hay
+  // aperturas en todos los mapas y el winrate abriendo es 0 en todas las filas
+  expect(datos.matches).toBeGreaterThan(0)
+  await expect(panel).toContainText(`${datos.matches} partidas con apertura de defensa`)
+  const sitios = datos.maps.flatMap((m) => m.sites.map((s) => ({ map: m.map, ...s })))
+  await expect(panel.locator('tbody tr')).toHaveCount(sitios.length)
+  // escrito aca y no importado, para no probar el helper con el mismo
+  const primero = sitios[0]
+  const fila = panel.locator('tbody tr').first()
+  await expect(fila.locator('td').nth(0)).toHaveText(primero.map)
+  await expect(fila.locator('td').nth(1)).toHaveText(primero.site)
+  await expect(fila.locator('td').nth(2)).toHaveText(`${primero.opens} (${Math.round(primero.opens_share)}%)`)
+  const poca = primero.opens < datos.min_matches ? ' · pocas partidas' : ''
+  await expect(fila.locator('td').nth(3)).toHaveText(`${Math.round(primero.opens_winrate)}%${poca}`)
+  await expect(fila.locator('td').nth(4)).toHaveText(String(primero.rest_rounds))
+  // las aperturas de cada mapa suman las partidas con apertura
+  expect(datos.maps.reduce((suma, m) => suma + m.opens_total, 0)).toBe(datos.matches)
 
   expect(errores).toEqual([])
 })
