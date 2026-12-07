@@ -919,7 +919,13 @@ assert all(set(x) == {"numero"} for x in d["sin_confianza"] + d["ignorados"]), d
     printf '#!/bin/sh\necho "HTTP 503: Service Unavailable (https://api.github.com/search/issues)" >&2\nexit 1\n' > "$ti/bin/gh-falla"
     printf '#!/bin/sh\necho "<html>proxy</html>"\n' > "$ti/bin/gh-html"
     printf '#!/bin/sh\necho %s\n' "'{\"message\": \"API rate limit exceeded\"}'" > "$ti/bin/gh-limite"
-    printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "%s"\ncat "%s"\n' "$ti/args" "$fx" > "$ti/bin/gh-ok"
+    # El listado REST devuelve una lista suelta (la busqueda tarda en ver un cierre).
+    python3 -I -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))["items"]))' "$fx" > "$ti/lista.json"
+    printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "%s"\ncat "%s"\n' "$ti/args" "$ti/lista.json" > "$ti/bin/gh-ok"
+    # Control positivo: un listado vacio se cree solo si el mismo endpoint, con
+    # state=all, ve algun issue o PR (el repo ya tiene mas de cien).
+    printf '#!/bin/sh\necho "[]"\n' > "$ti/bin/gh-vacio"
+    printf '#!/bin/sh\nprintf "%%s\\n" "$@" >> "%s"\ncase "$*" in *state=open*) echo "[]" ;; *) echo %s ;; esac\n' "$ti/args-control" "'[{\"number\": 141, \"state\": \"closed\", \"pull_request\": {}}]'" > "$ti/bin/gh-vacio-ok"
     chmod +x "$ti/bin/"*
     while IFS='|' read -r gh motivo; do
         s=$(EQUIPO_GH=$gh python3 -I "$ip" 2>&1); c=$?
@@ -931,12 +937,18 @@ $ti/bin/gh-falla|gh salio con 1: HTTP 503
 $ti/bin/no-existe|sin gh
 $ti/bin/gh-html|respuesta que no es JSON
 $ti/bin/gh-limite|respuesta sin lista de issues
+$ti/bin/gh-vacio|lista vacia y el control con state=all tambien
 CASOS
     s=$(i --json-de "$ti/no-existe.json"); grep -q '^ISSUES=no se pudieron leer (no se pudo leer ' <<< "$s" || echo "archivo que no existe: $(head -1 <<< "$s")"
     # Con gh andando: la consulta del contrato, y la misma clasificacion.
     s=$(EQUIPO_GH=$ti/bin/gh-ok python3 -I "$ip" --fichas "$fichas" --en-dev 79 --ahora $ahora 2>&1)
     [ "$(grupos <<< "$s")" = "$esperado" ] || echo "via gh: '$(grupos <<< "$s")'"
-    grep -qx 'q=repo:bfigueroa99/r6-replay-lab is:issue is:open' "$ti/args" && grep -qx 'per_page=100' "$ti/args" && grep -qx 'search/issues' "$ti/args" || echo "gh no recibio la consulta del contrato: $(tr '\n' ' ' < "$ti/args")"
+    grep -qx 'repos/bfigueroa99/r6-replay-lab/issues' "$ti/args" && grep -qx 'state=open' "$ti/args" && grep -qx 'per_page=100' "$ti/args" \
+        && ! grep -q 'search/issues' "$ti/args" || echo "gh no recibio el listado REST del contrato: $(tr '\n' ' ' < "$ti/args")"
+    # Vacio con el control en verde: 0 abiertos de verdad, y el control pidio state=all.
+    s=$(EQUIPO_GH=$ti/bin/gh-vacio-ok python3 -I "$ip" 2>&1)
+    grep -q '^ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos ' <<< "$s" && grep -qx 'PEDIDOS=0' <<< "$s" && grep -qx 'state=all' "$ti/args-control" \
+        || echo "vacio con control: $(head -1 <<< "$s") | $(tr '\n' ' ' < "$ti/args-control")"
 
     # --humano: el issue de la cola humana se abre una vez. Solo cuenta el marcador
     # entero de un autor de confianza (el 24 lo falsifica sin serlo).
