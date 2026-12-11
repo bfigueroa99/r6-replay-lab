@@ -315,6 +315,10 @@ borrables=()
 # Lo que quedo `entregado (...)`: rama|ficha|horas|estado, para DESTRABA (el
 # estado va ultimo: su motivo es texto libre y puede traer una barra).
 esperan=()
+# Ramas de trabajo que tocan el playbook o los scripts del equipo (MAQUINARIA
+# M10): eso lo mergea el humano (condicion d de la puerta), y verlo aca lo
+# frena en el Revisor y no recien en el Release.
+tocadas=()
 cola=0; total=0; cola_func=0
 en_curso=0; huerfanas=0; implementado=0; revisado=0; con_hallazgos=0; aprobado=0; entregado=0; espera_humano=0; bloqueadas=0; estancadas=0
 for r in $(git branch -r --list 'origin/claude/*' --no-merged origin/dev --format='%(refname:short)'); do
@@ -367,6 +371,9 @@ for r in $(git branch -r --list 'origin/claude/*' --no-merged origin/dev --forma
             # Huerfana: nadie la tiene (candado suelto) o quien la tenia murio.
             if [ "$candado" = "-" ] || [ $(( ahora - ult )) -ge 10800 ]; then huerfanas=$((huerfanas + 1)); fi ;;
     esac
+    mb=$(git merge-base origin/dev "$r" 2>/dev/null) || mb=origin/dev
+    toca=$(git diff --name-only "$mb" "$r" -- .claude scripts/equipo-dev 2>/dev/null | head -3 | tr '\n' ' ')
+    if [ -n "$toca" ]; then nota="$nota | toca el playbook: ${toca% }"; tocadas+=("${r#origin/}"); fi
     # Sin merges: un "Update branch" del humano desde GitHub no es un pedido. El equipo
     # firma `Claude` (la nube) u `OpenCode` (opencode.sh); cualquier otro autor es el humano.
     humano=$(git log --no-merges "origin/dev..$r" --format=%an | grep -vE '^(Claude|OpenCode)' | sort -u | tr '\n' ' ')
@@ -374,6 +381,7 @@ for r in $(git branch -r --list 'origin/claude/*' --no-merged origin/dev --forma
         "$r" "$f" "$estado" "$tipo" "$candado" "$edad" "$reciente" "${humano:-ninguno}" "$muerto" \
         "$([ -n "$siguiente" ] && echo " | firmable por este turno: $firmable")$nota"
 done
+echo "PLAYBOOK_TOCADO_POR_EL_EQUIPO=$([ "${#tocadas[@]}" -gt 0 ] && printf '%s ' "${tocadas[@]}" | sed 's/ $//' || echo ninguna)"
 
 echo "== ramas del playbook anterior (sin ficha; reclamo en el roadmap)"
 # El playbook anterior reclamaba en docs/roadmap.md con un commit "Reclama:" y

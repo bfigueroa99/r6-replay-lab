@@ -20,7 +20,9 @@ Cuando el estado lo pide (regla 3); por reloj, franja 4 y la 7 de los dias impar
   Revisor confirma). Recien entonces la ficha: cada criterio de aceptacion
   cubierto por un test o por una verificacion anotada; el diff no toca
   archivos fuera de `archivos:` sin explicacion en Implementacion; fila en
-  `docs/metricas.md` por cada numero nuevo; identificadores sin tildes, UI
+  `docs/metricas.md` por cada numero nuevo; si `estado.sh` dice `toca el
+  playbook:` en la rama, sin un commit `Frontera: <motivo>` es un HIGH
+  (eso lo mergea el humano) y con el va a `## Para el humano`; identificadores sin tildes, UI
   con tildes; sin `print` ni `console.log`. Puede empujar tests de casos
   borde que pasan; un test que falla nunca se empuja: va como hallazgo con
   el test exacto a agregar. `## Revision <fecha> sobre <sha corto>` con el

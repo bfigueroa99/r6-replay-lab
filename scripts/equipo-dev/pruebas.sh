@@ -941,6 +941,38 @@ fi
 rm -rf "$td"
 cierra deriva "$det"
 
+# 10l. tocado: una rama de trabajo que cambia scripts/equipo-dev/ o .claude/
+# sale en estado.sh con `toca el playbook:` y en PLAYBOOK_TOCADO_POR_EL_EQUIPO
+# (M10); una que solo trae codigo y su ficha, no. Lo que dev ya tiene no cuenta.
+det=""
+tt=$(mktemp -d)
+(
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    export GIT_AUTHOR_NAME=Claude GIT_COMMITTER_NAME=Claude GIT_AUTHOR_EMAIL=c@c GIT_COMMITTER_EMAIL=c@c
+    unset EQUIPO_CONTEXTO EQUIPO_REF EQUIPO_AHORA EQUIPO_INDEPENDENCIA EQUIPO_ISSUES_PY EQUIPO_ISSUES_JSON
+    cd "$tt" && git init -q --bare origen.git && git clone -q origen.git w 2>/dev/null && cd w || exit 9
+    mkdir -p .claude/skills/equipo-dev scripts/equipo-dev docs/backlog backend && echo x > .claude/skills/equipo-dev/rutina.md
+    cp "$tu" "$es" "$in" scripts/equipo-dev/ && echo 'a = 1' > backend/a.py || exit 9
+    git add -A && git commit -qm base && git push -q origin HEAD:dev HEAD:main || exit 9
+    git fetch -q origin
+    ficha() { mkdir -p docs/backlog && printf 'estado: implementado\ncandado: -\ntipo: funcionalidad\nturnos: dev 20261101T0100Z-cDEV001\n' > "docs/backlog/$1.md"; }
+    git checkout -q -B t80 origin/dev && ficha 80-toca && echo '# de mas' >> scripts/equipo-dev/turno.sh && echo b >> .claude/skills/equipo-dev/rutina.md
+    git add -A && git commit -qm 'Reclama: 80' && git push -q origin HEAD:refs/heads/claude/equipo-dev/80-toca || exit 9
+    git checkout -q -B t81 origin/dev && ficha 81-limpia && echo 'b = 2' >> backend/a.py
+    git add -A && git commit -qm 'Reclama: 81' && git push -q origin HEAD:refs/heads/claude/equipo-dev/81-limpia || exit 9
+    # dev se mueve en scripts/equipo-dev despues de que salio la 81: no es de la 81.
+    git checkout -q --detach origin/dev && echo '# en dev' >> scripts/equipo-dev/estado.sh && git commit -qam 'dev se mueve' && git push -q origin HEAD:dev || exit 9
+    git fetch -q origin
+    s=$(bash "$es" 2>/dev/null)
+    grep -F 'claude/equipo-dev/80-toca |' <<< "$s" | grep -qF '| toca el playbook: .claude/skills/equipo-dev/rutina.md scripts/equipo-dev/turno.sh' \
+        || echo "la 80 no dice que toca el playbook: $(grep -F '80-toca |' <<< "$s")"
+    grep -F 'claude/equipo-dev/81-limpia |' <<< "$s" | grep -qF 'toca el playbook' && echo "la 81 sale como que toca el playbook"
+    grep -qx 'PLAYBOOK_TOCADO_POR_EL_EQUIPO=claude/equipo-dev/80-toca' <<< "$s" || echo "linea PLAYBOOK_TOCADO: $(grep '^PLAYBOOK_TOCADO' <<< "$s")"
+) > "$tt/fallos" 2>&1
+[ -s "$tt/fallos" ] && det="$det $(tr '\n' ';' < "$tt/fallos")"
+rm -rf "$tt"
+cierra tocado "$det"
+
 # 11. resumen: contra el remoto real, la linea existe y trae los 24 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico
 # estable: la rama del playbook no aparece como rama de trabajo.
