@@ -48,7 +48,7 @@ cierra() { if [ -z "$2" ]; then ok "$1"; else falla "$1" "$2"; fi; }
 
 # 1. sintaxis
 det=""
-for s in scripts/equipo-dev/turno.sh scripts/equipo-dev/estado.sh scripts/equipo-dev/pruebas.sh scripts/equipo-dev/opencode.sh scripts/equipo-dev/verificar.sh scripts/equipo-dev/independencia.sh scripts/equipo-dev/puerta.sh scripts/check.sh .claude/hooks/session-start.sh; do
+for s in scripts/equipo-dev/turno.sh scripts/equipo-dev/estado.sh scripts/equipo-dev/pruebas.sh scripts/equipo-dev/opencode.sh scripts/equipo-dev/verificar.sh scripts/equipo-dev/independencia.sh scripts/equipo-dev/puerta.sh scripts/equipo-dev/numero.sh scripts/check.sh .claude/hooks/session-start.sh; do
     if [ ! -f "$base/$s" ]; then det="$det falta $s"
     elif ! bash -n "$base/$s" 2>/dev/null; then det="$det bash -n $s"
     fi
@@ -802,6 +802,58 @@ det=""
 grep -qF 'PRUEBAS_SIN_RED=1 bash scripts/equipo-dev/pruebas.sh' "$base/scripts/check.sh" 2>/dev/null \
     || det=" scripts/check.sh no corre pruebas.sh"
 cierra en-check "$det"
+
+# 10i. numeracion: dos sesiones que proponen a la vez ven el mismo maximo. El
+# push a backlog ya es atomico; numero.sh --renumerar hace que el que perdio
+# renumere lo suyo despues del merge, asi el papel no queda con dos fichas NN.
+# Una rama del equipo reserva su numero aunque su ficha se llame distinto, y
+# la copia de la ficha en su propia rama de trabajo no choca consigo.
+det=""
+nu=$base/scripts/equipo-dev/numero.sh
+if [ ! -f "$nu" ]; then det=" falta scripts/equipo-dev/numero.sh"
+else
+    tn=$(mktemp -d)
+    (
+        export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+        export GIT_AUTHOR_NAME=Claude GIT_COMMITTER_NAME=Claude GIT_AUTHOR_EMAIL=c@c GIT_COMMITTER_EMAIL=c@c
+        unset EQUIPO_NUMERO_PISO
+        cd "$tn" && git init -q --bare origen.git && git clone -q origen.git s 2>/dev/null && cd s || exit 9
+        mkdir -p docs/backlog && echo '# 30. Vieja' > docs/backlog/30-vieja.md && git add -A && git commit -qm base
+        git push -q origin HEAD:dev HEAD:refs/heads/claude/equipo-dev/backlog || exit 9
+        # Un Dev reclamo la 31 en su rama: la ficha vive solo ahi.
+        git checkout -q -B t31 && echo '# 31. Reclamada' > docs/backlog/31-reclamada.md && git add -A && git commit -qm 'Reclama: 31'
+        git push -q origin HEAD:refs/heads/claude/equipo-dev/31-reclamada || exit 9
+        cd "$tn"
+        for k in a b; do
+            git clone -q origen.git "$k" 2>/dev/null && git -C "$k" checkout -q -B papel origin/claude/equipo-dev/backlog || exit 9
+        done
+        n=$(cd a && bash "$nu"); [ "$n" = 32 ] || echo "siguiente con la 31 en una rama: '$n' (esperado 32)"
+        m=$(cd b && bash "$nu"); [ "$m" = 32 ] || echo "la segunda sesion ve '$m' (esperado 32, el mismo)"
+        for k in a b; do
+            (cd "$k" && printf '# 32. Idea %s\n\nestado: propuesto\nVa despues de la ficha 32.\n' "$k" > "docs/backlog/32-idea-$k.md" \
+                && git add -A && git commit -qm "Propone: 32 idea $k") || exit 9
+        done
+        (cd a && git push -q origin HEAD:refs/heads/claude/equipo-dev/backlog) || echo "el primer push fallo"
+        cd b
+        git push -q origin HEAD:refs/heads/claude/equipo-dev/backlog 2>/dev/null && echo "el segundo push no fue rechazado"
+        git fetch -q origin && git merge -q --no-edit origin/claude/equipo-dev/backlog >/dev/null 2>&1 || echo "el merge de la receta fallo"
+        s=$(bash "$nu" --renumerar); c=$?
+        [ "$c" = 0 ] || echo "--renumerar salio $c"
+        grep -q '^RENUMERA docs/backlog/32-idea-b.md -> docs/backlog/33-idea-b.md' <<< "$s" || echo "no renumero la propia: '$s'"
+        [ "$(head -1 docs/backlog/33-idea-b.md 2>/dev/null)" = '# 33. Idea b' ] || echo "el titulo no cambio: '$(head -1 docs/backlog/33-idea-b.md 2>/dev/null)'"
+        git commit -qm 'Renumera: 32 -> 33' && git push -q origin HEAD:refs/heads/claude/equipo-dev/backlog || echo "el push tras renumerar fallo"
+        [ -z "$(bash "$nu" --renumerar)" ] || echo "una segunda pasada volvio a renumerar"
+        git fetch -q origin
+        d=$(git ls-tree --name-only origin/claude/equipo-dev/backlog docs/backlog/ | sed 's#.*/##' | cut -d- -f1 | sort | uniq -d)
+        [ -z "$d" ] || echo "backlog con numeros repetidos: $d"
+        # El Dev de la 31: su ficha en su rama no es un choque.
+        cd "$tn/a" && git fetch -q origin && git checkout -q -B r31 origin/claude/equipo-dev/31-reclamada
+        [ -z "$(bash "$nu" --renumerar)" ] || echo "renumero la ficha reclamada en su propia rama"
+    ) > "$tn/fallos" 2>&1
+    [ -s "$tn/fallos" ] && det="$det $(tr '\n' ';' < "$tn/fallos")"
+    rm -rf "$tn"
+fi
+cierra numeracion "$det"
 
 # 11. resumen: contra el remoto real, la linea existe y trae los 24 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico

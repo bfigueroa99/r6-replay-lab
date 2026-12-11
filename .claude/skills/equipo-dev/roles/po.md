@@ -43,7 +43,7 @@ Cuando el estado lo pide (reglas 6, 8 y 11); por reloj, franja 1.
      deuda de arriba; la friccion que anoto QA. Una idea que choca con una
      regla dura va a "Ideas descartadas" con el motivo.
   3. **Proponer**, si hay menos de 6 `propuesto`: hasta 3 fichas nuevas
-     desde `PLANTILLA.md`, numero siguiente libre, `tipo:`, `epica:` si es
+     desde `PLANTILLA.md`, numero de `numero.sh` (Numeracion), `tipo:`, `epica:` si es
      tramo de una, "Que gana quien usa la app" en dos frases, 3 a 6
      criterios de aceptacion convertibles en test o `curl`, "Fuera de
      alcance", `area`, `prioridad`, `fuente` concreta. Orden de eleccion:

@@ -15,8 +15,8 @@ que un rol necesita saber esta en las fichas, en las ramas y en el playbook.
 El playbook, leido siempre de `$REF` y nunca del checkout, son tres partes:
 este nucleo comun; `roles/<rol>.md`, el rol del turno; y `alcance.md`, la
 Directiva de alcance (PO, Arquitecto, Investigador). `turno.sh` imprime que
-leer. Cada parte queda bajo 28 KB: la herramienta Bash guarda en un archivo
-toda salida de mas de 30 KB y muestra solo 2 KB.
+leer. Cada parte queda bajo 28 KB: la herramienta Bash corta las salidas de
+mas de 30 KB.
 
 Lo que manda, en este orden: `CLAUDE.md` (reglas duras del proyecto), el
 playbook (como trabaja el equipo), las fichas (que hay que hacer). Si algo de
@@ -167,23 +167,21 @@ linea `RESUMEN` de `estado.sh --resumen`, el primero que aplique:
    sin commits en la ficha en 3 h); `estancadas` al `arquitecto`.
 5. `release` si hay `entregado (...)` (espera al humano) y el reloj dice
    release: lo `pendiente de merge` por un motivo transitorio (sin
-   herramientas, veto levantado) se reintenta una vez por dia.
+   herramientas) se reintenta una vez por dia.
 6. `po` si hay pedidos de GitHub sin triar (`pedidos=`, `issues.md`).
 7. `investigador` si el reloj dice investigador (franja 7, dia par).
 8. `po` si el papel esta vacio (0 `propuesto` y 0 `disenado`).
 9. `dev` si hay `disenado` y lugar en la cola (`COLA < 4` y `TOTAL < 6`).
-   `disenado` no cuenta las `FRENADAS` de `estado.sh`: esperan a una ficha
-   que no esta en dev ("Implementar despues de #NN") y un Dev no las toma.
+   `disenado` no cuenta las `FRENADAS` de `estado.sh` (esperan a una ficha
+   que no esta en dev).
 10. `arquitecto` si hay `propuesto` y menos de 3 `disenado`, o un
     `propuesto` de un issue (`pedidos_papel=`), que no espera al tope.
 11. `po` si hay menos de 6 `propuesto`.
 12. `investigador` si `ALCANCE.md` tiene menos de 10 ideas libres.
 13. El rol del reloj (tabla de abajo), motivo `nada tomable: reloj`.
 
-Las fichas cuya etapa siguiente este contexto no puede firmar
-(independencia) no cuentan en `implementado` ni `revisado`: van a
-`bloqueadas=` de `RESUMEN` y al motivo, asi un turno no recae en un rol sin
-nada que hacer. Un rol pedido (`rol: revisor` en el disparo, o `/equipo-dev revisor`) gana a
+Lo que este contexto no puede firmar (independencia) no cuenta en
+`implementado` ni `revisado`: va a `bloqueadas=` y al motivo. Un rol pedido (`rol: revisor` en el disparo, o `/equipo-dev revisor`) gana a
 todo, motivo `pedido`. Sin linea `RESUMEN` (fetch caido), rol del reloj,
 motivo `sin resumen: reloj`. `EQUIPO_MOTIVO` y `EQUIPO_RELOJ` quedan en el
 env y en `ESTADO.md`.
@@ -226,8 +224,9 @@ cae en la franja mas cercana y solo desempata: los roles salen del estado.
 
 Pares e impares los resuelve `turno.sh` (dias desde 1970). Las prioridades
 de abajo se atienden antes del turno pero no cambian el rol anotado, salvo
-P6 y P7, que lo dicen. Dos disparos simultaneos eligen igual y se reparten
-por candado (P8).
+P6 y P7, que lo dicen. Sesiones simultaneas (dos disparos, N turnos de
+OpenCode) eligen igual y se reparten por candado (P8); correr N y su tope:
+`docs/backlog/README.md`.
 
 
 ## Prioridades sobre el turno
@@ -334,7 +333,8 @@ Dos lugares:
    origin/claude/equipo-dev/backlog`; si una ficha queda en conflicto gana la
    version de origin (`git checkout --theirs -- <ficha>`: otra sesion la
    cando primero y se suelta); `ESTADO.md` se regenera entero en vez de
-   resolverse; commit, push, hasta 3 intentos.
+   resolverse; `numero.sh --renumerar` (Numeracion); commit, push, hasta 3
+   intentos.
 2. **Rama de trabajo `claude/equipo-dev/NN-slug`**, llamada exactamente como
    la ficha `docs/backlog/NN-slug.md`: asi dos sesiones que eligen la misma
    ficha chocan en el mismo push. El Dev copia la ficha al reclamar
@@ -349,8 +349,9 @@ Dos lugares:
 `candado: <rol> <fecha-hora UTC>` y se empuja antes de trabajar. Push
 rechazado = otra sesion la tiene. Al cerrar, `candado: -`.
 
-**Numeracion.** Siguiente = `max(29, numeros de docs/backlog/ en dev, en
-backlog y en las ramas de trabajo) + 1`.
+**Numeracion.** `numero.sh`: `max(29, NN de fichas y ramas en dev,
+backlog y trabajo) + 1`. Si otra sesion saco el mismo,
+`--renumerar` (receta de `backlog`) mueve el propio.
 
 **`ESTADO.md`**, el tablero, en la rama `backlog`, regenerado entero por cada
 turno al cerrar con `docs/backlog/ESTADO.plantilla.md` (leerla de `$REF`),

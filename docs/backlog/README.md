@@ -205,3 +205,20 @@ los dos archivos estan en `docs/backlog/` del playbook y se copian a
   `EQUIPO_OPENCODE_MODEL` lo cambian. Sus commits firman `OpenCode`, que el
   equipo reconoce como propio. En un cron, cada 3 horas como la rutina:
   `1 */3 * * * bash /ruta/a/r6-replay-lab/scripts/equipo-dev/opencode.sh >> ~/equipo-dev.log 2>&1`.
+
+## Sesiones simultaneas
+
+El equipo aguanta varias sesiones a la vez: dos disparos de la rutina que se
+pisan, la rutina y OpenCode, o varios turnos de OpenCode. Todo lo que se
+reparten pasa por un push que solo uno gana:
+
+- **Fichas**: el candado es el primer commit del rol sobre la ficha, y la
+  rama de trabajo se llama como la ficha. El segundo push es rechazado y esa
+  sesion pasa a otra ficha (P8 de `SKILL.md`).
+- **Numeros de ficha**: el siguiente lo da `scripts/equipo-dev/numero.sh`. Dos
+  PO simultaneos sacan el mismo; el que pierde el push a `backlog` mergea y
+  corre `numero.sh --renumerar`, que pasa su ficha al siguiente libre (el
+  titulo `# NN.` incluido) y lista con `REVISAR` las lineas que nombraban el
+  numero viejo. Antes quedaban dos fichas con el mismo NN, porque son archivos
+  distintos y el merge no daba conflicto. Lo prueba `pruebas.sh` (numeracion).
+- **`ESTADO.md`**: se regenera entero en vez de mergearse.
