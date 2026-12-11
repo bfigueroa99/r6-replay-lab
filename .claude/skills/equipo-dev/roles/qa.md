@@ -57,7 +57,8 @@ Cuando el estado lo pide (regla 2); por reloj, franja 6.
 - **Sin trabajo:** sin `revisado`, revisa las `implementado` con la
   especificacion de `roles/revisor.md` (las deja en `revisado`, nunca las
   aprueba en la misma sesion). Sin eso, 20 minutos sobre dev: `check.sh` y deriva de docs
-  barata (comandos del README que no existen, numeros de la UI sin fila en
+  barata (`git show $EQUIPO_REF:scripts/equipo-dev/deriva_docs.py | python3 -
+  .` para `manage.py`, `npm run`, `scripts/` y `/api/` citados; a mano, numeros de la UI sin fila en
   `metricas.md`, variables de `.env.example` sin uso en `settings.py`); cada
   hallazgo real es una ficha `propuesto` tipo bug con repro en `backlog`.
   Lo que se echo de menos usando la app (un filtro que falta, un dato que

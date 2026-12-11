@@ -911,6 +911,36 @@ rm -rf "$tp"
 grep -qF 'EQUIPO_MAX_PARALELO' "$bl/README.md" 2>/dev/null || det="$det README.md no dice como correr N turnos;"
 cierra paralelo "$det"
 
+# 10k. deriva: deriva_docs.py sobre un repo sintetico. Lo que existe pasa
+# (comando propio y de Django, script de npm, archivo de scripts/, ruta con
+# <int:pk> citada con <id> o un numero y query string); cada cita rota sale
+# con su archivo:linea; docs/roadmap.md no se lee.
+det=""
+dd=$base/scripts/equipo-dev/deriva_docs.py
+td=$(mktemp -d)
+if [ ! -f "$dd" ]; then det=" falta scripts/equipo-dev/deriva_docs.py"
+else
+    mkdir -p "$td/backend/replays/management/commands" "$td/frontend" "$td/scripts" "$td/docs"
+    printf 'urlpatterns = [\n    path("health/", v),\n    path("matches/<int:pk>/exclude/", v),\n]\n' > "$td/backend/replays/urls.py"
+    : > "$td/backend/replays/management/commands/seed_demo.py"
+    echo '{"scripts": {"build": "vite build", "e2e": "playwright test"}}' > "$td/frontend/package.json"
+    : > "$td/scripts/check.sh"
+    printf '%s\n' 'cd backend; python manage.py migrate; python manage.py seed_demo' 'cd frontend; npm run build' \
+        '.\scripts\check.sh y `scripts/check.sh`' 'POST /api/matches/<id>/exclude/ y /api/matches/12/exclude/?x=1, /api/health/.' > "$td/README.md"
+    r=$(python3 -I "$dd" "$td" 2>&1); c=$?
+    [ "$c" = 0 ] && grep -q '^DERIVA_OK (8 citas)' <<< "$r" || det="$det sobre docs al dia: salida $c, '$(tr '\n' ' ' <<< "$r")';"
+    printf '%s\n' 'python manage.py seed_dmo' 'npm run e2e:browser' 'scripts/falta.ps1' 'GET /api/matches/<id>/' > "$td/docs/guia.md"
+    echo 'npm run viejo y /api/borrada/' > "$td/docs/roadmap.md"
+    r=$(python3 -I "$dd" "$td" 2>&1); c=$?
+    [ "$c" = 1 ] || det="$det con citas rotas: salida $c;"
+    for e in 'docs/guia.md:1: manage.py seed_dmo' 'docs/guia.md:2: npm run e2e:browser' 'docs/guia.md:3: scripts/falta.ps1' 'docs/guia.md:4: /api/matches/<id>/' 'DERIVA: 4'; do
+        grep -qF -- "$e" <<< "$r" || det="$det no dice '$e';"
+    done
+    grep -q 'roadmap' <<< "$r" && det="$det leyo docs/roadmap.md;"
+fi
+rm -rf "$td"
+cierra deriva "$det"
+
 # 11. resumen: contra el remoto real, la linea existe y trae los 24 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico
 # estable: la rama del playbook no aparece como rama de trabajo.
