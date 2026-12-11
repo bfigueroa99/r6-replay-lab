@@ -597,6 +597,24 @@ FALSO
     c=$(v --max 30); [ "$c" = 1 ] && grep -q 'murio' "$tv/salida" && grep -q '^ROJO .*Fallo: tests' "$tv/salida" || echo "corrida muerta y relanzada en rojo: salida $c, $(tr '\n' ' ' < "$tv/salida" | cut -c1-200)"
     c=$(v --max 0 --de-nuevo); [ "$c" = 124 ] || [ "$c" = 1 ] || echo "--de-nuevo: salida $c"
     c=$(v --max 1 --foo); [ "$c" = 2 ] || echo "opcion invalida: salida $c (esperada 2)"
+    # Verde heredado (M24): de un verde a HEAD solo cambiaron fichas numeradas.
+    echo 0 > "$FALSO_DIR/dormir"; echo 0 > "$FALSO_DIR/codigo"; : > "$FALSO_DIR/corridas"
+    mkdir -p "$tv/r2" && cd "$tv/r2" && git init -q && mkdir -p docs/backlog && echo a > a && git add a && git commit -qm uno || exit 9
+    c=$(v --max 30); [ "$c" = 0 ] || echo "heredado, verde base: salida $c"
+    echo '# 31. X' > docs/backlog/31-x.md && git add -A && git commit -qm 'Entrega: 31 x'
+    c=$(v --estado); [ "$c" = 0 ] && grep -q '^VERDE .*heredado de' "$tv/salida" || echo "--estado tras un commit de solo fichas: salida $c, $(head -1 "$tv/salida")"
+    c=$(v --max 30); [ "$c" = 0 ] && grep -q 'heredado de' "$tv/salida" || echo "espera tras un commit de solo fichas: salida $c, $(head -1 "$tv/salida")"
+    [ "$(wc -l < "$FALSO_DIR/corridas")" -eq 1 ] || echo "con verde heredado check.sh corrio $(wc -l < "$FALSO_DIR/corridas") veces (esperada 1)"
+    echo '# 31. X bis' > docs/backlog/31-x.md
+    c=$(v --estado); [ "$c" = 1 ] || echo "--estado con una ficha sin commitear: salida $c (esperada 1)"
+    git checkout -q -- docs/backlog/31-x.md
+    echo 'cambia' > docs/backlog/README.md && git add -A && git commit -qm 'toca el README'
+    c=$(v --estado); [ "$c" = 1 ] || echo "--estado tras tocar algo que no es ficha: salida $c (esperada 1)"
+    echo '# 32. Y' > docs/backlog/32-y.md && git add -A && git commit -qm 'Propone: 32 y'
+    c=$(v --estado); [ "$c" = 1 ] || echo "--estado con algo que no es ficha en el camino: salida $c (esperada 1)"
+    git checkout -q HEAD~2 2>/dev/null && echo '# 33. Z' > docs/backlog/33-z.md && git add -A && git commit -qm 'Propone: 33 z'
+    c=$(v --max 30 --de-nuevo); [ "$c" = 0 ] && ! grep -q 'heredado' "$tv/salida" || echo "--de-nuevo heredo: salida $c, $(head -1 "$tv/salida")"
+    [ "$(wc -l < "$FALSO_DIR/corridas")" -eq 2 ] || echo "--de-nuevo no corrio check.sh ($(wc -l < "$FALSO_DIR/corridas") corridas, esperadas 2)"
 ) > "$tv/fallos" 2>&1
 [ -s "$tv/fallos" ] && det=" $(tr '\n' ';' < "$tv/fallos")"
 rm -rf "$tv"

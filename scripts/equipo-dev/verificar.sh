@@ -32,6 +32,14 @@
 # y un resultado ya terminado se informa sin volver a correr. Log y resultado
 # en $(git rev-parse --git-dir)/equipo-dev-verificar/ (nunca se commitea).
 #
+# Verde heredado (MAQUINARIA M24): si HEAD no tiene resultado, el arbol esta
+# limpio y un ancestro por primer padre (hasta 30 commits atras) tiene un
+# check.sh completo en verde en este mismo git-dir, y de ese ancestro a HEAD
+# solo cambiaron fichas `docs/backlog/NN-*.md`, el verde vale para HEAD: ni
+# check.sh ni pruebas.sh leen las fichas numeradas. Es el caso del commit
+# `Entrega:` del Release, que solo toca la ficha, justo despues de verificar.
+# Queda como `heredado de <sha>` en el resultado. --de-nuevo no hereda.
+#
 # Salida: 0 verde (`VERDE ...`) · 1 rojo (`ROJO ...` y el final del log) ·
 #         124 sigue corriendo: volver a llamar · 2 uso invalido o sin repo.
 # EQUIPO_CHECK_CMD reemplaza a `bash scripts/check.sh` (gancho de pruebas.sh).
@@ -58,6 +66,33 @@ corto=${sha:0:9}
 # Solo archivos versionados: check.sh deja dist/, node_modules y la base del
 # e2e, que no son cambios del turno.
 sucio=$(git status --porcelain --untracked-files=no)
+
+# El ancestro mas cercano con verde completo guardado, si de ahi a HEAD solo
+# cambiaron fichas numeradas. Imprime su sha o nada.
+ancestro_verde() {
+    local c cambios
+    for c in $(git rev-list --first-parent --max-count=31 HEAD 2>/dev/null | tail -n +2); do
+        cambios=$(git diff --name-only "$c" HEAD 2>/dev/null) || return 0
+        [ -n "$cambios" ] || return 0
+        printf '%s\n' "$cambios" | grep -qvE '^docs/backlog/[0-9]+-[^/]+\.md$' && return 0
+        if [ -f "$dir/$c.fin" ] && [ "$(cut -d' ' -f1 < "$dir/$c.fin")" = 0 ] \
+            && sed 's/\x1b\[[0-9;]*m//g' "$dir/$c.log" 2>/dev/null | grep -q '^Todo en verde\.'; then
+            echo "$c"; return 0
+        fi
+    done
+}
+# Deja el resultado del ancestro como resultado de HEAD (log copiado, .fin
+# con la marca), asi --estado y la espera lo leen igual que uno propio.
+heredar() {
+    local anc
+    [ -z "$sucio" ] && [ "$DE_NUEVO" = no ] && [ "$SIN_E2E" = no ] && [ ! -f "$dir/$sha.fin" ] \
+        && [ ! -f "$dir/$sha.pid" ] || return 0   # una corrida propia ya lanzada decide sola
+    anc=$(ancestro_verde); [ -n "$anc" ] || return 0
+    { cat "$dir/$anc.log"; echo "(heredado de ${anc:0:9}: desde ahi solo cambiaron fichas docs/backlog/NN-*.md)"; } > "$dir/$sha.log.tmp" \
+        && mv "$dir/$sha.log.tmp" "$dir/$sha.log" \
+        && echo "0 heredado de ${anc:0:9}" > "$dir/$sha.fin.tmp" && mv "$dir/$sha.fin.tmp" "$dir/$sha.fin"
+}
+heredar
 
 if [ "$ESTADO" = si ]; then
     if [ -n "$sucio" ]; then echo "SIN_VERDE $corto: el arbol tiene cambios sin commitear"; exit 1; fi
@@ -122,6 +157,7 @@ while :; do
     if [ -f "$fin" ]; then
         read -r codigo dur < "$fin"
         if [ "$codigo" = 0 ] && limpio | grep -q '^Todo en verde\.'; then
+            case "$dur" in heredado*) dur="0s, $dur" ;; esac
             echo "VERDE $corto en $dur: $(resumen). Todo en verde. (log: $log)"
             exit 0
         fi

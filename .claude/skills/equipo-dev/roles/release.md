@@ -61,7 +61,9 @@ Cuando el estado lo pide (reglas 1 y 5 de Turnos); por reloj, franja 0.
     (nunca contra `main`: ese lo promueve el humano; no hay push directo).
   - f. `origin/dev` ya esta fusionado en la rama y empujado, y
     `verificar.sh --estado` sale `VERDE` sobre ese commit exacto: `check.sh`
-    completo (con e2e) en `Todo en verde.`, corrido en este contenedor.
+    completo (con e2e) en `Todo en verde.`, corrido en este contenedor
+    (o `heredado de <sha>`: de ese verde a la rama solo cambiaron fichas
+    `docs/backlog/NN-*.md`, como el commit `Entrega:`).
   Justo antes de cada merge, `git fetch origin dev` y `git merge-base
   --is-ancestor origin/dev <rama>`: si sale 1, otra sesion mergeo en `dev`
   despues de tu `verificar.sh` (Releases simultaneos) y f ya no vale; se
