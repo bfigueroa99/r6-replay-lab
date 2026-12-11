@@ -855,6 +855,44 @@ else
 fi
 cierra numeracion "$det"
 
+# 10j. paralelo: EQUIPO_MAX_PARALELO=2 y tres turnos de opencode.sh a la vez,
+# con un opencode falso, un remoto sintetico y worktrees con los sellos al dia
+# (asi no instala nada): corren dos, cada uno en su worktree y con su puerto
+# del e2e, y el tercero sale con 2. Sin la variable, uno solo.
+det=""
+oc=$base/scripts/equipo-dev/opencode.sh
+tp=$(mktemp -d)
+(
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    export GIT_AUTHOR_NAME=t GIT_COMMITTER_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_EMAIL=t@t
+    unset E2E_PORT EQUIPO_OPENCODE_DIR EQUIPO_MAX_PARALELO
+    cd "$tp" && git init -q --bare origen.git && git clone -q origen.git repo 2>/dev/null && cd repo || exit 9
+    mkdir -p scripts/equipo-dev frontend && cp "$oc" "$base/scripts/equipo-dev/opencode_proveedor.py" scripts/equipo-dev/ || exit 9
+    echo '# nada' > requirements.txt; echo '# nada' > requirements-dev.txt; echo '{}' > frontend/package-lock.json
+    git add -A && git commit -qm base && git push -q origin HEAD:dev HEAD:main && git fetch -q origin || exit 9
+    for d in "$tp/repo-equipo" "$tp/repo-equipo-2"; do
+        git worktree add -q --detach "$d" origin/dev && mkdir -p "$d/.venv" "$d/frontend/node_modules" || exit 9
+        (cd "$d" && cat requirements.txt requirements-dev.txt | git hash-object --stdin > .venv/.sello-equipo \
+            && git hash-object frontend/package-lock.json > frontend/node_modules/.sello-equipo)
+    done
+    mkdir -p "$tp/pw/chromium-1"
+    printf '#!/usr/bin/env bash\necho "$(pwd) ${E2E_PORT:-?}" >> "$REG"\nsleep 2\n' > "$tp/opencode" && chmod +x "$tp/opencode"
+    export OPENCODE_BIN="$tp/opencode" PLAYWRIGHT_BROWSERS_PATH="$tp/pw" REG="$tp/reg"
+    corre() { EQUIPO_MAX_PARALELO=$1 bash scripts/equipo-dev/opencode.sh > /dev/null 2>&1; echo $? >> "$tp/codigos"; }
+    corre 2 & corre 2 & corre 2 & wait
+    [ "$(sort "$tp/codigos" | tr '\n' ' ')" = '0 0 2 ' ] || echo "tope 2 con tres turnos: salidas $(sort "$tp/codigos" | tr '\n' ' ')(esperadas 0 0 2)"
+    [ "$(sort "$tp/reg" 2>/dev/null | tr '\n' ' ')" = "$tp/repo-equipo 8099 $tp/repo-equipo-2 8100 " ] || echo "lugares: $(sort "$tp/reg" 2>/dev/null | tr '\n' ';')"
+    rm -f "$tp/codigos" "$tp/reg"
+    corre "" & corre "" & wait
+    [ "$(sort "$tp/codigos" | tr '\n' ' ')" = '0 2 ' ] || echo "sin la variable, dos turnos: salidas $(sort "$tp/codigos" | tr '\n' ' ')(esperadas 0 2)"
+    EQUIPO_MAX_PARALELO=0 bash scripts/equipo-dev/opencode.sh > /dev/null 2>&1; c=$?
+    [ "$c" = 1 ] || echo "EQUIPO_MAX_PARALELO=0: salida $c (esperada 1)"
+) > "$tp/fallos" 2>&1
+[ -s "$tp/fallos" ] && det="$det $(tr '\n' ';' < "$tp/fallos")"
+rm -rf "$tp"
+grep -qF 'EQUIPO_MAX_PARALELO' "$bl/README.md" 2>/dev/null || det="$det README.md no dice como correr N turnos;"
+cierra paralelo "$det"
+
 # 11. resumen: contra el remoto real, la linea existe y trae los 24 pares en
 # orden; los valores no se afirman porque cambian con cada turno. Lo unico
 # estable: la rama del playbook no aparece como rama de trabajo.

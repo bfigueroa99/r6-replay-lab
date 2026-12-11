@@ -84,6 +84,14 @@ if [ -d "$repo/frontend/node_modules" ]; then
                 echo "  falta el Chromium de esta version de Playwright: el e2e usa $alternativo"
             fi
         fi
+        # Un puerto libre por corrida: con el 8099 fijo, dos check.sh a la vez
+        # en la misma maquina (dos worktrees, varios turnos de OpenCode) se
+        # pisaban el servidor del e2e, y Playwright fallaba con "already used".
+        # E2E_PORT fijado a mano sigue mandando.
+        if [ -z "${E2E_PORT:-}" ]; then
+            E2E_PORT=$("$python" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])' 2>/dev/null) \
+                && export E2E_PORT && echo "  e2e en el puerto libre $E2E_PORT"
+        fi
         (cd "$repo/frontend" && npm run e2e) || {
             fallos+=(e2e)
             echo "  Si falta el navegador: cd frontend && npm run e2e:browser"

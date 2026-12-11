@@ -62,6 +62,11 @@ Cuando el estado lo pide (reglas 1 y 5 de Turnos); por reloj, franja 0.
   - f. `origin/dev` ya esta fusionado en la rama y empujado, y
     `verificar.sh --estado` sale `VERDE` sobre ese commit exacto: `check.sh`
     completo (con e2e) en `Todo en verde.`, corrido en este contenedor.
+  Justo antes de cada merge, `git fetch origin dev` y `git merge-base
+  --is-ancestor origin/dev <rama>`: si sale 1, otra sesion mergeo en `dev`
+  despues de tu `verificar.sh` (Releases simultaneos) y f ya no vale; se
+  vuelve a f con el `dev` nuevo o la ficha queda `entregado (PR pendiente
+  de merge: dev se movio)`. Dos verdes por separado no son un verde juntos.
   Merge: `mcp__github__merge_pull_request` con metodo `merge`, titulo del
   commit = titulo del PR, cuerpo = `## Que cambia` del PR. Despues `git
   fetch origin dev`, confirmar que la ficha existe en `origin/dev`, borrar

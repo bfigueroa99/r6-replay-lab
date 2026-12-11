@@ -222,3 +222,32 @@ reparten pasa por un push que solo uno gana:
   numero viejo. Antes quedaban dos fichas con el mismo NN, porque son archivos
   distintos y el merge no daba conflicto. Lo prueba `pruebas.sh` (numeracion).
 - **`ESTADO.md`**: se regenera entero en vez de mergearse.
+- **Merge**: el Release, justo antes de mergear, mira que `origin/dev` siga
+  dentro de la rama. Si otro Release mergeo despues de su `verificar.sh`, el
+  verde ya no vale y vuelve a verificar (condicion f de `roles/release.md`).
+- **Maquina**: cada sesion de la nube es su propio contenedor. En una maquina
+  propia, cada turno va en su worktree (`.git/equipo-dev.env` y los
+  resultados de `verificar.sh` viven en el git-dir de cada worktree) y
+  `scripts/check.sh` toma un puerto libre para el e2e (antes era siempre el
+  8099 y dos corridas se pisaban). `E2E_PORT` fijo sigue mandando.
+
+Como correr N a la vez:
+
+- **OpenCode**: `EQUIPO_MAX_PARALELO=N bash scripts/equipo-dev/opencode.sh`.
+  Cada turno toma el primer lugar libre de 1 a N: worktree propio
+  (`../r6-replay-lab-equipo` para el 1, `../r6-replay-lab-equipo-k` para los
+  demas, cada uno con su `.venv` y `node_modules`, asi que el primer turno de
+  cada lugar instala), candado propio (`flock`, o `mkdir` con pid en macOS) y
+  puerto del e2e `8099+k-1`. El turno N+1 sale con 2 sin hacer nada. Por
+  defecto N=1: lo de siempre. En un cron, por ejemplo cada hora con N=3:
+  `1 * * * * EQUIPO_MAX_PARALELO=3 bash /ruta/a/r6-replay-lab/scripts/equipo-dev/opencode.sh >> ~/equipo-dev.log 2>&1`.
+- **Rutina de la nube**: los disparos ya son sesiones aparte. Para mas de una
+  a la vez, acortar la cadencia o crear una segunda rutina con el mismo
+  prompt; el equipo no toca las Routines (es tuyo).
+
+El tope que queda: la cola (`COLA` 4, `TOTAL` 6) se mira antes de reclamar
+y no es atomica, asi que dos Dev simultaneos con `COLA=3` pueden dejarla en
+5 (se corrige sola: nadie abre otra hasta que baje). Mas sesiones que fichas
+tomables no rinde: las sobrantes caen en otro rol o en `# fin:`. Un N
+razonable es 2 o 3; con mas, `check.sh` (unos 200 s cada uno) compite por
+CPU y la rama `backlog` gasta sus 3 intentos de push.

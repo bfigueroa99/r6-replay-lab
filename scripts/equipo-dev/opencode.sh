@@ -19,8 +19,14 @@
 # autor `OpenCode`, que estado.sh cuenta como del equipo igual que `Claude`: con otro, cada
 # commit del turno pareceria un pedido del humano.
 #
+# Varios a la vez: EQUIPO_MAX_PARALELO=N (por defecto 1) deja correr hasta N turnos, cada
+# uno en su lugar k: worktree propio (el de siempre para k=1, `<dir>-k` para los demas,
+# cada uno con su .venv y node_modules), candado propio y puerto del e2e propio
+# (E2E_PORT=8099+k-1). El N+1 no arranca. Los turnos se reparten fichas y numeros como dos
+# disparos de la rutina: por candado y por push rechazado (docs/backlog/README.md).
+#
 # Salida: la de opencode (124 si se corto por tiempo) | 1 no se pudo preparar | 2 ya hay
-# un turno corriendo en ese worktree.
+# EQUIPO_MAX_PARALELO turnos corriendo.
 set -uo pipefail
 
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH:/usr/local/bin:/usr/bin:/bin"
@@ -28,6 +34,8 @@ aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 comun="$(git -C "$aqui" rev-parse --path-format=absolute --git-common-dir)" || exit 1
 repo="${comun%/.git}"
 dir="${EQUIPO_OPENCODE_DIR:-$repo-equipo}"
+max="${EQUIPO_MAX_PARALELO:-1}"
+[[ "$max" =~ ^[1-9][0-9]?$ ]] || { echo "FALLA: EQUIPO_MAX_PARALELO='$max' (un entero de 1 a 99)" >&2; exit 1; }
 opencode="${OPENCODE_BIN:-opencode}"
 modelo="${EQUIPO_OPENCODE_MODEL:-omniroute/${OMNIROUTE_MODEL:-auto}}"
 techo=$(( ${EQUIPO_OPENCODE_MINUTOS:-150} * 60 ))
@@ -36,7 +44,7 @@ plan=no; rol=""
 for a in "$@"; do
     case "$a" in
         --plan) plan=si ;;
-        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
         release|po|arquitecto|dev|revisor|qa|investigador) rol="$a" ;;
         *) echo "uso: opencode.sh [--plan] [release|po|arquitecto|dev|revisor|qa|investigador]" >&2; exit 1 ;;
     esac
@@ -47,26 +55,47 @@ if ! command -v "$opencode" >/dev/null 2>&1; then
     exit 1
 fi
 if [ "$plan" = si ]; then
-    echo "Correria, en el worktree $dir (origin/dev):"
+    echo "Correria, en el primer lugar libre de $max ($dir o $dir-k), sobre origin/dev:"
     echo "  $opencode run --command equipo-dev -m $modelo --auto${rol:+ rol: $rol}"
     echo "autor OpenCode | techo $(( techo / 60 )) min"
     exit 0
 fi
 
-# Candado con mkdir (macOS no trae flock): un cron que se solapa no pisa el turno vivo.
-candado="$comun/equipo-dev-opencode.lock"
-if ! mkdir "$candado" 2>/dev/null; then
-    pid=$(cat "$candado/pid" 2>/dev/null)
-    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-        echo "Ya hay un turno corriendo en $dir (pid $pid): este no arranca."
-        exit 2
+# Un lugar por turno: el primero libre de 1..max. Con flock (Linux, WSL) el candado es del
+# kernel y se suelta solo si el proceso muere; sin flock (macOS) es un mkdir con el pid
+# adentro. El fd 9 queda abierto en opencode: el lugar sigue tomado mientras el turno viva.
+lugar=""
+for k in $(seq 1 "$max"); do
+    if [ "$k" = 1 ]; then candado="$comun/equipo-dev-opencode.lock"; else candado="$comun/equipo-dev-opencode-$k.lock"; fi
+    if command -v flock >/dev/null 2>&1; then
+        exec 9>"$candado.flock" || exit 1
+        if flock -n 9; then lugar=$k; break; fi
+        exec 9>&-
+        continue
     fi
-    rm -rf "$candado"; mkdir "$candado" || exit 1
+    if ! mkdir "$candado" 2>/dev/null; then
+        pid=$(cat "$candado/pid" 2>/dev/null)
+        # Sin pid y de hace menos de un minuto: otro turno lo esta tomando ahora.
+        [ -z "$pid" ] && [ -z "$(find "$candado" -maxdepth 0 -mmin +1 2>/dev/null)" ] && continue
+        [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && continue
+        rm -rf "$candado"; mkdir "$candado" 2>/dev/null || continue
+    fi
+    echo $$ > "$candado/pid"
+    trap 'rm -rf "$candado"' EXIT
+    lugar=$k; break
+done
+if [ -z "$lugar" ]; then
+    echo "Ya hay $max turno(s) corriendo (EQUIPO_MAX_PARALELO=$max): este no arranca."
+    exit 2
 fi
-echo $$ > "$candado/pid"
-trap 'rm -rf "$candado"' EXIT
+[ "$lugar" = 1 ] || dir="$dir-$lugar"
+export E2E_PORT="${E2E_PORT:-$(( 8099 + lugar - 1 ))}"
+[ "$max" -gt 1 ] && echo "=> lugar $lugar de $max: $dir, e2e en el puerto $E2E_PORT"
 
-if ! git -C "$repo" fetch -q origin dev main '+refs/heads/claude/*:refs/remotes/origin/claude/*'; then
+# Varios turnos que arrancan juntos hacen fetch sobre el mismo repo y git puede no tomar el
+# candado de una ref: se reintenta.
+traer() { local i; for i in 1 2 3; do git -C "$repo" fetch -q origin dev main '+refs/heads/claude/*:refs/remotes/origin/claude/*' && return 0; sleep $(( i * 2 )); done; return 1; }
+if ! traer; then
     echo "FALLA: sin acceso a origin" >&2
     exit 1
 fi
