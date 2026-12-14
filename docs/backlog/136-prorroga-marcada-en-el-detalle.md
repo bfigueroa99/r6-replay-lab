@@ -1,7 +1,7 @@
 # 136. La prorroga marcada en el detalle de la partida
 
-estado: implementado
-candado: revisor 2026-12-14T23:32Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/136-prorroga-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -308,6 +308,49 @@ Skills del repo: accessibility-review (1 Major: borde de prorroga 1,26:1;
 corte 5,71:1, teclado y nombres pasan); design-critique y validate-data no
 aplican (sin panel ni numero nuevo).
 OMC: plan=— · revisión=— · verificación=— (no se llega a `aprobado`)
+
+## Revision 2026-12-14 sobre 95ece7c
+
+(revisor 20261214T2331Z-cbFs9gF; retoma la revision que la sesion 20261214T1633Z-cjbGMQ2 dejo
+con el candado puesto y sin escribir nada: sesion muerta, P8)
+
+Veredicto: aprobar -> `revisado`.
+
+Base: `origin/dev` (9dffea2) fusionado sin conflicto (95ece7c);
+`verificar.sh`: VERDE 95ece7c3a (1441 tests backend, 468 vitest, 124 e2e).
+
+Segunda revision, despues del arreglo del hallazgo de QA (dbb2096: borde de
+`.round-tab.overtime:not(.active)` en `--muted`, que sobre el fondo de la
+pestana da unos 6:1, por encima del 3:1 de WCAG 1.4.11).
+
+Revision a ciegas (eje estandares con el prompt de `revision.md`; el tipo
+`omc-code-reviewer` no existe en la sesion: fallback con su archivo de agente;
+diff de 134 lineas, un tema, sin rutas sensibles: sin eje de intencion ni de
+seguridad): aprobar, 2 LOW.
+
+Confirmado por el lider:
+- [estilo] LOW `frontend/src/pages/MatchDetail.jsx:198` y
+  `frontend/e2e/humo.spec.js:852`: comentarios con ñ ("pestañas"); `CLAUDE.md`
+  pide comentarios sin tildes. Arreglo: "pestanas". Es el mismo LOW de la
+  primera revision, que sigue sin arreglar. No bloquea.
+- [test] LOW `frontend/e2e/humo.spec.js:852-856`: ningun test renderiza el
+  corte ni `.round-tab.overtime` (el seed no tiene prorroga; vitest prueba la
+  funcion pura). Un cambio de clase en el JSX pasaria en verde. Esta asumido
+  en el diseno (sumar prorroga a `seed_demo` cambia los numeros del e2e): no
+  bloquea; si se quiere, ficha aparte.
+
+Sin hallazgos en: la regla `overtime_number > 0` es la de la tira y un test
+Django las compara; columna calculada al importar; `overtime` ausente y lista
+vacia cubiertos; el corte es un `<span>` fuera de los `.round-tab` (flechas,
+`p` y `#ronda-N` siguen por indice); textos de UI con tilde; sin numero nuevo
+(no pide fila en `metricas.md`); sin dependencias, POST ni `print`/`console.log`.
+
+Ficha: criterios 1, 2 y 4 con test; el 3 lo sostienen los e2e de flechas
+existentes. El diff no sale de `archivos:`.
+
+Skills: no aplica.
+Skills del repo: ninguna (revision con el prompt de `revision.md`).
+OMC: plan=— · revisión=2 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
