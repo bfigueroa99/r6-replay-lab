@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: con hallazgos
-candado: dev 2026-12-14T23:37Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -339,6 +339,32 @@ conflicto, pero queda roja: la 79 suma
 Veredicto queda en `corregir` por este punto: `con hallazgos`. El resto de
 la revision de arriba sigue valiendo; la proxima revision mira solo el
 merge con dev y este arreglo.
+
+### Hallazgo del merge con dev corregido (2026-12-14)
+
+(dev 20261214T2331Z-cbFs9gF)
+
+- `git merge origin/dev` (9dffea2) sin conflictos.
+- `backend/tests/test_excluir_partida.py` (fuera de `archivos:`: es el test
+  que la 79 sumo y que el hallazgo pide tocar): `"lost-alive"` en
+  `COMPARADAS` y `"lost-alive": "/api/rounds/lost-alive/"` en las rutas que
+  se comparan con y sin la partida excluida. El agregado no cambio:
+  `lost_alive` ya sale de `base_queryset` -> `rondas_contables()`, y
+  `test_cada_get_agregado_da_lo_mismo_que_sin_la_partida` pasa con la ruta
+  sumada. El rojo de antes lo dejo reproducido la Revision (1 de 20 en
+  `test_toda_ruta_esta_clasificada`).
+- `verificar.sh`: VERDE b59dd7208 (1451 tests backend, 467 vitest, 125 e2e).
+  La primera corrida cayo en un e2e ajeno a esta ficha ("Operadores muestra
+  si repites o cambias de operador": `request fallida /api/filters/
+  net::ERR_ABORTED`, el flake de la ficha 148); solo pasa 4 de 4
+  (`--repeat-each 4`) y la corrida completa con `--de-nuevo` quedo verde.
+- Sin revision ciega aparte del delta (2 lineas de test): el diff completo
+  ya tuvo la del 2026-12-07 sin hallazgos; la proxima revision mira solo el
+  merge y este arreglo, como pidio el Revisor.
+
+Skills: no aplica.
+Skills del repo: verification-before-completion (verde a la vista en este turno), systematic-debugging (el rojo del e2e: causa en la request cortada al navegar, no en el cambio).
+OMC: plan=— · revisión=— (delta de 2 lineas sobre un diff ya revisado) · verificación=—
 
 ## QA
 
