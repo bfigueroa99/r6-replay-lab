@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: implementado
-candado: revisor 2026-12-21T20:32Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_perdidas_vivo.py, frontend/src/perdidasVivo.js, frontend/src/perdidasVivo.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv, revisor 20261207T1839Z-sf5dbine, dev 20261214T2331Z-cbFs9gF
+turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv, revisor 20261207T1839Z-sf5dbine, dev 20261214T2331Z-cbFs9gF, revisor 20261221T2020Z-crmpqE6
 
 ## PR
 
@@ -365,6 +365,52 @@ merge con dev y este arreglo.
 Skills: no aplica.
 Skills del repo: verification-before-completion (verde a la vista en este turno), systematic-debugging (el rojo del e2e: causa en la request cortada al navegar, no en el cambio).
 OMC: plan=— · revisión=— (delta de 2 lineas sobre un diff ya revisado) · verificación=—
+
+## Revision 2026-12-21 sobre c9e37d8
+
+(revisor 20261221T2020Z-crmpqE6)
+
+Veredicto: aprobar -> `revisado`. El hallazgo HIGH del 2026-12-07
+(`lost-alive` sin clasificar en `test_excluir_partida.py`) quedo corregido.
+
+Base: `origin/dev` (8bbdb0c, con la 136) fusionado sin conflicto (c9e37d8);
+`verificar.sh`: VERDE c9e37d856 en 237s (1454 tests backend, 472 vitest, 125 e2e).
+
+Revision a ciegas en dos ejes (el diff pasa de 150 lineas; el tipo
+`omc-code-reviewer` no existe en la sesion: fallback con su archivo de agente
+y el prompt de `revision.md`). Seguridad: no aplica (un GET nuevo, sin
+`externo/`, `.rec`, rutas de archivos, Electron ni dependencias).
+
+- Estandares: aprobar, 2 LOW. Intencion (contra Que gana, Criterios y Fuera
+  de alcance): aprobar, 2 LOW. Ambos corrieron `tests.test_perdidas_vivo`
+  (13 OK) y `src/perdidasVivo.test.js` (4 OK).
+
+Confirmados por el lider (leidos en el codigo):
+- [formato] LOW `frontend/src/pages/Trends.jsx:1289`: la ayuda explica la
+  derrota con vida en clave de Bomba ("tiempo agotado o defuse ... la bomba
+  que entra"), pero `lost_alive` no filtra por modo y el `.rec` no distingue
+  plant, defuse y tiempo. Arreglo: "En Bomba, en ataque suele ser..." o sacar
+  la frase causal.
+- [estilo] LOW `frontend/src/pages/Trends.jsx:1205`: el comentario habla de
+  una celda "12 (14%)" que no existe (Vivo y % vivo son dos columnas).
+  Arreglo: borrarlo o describir las dos columnas.
+- [intencion] LOW `frontend/src/pages/Trends.jsx:1232`: la columna "Partida"
+  muestra solo la fecha (`fechaCorta`); dos partidas del mismo dia y mapa se
+  ven iguales (las separa el enlace). Arreglo: sumar la hora si otras listas
+  la muestran.
+- [test] LOW `frontend/e2e/humo.spec.js:155`: de la tabla por mapa el e2e
+  solo cuenta filas; los numeros por mapa los cubre el test Django.
+  Arreglo opcional: comparar la primera fila con `datos.maps[0]`.
+
+Ficha: los 5 criterios con test o verificacion anotada (el ancla `#ronda-N`
+en vez de `?ronda=` es la convencion de la app, ya anotada el 2026-12-07);
+el diff solo sale de `archivos:` en `test_excluir_partida.py`, explicado en
+la correccion del 2026-12-14; fila en `metricas.md`; identificadores sin
+tildes, UI con tildes; sin `print` ni `console.log`.
+
+Skills: no aplica.
+Skills del repo: omc (receta 2: dos ejes a ciegas, 4 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
 
 ## QA
 
