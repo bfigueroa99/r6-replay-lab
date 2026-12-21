@@ -412,6 +412,11 @@ te=$(mktemp -d)
     grep -E '^DESTRABA: ficha 79, entregado \(PR pendiente de merge: toca CLAUDE.md' <<< "$completa" | grep -qF '| frena a: 83 |' || echo "sin la linea DESTRABA de la 79 con 'frena a: 83': $(grep -m1 '^DESTRABA' <<< "$completa")"
     grep -q '^DESTRABA: la rutina esta parada: sin rastro desde .* (480 h, 160 cadencias)' <<< "$completa" || echo "sin la linea DESTRABA de la rutina parada: $(grep -E '^(RUTINA_PARADA|DESTRABA)' <<< "$completa" | tr '\n' ' ')"
     sed -n '/^== destraba/{n;p;q;}' <<< "$completa" | grep -q '^DESTRABA: la rutina esta parada: ' || echo "la rutina parada no va primera en == destraba"
+    grep -q '^DISPARADOR=rutina (docs/backlog/README.md no trae la linea disparador' <<< "$completa" || echo "sin README no se cuenta como rutina: $(grep -m1 '^DISPARADOR' <<< "$completa")"
+    rot=$(EQUIPO_DISPARADOR='rotacion x/y' bash "$es" 2>/dev/null)
+    grep '^DESTRABA: la rutina esta parada: ' <<< "$rot" | grep -qF 'subir la de este o lanzar un turno a mano' || echo "con la rotacion, la parada no dice subir la prioridad: $(grep -m1 '^DESTRABA: la rutina' <<< "$rot")"
+    grep '^DESTRABA: la rutina esta parada: ' <<< "$rot" | grep -qi 'recrear' && echo "con la rotacion, la parada manda a recrear una Routine"
+    grep -q '^TURNOS_SIN_RASTRO=no aplica: ' <<< "$rot" && grep -q '^RESUMEN .* sin_rastro_48h=0 ' <<< "$rot" || echo "con la rotacion se cuentan disparos sin rastro: $(grep -E '^TURNOS_SIN_RASTRO' <<< "$rot")"
     grep -F '102-pool.md' <<< "$completa" | grep -qF 'candado muerto' && echo "un candado recien puesto en el papel sale como muerto"
     EQUIPO_AHORA=$(( $(date -u +%s) + 14400 )) bash "$es" 2>/dev/null | grep -F '102-pool.md' | grep -qF 'candado muerto: si' || echo "un candado de 4 h en el papel no sale como muerto"
 
@@ -488,6 +493,15 @@ te=$(mktemp -d)
     grep -q '^FRENADAS=0 ' <<< "$completa" || echo "con la 79 en dev sigue habiendo frenadas: $(grep -m1 '^FRENADAS' <<< "$completa")"
     grep -q '^DESTRABA' <<< "$completa" && echo "con la 79 en dev sigue saliendo DESTRABA"
     grep -qF 'nada espera al humano' <<< "$completa" || echo "sin 'nada espera al humano'"
+    # Quien dispara sale del README de dev, como el playbook.
+    rama r origin/dev && printf '# Backlog\n\ndisparador: rotacion x/y\n' > docs/backlog/README.md
+    git add -A && git commit -qm 'quien dispara' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    completa=$(e)
+    grep -q '^DISPARADOR=rotacion x/y (docs/backlog/README.md, Quien dispara)' <<< "$completa" || echo "el README de dev no fija quien dispara: $(grep -m1 '^DISPARADOR' <<< "$completa")"
+    grep -q '^TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion x/y' <<< "$completa" || echo "con la rotacion en el README: $(grep -m1 '^TURNOS_SIN_RASTRO' <<< "$completa")"
+    rama r origin/dev && printf '# Backlog\n\ndisparador: un cron\n' > docs/backlog/README.md
+    git add -A && git commit -qm 'quien dispara, mal' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    e | grep -q "^DISPARADOR=rutina (docs/backlog/README.md dice 'disparador: un cron', que no se reconoce" || echo "un disparador desconocido no se avisa"
 ) > "$te/fallos" 2>&1
 [ -s "$te/fallos" ] && det="$det $(tr '\n' ';' < "$te/fallos")"
 rm -rf "$te"
@@ -525,6 +539,28 @@ for c in "${rcasos[@]}"; do
     [ "$r" = "$e" ] || { malos=$((malos + 1)); echo "FALLA rastros: $nombre -> $r (esperado $e)"; }
 done
 det=""; [ "$malos" -eq 0 ] || det=" $malos de ${#rcasos[@]} casos"
+# Quien dispara (docs/backlog/README.md, Quien dispara). Con la rotacion de la
+# cuenta, el 2026-12-21 estado.sh contaba "6 de 7 en 7 dias" sin rastro y
+# mandaba a recrear una Routine que duplicaria los turnos: sin disparos fijos
+# no hay disparos perdidos, y el remedio de la parada es el de quien dispara.
+pr=$(( b0 + 240 + 47 * 4 * h + 16 * 24 * h )); ps=$(serie $((b0 + 240)) $((4 * h)) 48)
+dcasos=(
+"rotacion bfigueroa99/turnos-loops|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): la rotacion bfigueroa99/turnos-loops no le dio turnos a este loop o cada turno murio antes de cerrar"
+"A  Mano|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza una persona, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie lanzo un turno o cada turno murio antes de cerrar"
+"otra cosa|CADENCIA=3h56 TURNOS_SIN_RASTRO=11 en 48 h (~10-22T22:29Z ~10-23T02:25Z ~10-23T06:21Z ~10-23T10:17Z ~10-23T14:13Z ~10-23T18:09Z ~10-23T22:05Z ~10-24T02:01Z ~10-24T05:57Z ~10-24T09:53Z ~10-24T13:49Z) | 42 de 43 en 7 dias RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie dispara o cada disparo muere antes de cerrar"
+)
+for c in "${dcasos[@]}"; do
+    d=${c%%|*}; e=${c#*|}
+    r=$(EQUIPO_DISPARADOR="$d" EQUIPO_AHORA=$pr bash "$es" --rastros "$ps" 2>&1 | sed 's/ (mediana[^)]*)//' | tr '\n' ' ' | sed 's/ $//')
+    [ "$r" = "$e" ] || { malos=$((malos + 1)); det="$det disparador '$d' -> $r (esperado $e);"; }
+done
+# El README dice quien dispara en una sola linea que estado.sh reconoce, y el
+# Release no busca una Routine propia cuando no la hay.
+dl=$(grep -c '^disparador:' "$bl/README.md" 2>/dev/null)
+dv=$(sed -n 's/^disparador:[[:space:]]*//p' "$bl/README.md" 2>/dev/null | head -1)
+[ "$dl" = 1 ] || det="$det README.md con $dl lineas disparador: (esperada 1);"
+printf '%s' "$dv" | grep -qE '^(rutina|a mano|rotacion [a-z0-9._-]+/[a-z0-9._-]+)$' || det="$det README.md con 'disparador: $dv', que estado.sh no reconoce;"
+grep -qF 'DISPARADOR=' "$ro/release.md" 2>/dev/null || det="$det roles/release.md no mira DISPARADOR=;"
 cierra rastros "$det"
 
 # 10b. tamano: cada parte del playbook entra en una salida de la herramienta

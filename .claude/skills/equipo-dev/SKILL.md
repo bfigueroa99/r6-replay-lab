@@ -1,6 +1,6 @@
 ---
 name: equipo-dev
-description: Una iteracion del equipo de desarrollo autonomo de r6-replay-lab. Corre cada pocas horas (la cadencia la fija la Routine) en una sesion cloud nueva: arranca con el rol que el pipeline necesita (release, po, arquitecto, dev, revisor, qa, investigador; `turno.sh`, el reloj desempata) y sigue con otros mientras le quede reloj. Usar cuando la rutina lo pida o con /equipo-dev [rol].
+description: Una iteracion del equipo de desarrollo autonomo de r6-replay-lab. Corre en una sesion cloud nueva por turno: arranca con el rol que el pipeline necesita (release, po, arquitecto, dev, revisor, qa, investigador; `turno.sh`, el reloj desempata) y sigue con otros mientras le quede reloj. Usar cuando la rutina lo pida o con /equipo-dev [rol].
 ---
 
 # Equipo de desarrollo: una iteracion, un rol por vez
@@ -208,10 +208,9 @@ pide.
 
 ### Rol por reloj: desempate cuando nada espera
 
-Franja de 3 horas mas cercana, `((minuto_del_dia + 90) / 180) % 8`, tolera
-arranques demorados hasta 88 minutos. La tabla supone disparos cada 3 h; si
-la Routine dispara con otra cadencia (`CADENCIA` de `estado.sh`), el reloj
-cae en la franja mas cercana y solo desempata: los roles salen del estado.
+Franja de 3 horas mas cercana, `((minuto_del_dia + 90) / 180) % 8`. Con
+otra cadencia de disparos (`CADENCIA` de `estado.sh`) el reloj cae en la
+franja mas cercana y solo desempata: los roles salen del estado.
 
 | franja | disparo UTC | rol |
 |---|---|---|
@@ -430,7 +429,7 @@ Antes, `--seguir` (ver "Seguir") hasta que diga `# fin:`.
 
 **Turno:** <rol> (motivo: <EQUIPO_MOTIVO> | reloj: <EQUIPO_RELOJ>, franja N)
 **Playbook:** <ref>@<sha corto>[ (pruebas: ok | FALLAN k)]
-**Rutina:** <n> disparos sin rastro en 48 h | todos con rastro[; prompt al dia | prompt sincronizado con rutina.md@<sha corto> | sin herramientas para comparar | apagada]
+**Rutina:** <n> disparos sin rastro en 48 h | todos con rastro | no aplica (<DISPARADOR>)[; prompt al dia | prompt sincronizado con rutina.md@<sha corto> | sin herramientas para comparar | apagada]
 **Entregado:** <ficha NN: estado anterior -> nuevo, rama> | mergeado a dev: <PR #n, ficha NN> | nada, porque <motivo>
 **Mantenimiento:** <P2/P3/P4 atendidos> | nada pendiente
 **Cola:** COLA=<n>/4 TOTAL=<n>/6 | papel: <n> propuesto, <n> disenado (<n> funcionalidad)
