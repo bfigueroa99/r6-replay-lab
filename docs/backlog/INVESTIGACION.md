@@ -23,13 +23,13 @@ vivos y corrige lo que no. `ultima visita` y `senal` las actualiza cada turno
 
 | familia | donde mirar | ultima visita | senal |
 |---|---|---|---|
-| 1. Parsers abiertos del `.rec` | r6-dissect (https://github.com/redraskal/r6-dissect): upstream quieto desde e6c2ca8 (2025-09-16); #131 y #129 cerradas sin merge, #126 y #124 abiertas, #132 (2026-11-08) sin contenido. Fork con mas senal: **prestonwillis10/r6-dissect** (488 commits, activo 2026-10-19 a 10-28: arma por baja, loadout, dano, DBNO, salas, Y11S2). nicktstewart, defiancer6s-hub y lumina-r6 quietos desde antes de 2026-10-14. Secos: aa-sasha, cliffside-git, ItaloRossySantiago, Animuxs/r6-stats-app, PR #105. `api.github.com` y el MCP de GitHub dan 403 fuera del repo: usar las paginas HTML | 2026-11-09 | alta |
-| 2. Herramientas de replay de Siege | r6tv.online/how-it-works, aurelix.app (blog con un solo post, 2026-03-20), r6-replay.com/roadmap (sin cambios desde 2026-02), SiegeScope (sin cambios). Nuevas 2026-11-09: r6insights.org/overview (equipos y coach, KPI Tracking) y matchanalytics.eu (sube `.rec` a la nube; sitios, "Cheat Analytics"), sin fechas por funcion. Secos: r6.arenyze.com, ReplayAnalysis, Sprabuni/R6-Replays, Breach Report, r6data.eu (vencido), GitHub R6ReadRecFile y r6-dissect-application | 2026-11-09 | baja |
+| 1. Parsers abiertos del `.rec` | Primera fuente ahora: **nicktstewart/r6-dissect** (MIT; `docs/format/` y `seasons.md` con Y11S4: code 10050079, match types 2/22, mapas Y11; `movement` con posicion y mira; su app r6replay.com es AGPL). **prestonwillis10/r6-dissect** (914 commits, 35 el 2026-12-21: posiciones 577e1fe, plant/defuse atribuidos a202ad5, bomba plantada 4b5500c, bans c34e6b1, controller Y11S4 e088103, HUD). ImAAhmad: Y11S3, Noor, VillaY11. Upstream redraskal quieto desde e6c2ca8; issues #133 a #136 (2026-12-19) con bugs de Y11S4. Solo paginas HTML de github.com y raw (api.github.com 403) | 2026-12-21 | alta |
+| 2. Herramientas de replay de Siege | r6tv.online (Osaka Major 2026-11-10/15), matchanalytics.eu (roadmap sin fechas), r6insights.org/overview (sin anio), rainbowreplays.com (visor 2D, Y11S4, comparte por enlace publico). Secos: busquedas de herramientas nuevas, sixmapper y Statman (coordenadas o sin fechas). SiegeScope 404; r6data.eu vencido | 2026-12-21 | baja |
 | 3. Trackers de API | stats.cc y bo3.gg 403; tracker.gg/articles 404 (su TRN Elo de 2025-01-28 abre y dio E24); Siege.GG en diciembre solo esports y apuestas; siegetracker.org, r6tracker.click y wecoach secos. Senal lateral: rainbowreplays.com (visor 2D de `.rec` Y11S4) dice leer posiciones, drones, gadgets, plants y brechas: sin metodo publicado; mirarlo en la familia 1 | 2026-12-21 | baja |
-| 4. Otros juegos tacticos | Refrag blog (2026-10-30: Coach por partida y por ventana), Leetify blog (2026-11-07 veto de Premier), Siege.GG news (fantasy 2026-11-04, MVP 2026-11-08), CS Demo Manager `/changelog` (sin fechas, solo CS), vlr.gg. Secos o 403: Dotabuff, csstats.gg, Scope.gg, tracker.gg, help.op.gg, noesis.gg, mobalytics.gg, blitz.gg (403), roundiq.gg (404), csskill.com (502), runitback.gg (503) | 2026-11-09 | baja |
+| 4. Otros juegos tacticos | Leetify blog (Recap 2026, 2026-12-07), Valorant 13.10 (Replay Bookmarking, 2026-11-10), skin.club sobre los filtros por ronda de HLTV (2026-11-10), CS Demo Manager releases (v3.21.0, 2026-11-14). Secos: Refrag (impact score = K2), vlr.gg (solo rosters), OP.GG replay (sube a sus servidores). 403: blitz.gg, dotabuff.com/blog, blog.scope.gg; op.gg/news 404 | 2026-12-21 | media |
 | 5. Comunidad | Reddit sigue rechazado por WebSearch (sin mirrors). Rinde Siege.GG news (Solo/Duo 2026-11-15) y la prensa de Y11S4 (theweek.in). Secos: portada de siege.gg (apuestas), shattered.io (sin guias), busquedas de VOD review. 403: dotesports; 410: alviran.net; r6data.eu vencido | 2026-12-21 | baja |
 | 6. Ubisoft | ubisoft.com news-updates: seasons/vitalsignal, dev blog Ranked Solo/Duo y Flex (2026-12-04), addendum Y11S4 (2026-12-01), Y11S4.1 (2026-12-15), Freeze For All (2026-12-15); news.ubisoft.com (revelacion 2026-11-15, lanzamiento 2026-12-01); MP1st para fechas. No se encontraron las notas base de Y11S4. Ninguna fuente da IDs ni code versions | 2026-12-21 | alta |
-| 7. Analitica de esports y deporte | FanGraphs library (LI y Clutch), metricgate.com (Bradley-Terry, shrinkage), Counterwatch (shrinkage), arXiv 1701.02359 (supervivencia), Miller y Sanjurjo 2018 (hot hand, sin metodo en la pagina), Siege.GG (win probability 2026-04-27, sin tabla XvY), HLTV Rating 3.0, nomiun. Secos: Leetify glossary, ESPN consistency, Pythagorean, varianceexplained.org (503) | 2026-11-09 | alta |
+| 7. Analitica de esports y deporte | nomiun ("The Cost of Dying" 2025-06-08, "Which players win the most rounds" 2025-06-23), arXiv 2409.05052 (RAPM), nicidob.github.io/qrapm, m-clark empirical Bayes. Secos: arXiv 2612.07298 y 2011.01324 (sin variables), siege.gg rating, csdb.gg. 403: Springer, blix.gg (portada) | 2026-12-21 | media |
 | 8. Paridad con la referencia (Replica) | Recon completo 2026-12-21: aurelix.app (portada, /features, /pricing, /blog, terminos, privacidad, cookies; /changelog /faq /help 404); r6-replay.com entero 403 (Cloudflare, sin reintento). Resenas: Trustpilot 404 las dos, HN Algolia sin menciones, sin Overwolf ni App Store. Matriz en `replica/features.csv`; proximo recon completo desde 2027-01-18 | 2026-12-21 (2046Z) | baja (Aurelix suma scrims y DBNO; r6-replay cerrado a lectura) |
 
 ## Trampas conocidas
@@ -57,6 +57,15 @@ La entrada mas nueva arriba. Formato:
 - Descartadas: <idea> porque <motivo>
 ```
 
+### 2026-12-21 (sesion 20261221T2112Z-crmpqE6)
+
+- Familias: 1, 2, 4 y 7 (las de 2026-11-09). Segundo turno del dia, lanzado a mano por la rotacion de turnos-loops.
+- Dio senal: forks nicktstewart y prestonwillis10 de r6-dissect (Y11S4: posiciones, plants atribuidos, bans, `watching`, catalogo con code version y match types); issues upstream #133 a #136; HLTV filtros por ronda; Leetify Recap 2026; CS Demo Manager v3.21.0; nomiun y RAPM.
+- Seco: upstream r6-dissect, herramientas de replay nuevas, vlr.gg, Refrag.
+- Ideas agregadas a ALCANCE.md: P11 Y11S4 que importa bien, P12 bans, P13 tiempo en drones y camaras, A14 filtro por tipo de ronda, B23 tramo del reloj, E25 resumen del anio, K17 rondas esperadas segun tu linea, K18 rondas sobre lo esperado por operador, C21 compañero ajustado (RAPM); P9 con code version y match types de Y11S4.
+- Descartadas: posiciones y plants decodificados (chocan con `CLAUDE.md`; pregunta al humano en `ESTADO.md`), HUD stats (armas y disparos), marcadores por instante y notas por partida (van con F2), prior empirico (se anota en E8), win method por ronda y operadores por jugador de la partida (probables duplicados de B6, F7 y R2).
+- Proxima: familias 3, 5 y 6 (2026-12-21) por rotacion; la 8 desde 2026-12-28. Si el humano abre la regla de coordenadas y plants, la familia 1 trae el metodo de los dos forks con commit.
+
 ### 2026-12-21 (sesion 20261221T2046Z-crmpqE6)
 
 - Familias: 8 (recon completo: el anterior era del 2026-10-24), 3, 5 y 6 (las mas viejas, 2026-11-03). Turno lanzado a mano por la rotacion de turnos-loops.
@@ -67,14 +76,9 @@ La entrada mas nueva arriba. Formato:
 - Descartadas: rating ronda a ronda de los 10 jugadores (rainbowreplays.com; ya lo cubren R2, F7 y F23), Testing Grounds (evento sin partidas propias que analizar), 3v3 de Y11S4 (sin novedad: A9).
 - Proxima: familias 1, 2, 4 y 7 (2026-11-09). En la 1: rainbowreplays.com dice sacar posiciones, plants y brechas de `.rec` Y11S4 sin metodo publicado; buscar si algun parser abierto lo decodifica antes de tocar "Lo que el formato .rec NO entrega". P9, A11 y A13 piden `.rec` reales de Y11S4 en el PC.
 
-### 2026-11-09 (sesion 20261109T2004Z-cQbf8yt)
+### 2026-11-09 (sesion 20261109T2004Z-cQbf8yt, condensada)
 
-- Familias: 1, 2, 4 y 7 (las mas viejas, 2026-10-14). La 8 no tocaba (ultima pasada 2026-11-03).
-- Dio senal: fork prestonwillis10/r6-dissect (arma por baja 63149de, loadout 807d93f, dano d8a0d4d, DBNO a3b438e, salas en el README, tags de Y11S2 044bc7c); FanGraphs LI y Clutch; metricgate Bradley-Terry; arXiv 1701.02359; Refrag (Coach por partida); matchanalytics.eu (sitio de la partida, rivales atipicos).
-- Seco: upstream r6-dissect (sin commits; #132 sin contenido), forks viejos, herramientas de replay ya visitadas (ninguna fecha posterior a 2026-10-14), CS Demo Manager, blogs con 403 (noesis, mobalytics, blitz).
-- Ideas agregadas a ALCANCE.md: B21 peso de cada ronda, K13 supervivencia sin sesgo, D15 duelos ajustados por rival, D16 rivales fuera de lo comun, F20 sitios de la partida, F21 Coach de una partida, P8 sala inicial del defensor; fuentes nuevas en P3 y P5.
-- Descartadas: arma, loadout y dano del fork (choca con `CLAUDE.md`; pregunta al humano), winrates encogidos (E8), comparar jugadores, operador sugerido (O1), puntos fantasy, mapa repetido, hot hand, puesto por stat (E4), antes y despues (Tendencias).
-- Proxima: familias 3, 5 y 6 (2026-11-03) y la 8 desde 2026-11-10; mirar si el humano respondio sobre armas y dano.
+- Familias 1, 2, 4 y 7. Senal: fork prestonwillis10 (arma, loadout, dano), FanGraphs, metricgate, arXiv 1701.02359, Refrag, matchanalytics.eu. Ideas: B21, K13, D15, D16, F20, F21, P8. Descartadas: arma y dano del fork, winrates encogidos (E8), hot hand.
 
 ### 2026-11-03 (sesion 20261103T2005Z-cWAnVGk, condensada)
 
