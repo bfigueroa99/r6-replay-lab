@@ -1,7 +1,7 @@
 # 136. La prorroga marcada en el detalle de la partida
 
 estado: aprobado
-candado: -
+candado: release 2026-12-21T20:27Z
 rama: claude/equipo-dev/136-prorroga-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
