@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
-estado: en curso 2026-12-21T20:52Z
-candado: dev 2026-12-21T20:52Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
@@ -107,6 +107,70 @@ tuya por teamkill vengado o sin autor, ¿deberia contar? Hoy no suma a nadie.
 mato antes en la ventana), ¿es "no vengó"? Hoy si.
 
 ## Implementacion
+
+(dev 20261221T2046Z-crmpqE6, sobre dev 8bbdb0c, con la 79 ya mergeada: la
+migracion queda 0007 sobre 0006_match_excluded)
+
+Quedo el diseno completo (pasos 1 a 6, frontend y docs). Backend con un
+subagente y frontend en el lider, en paralelo (archivos sin cruce).
+
+- `metrics.py`: `annotate_trades` pone y resetea `traded_by`; funcion pura
+  `quien_te_venga(eventos, team_of, yo)`, unica implementacion para import,
+  recompute y la 0007. `analyse_round` sin cambios.
+- `ingest.py` y `recompute.py`: fijan `avenged_me` y `alive_not_avenged_me`;
+  en recompute `planos` y `kill_events` salen de los mismos dicts ordenados
+  por `order` (el `zip(strict=True)` sigue). `CAMPOS` y el help de
+  `recompute` suman las dos columnas.
+- `models.py` + `0007_roundplayer_avenged_me.py`: AddField x2 y `llenar`
+  (copia `Event.traded`, vengador por posicion, lotes de 200; docstring que
+  congela la regla y remite a `recompute`).
+- `aggregates.teammate_synergy`: `avenged`, `alive_not_avenged` y
+  `avenge_rate` (`_pct`, nula sin muertes). El CSV "companeros" las trae.
+- `seed_demo.py`: llena las columnas sin eventos (paso 6). Sobre el seed:
+  avenged 13 (= tus rondas tradeadas), alive_not 266; en Companeros con
+  muestra 10: Nico 6/81 (7 %), Seba 7/113 (6 %), Chamo 0/72 (Chamo cae a
+  los 60 s en todas las tradeadas).
+- Frontend: `quienTeVenga.js` (`filasQuienTeVenga`) + vitest; panel "Quién
+  te venga" debajo de Sinergia en `Teammates.jsx` (Compañero, Vengó, Vivo y
+  no vengó, %; tasa nula "—"); e2e "Compañeros muestra quién te venga" con
+  `section.panel` + heading.
+- `docs/metricas.md`: fila "Quien te venga" en Trades, con la nota de que
+  `recompute` sobre el seed deja Vengo en 0 (como Muerte tradeada).
+
+Desvios: (1) la "muerte tuya" es el primer `Kill` con victima vos aunque
+antes haya un `Death` sin autor; (2) el fixture de
+`test_recompute.ComandoTests` suma la marca que el import de hoy deja (el
+amigo que mata a los 6 s con ventana 3 queda "vivo y no vengo"); (3) el test
+de reloj no monotono necesita dos `Kill` sobre tu asesino para que la 0007 y
+`annotate_trades` difieran.
+
+TDD: `tests.test_quien_te_venga` en rojo primero (`ImportError` de
+`quien_te_venga`; con un stub, 21 tests: failures=5, errors=8, p. ej.
+`KeyError: 'traded_by'`, `KeyError: 'avenged'`); seed sin llenar `0 != 13`;
+vitest en rojo (`Failed to load url ./quienTeVenga.js`).
+
+Revision ciega (eje de estandares, `revision.md`, fallback del agente
+`omc-code-reviewer`): aprobar, 5 LOW. Corregidos: comentarios con ñ,
+linea en blanco al final de `metrics.py`, guarda muerta de la 0007 (con un
+test nuevo de migracion con muerte sin autor y teamkill). Sin corregir, a
+proposito: nicks repetidos en la misma ronda cuentan doble (lo mismo que
+`rounds` hoy) y la 0007 importa la funcion viva (precedente 0005); N+1 de la
+0007 (2 consultas por ronda tuya en que moriste): una vez, al migrar.
+
+Verificacion: `verificar.sh` VERDE 601482ffe en 228s (1467 tests backend,
+472 vitest, 125 e2e).
+
+Skills: no aplica (migracion con precedentes 0004 y 0005; tabla en pagina existente).
+Skills del repo: test-driven-development (rojo visto en Django y vitest), testing-strategy (regla pura en unit, ventana y recompute en integracion, seed fijado en test_seed_demo, panel en e2e), verification-before-completion (verde a la vista en este turno).
+OMC: plan=APPROVE (2 rondas) · revisión=5 LOW (3 arreglados) · verificación=—
+
+## Verificar en el PC
+
+`manage.py backup`, `manage.py migrate` (0007_roundplayer_avenged_me),
+`manage.py recompute --dry-run` (solo cambian filas si cambiaste la ventana),
+`manage.py recompute`; en Compañeros, "Quién te venga" con tasas creibles (no
+0 % ni 100 % en todos).
+
 
 ## Revision
 
