@@ -1,6 +1,6 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: con hallazgos
+estado: en curso
 candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
