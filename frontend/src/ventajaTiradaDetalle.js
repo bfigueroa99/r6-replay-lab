@@ -8,7 +8,7 @@ export function esVentajaTirada(ronda) {
   return ronda?.my_team_won === false && (ronda?.max_advantage ?? 0) >= 1
 }
 
-/** "Ventaja tirada: +N" para el `title` de la pestaña, o vacio. */
+/** "ventaja tirada: +N" para el `title` de la pestaña (va despues de " · "), o vacio. */
 export function textoVentajaTirada(ronda) {
-  return esVentajaTirada(ronda) ? `Ventaja tirada: +${ronda.max_advantage}` : ''
+  return esVentajaTirada(ronda) ? `ventaja tirada: +${ronda.max_advantage}` : ''
 }

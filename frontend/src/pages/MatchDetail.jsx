@@ -213,12 +213,12 @@ function DetallePartida({ id }) {
                     <span style={{ fontSize: 10 }}>{r.my_side === 'Attack' ? 'ATK' : 'DEF'}</span>
                     {/* sin aria-label: pisaria el texto visible y romperia label-in-name */}
                     {prorroga ? <span className="solo-lector"> · prórroga</span> : null}
+                    {/* el +N visible va en el nombre accesible tal cual (label-in-name) */}
                     {tirada ? (
                       <>
-                        <span className="marca-tirada" aria-hidden="true">
-                          +{r.max_advantage}
-                        </span>
-                        <span className="solo-lector"> · ventaja tirada de +{r.max_advantage}</span>
+                        {' '}
+                        <span className="marca-tirada">+{r.max_advantage}</span>
+                        <span className="solo-lector"> de ventaja tirada</span>
                       </>
                     ) : null}
                   </button>

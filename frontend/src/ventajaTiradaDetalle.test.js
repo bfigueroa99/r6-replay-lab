@@ -22,8 +22,8 @@ describe('esVentajaTirada', () => {
 
 describe('textoVentajaTirada', () => {
   it('el texto lleva el signo y la ventaja', () => {
-    expect(textoVentajaTirada({ my_team_won: false, max_advantage: 1 })).toBe('Ventaja tirada: +1')
-    expect(textoVentajaTirada({ my_team_won: false, max_advantage: 2 })).toBe('Ventaja tirada: +2')
+    expect(textoVentajaTirada({ my_team_won: false, max_advantage: 1 })).toBe('ventaja tirada: +1')
+    expect(textoVentajaTirada({ my_team_won: false, max_advantage: 2 })).toBe('ventaja tirada: +2')
   })
   it('vacio si no es tirada', () => {
     expect(textoVentajaTirada({ my_team_won: true, max_advantage: 2 })).toBe('')

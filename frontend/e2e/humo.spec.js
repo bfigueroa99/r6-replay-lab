@@ -857,7 +857,7 @@ test('el detalle marca las rondas con ventaja tirada', async ({ page, request })
     const activa = page.locator('#rondas .round-tab.active')
     await expect(activa).toHaveClass(/tirada/)
     await expect(activa.locator('.marca-tirada')).toHaveText(`+${ronda.max_advantage}`)
-    await expect(activa).toHaveAttribute('title', new RegExp(`Ventaja tirada: \\+${ronda.max_advantage}`))
+    await expect(activa).toHaveAttribute('title', new RegExp(`ventaja tirada: \\+${ronda.max_advantage}`))
     const ganada = detalle.rounds.findIndex((r) => r.my_team_won === true)
     if (ganada >= 0) await expect(tabs.nth(ganada)).not.toHaveClass(/tirada/)
   }

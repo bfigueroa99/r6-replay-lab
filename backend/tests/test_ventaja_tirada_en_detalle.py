@@ -47,9 +47,14 @@ class VentajaTiradaEnDetalleTests(TestCase):
         self.assertEqual(self._ventajas(), [2])
 
     def test_eliminacion_ganada_sin_ventaja_previa_no_suma(self):
-        self._ronda([("Kill", "rival0", "mate0"), ("Kill", ME, "rival0")], won=True)
-        ventaja = self._ventajas()[0]
-        self.assertTrue(ventaja is None or ventaja < 1)
+        # bajas intercambiadas sin quedar nunca arriba hasta el 1v1, y el clutch
+        # final: la diferencia que deja al rival sin vivos no es ventaja
+        eventos = []
+        for mate, rival in zip(MATES, RIVALES, strict=False):
+            eventos += [("Kill", rival, mate), ("Kill", ME, rival)]
+        eventos.append(("Kill", ME, RIVALES[-1]))
+        self._ronda(eventos, won=True)
+        self.assertEqual(self._ventajas(), [0])
 
     def test_ronda_sin_bajas_da_null(self):
         self._ronda([], won=False)
