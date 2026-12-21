@@ -7,7 +7,7 @@ def _con_vengador(eventos: list[dict], team_of: dict) -> list[dict]:
     """Pone `traded_by` a cada `Kill` tradeado copiando `Event.traded`, sin la ventana.
 
     El vengador es el autor del primer `Kill` posterior (por posicion) de un
-    compañero de la victima sobre su asesino. Equivale a `annotate_trades`
+    companero de la victima sobre su asesino. Equivale a `annotate_trades`
     porque un asesino muere una sola vez; con un reloj que no baja y dos `Kill`
     sobre el mismo asesino puede elegir otro, y `recompute` lo corrige.
     """
@@ -47,9 +47,8 @@ def llenar(apps, schema_editor):
     )
     cambiados = []
     for round_id, yo in list(rondas):
+        # la consulta parte de tu fila: la ronda tiene al menos un jugador
         jugadores = list(RoundPlayer.objects.filter(round_id=round_id))
-        if not jugadores:
-            continue
         team_of = {p.username: p.team_index for p in jugadores}
         eventos = [
             {"kind": kind, "actor": actor, "target": target, "traded": traded}

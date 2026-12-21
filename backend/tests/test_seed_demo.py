@@ -89,7 +89,7 @@ class FormaTests(TestCase):
         self.assertEqual((ronda.match.map_name, ronda.my_side), ("Bank", "Attack"))
 
     def test_quien_te_venga_del_seed_es_el_que_afirma_el_e2e(self):
-        # humo.spec.js lee esta tabla en Compañeros con la muestra por defecto (10)
+        # humo.spec.js lee esta tabla en Companeros con la muestra por defecto (10)
         filas = {
             r["username"]: (r["avenged"], r["alive_not_avenged"], r["avenge_rate"])
             for r in self.client.get("/api/teammates/").json()["synergy"]

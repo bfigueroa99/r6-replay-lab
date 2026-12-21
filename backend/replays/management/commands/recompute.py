@@ -4,7 +4,7 @@ Los trades se guardan calculados al importar, asi que cambiar
 `TRADE_WINDOW_SECONDS` en el `.env` no mueve nada hasta correr esto. Tambien
 llena `clutch_vs` y `clutch_kills` en partidas importadas antes de que existieran y saca los
 teamkills de las bajas y los headshots, y marca que aperturas quedaron
-devueltas (tradeadas) y que compañero vengo tu muerte (quien te venga) con
+devueltas (tradeadas) y que companero vengo tu muerte (quien te venga) con
 la ventana nueva. Rehace el 1vX, donde quien se fue de
 la partida ya no cuenta como vivo. Rehace tambien el resultado de cada
 partida: la que tiene un marcador que la regla de su tipo no cierra queda

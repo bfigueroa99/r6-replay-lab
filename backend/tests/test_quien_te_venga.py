@@ -1,4 +1,4 @@
-"""Quien te venga: por compañero, tus muertes que vengo y las que vio vivo sin vengar (ficha 109)."""
+"""Quien te venga: por companero, tus muertes que vengo y las que vio vivo sin vengar (ficha 109)."""
 
 from __future__ import annotations
 
@@ -284,11 +284,24 @@ class MigracionTests(TestCase):
         self.assertEqual(recompute(window=3.0, dry_run=True).players_changed, 0)
 
     def test_migracion_0007_no_se_cae_con_ronda_sin_jugadores_ni_eventos(self):
-        make_round(make_match(index=0), 0)
+        make_round(make_match(index=0), 0)  # sin jugadores: no entra a la consulta
         rnd = make_round(make_match(index=1), 0)
         make_round_player(rnd, username=ME, team_index=0, kills=0, died=True)
         self.llenar(apps, None)
         self.assertFalse(RoundPlayer.objects.filter(avenged_me=True).exists())
+
+    def test_migracion_0007_con_muerte_sin_autor_y_teamkill_nadie_suma(self):
+        rnd = make_round(make_match(index=0), 0)
+        make_round_player(rnd, username=ME, team_index=0, kills=0, died=True)
+        make_round_player(rnd, username="amigo", is_me=False, team_index=0, kills=1, died=False)
+        make_event(rnd, 0, "", ME, kind="Death")
+        otra = make_round(make_match(index=1), 0)
+        make_round_player(otra, username=ME, team_index=0, kills=0, died=True)
+        make_round_player(otra, username="amigo", is_me=False, team_index=0, kills=1, died=False)
+        make_event(otra, 0, "amigo", ME)
+        self.llenar(apps, None)
+        self.assertFalse(RoundPlayer.objects.filter(avenged_me=True).exists())
+        self.assertFalse(RoundPlayer.objects.filter(alive_not_avenged_me=True).exists())
 
     def test_migracion_0007_con_reloj_no_monotono_puede_elegir_otro_vengador(self):
         """Por posicion y sin reloj: con un reloj que sube, `recompute` corrige al vengador."""
