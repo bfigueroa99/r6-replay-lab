@@ -1,10 +1,11 @@
 # Recon map: r6-replay.com y Aurelix (web)
 
 Referencia: r6-replay.com (https://r6-replay.com/), Aurelix (https://aurelix.app/)
-Ultimo recon: 2026-10-24
+Ultimo recon: 2026-12-21
 Tajada: lo que un jugador de Siege mira de sus propias partidas: perfil, historial, detalle de una partida, desglose por operador, mapa y modo, comparacion con otros jugadores y progreso en el tiempo.
 Para: quien usa r6-replay-lab, un jugador que analiza sus replays en su PC.
-Sesion: Investigador 20261024T2004Z, `main` 5647aa1.
+Sesion: Investigador 20261221T2046Z-crmpqE6, `clone` contra `origin/dev` 8bbdb0c.
+Recon anterior: Investigador 20261024T2004Z, `main` 5647aa1.
 
 Solo paginas publicas, leidas una vez cada una. Sin cuenta, sin capturas, sin
 bundles JS ni llamadas de red de las apps. Las pantallas internas de las dos
@@ -28,6 +29,35 @@ y llevan confianza media.
 | 11 | legales Aurelix | https://aurelix.app/privacy-policy, https://aurelix.app/terms-of-service, https://aurelix.app/cookie-policy | Drive, OCR, Clerk, Supabase |
 | 12 | waitlist Aurelix | https://aurelix.app/waitlist | open beta desde 2026-06-07 |
 | - | no abren | x.com/PicklePioneer y x.com/AurelixApp (402), aurelix.app/faq, /changelog, /docs, /help (404), Discord (cuenta), Reddit (403) | anotado, sin reintentos |
+
+### Recon del 2026-12-21
+
+Una lectura normal por pagina (WebFetch), sin reintentos, otro cliente,
+cabeceras ni mirrors.
+
+| source | URL | resultado |
+| --- | --- | --- |
+| portada r6-replay | https://r6-replay.com/ | 403 |
+| roadmap r6-replay | https://r6-replay.com/roadmap | 403 |
+| pricing r6-replay | https://r6-replay.com/pricing | 403 |
+| terminos y privacidad r6-replay | https://r6-replay.com/terms, https://r6-replay.com/privacy | 403 |
+| blog, changelog y FAQ r6-replay | https://r6-replay.com/blog, https://r6-replay.com/changelog, https://r6-replay.com/faq | 403 |
+| portada Aurelix | https://aurelix.app/ | abre; mismos modulos y KPIs que en octubre, nada marcado como nuevo |
+| features Aurelix | https://aurelix.app/features | abre; mismos modulos y FAQ; suma "Scrim & Ranked Support" y DBNO en el parser |
+| pricing Aurelix | https://aurelix.app/pricing | abre; Pro y Team "Coming Soon", sin precio; Pro con historial y partidas ilimitadas |
+| blog Aurelix | https://aurelix.app/blog | abre; un solo post (2026-03-20), el ya leido |
+| post del blog | https://aurelix.app/blog/how-to-analyse-r6-siege-replays | abre; win delta, tramos de 30 s y fases 0-30 / 30-120 / 120+, 10-15 rondas por sitio |
+| terminos Aurelix | https://aurelix.app/terms-of-service | abre; vigentes desde 2026-07-22, OCR con datos de entrenamiento opcionales, Stripe |
+| privacidad Aurelix | https://aurelix.app/privacy-policy | abre; vigente desde 2026-07-22, iconos de gadgets por organizacion, pedidos de portabilidad |
+| cookies Aurelix | https://aurelix.app/cookie-policy | abre; vigente desde 2026-07-22, cookie de color de equipo, clicks propios con opt-in |
+| waitlist Aurelix | https://aurelix.app/waitlist | abre; beta desde 2026-06-07, sin features |
+| changelog, FAQ y ayuda Aurelix | https://aurelix.app/changelog, https://aurelix.app/faq, https://aurelix.app/help | 404 |
+| busqueda web | "r6-replay.com replay analyzer Rainbow Six Siege", "Aurelix R6 Siege replay analytics" | ninguna de las dos apps aparece en los resultados |
+
+r6-replay.com respondio 403 a todo: sus filas de `features.csv` se quedan con
+la evidencia del recon del 2026-10-24 (paginas que se abrieron entonces) y no
+se suman ni se quitan filas suyas. De Aurelix entran tres filas `could` (ver
+abajo).
 
 ## Core loop
 
@@ -103,8 +133,18 @@ En r6-replay-lab ya existen Match, Round, RoundPlayer y Event
 
 ## Feature matrix
 
-See `features.csv`. 61 filas: must 18 (1 skip: plants), should 18, could 25; skip 21.
-Paridad 76.1 / 100, must 12 de 17 (`parity.md`).
+See `features.csv`. 64 filas: must 18 (1 skip: plants), should 18, could 28; skip 22.
+Paridad 89.1 / 100, must 16 de 17 (`parity.md`); la pasada anterior daba 79.4, must 14 de 17.
+
+Recon del 2026-12-21: entran "Historial sin limite de partidas" (pricing de
+Aurelix, `yes`), "Copia completa de tus datos (portabilidad)" (privacidad de
+Aurelix, `yes` por `/api/backup/`) e "Iconos de gadgets propios de la
+organizacion" (privacidad de Aurelix, `skip`: organizaciones en la nube).
+Pasan a `yes` en `origin/dev`: tipo de partida (selector Tipo), delta de
+operador por mapa y sitio y ranking por mapa (Operadores > Por sitio), trades
+por equipo y fases de la ronda en el detalle, tramos de 30 s, historial contra
+un stack rival. Borrar una partida pasa de `no` a `partial` (excluir, ficha
+79).
 
 ## Out of scope (cannot or should not be cloned)
 

@@ -2,7 +2,7 @@ feature,area,priority,original,clone,notes,referencia,evidencia
 "Importar replays .rec de la carpeta de la partida",importar,must,yes,yes,"Importacion automatica desde MatchReplay (vigia de carpeta) y boton Importar; sin subir nada",ambas,https://aurelix.app/features
 "Reimportar no duplica: actualiza la partida",importar,must,yes,yes,"ingest.py: Match.objects.update_or_create",aurelix,https://aurelix.app/features
 "Estado y errores de parseo por archivo",importar,should,yes,yes,"Progreso de importacion, Match.warnings y Datos > Que tan completa esta la data",r6replay,https://r6-replay.com/privacy
-"Soporte de ranked, unranked y custom",importar,must,yes,partial,"Match.match_type se importa y la API filtra; falta el selector en Filters.jsx (idea A1)",aurelix,https://aurelix.app/features
+"Soporte de ranked, unranked y custom",importar,must,yes,yes,"Match.match_type se importa y Filters.jsx tiene el selector Tipo (idea A1 hecha); scrim no se distingue de custom en la cabecera (CustomGameLocal/Online)",aurelix,https://aurelix.app/features
 "Importar replays desde Google Drive",importar,could,yes,skip,"nube y cuentas: no-goal de CLAUDE.md",aurelix,https://aurelix.app/privacy-policy
 "Subida masiva por API key",importar,could,yes,skip,"cuentas y servicio remoto: no-goal; la importacion local ya es masiva",aurelix,https://aurelix.app/features
 "Cargar partida desde captura de pantalla (OCR)",importar,could,yes,skip,"necesita una dependencia de OCR (CLAUDE.md: sin dependencias nuevas)",aurelix,https://aurelix.app/privacy-policy
@@ -18,13 +18,13 @@ feature,area,priority,original,clone,notes,referencia,evidencia
 "Kills, muertes, headshots y aperturas por ronda",ronda,must,yes,yes,"Jugadores de la ronda; DBNO no se lee (idea P3)",aurelix,https://aurelix.app/features
 "Plants y defuses con el jugador que los hizo",ronda,must,yes,skip,"plants y defuses de temporadas nuevas no vienen en el .rec (CLAUDE.md, formato-rec.md); solo plant probable inferido del reloj",r6replay,https://r6-replay.com/
 "Resultado de la ronda cruzado con el momento del plant",ronda,should,yes,skip,"mismo motivo: plants fuera del .rec en temporadas nuevas",r6replay,https://r6-replay.com/
-"Duelos limpios contra trades que se escapan, por equipo, en la partida",partida,should,yes,partial,"MatchDetail da tus muertes sin trade y trades por jugador; no compara los dos equipos (idea R2)",r6replay,https://r6-replay.com/
-"Como cambia la ventaja numerica dentro de la ronda",ronda,should,yes,partial,"el resumen de la ronda da segundos en inferioridad; la tira de vivos es la idea F13",r6replay,https://r6-replay.com/
-"Bajas y muertes en tramos de 30 s (early, mid, late)",ronda,should,yes,partial,"Cuando mueres y Cuando matas (ficha 62) por tramos de 30 s en Tendencias; por partida y por equipo no existe (idea R3)",aurelix,https://aurelix.app/blog/how-to-analyse-r6-siege-replays
+"Duelos limpios contra trades que se escapan, por equipo, en la partida",partida,should,yes,yes,"MatchDetail > Trades por equipo: muertes, tradeadas, sin trade y trade kills de cada equipo (idea R2 hecha)",r6replay,https://r6-replay.com/
+"Como cambia la ventaja numerica dentro de la ronda",ronda,should,yes,partial,"resumen de la ronda con segundos en inferioridad; Duelos > Estado al morir, Estado al matar y Ventaja numerica tirada; falta la tira de vivos por ronda (idea F13)",r6replay,https://r6-replay.com/
+"Bajas y muertes en tramos de 30 s (early, mid, late)",ronda,should,yes,yes,"Tendencias > Cuando mueres y Cuando matas en tramos de 30 s; por partida y por equipo, MatchDetail > Fases de la ronda (idea R3 hecha)",aurelix,https://aurelix.app/blog/how-to-analyse-r6-siege-replays
 "Tiempo medio de victoria por lado",ronda,should,yes,yes,"Tendencias > Cuanto tardas en ganar y en perder (ficha 52); post-plant y retake son skip por plants",aurelix,https://aurelix.app/
 "Win rate por operador",operadores,must,yes,yes,"pagina Operadores",aurelix,https://aurelix.app/features
-"Delta de win rate de un operador contra la base, por mapa y sitio",operadores,must,yes,partial,"Operadores: presencia y winrate contra tu lado (ficha 65, O5); falta el corte por mapa y sitio (idea O1)",aurelix,https://aurelix.app/blog/how-to-analyse-r6-siege-replays
-"Ranking de operadores por mapa",operadores,should,yes,partial,"cubierto por O1 (idea)",aurelix,https://aurelix.app/features
+"Delta de win rate de un operador contra la base, por mapa y sitio",operadores,must,yes,yes,"Operadores > Por sitio (/api/operators/sites/): winrate con el operador contra el resto de tus operadores en el mismo mapa, sitio y lado, con margen y veredicto; mas vs. tu lado (ficha 65)",aurelix,https://aurelix.app/blog/how-to-analyse-r6-siege-replays
+"Ranking de operadores por mapa",operadores,should,yes,yes,"Operadores > Por sitio: tabla por mapa, sitio y lado ordenable y con CSV (operadores-por-sitio)",aurelix,https://aurelix.app/features
 "Win rate por sitio de defensa con W-L",mapas,must,yes,partial,"agregados por sitio en el Coach y en el CSV; la pagina de mapas y sitios se retiro a proposito (096fd52)",aurelix,https://aurelix.app/features
 "Win rate por mapa separado en ataque y defensa",mapas,must,yes,yes,"aggregates.by_map da attack_winrate y defense_winrate por mapa (Coach y CSV)",aurelix,https://aurelix.app/features
 "Deteccion de huecos en el map pool",mapas,could,yes,yes,"señal mapa-debil del Coach",aurelix,https://aurelix.app/blog/how-to-analyse-r6-siege-replays
@@ -33,8 +33,8 @@ feature,area,priority,original,clone,notes,referencia,evidencia
 "HS% por jugador entre partidas y operadores",perfil,should,yes,yes,"Operadores y perfil de Jugador",aurelix,https://aurelix.app/features
 "Tendencias de rendimiento por semanas y meses",progreso,should,yes,yes,"Tendencias: evolucion por partida y por dia, comparacion de periodos",ambas,https://aurelix.app/features
 "Analisis agregado de muchas partidas",comparar,should,yes,yes,"todas las paginas agregan sobre las partidas filtradas",aurelix,https://aurelix.app/features
-"Historial contra un equipo rival concreto",comparar,should,yes,partial,"Rivales repetidos por persona en main; por stack es la idea D4",aurelix,https://aurelix.app/features
-"Operadores y sitios preferidos del rival",comparar,could,yes,partial,"Duelos por operador rival; meta rival por mapa y sitio es la idea D2",aurelix,https://aurelix.app/features
+"Historial contra un equipo rival concreto",comparar,should,yes,yes,"Duelos > Rivales repetidos por persona y Stack rival repetido por grupo, con record; MatchDetail > Stack rival en la partida (idea D4 hecha)",aurelix,https://aurelix.app/features
+"Operadores y sitios preferidos del rival",comparar,could,yes,partial,"Duelos por operador rival y Operadores que te abren; falta la meta rival por mapa y sitio (idea D2)",aurelix,https://aurelix.app/features
 "Reporte de preparacion contra un rival",comparar,could,yes,skip,"scouting de rivales fuera de tus replays vive en la API de Ubisoft (CLAUDE.md)",ambas,https://r6-replay.com/roadmap
 "Tags o notas por ronda y filtro por tag",ronda,should,yes,no,"idea F2, en decision del humano (POST nuevo)",ambas,https://aurelix.app/features
 "Playlists de rondas para revisar",ronda,could,yes,no,"buscador de rondas F1 (idea)",r6replay,https://r6-replay.com/roadmap
@@ -42,8 +42,8 @@ feature,area,priority,original,clone,notes,referencia,evidencia
 "Dashboard de eficiencia de trade, aperturas y clutch",perfil,should,yes,yes,"Inicio, Coach y Compañeros; valor de utilidad es skip (no hay utilidad en el .rec)",r6replay,https://r6-replay.com/roadmap
 "Roster con jugadores conocidos",perfil,should,yes,yes,"pagina Compañeros y perfil de cada jugador",aurelix,https://aurelix.app/features
 "Vincular tu nick a la app",perfil,should,yes,yes,"automatico: ingest.py marca is_me por profileID o recordingPlayer del replay",aurelix,https://aurelix.app/privacy-policy
-"Borrar una partida importada",historial,should,yes,no,"idea G2 (excluir sin borrar), en decision del humano",aurelix,https://aurelix.app/privacy-policy
-"Analisis de ronda en fases early, mid y execute",ronda,could,yes,partial,"tramos de 30 s en Cuando mueres y Cuando matas (Tendencias); por partida es R3",r6replay,https://r6-replay.com/roadmap
+"Borrar una partida importada",historial,should,yes,partial,"MatchDetail > excluir la partida de todos los agregados (/api/matches/<id>/exclude/, ficha 79); borrarla de la base no existe",aurelix,https://aurelix.app/privacy-policy
+"Analisis de ronda en fases early, mid y execute",ronda,could,yes,yes,"MatchDetail > Fases de la ronda: temprano < 30 s, medio 30-120, tarde >= 120 por equipo, los mismos cortes del blog de Aurelix",r6replay,https://r6-replay.com/roadmap
 "Recorridos de jugadores sobre el plano del mapa",mapas,could,yes,skip,"coordenadas: el .rec no las entrega (CLAUDE.md)",ambas,https://aurelix.app/features
 "Heatmaps de posiciones",mapas,could,yes,skip,"coordenadas: el .rec no las entrega (CLAUDE.md)",r6replay,https://r6-replay.com/roadmap
 "Visor 2D del replay",ronda,could,yes,skip,"coordenadas: el .rec no las entrega (CLAUDE.md)",r6replay,https://r6-replay.com/roadmap
@@ -60,3 +60,6 @@ feature,area,priority,original,clone,notes,referencia,evidencia
 "Consentimiento de analytics",otros,could,yes,skip,"telemetria: no-goal",r6replay,https://r6-replay.com/privacy
 "Tema claro u oscuro y color de equipo",otros,could,yes,no,"la UI tiene un solo tema",ambas,https://r6-replay.com/
 "Revision comunitaria anti-cheat (SiegeWatch)",otros,could,yes,skip,"comunidad en la nube; no es analisis de tus replays",r6replay,https://r6-replay.com/siegewatch
+"Historial sin limite de partidas",historial,could,yes,yes,"todo queda en la SQLite local; Siege rota los .rec pero lo ya importado se queda (formato-rec.md); en Aurelix es parte del plan Pro",aurelix,https://aurelix.app/pricing
+"Copia completa de tus datos (portabilidad)",otros,could,yes,yes,"Ajustes > copia de seguridad (/api/backup/); en Aurelix es un pedido de acceso y portabilidad de la politica de privacidad",aurelix,https://aurelix.app/privacy-policy
+"Iconos de gadgets propios de la organizacion",cuenta,could,yes,skip,"organizaciones y subidas a la nube: no-goal de CLAUDE.md (cuentas, nube)",aurelix,https://aurelix.app/privacy-policy

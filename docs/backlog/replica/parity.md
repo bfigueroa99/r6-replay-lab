@@ -1,38 +1,31 @@
-## Parity: 79.4 / 100
+## Parity: 89.1 / 100
 
-features 79.4  (40 counted, must-haves 14 of 17 done)
+features 89.1  (42 counted, must-haves 16 of 17 done)
 
-Not shippable yet: 3 must-have features are not done.
+Not shippable yet: 1 must-have features are not done.
 
 ## By area, weakest first
-- historial                     60.0  (2 features)
-- operadores                    68.8  (3 features)
-- comparar                      70.0  (3 features)
-- ronda                         75.0  (10 features)
 - mapas                         78.6  (3 features)
-- importar                      79.2  (5 features)
-- otros                         83.3  (3 features)
-- partida                       90.9  (4 features)
+- ronda                         81.8  (10 features)
+- historial                     83.3  (3 features)
+- otros                         85.7  (4 features)
+- comparar                      90.0  (3 features)
+- importar                      91.7  (5 features)
 - perfil                        91.7  (6 features)
+- partida                      100.0  (4 features)
+- operadores                   100.0  (3 features)
 - progreso                     100.0  (1 features)
 
 ## Missing, in build order
-- [must] importar: Soporte de ranked, unranked y custom, partial  (Match.match_type se importa y la API filtra; falta el selector en Filters.jsx (idea A1))
 - [must] mapas: Win rate por sitio de defensa con W-L, partial  (agregados por sitio en el Coach y en el CSV; la pagina de mapas y sitios se retiro a proposito (096fd52))
-- [must] operadores: Delta de win rate de un operador contra la base, por mapa y sitio, partial  (Operadores: presencia y winrate contra tu lado (ficha 65, O5); falta el corte por mapa y sitio (idea O1))
-- [should] historial: Borrar una partida importada, no  (idea G2 (excluir sin borrar), en decision del humano)
 - [should] ronda: Tags o notas por ronda y filtro por tag, no  (idea F2, en decision del humano (POST nuevo))
-- [should] comparar: Historial contra un equipo rival concreto, partial  (Rivales repetidos por persona en main; por stack es la idea D4)
-- [should] operadores: Ranking de operadores por mapa, partial  (cubierto por O1 (idea))
-- [should] partida: Duelos limpios contra trades que se escapan, por equipo, en la partida, partial  (MatchDetail da tus muertes sin trade y trades por jugador; no compara los dos equipos (idea R2))
-- [should] ronda: Bajas y muertes en tramos de 30 s (early, mid, late), partial  (Cuando mueres y Cuando matas (ficha 62) por tramos de 30 s en Tendencias; por partida y por equipo no existe (idea R3))
-- [should] ronda: Como cambia la ventaja numerica dentro de la ronda, partial  (el resumen de la ronda da segundos en inferioridad; la tira de vivos es la idea F13)
+- [should] historial: Borrar una partida importada, partial  (MatchDetail > excluir la partida de todos los agregados (/api/matches/<id>/exclude/, ficha 79); borrarla de la base no existe)
+- [should] ronda: Como cambia la ventaja numerica dentro de la ronda, partial  (resumen de la ronda con segundos en inferioridad; Duelos > Estado al morir, Estado al matar y Ventaja numerica tirada; falta la tira de vivos por ronda (idea F13))
 - [could] importar: Carga manual de resultados de partida, no  (la app solo lee .rec; un POST nuevo seria decision del humano)
 - [could] otros: Tema claro u oscuro y color de equipo, no  (la UI tiene un solo tema)
 - [could] perfil: Deteccion del rol del jugador, no  (idea O2)
 - [could] ronda: Playlists de rondas para revisar, no  (buscador de rondas F1 (idea))
-- [could] comparar: Operadores y sitios preferidos del rival, partial  (Duelos por operador rival; meta rival por mapa y sitio es la idea D2)
-- [could] ronda: Analisis de ronda en fases early, mid y execute, partial  (tramos de 30 s en Cuando mueres y Cuando matas (Tendencias); por partida es R3)
+- [could] comparar: Operadores y sitios preferidos del rival, partial  (Duelos por operador rival y Operadores que te abren; falta la meta rival por mapa y sitio (idea D2))
 
 ## Left out on purpose (not scored)
 - Importar replays desde Google Drive: nube y cuentas: no-goal de CLAUDE.md
@@ -56,3 +49,4 @@ Not shippable yet: 3 must-have features are not done.
 - Borrar la cuenta y sus datos: sin cuentas; los datos viven en el PC
 - Consentimiento de analytics: telemetria: no-goal
 - Revision comunitaria anti-cheat (SiegeWatch): comunidad en la nube; no es analisis de tus replays
+- Iconos de gadgets propios de la organizacion: organizaciones y subidas a la nube: no-goal de CLAUDE.md (cuentas, nube)
