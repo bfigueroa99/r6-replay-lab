@@ -23,6 +23,7 @@ import { filasTradesEquipo, textoTradesEquipo } from '../tradesEquipo.js'
 import { filasDeFases, hayBajas, notaDeFases } from '../fasesRonda.js'
 import { separadorAntes, textoStackRival } from '../stacksRivales.js'
 import { pestanasDeRondas } from '../prorrogaDetalle.js'
+import { esVentajaTirada, textoVentajaTirada } from '../ventajaTiradaDetalle.js'
 import { indiceDeAncla, pasoDeTecla, pideSiguientePerdida, rondaVecina, siguientePerdida } from '../navegacionRondas.js'
 
 export default function MatchDetail() {
@@ -193,6 +194,7 @@ function DetallePartida({ id }) {
           <div className="round-tabs">
             {pestanasDeRondas(rounds).map(({ prorroga, corteAntes }, i) => {
               const r = rounds[i]
+              const tirada = esVentajaTirada(r)
               return (
                 <React.Fragment key={r.number}>
                   {/* un span y no un .round-tab: el teclado navega por indice y el e2e cuenta las pestañas */}
@@ -200,17 +202,25 @@ function DetallePartida({ id }) {
                   <button
                     className={`round-tab ${r.my_team_won === null ? '' : r.my_team_won ? 'win' : 'loss'} ${
                       i === selected ? 'active' : ''
-                    } ${prorroga ? 'overtime' : ''}`}
+                    } ${prorroga ? 'overtime' : ''} ${tirada ? 'tirada' : ''}`}
                     onClick={() => setSelected(i)}
                     title={`${r.site || 'sitio desconocido'} · ${r.my_side === 'Attack' ? 'ataque' : 'defensa'}${
                       prorroga ? ' · prórroga' : ''
-                    }`}
+                    }${tirada ? ` · ${textoVentajaTirada(r)}` : ''}`}
                   >
                     <span className="n">{r.label}</span>
                     <span className="dot" />
                     <span style={{ fontSize: 10 }}>{r.my_side === 'Attack' ? 'ATK' : 'DEF'}</span>
                     {/* sin aria-label: pisaria el texto visible y romperia label-in-name */}
                     {prorroga ? <span className="solo-lector"> · prórroga</span> : null}
+                    {tirada ? (
+                      <>
+                        <span className="marca-tirada" aria-hidden="true">
+                          +{r.max_advantage}
+                        </span>
+                        <span className="solo-lector"> · ventaja tirada de +{r.max_advantage}</span>
+                      </>
+                    ) : null}
                   </button>
                 </React.Fragment>
               )
