@@ -301,7 +301,7 @@ cierra seguir "$det"
 # 9b2. contexto nuevo: lo que la sesion no puede firmar, en un subagente con
 # otro contexto (contexto-nuevo.md). El 2026-12-14 un turno de la rotacion
 # cerro a los 14 de 135 minutos con `bloqueadas=2`, y la QA de la 136 espero
-# al turno siguiente, siete dias. La regla toma solo lo que ya tiene codigo,
+# al turno siguiente, siete dias. La regla toma solo release, qa, revisor o dev,
 # con tope por sesion y con los minutos del rol.
 casos_n=(
 'revisado=1 restante=100|nuevo=qa motivo=contexto nuevo: por estado: 1 revisado'
@@ -539,9 +539,12 @@ te=$(mktemp -d)
     # Contexto nuevo: la 107 la reviso cSES001, que no la arregla; otro
     # contexto si, con el reloj del arranque y su propia sesion. Con
     # tope_nuevos=0 en turno.sh (apagado) el primero ya cierra por tope.
-    if [ "${tn:-0}" -lt 2 ]; then
-    t --contexto-nuevo | grep -q "^# fin contexto nuevo: tope de ${tn:-0} contextos nuevos por sesion " || echo "con tope_nuevos=${tn:-0} hubo contexto nuevo"
+    if [ "${tn:-0}" = 0 ]; then
+    t --contexto-nuevo | grep -q "^# fin contexto nuevo: tope de 0 contextos nuevos por sesion " || echo "con tope_nuevos=0 hubo contexto nuevo"
+    elif [ "$tn" != 2 ]; then
+    echo "este caso prueba tope_nuevos=2 o 0 (apagado), no $tn: ajustar sus cuentas aca"
     else
+    m0=$(campo_env EQUIPO_MOTIVO)
     s=$(t --contexto-nuevo)
     grep -q '^# contexto nuevo: dev | motivo: contexto nuevo: por estado: 1 con_hallazgos, 0 huerfanas | contexto v[a-z0-9]\{6\}, 1 de 2 ' <<< "$s" || echo "primer contexto nuevo: $(grep -m1 '^# ' <<< "$s") (esperado dev, 1 de 2)"
     n1=$(campo_env EQUIPO_CONTEXTO)
@@ -551,6 +554,8 @@ te=$(mktemp -d)
     for k in "^# lanzar: un subagente" "^# leer: .*estado\.sh | EQUIPO_CONTEXTO=$n1 bash\$" '^# leer: .*SKILL\.md' '^# leer: .*roles/dev\.md' '^# al terminar el rol: .*--seguir .*contexto-nuevo\.md'; do
         grep -q -- "$k" <<< "$s" || echo "el contexto nuevo no imprime '$k'"
     done
+    # A mitad de su rol nadie lanza otro encima (seria el mismo subagente).
+    s=$(t --contexto-nuevo); [ $? -eq 1 ] && grep -q "^el contexto nuevo $n1 sigue abierto" <<< "$s" && [ "$(campo_env EQUIPO_CONTEXTO)" = "$n1" ] || echo "con $n1 abierto se lanzo otro: $s"
     bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 || echo "el contexto nuevo no puede arreglar la 107 que reviso cSES001"
     EQUIPO_CONTEXTO=cSES001 bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 && echo "cSES001 puede arreglar la 107 que reviso"
     # Su --seguir es el de siempre sin papel, y su fin no es el cierre comun.
@@ -563,12 +568,26 @@ te=$(mktemp -d)
     s=$(t --contexto-nuevo)
     n2=$(campo_env EQUIPO_CONTEXTO)
     grep -q '^# contexto nuevo: dev .* 2 de 2 ' <<< "$s" && [ "$n2" != "$n1" ] && [ "$n2" != cSES001 ] || echo "segundo contexto nuevo: $(grep -m1 '^# ' <<< "$s"), contexto $n2"
+    # El segundo no informo (sin subagente, o se corto): --cancelar devuelve
+    # el env a la sesion del arranque, con su contexto, sus roles y su motivo.
+    t --contexto-nuevo | grep -q "^el contexto nuevo $n2 sigue abierto" || echo "con $n2 abierto se lanzo un tercero"
+    s=$(t --contexto-nuevo --cancelar)
+    grep -q "^# fin contexto nuevo: cancelado $n2 .* el env vuelve a $sesion " <<< "$s" || echo "cancelar: $s"
+    vuelta() { [ "$(campo_env EQUIPO_CONTEXTO)" = cSES001 ] && [ "$(campo_env EQUIPO_SESION)" = "$sesion" ] && [ "$(campo_env EQUIPO_ROLES)" = '"po dev"' ] && [ "$(campo_env EQUIPO_ROL)" = dev ] && [ "$(campo_env EQUIPO_MOTIVO)" = "$m0" ] && [ -z "$(campo_env EQUIPO_NUEVO_ABIERTO)" ] || echo "$1: el env no volvio al arranque: $(campo_env EQUIPO_CONTEXTO) $(campo_env EQUIPO_SESION) $(campo_env EQUIPO_ROLES) $(campo_env EQUIPO_ROL) $(campo_env EQUIPO_MOTIVO) abierto=$(campo_env EQUIPO_NUEVO_ABIERTO)"; }
+    vuelta "tras cancelar"
+    t --contexto-nuevo --cancelar | grep -q '^--cancelar: no hay contexto nuevo abierto' || echo "cancelar sin contexto nuevo abierto no se nego"
     s=$(t --contexto-nuevo)
     grep -q "^# fin contexto nuevo: tope de 2 contextos nuevos por sesion | sesiones de este turno: $sesion ${sesion%-*}-$n1 ${sesion%-*}-$n2 " <<< "$s" || echo "tercer contexto nuevo: $s"
     [ "$(printf '%s\n' "$s" | grep -c .)" -eq 1 ] || echo "el fin del contexto nuevo imprime mas de una linea"
-    # Al cerrar, el env vuelve a la sesion del arranque: ESTADO.md y lo que
+    # Al cerrar, el env sigue en la sesion del arranque: ESTADO.md y lo que
     # siga firman con cSES001 y sus roles, no con el ultimo contexto nuevo.
-    [ "$(campo_env EQUIPO_CONTEXTO)" = cSES001 ] && [ "$(campo_env EQUIPO_SESION)" = "$sesion" ] && [ "$(campo_env EQUIPO_ROLES)" = '"po dev"' ] && [ "$(campo_env EQUIPO_ROL)" = dev ] || echo "tras el fin el env no volvio al arranque: $(campo_env EQUIPO_CONTEXTO) $(campo_env EQUIPO_SESION) $(campo_env EQUIPO_ROLES) $(campo_env EQUIPO_ROL)"
+    vuelta "tras el fin"
+    # Un env sin sesion es incompleto, y sin azar para el contexto se pide uno.
+    sed -i 's/^export EQUIPO_SESION=.*/export EQUIPO_SESION=/' "$env_f"
+    t --contexto-nuevo | grep -q 'equipo-dev.env incompleto' || echo "un env sin EQUIPO_SESION no se rechazo"
+    sed -i "s/^export EQUIPO_SESION=.*/export EQUIPO_SESION=$sesion/" "$env_f"
+    mkdir -p "$te/sin-azar" && printf '#!/bin/sh\nexit 0\n' > "$te/sin-azar/tr" && chmod +x "$te/sin-azar/tr"
+    s=$(PATH="$te/sin-azar:$PATH" t --contexto-nuevo); [ $? -eq 1 ] && grep -q '^no se pudo sacar un contexto al azar: pasar --contexto' <<< "$s" || echo "sin azar para el contexto: $s"
     # Por el env y no por --simular: un turno pedido a mano no lanza
     # contextos nuevos, y un EQUIPO_NUEVOS ilegible cuenta como tope.
     sed -i -e 's/^export EQUIPO_NUEVOS=.*/export EQUIPO_NUEVOS=0/' -e 's/^export EQUIPO_MOTIVO=.*/export EQUIPO_MOTIVO="pedido"/' "$env_f"
@@ -652,6 +671,12 @@ dcasos=(
 "rotacion bfigueroa99/turnos-loops|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): la rotacion bfigueroa99/turnos-loops no le dio turnos a este loop o cada turno murio antes de cerrar"
 "A  Mano|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza una persona, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie lanzo un turno o cada turno murio antes de cerrar"
 "otra cosa|CADENCIA=3h56 TURNOS_SIN_RASTRO=11 en 48 h (~10-22T22:29Z ~10-23T02:25Z ~10-23T06:21Z ~10-23T10:17Z ~10-23T14:13Z ~10-23T18:09Z ~10-23T22:05Z ~10-24T02:01Z ~10-24T05:57Z ~10-24T09:53Z ~10-24T13:49Z) | 42 de 43 en 7 dias RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie dispara o cada disparo muere antes de cerrar"
+)
+# Un README de Windows (\r) o con la tilde sigue siendo la rotacion; un valor
+# a medias (con palabras de mas) no lo es.
+dcasos+=(
+"$(printf 'Rotación bfigueroa99/turnos-loops\r')|${dcasos[0]#*|}"
+"rotacion bfigueroa99 algo/turnos-loops|${dcasos[2]#*|}"
 )
 for c in "${dcasos[@]}"; do
     d=${c%%|*}; e=${c#*|}

@@ -24,10 +24,11 @@ paso 1 del cierre comun (candados en `-`, push), y antes del paso 2:
   demas sesiones de esa linea como contextos nuevos.
 
 Hasta 2 por sesion, con el reloj del arranque (el cierre no se mueve) y solo
-para lo que ya tiene codigo (release, qa, revisor, dev). Sin la herramienta
-Agent no se llama a `--contexto-nuevo` (reescribe el env para otro
-contexto): `**Turno:**` dice "sin contexto nuevo: sin subagentes" y se
-cierra. La sesion nunca lidera ella misma el rol de un contexto nuevo:
+para release, qa, revisor y dev. Sin la herramienta Agent no se llama a
+`--contexto-nuevo` (reescribe el env para otro contexto; si se llamo,
+`--contexto-nuevo --cancelar` lo devuelve): `**Turno:**` dice "sin contexto
+nuevo: sin subagentes" y se cierra. Mientras un contexto nuevo no da su
+`# fin:`, `turno.sh` no lanza otro. La sesion nunca lidera ella misma el rol de un contexto nuevo:
 firmaria con un contexto que no es el suyo.
 
 ## Prompt del subagente
@@ -68,8 +69,9 @@ con tu contexto; estas son sus lineas:
   (<motivo>)`, despues `contexto <id>: <rol> (<motivo>)`.
 - `**Entregado:**`, `**Verificacion:**`, `**Para el humano:**` y las demas
   lineas suman lo de todos.
-- Un contexto nuevo que no informo (se corto, fallo la herramienta): sus
-  fichas dicen donde quedo y el turno siguiente lo retoma por candado (P8).
+- Un contexto nuevo que no informo (se corto, fallo la herramienta):
+  `--contexto-nuevo --cancelar` y el resto del cierre; sus fichas dicen donde
+  quedo y el turno siguiente lo retoma por candado (P8).
 - Lo que cuesta: un subagente no lanza otros, asi que sus revisiones y
   verificaciones de OMC son pasadas propias, no ciegas. Es el precio de que
   la QA o la revision lleguen hoy y no en el turno siguiente.

@@ -115,12 +115,13 @@ rastros_lineas() {
 # que es lo que habia antes de la linea. Salida: el valor normalizado.
 disparador_de() {
     local d
-    d=$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z' | tr -s ' \t' '  ' | sed 's/^ //; s/ $//')
-    case "$d" in
-        rutina|"a mano") echo "$d" ;;
-        "rotacion "[a-z0-9]*/[a-z0-9]*) echo "$d" | awk '{ print $1, $2 }' ;;
-        *) echo rutina ;;
-    esac
+    # Sin \r (README guardado en Windows) y con la tilde de rotacion; lo demas,
+    # exacto: un valor a medias cuenta como rutina y estado.sh lo avisa.
+    d=$(printf '%s' "${1:-}" | tr -d '\r' | tr 'A-Z' 'a-z' | sed 's/ó/o/g' | tr -s ' \t' '  ' | sed 's/^ //; s/ $//')
+    if [ "$d" = rutina ] || [ "$d" = "a mano" ]; then echo "$d"
+    elif [[ "$d" =~ ^rotacion\ [a-z0-9._-]+/[a-z0-9._-]+$ ]]; then echo "$d"
+    else echo rutina
+    fi
 }
 quien_dispara() {
     case "$1" in
