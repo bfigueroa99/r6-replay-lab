@@ -1,8 +1,8 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
 area: fullstack
