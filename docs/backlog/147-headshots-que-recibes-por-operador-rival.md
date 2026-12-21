@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md D20 (Fuera de alcance de la ficha 137: "Partirlo por operador rival (otro tramo)")
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_headshot_por_operador.py, frontend/src/muertesHeadshot.js, frontend/src/muertesHeadshot.test.js, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv
+turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida)
 
 ## PR
 
@@ -180,6 +180,8 @@ defensa", los operadores son los de ataque.
 Skills: no aplica (agregado con precedentes `duels_by_operator` y `headshot_deaths`).
 Skills del repo: statistical-analysis (denominador = muertes con dato, `n` a la vista, diferencia contra tu total y no promedio de promedios, sin banda de ruido como vs. promedio, aviso con 30 eventos por grupo), testing-strategy (regla, corte y API en `TestCase`, helpers en vitest, tabla en e2e sobre `seed_demo`).
 OMC: plan=— · revisión=— · verificación=—
+
+Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c: sigue valido (la 137 ya en dev). `Duelos.jsx` libre de ramas abiertas; `views.py` y `aggregates.py` con cambios aditivos de 139, 83, 109 y 140 en otras funciones. Sin freno.
 
 ## Implementacion
 

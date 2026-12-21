@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C20 (el reverso de la 131, `won_without_me`, que ya cuenta quien seguia vivo en las rondas que el equipo gano sin ti)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_vivo_en_perdidas.py, frontend/src/vivoEnPerdidas.js, frontend/src/vivoEnPerdidas.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida)
 
 ## PR
 
@@ -179,6 +179,8 @@ numeros, y con Ataque, "Sin rondas perdidas con estos filtros." y sin tabla.
 Skills: no aplica (conteo sobre filas con precedente `won_without_me`; ni tabla nueva ni migracion).
 Skills del repo: statistical-analysis (proporcion con su `n` a la vista, comparacion pareada en las mismas rondas y no contra el promedio general, corte de 10 con el porque, conteos sumados), testing-strategy (regla y API en Django `TestCase`, textos en vitest, panel en e2e con numeros de la API), dataviz no aplica (tabla, sin grafico).
 OMC: plan=— · revisión=— · verificación=—
+
+Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c (con la 136 en dev): sigue valido. Ajuste: `Teammates.jsx` y el bloque de Compañeros de `humo.spec.js` los toca la 109 (rama abierta, panel Quién te venga debajo de Sinergia), y `aggregates.teammate_synergy` tambien. Implementar despues de que #109 se mergee: el panel nuevo va debajo del de la 109, y `teammate_synergy` ya trae `avenged`.
 
 ## Implementacion
 

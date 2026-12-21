@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md K7
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_quien_cierra.py, frontend/src/cierreDeRonda.js, frontend/src/cierreDeRonda.test.js, frontend/src/components/CierreDeRonda.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida)
 
 ## PR
 
@@ -173,6 +173,8 @@ queda en raya.
 Skills: no aplica (lectura del feed con precedentes `kill_state` y `_PRIMER_EVENTO`).
 Skills del repo: statistical-analysis (denominador = rondas que se pueden atribuir, `unknown` aparte y no como "no la cerraste", `n` a la vista, `MUESTRA_CORTE` reusado), testing-strategy (regla y API en `TestCase`, helper en vitest, panel en e2e).
 OMC: plan=— · revisión=— · verificación=—
+
+Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c: sigue valido. `Duelos.jsx` no lo toca ninguna rama abierta; `views.py`, `urls.py` y `aggregates.py` los tocan 139, 83, 109 y 140 en funciones distintas (cambios aditivos, sin pisada). Sin freno.
 
 ## Implementacion
 
