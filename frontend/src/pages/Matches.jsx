@@ -90,8 +90,19 @@ export default function Matches({ filters, setFilters, runImport, importing }) {
             {
               key: 'played_at',
               label: 'Cuando',
+              // sin `csv:`: el CSV exporta `played_at` y queda igual con el chip
               render: (row) => (
-                <Link to={`/partidas/${row.id}`}>{row.played_at.slice(0, 16).replace('T', ' ')}</Link>
+                <>
+                  <Link to={`/partidas/${row.id}`}>{row.played_at.slice(0, 16).replace('T', ' ')}</Link>
+                  {row.excluded ? (
+                    <>
+                      {' '}
+                      <span className="chip" title="No cuenta en tus números">
+                        excluida
+                      </span>
+                    </>
+                  ) : null}
+                </>
               ),
             },
             { key: 'map', label: 'Mapa' },
