@@ -19,9 +19,9 @@ paso 1 del cierre comun (candados en `-`, push), y antes del paso 2:
   en primer plano: se espera su informe) con el prompt de abajo y las lineas
   que imprimio `turno.sh`, tal cual. Al volver, `--contexto-nuevo` otra vez.
 - `# fin contexto nuevo: <motivo>`: los pasos 2 a 4 del cierre comun, una
-  sola vez, por la sesion y sus contextos nuevos. `.git/equipo-dev.env` ya es
-  del ultimo contexto nuevo: `actualizado:` de `ESTADO.md` lleva la primera
-  sesion de esa linea como `sesion` y las demas como contextos nuevos.
+  sola vez, por la sesion y sus contextos nuevos. `.git/equipo-dev.env`
+  vuelve a la sesion del arranque; `actualizado:` de `ESTADO.md` lleva las
+  demas sesiones de esa linea como contextos nuevos.
 
 Hasta 2 por sesion, con el reloj del arranque (el cierre no se mueve) y solo
 para lo que ya tiene codigo (release, qa, revisor, dev). Sin la herramienta
@@ -49,12 +49,14 @@ con tu contexto; estas son sus lineas:
 2. Lidera ese rol como dicen SKILL.md y roles/<rol>.md, con la EQUIPO_SESION
    del env en `turnos:` y en los commits. Cada comando que use las variables
    empieza con `source "$(git rev-parse --git-dir)/equipo-dev.env"`.
-3. Al terminar el rol, `--seguir` como dice la ultima linea. Con `# fin:`,
-   `candado: -` en toda ficha que hayas candado, con su estado final, y push.
-   ESTADO.md, issues e informe final no son tuyos.
+3. Al terminar el rol, `--seguir` como dice la ultima linea (solo sigue
+   con release, qa, revisor o dev). Con `# fin:`, `candado: -` en toda ficha
+   que hayas candado, con su estado final, y push. ESTADO.md y el informe
+   final no son tuyos: lo que tu rol mande ahi (motivos, `## Alcance`,
+   `**Playbook:**`, `**Rutina:**`) va en tu informe.
 4. No corras turno.sh sin `--seguir` ni lances subagentes: si el rol pide
    revisores o verificadores en subagentes, haz esas pasadas tu y dilo en la
-   ficha.
+   ficha (`OMC:` y `**OMC:**`, como pasada propia).
 5. Termina con un informe corto: roles con su motivo; fichas con estado
    anterior -> nuevo y rama; verificar.sh (VERDE o ROJO, con conteos); lo
    que queda para el humano.
@@ -68,3 +70,6 @@ con tu contexto; estas son sus lineas:
   lineas suman lo de todos.
 - Un contexto nuevo que no informo (se corto, fallo la herramienta): sus
   fichas dicen donde quedo y el turno siguiente lo retoma por candado (P8).
+- Lo que cuesta: un subagente no lanza otros, asi que sus revisiones y
+  verificaciones de OMC son pasadas propias, no ciegas. Es el precio de que
+  la QA o la revision lleguen hoy y no en el turno siguiente.

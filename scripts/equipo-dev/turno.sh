@@ -139,13 +139,13 @@ fi
 # que ya lidero salen de .git/equipo-dev.env, no de los argumentos.
 # --contexto-nuevo toma de ahi el reloj, los contextos ya lanzados y los que no
 # puede repetir.
-hechos=""; restante=$minutos_turno; pedido_antes=no; nuevos=0; en_nuevo=no; contextos_sesion=""
+hechos=""; restante=$minutos_turno; pedido_antes=no; nuevos=0; en_nuevo=no; contextos_sesion=""; roles_arranque=""
 if [ "$nuevo" = si ] && [ "$simular" = no ]; then
     gd="$(git rev-parse --git-dir 2>/dev/null)" || { echo "no es un repo git" >&2; exit 1; }
     [ -f "$gd/equipo-dev.env" ] || { echo "sin turno en curso: no existe $gd/equipo-dev.env (el contexto nuevo sale de un turno que ya cerro su rol)" >&2; exit 1; }
     # shellcheck disable=SC1091
     . "$gd/equipo-dev.env"
-    [ -n "${EQUIPO_INICIO:-}" ] && [ -n "${EQUIPO_MINUTOS:-}" ] && [ -n "${EQUIPO_CONTEXTO:-}" ] \
+    [ -n "${EQUIPO_INICIO:-}" ] && [ -n "${EQUIPO_MINUTOS:-}" ] && [ -n "${EQUIPO_CONTEXTO:-}" ] && [ -n "${EQUIPO_SESION:-}" ] \
         || { echo "$gd/equipo-dev.env incompleto (correr turno.sh sin --contexto-nuevo)" >&2; exit 1; }
     # Todos los contextos de esta sesion (el del arranque y los nuevos): el
     # nuevo no puede ser ninguno de ellos.
@@ -162,7 +162,11 @@ if [ "$nuevo" = si ] && [ "$simular" = no ]; then
         while [ -z "$contexto" ] || [[ " $contextos_sesion " == *" $contexto "* ]]; do
             contexto="v$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom 2>/dev/null | head -c 6)"
         done
+        [ "${#contexto}" -eq 7 ] || { echo "no se pudo sacar un contexto al azar: pasar --contexto <id> (4 a 16 letras o digitos, ninguno de: $contextos_sesion)" >&2; exit 1; }
     fi
+    # Los roles de la sesion que lanza: al cerrar (`# fin contexto nuevo:`) el
+    # env vuelve a ella, para que ESTADO.md y lo que siga firmen con su contexto.
+    roles_arranque=${EQUIPO_ROLES_ARRANQUE:-${EQUIPO_ROLES:-${EQUIPO_ROL:-}}}
 fi
 if [ "$seguir" = si ]; then
     [ -z "$rol_pedido" ] || { echo "--seguir no lleva rol: lo decide el estado" >&2; exit 1; }
@@ -178,6 +182,7 @@ if [ "$seguir" = si ]; then
         # cierre es el de contexto-nuevo.md, no el cierre comun.
         primero=${EQUIPO_CONTEXTOS:-$contexto}; primero=${primero%% *}
         [ "$contexto" = "$primero" ] || en_nuevo=si
+        roles_arranque=${EQUIPO_ROLES_ARRANQUE:-}
         hechos=${EQUIPO_ROLES:-$EQUIPO_ROL}
         restante=$(( (EQUIPO_INICIO + EQUIPO_MINUTOS * 60 - ${EQUIPO_AHORA:-$(date -u +%s)}) / 60 ))
         [ "${EQUIPO_MOTIVO:-}" = pedido ] && pedido_antes=si
@@ -216,6 +221,8 @@ cargar() {
             hechos) [[ "$v" =~ ^[a-z,]+$ ]] && hechos=${v//,/ } ;;
             restante) [[ "$v" =~ ^-?[0-9]+$ ]] && restante=$v ;;
             nuevos) [[ "$v" =~ ^[0-9]+$ ]] && nuevos=$v ;;
+            tope_nuevos) [[ "$v" =~ ^[0-9]+$ ]] && tope_nuevos=$v ;;
+            en_nuevo) [ "$v" = si ] && en_nuevo=si ;;
             pedido_antes) pedido_antes=$v ;;
         esac
     done
@@ -315,6 +322,9 @@ seguir_rol() {
     done
     reloj=ninguno; elegir_rol; reloj=$reloj_real
     if [ "$rol" = ninguno ]; then fin="nada mas que tomar por estado"
+    # Un contexto nuevo solo toma lo que ya tiene codigo, tambien al seguir:
+    # el papel (y los issues que tria el PO) lo repone el turno siguiente.
+    elif [ "$en_nuevo" = si ] && ! [[ " release qa revisor dev " == *" $rol "* ]]; then fin="lo que sigue es $rol, papel que un contexto nuevo no toma"
     elif [[ " $hechos " == *" $rol "* ]]; then fin="lo que sigue es $rol, que esta sesion ya lidero"
     elif [ "$restante" -lt "$(minimo_de "$rol")" ]; then fin="quedan $restante min y $rol pide $(minimo_de "$rol")"
     else motivo="sigue: $motivo"
@@ -355,7 +365,17 @@ if [ "$simular" = si ]; then
     exit 0
 fi
 if [ -n "$fin" ] && [ "$nuevo" = si ]; then
-    echo "# fin contexto nuevo: $fin | sesiones de este turno: ${EQUIPO_SESIONES:-$EQUIPO_SESION} | ahora el resto del cierre comun (ESTADO.md e informe, una sola vez)"
+    sesiones=${EQUIPO_SESIONES:-$EQUIPO_SESION}
+    # Si hubo contextos nuevos, el env es del ultimo: vuelve a la sesion del
+    # arranque, que hace el resto del cierre con su contexto y sus roles.
+    if [ "$nuevos" -gt 0 ] && [ -n "${EQUIPO_CONTEXTOS:-}" ] && [ -n "$roles_arranque" ]; then
+        set -- $roles_arranque
+        sed -i -e "s/^export EQUIPO_CONTEXTO=.*/export EQUIPO_CONTEXTO=${EQUIPO_CONTEXTOS%% *}/" \
+            -e "s/^export EQUIPO_SESION=.*/export EQUIPO_SESION=${sesiones%% *}/" \
+            -e "s/^export EQUIPO_ROLES=.*/export EQUIPO_ROLES=\"$roles_arranque\"/" \
+            -e "s/^export EQUIPO_ROL=.*/export EQUIPO_ROL=${!#}/" "$gd/equipo-dev.env"
+    fi
+    echo "# fin contexto nuevo: $fin | sesiones de este turno: $sesiones | el env vuelve a ${sesiones%% *} | ahora el resto del cierre comun (ESTADO.md e informe, una sola vez)"
     exit 0
 fi
 if [ -n "$fin" ] && [ "$en_nuevo" = si ]; then
@@ -409,6 +429,7 @@ env_file="$gitdir/equipo-dev.env"
     echo "export EQUIPO_NUEVOS=$nuevos"
     echo "export EQUIPO_SESIONES=\"$sesiones\""
     echo "export EQUIPO_CONTEXTOS=\"$contextos_sesion\""
+    echo "export EQUIPO_ROLES_ARRANQUE=\"$roles_arranque\""
 } > "$env_file"
 cat "$env_file"
 if [ "$nuevo" = si ]; then
