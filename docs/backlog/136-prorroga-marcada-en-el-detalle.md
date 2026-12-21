@@ -1,7 +1,7 @@
 # 136. La prorroga marcada en el detalle de la partida
 
-estado: revisado
-candado: qa 2026-12-21T20:21Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/136-prorroga-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F25 (la tira de Partidas, ficha 103, ya corta antes de la prorroga; el detalle no)
 archivos: backend/replays/views.py, backend/tests/test_prorroga_en_detalle.py, frontend/src/prorrogaDetalle.js, frontend/src/prorrogaDetalle.test.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js
-turnos: po 20261113T2157Z-cG2vDSe, arquitecto 20261114T0040Z-chQsvnq, dev 20261114T0104Z-choi73m, revisor 20261114T0104Z-cWK4yQD, qa 20261115T0219Z-i32143169, dev 20261207T1839Z-sf5dbine, revisor 20261214T2331Z-cbFs9gF
+turnos: po 20261113T2157Z-cG2vDSe, arquitecto 20261114T0040Z-chQsvnq, dev 20261114T0104Z-choi73m, revisor 20261114T0104Z-cWK4yQD, qa 20261115T0219Z-i32143169, dev 20261207T1839Z-sf5dbine, revisor 20261214T2331Z-cbFs9gF, qa 20261221T2020Z-crmpqE6
 
 ## PR
 
@@ -351,6 +351,68 @@ existentes. El diff no sale de `archivos:`.
 Skills: no aplica.
 Skills del repo: ninguna (revision con el prompt de `revision.md`).
 OMC: plan=— · revisión=2 LOW (0 arreglados, confirmados) · verificación=—
+
+## QA 2026-12-21 sobre 244d160
+
+(qa 20261221T2020Z-crmpqE6)
+
+Veredicto: `aprobado`. Los cuatro criterios pasan y el hallazgo de la QA
+2026-11-15 (borde de prorroga a 1,26:1) quedo corregido.
+
+Base: rama ya con `origin/dev` (9dffea2) fusionado; sin commits nuevos en dev.
+
+- **check.sh**: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --`
+  -> `VERDE 244d16026 en 226s: 1441 tests backend, 468 vitest, 124 e2e. Todo en verde.`
+- **Base sembrada** (`factories.py`, script en el scratchpad, `SQLITE_PATH` y
+  `DATA_DIR` propios): partida 1 con 6 normales + 2 de prorroga
+  (`overtime_number` 1 y 2), 2 sin prorroga, 3 sin rondas, 4 con una sola
+  ronda que es de prorroga, 5 con 3 normales + 1 de prorroga sin ganador.
+  `runserver 127.0.0.1:8123 --noreload` sembrada y `:8124` vacia (bajados al
+  terminar).
+  - `curl /api/matches/<id>/` -> `overtime`: 1 `[F,F,F,F,F,F,T,T]`, 2 `[F,F,F]`,
+    3 `[]`, 4 `[T]`, 5 `[F,F,F,T]`; la tira de `/api/matches/` da las mismas
+    cinco listas.
+  - Bordes: `/api/matches/999/`, `/0/`, `/-1/`, `/abc/` -> 404;
+    `/api/matches/1/?until=foo`, `?side=Attack`, `/api/matches/?page=-1`,
+    `?until=foo`, `?map=`, `?days=99999999999` -> 200. Base vacia:
+    `/api/matches/` 200 con `matches: []`; `/api/matches/1/` 404
+    `{"error": "partida no encontrada"}`.
+- **Chunk inicial** (`npx vite build` en un worktree de `origin/dev` y en la
+  rama): `index-*.js` 200.34 kB en los dos; `index-*.css` 14.57 -> 14.81 kB
+  (+1,6 %).
+- **accessibility-review** (Chromium con Playwright sobre la base sembrada;
+  consola sin errores ni warnings en las 5 partidas):
+  - Nombre y rol: `ariaSnapshot` -> `button "R7 DEF"`, `text: Prórroga`,
+    `button "R8 ATK · prórroga"`, `button "R9 DEF · prórroga"`. El corte es
+    un `SPAN` con `tabIndex -1`. `title`: "B Church, B Arsenal Room · ataque ·
+    prórroga". Pasa.
+  - Corte: una vez, antes de la primera de prorroga (1); primero cuando la
+    unica ronda es de prorroga (4); antes de la ronda sin ganador (5); sin
+    prorroga, ni corte ni `overtime` (2); sin rondas, sin pestanas y sin
+    error (3). Pasa.
+  - Teclado: desde `#ronda-7`, flecha derecha -> R8 -> R9 -> R9 (tope); dos
+    izquierdas -> R7; `p` -> R3 (siguiente perdida); Tab desde R6 va a R7 (el
+    corte no toma foco); `#ronda-8` abre R8. Pasa.
+  - Contraste: borde de `.round-tab.overtime` no activa `dashed rgb(139,152,169)`
+    -> **5,71:1** contra el panel `rgb(23,30,41)` y **5,21:1** contra el fondo
+    de la pestana `rgb(29,38,50)` (pide 3:1, WCAG 1.4.11); las normales
+    `solid rgb(38,48,65)`. Texto "Prórroga" 11 px -> **5,71:1** (pide 4,5:1).
+    Pasa.
+- **Mutaciones** (restauradas con `git checkout`): `overtime_number >= 0` en
+  `match_detail` -> `tests.test_prorroga_en_detalle` FAILED (failures=3);
+  `corteAntes = prorroga` -> cae 1 de 5 de `prorrogaDetalle.test.js`;
+  `prorroga` siempre `false` -> caen 2 de 5.
+- Sin migracion, `recompute`, parser, Electron ni `.ps1`: sin `## Verificar
+  en el PC`. Sin numero nuevo (`validate-data` no aplica) ni panel nuevo
+  (`design-critique` no aplica).
+- **omc-verifier** (receta 3, fallback con `.claude/agents/omc-verifier.md`):
+  PASS, los 4 criterios VERIFIED. Gaps que anota, ya conocidos y LOW: ningun
+  test dibuja el corte en un navegador (el seed no tiene prorroga) y quedan
+  comentarios con ñ.
+
+Skills: no aplica.
+Skills del repo: accessibility-review (0 hallazgos: borde 5,71:1, corte 5,71:1, teclado y nombres pasan); verification-before-completion (verificar.sh y la evidencia de arriba en este turno); design-critique y validate-data no aplican.
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Para el humano
 
