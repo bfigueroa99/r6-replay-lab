@@ -40,6 +40,8 @@ bl=$base/docs/backlog
 # El playbook entero: nucleo, Directiva de alcance y un archivo por rol.
 playbook=("$sk" "$al")
 for f in "$ro"/*.md; do [ -f "$f" ] && playbook+=("$f"); done
+cn=$base/.claude/skills/equipo-dev/contexto-nuevo.md
+[ -f "$cn" ] && playbook+=("$cn")
 
 n=0; fallos=0
 ok() { n=$((n + 1)); echo "OK $1"; }
@@ -99,7 +101,7 @@ while IFS= read -r p; do
     [ -n "$p" ] || continue
     case "$p" in *'<'*) continue ;; esac
     [ -e "$base/.claude/skills/equipo-dev/$p" ] || det="$det .claude/skills/equipo-dev/$p"
-done <<< "$(cat "${playbook[@]}" "$ru" 2>/dev/null | grep -oE '`(roles/[a-z<>]+\.md|alcance\.md|skills-del-repo\.md)`' | tr -d '`' | sort -u)"
+done <<< "$(cat "${playbook[@]}" "$ru" 2>/dev/null | grep -oE '`(roles/[a-z<>]+\.md|alcance\.md|skills-del-repo\.md|contexto-nuevo\.md)`' | tr -d '`' | sort -u)"
 cierra rutas "$det"
 
 # 5. topes: los numeros de estado.sh son los que el playbook y la plantilla
@@ -296,6 +298,49 @@ tr '\n' ' ' < "$ro/dev.md" | tr -s ' ' | grep -qF -- '--puedo dev' || det="$det 
 for t in DESTRABA FRENADAS; do grep -qF "$t" "$bl/ESTADO.plantilla.md" 2>/dev/null || det="$det ESTADO.plantilla.md sin $t;"; done
 cierra seguir "$det"
 
+# 9b2. contexto nuevo: lo que la sesion no puede firmar, en un subagente con
+# otro contexto (contexto-nuevo.md). El 2026-12-14 un turno de la rotacion
+# cerro a los 14 de 135 minutos con `bloqueadas=2`, y la QA de la 136 espero
+# al turno siguiente, siete dias. La regla toma solo lo que ya tiene codigo,
+# con tope por sesion y con los minutos del rol.
+casos_n=(
+'revisado=1 restante=100|nuevo=qa motivo=contexto nuevo: por estado: 1 revisado'
+'implementado=1 restante=100|nuevo=revisor motivo=contexto nuevo: por estado: 1 implementado'
+'con_hallazgos=1 disenado=1 cola=1 total=1 restante=100|nuevo=dev motivo=contexto nuevo: por estado: 1 con_hallazgos, 0 huerfanas'
+'aprobado=1 nuevos=1 restante=30|nuevo=release motivo=contexto nuevo: por estado: 1 aprobado'
+'revisado=1 nuevos=2 restante=100|fin=tope de 2 contextos nuevos por sesion'
+'revisado=1 restante=34|fin=quedan 34 min y qa pide 35'
+'propuesto=2 restante=100 ideas_libres=50|fin=lo que sigue es arquitecto, papel que no pide otro contexto'
+'propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50 restante=100|fin=nada que tomar para un contexto nuevo'
+'revisado=1 pausa=si restante=100|fin=PAUSA'
+'revisado=1 pedido_antes=si restante=100|fin=el turno vino pedido a mano: sin contexto nuevo'
+'espera_humano=1 propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50 hora=0001 restante=100|fin=nada que tomar para un contexto nuevo'
+)
+malos=0
+for c in "${casos_n[@]}"; do
+    a=${c%%|*}; e=${c#*|}
+    s=$(GIT_DIR="$base/.nogit" bash "$tu" --contexto-nuevo --simular "$a" 2>&1)
+    [ "$s" = "$e" ] || { malos=$((malos + 1)); echo "FALLA contexto_nuevo: $a -> $s (esperado $e)"; }
+done
+for x in 'qa' '--seguir'; do
+    GIT_DIR="$base/.nogit" bash "$tu" --contexto-nuevo $x --simular "revisado=1" >/dev/null 2>&1; codigo=$?
+    [ "$codigo" -eq 1 ] || { malos=$((malos + 1)); echo "FALLA contexto_nuevo: --contexto-nuevo $x -> salida $codigo (esperado 1)"; }
+done
+det=""; [ "$malos" -eq 0 ] || det=" $malos de $(( ${#casos_n[@]} + 2 )) casos;"
+# El tope vive en turno.sh, contexto-nuevo.md y SKILL.md; el cierre comun lo nombra.
+tn=$(grep -oE '^tope_nuevos=[0-9]+' "$tu" 2>/dev/null | head -1 | cut -d= -f2)
+if [ -z "$tn" ]; then det="$det turno.sh sin tope_nuevos;"
+else
+    tr '\n' ' ' < "$cn" 2>/dev/null | tr -s ' ' | grep -qF -- "Hasta $tn por sesion" || det="$det contexto-nuevo.md sin 'Hasta $tn por sesion';"
+    tr '\n' ' ' < "$sk" | tr -s ' ' | grep -qF -- "hasta $tn contextos nuevos" || det="$det SKILL.md sin 'hasta $tn contextos nuevos';"
+fi
+grep -qF -- '--contexto-nuevo' "$sk" || det="$det SKILL.md no nombra --contexto-nuevo;"
+for t in '# contexto nuevo:' '# fin contexto nuevo:' 'no agrega nada suyo' 'ESTADO.md, issues e informe final no son tuyos' 'No corras turno.sh sin `--seguir`'; do
+    grep -qF -- "$t" "$cn" 2>/dev/null || det="$det contexto-nuevo.md sin '$t';"
+done
+grep -qF -- 'contexto-nuevo.md' "$tu" || det="$det turno.sh no manda a contexto-nuevo.md;"
+cierra contexto_nuevo "$det"
+
 # 9c. dependencia: la frase con que el playbook manda escribir "esta ficha va
 # despues de aquella" es una que estado.sh sabe leer. Si alguien la redacta de
 # otro modo en un rol o en la plantilla, las FRENADAS vuelven a contarse como
@@ -428,6 +473,7 @@ te=$(mktemp -d)
     env_f="$(git rev-parse --absolute-git-dir)/equipo-dev.env"
     campo_env() { sed -n "s/^export $1=//p" "$env_f"; }
     t --seguir >/dev/null; c=$?; [ "$c" = 1 ] || echo "--seguir sin turno en curso: salida $c (esperada 1)"
+    t --contexto-nuevo >/dev/null; c=$?; [ "$c" = 1 ] || echo "--contexto-nuevo sin turno en curso: salida $c (esperada 1)"
     s=$(t --contexto cSES001)
     grep -q '^# turno: arquitecto | motivo: por estado: 1 propuesto, 0 disenado de 3 ' <<< "$s" || echo "primer rol con la 83 frenada: $(grep -m1 '^# turno' <<< "$s") (esperado arquitecto)"
     grep -qF 'bash -s -- --seguir' <<< "$s" || echo "el arranque no anuncia --seguir"
@@ -474,11 +520,40 @@ te=$(mktemp -d)
     sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$fijo/" "$env_f"
     s=$(t --seguir)
     grep -q '^# turno: sigue como dev | motivo: sigue: por estado: 1 con_hallazgos, 0 huerfanas ' <<< "$s" || echo "con el reloj entero: $(grep -m1 '^# ' <<< "$s") (esperado sigue como dev)"
+
+    # Contexto nuevo: la 107 la reviso cSES001, que no la arregla; otro
+    # contexto si, con el reloj del arranque y su propia sesion.
+    s=$(t --contexto-nuevo)
+    grep -q '^# contexto nuevo: dev | motivo: contexto nuevo: por estado: 1 con_hallazgos, 0 huerfanas | contexto v[a-z0-9]\{6\}, 1 de 2 ' <<< "$s" || echo "primer contexto nuevo: $(grep -m1 '^# ' <<< "$s") (esperado dev, 1 de 2)"
+    n1=$(campo_env EQUIPO_CONTEXTO)
+    [ "$n1" != cSES001 ] && [[ "$n1" =~ ^v[a-z0-9]{6}$ ]] || echo "contexto nuevo con el contexto '$n1'"
+    [ "$(campo_env EQUIPO_INICIO)" = "$fijo" ] && [ "$(campo_env EQUIPO_NUEVOS)" = 1 ] && [ "$(campo_env EQUIPO_ROLES)" = '"dev"' ] || echo "env del contexto nuevo: inicio $(campo_env EQUIPO_INICIO), nuevos $(campo_env EQUIPO_NUEVOS), roles $(campo_env EQUIPO_ROLES)"
+    [ "$(campo_env EQUIPO_CONTEXTOS)" = "\"cSES001 $n1\"" ] && [ "$(campo_env EQUIPO_SESION)" = "${sesion%-*}-$n1" ] || echo "contextos o sesion del nuevo: $(campo_env EQUIPO_CONTEXTOS) $(campo_env EQUIPO_SESION)"
+    for k in "^# lanzar: un subagente" "^# leer: .*estado\.sh | EQUIPO_CONTEXTO=$n1 bash\$" '^# leer: .*SKILL\.md' '^# leer: .*roles/dev\.md' '^# al terminar el rol: .*--seguir .*contexto-nuevo\.md'; do
+        grep -q -- "$k" <<< "$s" || echo "el contexto nuevo no imprime '$k'"
+    done
+    bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 || echo "el contexto nuevo no puede arreglar la 107 que reviso cSES001"
+    EQUIPO_CONTEXTO=cSES001 bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 && echo "cSES001 puede arreglar la 107 que reviso"
+    # Su --seguir es el de siempre, pero su fin no es el cierre comun.
+    sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$(( fijo - 120 * 60 ))/" "$env_f"
+    s=$(t --seguir)
+    grep -q '^# fin: quedan 15 min y .* | roles de este contexto: dev | ahora candado - .*contexto-nuevo\.md' <<< "$s" || echo "fin del contexto nuevo: $(head -1 <<< "$s")"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: quedan 15 min y dev pide 45 ' || echo "contexto nuevo sin minutos no cierra"
+    sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$fijo/" "$env_f"
+    t --contexto-nuevo --contexto "$n1" >/dev/null 2>&1 && echo "un contexto nuevo repitio uno de la sesion"
+    s=$(t --contexto-nuevo)
+    n2=$(campo_env EQUIPO_CONTEXTO)
+    grep -q '^# contexto nuevo: dev .* 2 de 2 ' <<< "$s" && [ "$n2" != "$n1" ] && [ "$n2" != cSES001 ] || echo "segundo contexto nuevo: $(grep -m1 '^# ' <<< "$s"), contexto $n2"
+    s=$(t --contexto-nuevo)
+    grep -q "^# fin contexto nuevo: tope de 2 contextos nuevos por sesion | sesiones de este turno: $sesion ${sesion%-*}-$n1 ${sesion%-*}-$n2 " <<< "$s" || echo "tercer contexto nuevo: $s"
+    [ "$(printf '%s\n' "$s" | grep -c .)" -eq 1 ] || echo "el fin del contexto nuevo imprime mas de una linea"
     rama papel origin/claude/equipo-dev/backlog && : > docs/backlog/PAUSA
     sube pausa claude/equipo-dev/backlog || exit 9
     sed -i 's/^export EQUIPO_ROLES=.*/export EQUIPO_ROLES="po"/' "$env_f"
     s=$(t --seguir)
     grep -q '^# fin: PAUSA ' <<< "$s" || echo "con PAUSA: $(head -1 <<< "$s") (esperado fin: PAUSA)"
+    sed -i 's/^export EQUIPO_NUEVOS=.*/export EQUIPO_NUEVOS=0/' "$env_f"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: PAUSA ' || echo "con PAUSA hubo contexto nuevo"
 
     # La 79 llega a dev: la 83 deja de estar frenada y nada espera al humano.
     rama d origin/dev

@@ -9,8 +9,10 @@
 #       scripts/equipo-dev/turno.sh --contexto <id>  # contexto propio (ver independencia.sh)
 #       scripts/equipo-dev/turno.sh --seguir         # el rol siguiente de esta misma sesion, o `# fin:`
 #       scripts/equipo-dev/turno.sh --seguir --simular "hechos=revisor,dev restante=80 disenado=1"
+#       scripts/equipo-dev/turno.sh --contexto-nuevo [--contexto <id>]   # otro contexto en la misma sesion, o `# fin contexto nuevo:`
+#       scripts/equipo-dev/turno.sh --contexto-nuevo --simular "nuevos=1 restante=60 revisado=1"
 #       EQUIPO_AHORA=<epoch> scripts/equipo-dev/turno.sh [--seguir]   # fija el reloj (gancho de pruebas)
-#       git show <ref>:scripts/equipo-dev/turno.sh | bash -s -- [rol] [--seguir] [--simular "k=v ..."]
+#       git show <ref>:scripts/equipo-dev/turno.sh | bash -s -- [rol] [--seguir | --contexto-nuevo] [--simular "k=v ..."]
 #
 # Las variables de shell no sobreviven entre comandos de Claude Code ni llegan
 # a los subagentes, asi que el resultado se guarda en .git/equipo-dev.env (no
@@ -69,6 +71,23 @@
 # 5): lo tria el PO en una ficha con prioridad 1, y desde ahi avanza como
 # cualquier otra. Quien ya fue PO en la sesion no lo vuelve a pedir.
 #
+# --contexto-nuevo: la sesion que arranco el turno, despues de su `# fin:` y
+# de soltar sus candados (paso 1 del cierre comun), pide un contexto nuevo
+# para lo que ella no puede firmar y lo lanza en un subagente
+# (.claude/skills/equipo-dev/contexto-nuevo.md). Con la rotacion de la cuenta
+# este loop tiene un turno cada varios dias, y una ficha necesita dev, revisor
+# y QA de tres contextos: el turno del 2026-12-14 23:31 reviso la 136 y
+# arreglo la 139 en 14 de sus 135 minutos y cerro con `bloqueadas=2` (la 136
+# esperaba la QA y la 139 la revision de otro contexto); el turno siguiente
+# llego el 2026-12-21. Un subagente arranca sin la memoria de la sesion, que
+# es lo que la independencia pide (independencia.sh): firma con su propio
+# contexto, lee el estado y el playbook desde cero y encadena con --seguir.
+# Comparte el reloj de la sesion (el cierre no se mueve), la regla es la de
+# --seguir sin vetos (es otro contexto) y hay tope: tope_nuevos por sesion.
+# Solo toma lo que ya tiene codigo (release, qa, revisor, dev): el papel lo
+# repone la sesion misma. No hay contexto nuevo con PAUSA, sin RESUMEN, con el
+# rol pedido a mano ni sin los minutos del rol.
+#
 # Al final imprime las lineas `# leer:`, cada una para su propia llamada a
 # Bash: estado.sh, SKILL.md y el archivo del rol juntos pasan de 30 KB, y la
 # herramienta guarda en un archivo la salida que pasa de ese tamano y muestra
@@ -82,6 +101,10 @@ minutos_turno=135
 # Arquitecto o el PO que reponen el papel. SKILL.md (Seguir) repite el numero
 # y pruebas.sh lo verifica.
 tope_roles=4
+# Contextos nuevos (--contexto-nuevo) que una sesion puede lanzar despues del suyo.
+# Con 2, una ficha puede pasar por dev, revisor y QA en un mismo turno de la
+# rotacion. contexto-nuevo.md repite el numero y pruebas.sh lo verifica.
+tope_nuevos=2
 # Minutos que tienen que quedar antes del cierre para empezar un rol
 # encadenado: cerca del doble del turno mas largo medido de cada uno (dev 21,
 # qa 19, revisor 32 con dos fichas, arquitecto 31, release 16, po 5). Si el
@@ -93,15 +116,19 @@ minimo_de() {
     esac
 }
 
-rol_pedido=""; simular=no; sim=""; seguir=no; contexto=${EQUIPO_CONTEXTO:-}
+rol_pedido=""; simular=no; sim=""; seguir=no; nuevo=no; contexto=${EQUIPO_CONTEXTO:-}; contexto_dado=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --simular) simular=si; sim="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
-        --contexto) contexto="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
+        --contexto) contexto="${2:-}"; contexto_dado="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
         --seguir) seguir=si; shift ;;
+        --contexto-nuevo) nuevo=si; shift ;;
         *) rol_pedido="$1"; shift ;;
     esac
 done
+if [ "$nuevo" = si ]; then
+    [ "$seguir" = no ] && [ -z "$rol_pedido" ] || { echo "--contexto-nuevo no lleva rol ni --seguir: el rol lo decide el estado para un contexto nuevo" >&2; exit 1; }
+fi
 if [ -n "$rol_pedido" ]; then
     case "$rol_pedido" in
         release|po|arquitecto|dev|revisor|qa|investigador) ;;
@@ -110,7 +137,33 @@ if [ -n "$rol_pedido" ]; then
 fi
 # --seguir continua el turno que ya arranco: su contexto, su reloj y los roles
 # que ya lidero salen de .git/equipo-dev.env, no de los argumentos.
-hechos=""; restante=$minutos_turno; pedido_antes=no
+# --contexto-nuevo toma de ahi el reloj, los contextos ya lanzados y los que no
+# puede repetir.
+hechos=""; restante=$minutos_turno; pedido_antes=no; nuevos=0; en_nuevo=no; contextos_sesion=""
+if [ "$nuevo" = si ] && [ "$simular" = no ]; then
+    gd="$(git rev-parse --git-dir 2>/dev/null)" || { echo "no es un repo git" >&2; exit 1; }
+    [ -f "$gd/equipo-dev.env" ] || { echo "sin turno en curso: no existe $gd/equipo-dev.env (el contexto nuevo sale de un turno que ya cerro su rol)" >&2; exit 1; }
+    # shellcheck disable=SC1091
+    . "$gd/equipo-dev.env"
+    [ -n "${EQUIPO_INICIO:-}" ] && [ -n "${EQUIPO_MINUTOS:-}" ] && [ -n "${EQUIPO_CONTEXTO:-}" ] \
+        || { echo "$gd/equipo-dev.env incompleto (correr turno.sh sin --contexto-nuevo)" >&2; exit 1; }
+    # Todos los contextos de esta sesion (el del arranque y los nuevos): el
+    # nuevo no puede ser ninguno de ellos.
+    contextos_sesion=${EQUIPO_CONTEXTOS:-$EQUIPO_CONTEXTO}
+    nuevos=${EQUIPO_NUEVOS:-0}; [[ "$nuevos" =~ ^[0-9]+$ ]] || nuevos=$tope_nuevos
+    restante=$(( (EQUIPO_INICIO + EQUIPO_MINUTOS * 60 - ${EQUIPO_AHORA:-$(date -u +%s)}) / 60 ))
+    [ "${EQUIPO_MOTIVO:-}" = pedido ] && pedido_antes=si
+    if [ -n "$contexto_dado" ]; then
+        contexto=$contexto_dado
+        [[ " $contextos_sesion " == *" $contexto "* ]] && { echo "--contexto $contexto ya firmo en esta sesion: el contexto nuevo tiene que ser otro" >&2; exit 1; }
+    else
+        # Con `v` delante: no choca con los de turno.sh (`c` de la sesion de la nube, `r` al azar).
+        contexto=""
+        while [ -z "$contexto" ] || [[ " $contextos_sesion " == *" $contexto "* ]]; do
+            contexto="v$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom 2>/dev/null | head -c 6)"
+        done
+    fi
+fi
 if [ "$seguir" = si ]; then
     [ -z "$rol_pedido" ] || { echo "--seguir no lleva rol: lo decide el estado" >&2; exit 1; }
     if [ "$simular" = no ]; then
@@ -121,6 +174,10 @@ if [ "$seguir" = si ]; then
         [ -n "${EQUIPO_INICIO:-}" ] && [ -n "${EQUIPO_MINUTOS:-}" ] && [ -n "${EQUIPO_ROL:-}" ] \
             || { echo "$gd/equipo-dev.env incompleto (correr turno.sh sin --seguir)" >&2; exit 1; }
         contexto=${EQUIPO_CONTEXTO:-$contexto}
+        # Un contexto que no es el primero de la sesion es uno nuevo: su
+        # cierre es el de contexto-nuevo.md, no el cierre comun.
+        primero=${EQUIPO_CONTEXTOS:-$contexto}; primero=${primero%% *}
+        [ "$contexto" = "$primero" ] || en_nuevo=si
         hechos=${EQUIPO_ROLES:-$EQUIPO_ROL}
         restante=$(( (EQUIPO_INICIO + EQUIPO_MINUTOS * 60 - ${EQUIPO_AHORA:-$(date -u +%s)}) / 60 ))
         [ "${EQUIPO_MOTIVO:-}" = pedido ] && pedido_antes=si
@@ -158,6 +215,7 @@ cargar() {
             # Solo para --seguir --simular: lo que en una sesion sale del env.
             hechos) [[ "$v" =~ ^[a-z,]+$ ]] && hechos=${v//,/ } ;;
             restante) [[ "$v" =~ ^-?[0-9]+$ ]] && restante=$v ;;
+            nuevos) [[ "$v" =~ ^[0-9]+$ ]] && nuevos=$v ;;
             pedido_antes) pedido_antes=$v ;;
         esac
     done
@@ -262,16 +320,46 @@ seguir_rol() {
     else motivo="sigue: $motivo"
     fi
 }
-if [ "$seguir" = si ]; then seguir_rol; else elegir_rol; fi
+# --contexto-nuevo: la regla entera para un contexto que no hizo nada, sin
+# reloj, y solo si lo que sigue ya tiene codigo.
+nuevo_rol() {
+    local reloj_real=$reloj
+    if [ "$pausa" = si ]; then fin="PAUSA"; return; fi
+    if [ "$con_resumen" = no ]; then fin="sin resumen (fetch caido)"; return; fi
+    if [ "$pedido_antes" = si ]; then fin="el turno vino pedido a mano: sin contexto nuevo"; return; fi
+    if [ "$nuevos" -ge "$tope_nuevos" ]; then fin="tope de $tope_nuevos contextos nuevos por sesion"; return; fi
+    reloj=ninguno; elegir_rol; reloj=$reloj_real
+    case "$rol" in
+        release|qa|revisor|dev) ;;
+        ninguno) fin="nada que tomar para un contexto nuevo"; return ;;
+        *) fin="lo que sigue es $rol, papel que no pide otro contexto"; return ;;
+    esac
+    if [ "$restante" -lt "$(minimo_de "$rol")" ]; then fin="quedan $restante min y $rol pide $(minimo_de "$rol")"
+    else motivo="contexto nuevo: $motivo"
+    fi
+}
+if [ "$nuevo" = si ]; then nuevo_rol
+elif [ "$seguir" = si ]; then seguir_rol
+else elegir_rol
+fi
 # Lo que este contexto no puede firmar no conto arriba; se dice para que el
 # informe explique por que no le toco revisar o probar.
 [ "$bloqueadas" -gt 0 ] && [ "$motivo" != pedido ] && motivo="$motivo; $bloqueadas bloqueadas por independencia"
 
 if [ "$simular" = si ]; then
-    if [ "$seguir" = no ]; then echo "rol=$rol motivo=$motivo reloj=$reloj franja=$franja"
-    elif [ -n "$fin" ]; then echo "fin=$fin"
-    else echo "sigue=$rol motivo=$motivo"
+    if [ -n "$fin" ]; then echo "fin=$fin"
+    elif [ "$nuevo" = si ]; then echo "nuevo=$rol motivo=$motivo"
+    elif [ "$seguir" = si ]; then echo "sigue=$rol motivo=$motivo"
+    else echo "rol=$rol motivo=$motivo reloj=$reloj franja=$franja"
     fi
+    exit 0
+fi
+if [ -n "$fin" ] && [ "$nuevo" = si ]; then
+    echo "# fin contexto nuevo: $fin | sesiones de este turno: ${EQUIPO_SESIONES:-$EQUIPO_SESION} | ahora el resto del cierre comun (ESTADO.md e informe, una sola vez)"
+    exit 0
+fi
+if [ -n "$fin" ] && [ "$en_nuevo" = si ]; then
+    echo "# fin: $fin | roles de este contexto: $hechos | ahora candado - en lo tuyo y el informe a quien te lanzo (contexto-nuevo.md); ESTADO.md no es tuyo"
     exit 0
 fi
 if [ -n "$fin" ]; then
@@ -286,6 +374,15 @@ if [ "$seguir" = si ]; then
     sesion=${EQUIPO_SESION:-$(date -u -d "@$inicio" +%Y%m%dT%H%MZ)-$contexto}
     cierre_hm=${EQUIPO_CIERRE:-$(date -u -d "@$(( inicio + minutos * 60 ))" +%H:%M)}
     roles_sesion="$hechos $rol"
+    nuevos=${EQUIPO_NUEVOS:-0}; sesiones=${EQUIPO_SESIONES:-$sesion}; contextos_sesion=${EQUIPO_CONTEXTOS:-$contexto}
+elif [ "$nuevo" = si ]; then
+    # El reloj y el cierre son los del arranque; la sesion es la del contexto
+    # nuevo, con el minuto en que entra (va en `turnos:` de lo que firme).
+    inicio=$EQUIPO_INICIO; minutos=$EQUIPO_MINUTOS; franja=${EQUIPO_FRANJA:-$franja}; reloj=${EQUIPO_RELOJ:-$reloj}
+    sesion=$(date -u -d "@${EQUIPO_AHORA:-$(date -u +%s)}" +%Y%m%dT%H%MZ)-$contexto
+    cierre_hm=${EQUIPO_CIERRE:-$(date -u -d "@$(( inicio + minutos * 60 ))" +%H:%M)}
+    roles_sesion=$rol
+    nuevos=$(( nuevos + 1 )); sesiones="${EQUIPO_SESIONES:-$EQUIPO_SESION} $sesion"; contextos_sesion="$contextos_sesion $contexto"
 else
     cierre=$(( inicio + minutos_turno * 60 ))
     tope_franja=$(( disparo + (180 - 15) * 60 ))
@@ -294,6 +391,7 @@ else
     sesion=$(date -u -d "@$inicio" +%Y%m%dT%H%MZ)-$contexto
     cierre_hm=$(date -u -d "@$cierre" +%H:%M)
     roles_sesion=$rol
+    nuevos=0; sesiones=$sesion; contextos_sesion=$contexto
 fi
 env_file="$gitdir/equipo-dev.env"
 {
@@ -308,9 +406,15 @@ env_file="$gitdir/equipo-dev.env"
     echo "export EQUIPO_MINUTOS=$minutos"
     echo "export EQUIPO_REF=$ref"
     echo "export EQUIPO_ROLES=\"$roles_sesion\""
+    echo "export EQUIPO_NUEVOS=$nuevos"
+    echo "export EQUIPO_SESIONES=\"$sesiones\""
+    echo "export EQUIPO_CONTEXTOS=\"$contextos_sesion\""
 } > "$env_file"
 cat "$env_file"
-if [ "$seguir" = si ]; then
+if [ "$nuevo" = si ]; then
+    echo "# contexto nuevo: $rol | motivo: $motivo | contexto $contexto, $nuevos de $tope_nuevos | sesion $sesion | quedan $restante de $minutos min, cerrar a las $cierre_hm UTC | playbook $ref | variables en $env_file"
+    echo "# lanzar: un subagente con el prompt de $ref:.claude/skills/equipo-dev/contexto-nuevo.md y estas lineas tal cual; sin subagentes, no hay contexto nuevo"
+elif [ "$seguir" = si ]; then
     echo "# turno: sigue como $rol | motivo: $motivo | roles de esta sesion: $roles_sesion | sesion $sesion | quedan $restante de $minutos min, cerrar a las $cierre_hm UTC | playbook $ref | variables en $env_file"
 else
     echo "# turno: $rol | motivo: $motivo | reloj: $reloj (franja $franja) | sesion $sesion | inicio $(date -u -d "@$inicio" +%H:%M) UTC | cerrar a las $cierre_hm UTC ($minutos min) | playbook $ref | variables en $env_file"
@@ -333,4 +437,8 @@ case "$rol" in po|arquitecto|investigador)
 esac
 echo "# leer: git show $ref:.claude/skills/equipo-dev/roles/$rol.md"
 # Un rol pedido a mano no encadena: quien lo pidio quiere ese rol.
-[ "$motivo" = pedido ] || echo "# al terminar el rol, antes del cierre comun: git show $ref:scripts/equipo-dev/turno.sh | bash -s -- --seguir"
+if [ "$nuevo" = si ] || [ "$en_nuevo" = si ]; then
+    echo "# al terminar el rol: git show $ref:scripts/equipo-dev/turno.sh | bash -s -- --seguir (con \`# fin:\`, el cierre de contexto-nuevo.md)"
+else
+    [ "$motivo" = pedido ] || echo "# al terminar el rol, antes del cierre comun: git show $ref:scripts/equipo-dev/turno.sh | bash -s -- --seguir"
+fi

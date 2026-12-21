@@ -12,10 +12,9 @@ rol al siguiente a traves de **fichas** (un archivo por item en
 `docs/backlog/`) que viven en git. Nadie recuerda nada entre turnos: todo lo
 que un rol necesita saber esta en las fichas, en las ramas y en el playbook.
 
-El playbook, leido siempre de `$REF` y nunca del checkout, son tres partes:
-este nucleo comun; `roles/<rol>.md`, el rol del turno; y `alcance.md`, la
-Directiva de alcance (PO, Arquitecto, Investigador). `turno.sh` imprime que
-leer. Cada parte queda bajo 28 KB: la herramienta Bash guarda en un archivo
+El playbook, leido siempre de `$REF` y nunca del checkout: este nucleo,
+`roles/<rol>.md` (el rol del turno) y `alcance.md`, la Directiva de alcance
+(PO, Arquitecto, Investigador). `turno.sh` imprime que leer. Cada parte queda bajo 28 KB: la herramienta Bash guarda en un archivo
 toda salida de mas de 30 KB y muestra solo 2 KB.
 
 Lo que manda, en este orden: `CLAUDE.md` (reglas duras del proyecto), el
@@ -27,19 +26,17 @@ el comando `.opencode/commands/equipo-dev.md`, que dice que reemplaza a cada
 herramienta). Sus commits firman `OpenCode`: tambien es el equipo.
 
 Skills de apoyo, cada una en el paso que dice `roles/<rol>.md`. Los agentes
-de oh-my-claudecode (OMC), `.claude/agents/omc-*.md`, con las recetas de
-`.claude/skills/omc/SKILL.md` (leerla de `$REF`): plan por consenso
-(receta 1), revision en dos ejes (2), verificacion con evidencia (3) y
-diagnostico (4); sin sus modos persistentes (`autopilot`, `ralph`, `team`);
-si el tipo `omc-<x>` no existe, su fallback con
+OMC (`.claude/agents/omc-*.md`) con las recetas de
+`.claude/skills/omc/SKILL.md` (leerla de `$REF`): plan por consenso (1),
+revision en dos ejes (2), verificacion con evidencia (3) y diagnostico (4),
+sin sus modos persistentes; si el tipo `omc-<x>` no existe, su fallback con
 `git show $EQUIPO_REF:.claude/agents/omc-<x>.md`. Y las que un paso cita como
-skill `<nombre>` (mapa: `skills-del-repo.md`), que no se activan solas: se
-leen enteras ahi, una vez por turno, con
-`git show $EQUIPO_REF:.claude/skills/<nombre>/SKILL.md` (o del plugin de la
-cuenta: `superpowers:<nombre>`, `design:<nombre>`). Son guia: lo que mandan
-preguntar a una persona va a `## Para el humano` (P10). Ninguna frena un
-turno: si falla o el reloj no alcanza (P9), se sigue sin ella y se anota en
-`**OMC:**` o `**Skills del repo:**`.
+skill `<nombre>` (mapa: `skills-del-repo.md`): se leen enteras ahi, una vez
+por turno, con `git show $EQUIPO_REF:.claude/skills/<nombre>/SKILL.md` (o del
+plugin de la cuenta: `superpowers:<nombre>`, `design:<nombre>`). Son guia: lo
+que mandan preguntar a una persona va a `## Para el humano` (P10). Ninguna
+frena un turno: si falla o el reloj no alcanza (P9), se sigue sin ella y se
+anota en `**OMC:**` o `**Skills del repo:**`.
 
 ## Principios
 
@@ -66,8 +63,8 @@ turno: si falla o el reloj no alcanza (P9), se sigue sin ella y se anota en
    mergear.
 8. **`dev` integra, `main` es release.** Las ramas de trabajo salen de
    `dev` y sus PR van contra `dev`. `main` solo recibe `dev` cuando lo
-   promueve el humano (PR `dev` -> `main` con commit de merge;
-   `scripts/release.ps1` publica desde `main`). Ningun rol abre PR contra
+   promueve el humano (PR `dev` -> `main` con commit de merge, como dice
+   `CLAUDE.md`). Ningun rol abre PR contra
    `main`, mergea en `main` ni empuja a `main`; el Release le deja al humano
    la linea `RELEASE` de `estado.sh` (cuanto lleva `dev` sin promover).
 6. **No inventar trabajo, pero tampoco achicarse.** Una ficha existe solo si
@@ -136,7 +133,7 @@ ramas, para que las fichas y los PRs sigan siendo uno por item.
 
 ## Comandos largos: check.sh y la espera
 
-En una Routine **el turno terminado es la corrida terminada**: lo que quede
+Aca **el turno terminado es la corrida terminada**: lo que quede
 corriendo cuando el turno cierra no lo mira nadie. La herramienta Bash manda
 a segundo plano todo comando de mas de 120 s sin `timeout`, corta en 600 s
 aun con el, y bloquea un `sleep` suelto. `check.sh` completo tarda unos
@@ -265,8 +262,7 @@ por candado (P8).
   lineas; si no, ficha `propuesto` con prioridad 1 y aviso en `ESTADO.md`.
 - **P5. Cola llena** (`COLA >= 4` o `TOTAL >= 6`): nadie abre ramas de
   trabajo. Dev solo atiende `con hallazgos` y huerfanas (fichas `en curso`
-  con candado muerto o con `## Pendiente`). Los demas siguen
-  con su turno: ninguno convierte papel en codigo.
+  con candado muerto o con `## Pendiente`). Nadie convierte papel en codigo.
 - **P6. Cola vacia.** Solo con el rol pedido a mano (si no, lo cubre la
   regla 9): con `COLA == 0` y `disenado` tomable, Revisor, QA y Release
   actuan como Dev y lo anotan `turnos: dev <sesion> (por cola vacia)`. PO,
@@ -398,12 +394,13 @@ salida, turno bien hecho, sin trabajo), y `turno.sh` imprime la del turno:
 | QA | `roles/qa.md` | `roles/release.md` al seguir como Release; `roles/revisor.md` en su fallback |
 | Investigador | `roles/investigador.md` | `alcance.md` |
 
-Cada lectura extra es un `git show $EQUIPO_REF:.claude/skills/equipo-dev/<archivo>`
-aparte, en su momento, no al arrancar.
+Cada lectura extra es un `git show` aparte, en su momento, no al arrancar.
 
 ## Cierre comun (una vez por sesion, 5 minutos)
 
-Antes, `--seguir` (ver "Seguir") hasta que diga `# fin:`.
+Antes, `--seguir` (ver "Seguir") hasta que diga `# fin:`. Despues del paso
+1, si hay subagentes, `turno.sh --contexto-nuevo` hasta su `# fin`: hasta 2
+contextos nuevos toman lo que esta sesion no puede firmar (`contexto-nuevo.md`).
 
 1. `candado: -` en toda ficha que el turno haya candado, con su estado final,
    y push.
@@ -444,7 +441,8 @@ Antes, `--seguir` (ver "Seguir") hasta que diga `# fin:`.
 ```
 
 Con varios roles, un solo informe: `**Turno:**` los nombra en orden, cada
-uno con su motivo, y las demas lineas suman lo de todos. Lo que va entre
+uno con su motivo (los de un contexto nuevo, con el), y las demas lineas
+suman lo de todos. Lo que va entre
 corchetes en `**Playbook:**` y `**Rutina:**` lo escribe solo
 el Release (pasos 8 y 9 de `roles/release.md`). `**OMC:**` es la linea de registro de
 `.claude/skills/omc/SKILL.md`, con `—` en lo que el turno no uso (PO e

@@ -199,7 +199,11 @@ la linea cambia en el mismo PR.
   ocupaba tres disparos seguidos (8 horas de dev a `dev`, 44 de mediana desde
   que se propone) y entraban 1,4 por dia. Para gastar menos por disparo, bajar
   `tope_roles` en `scripts/equipo-dev/turno.sh` (con 1 vuelve a ser un rol
-  por disparo) en un PR tuyo.
+  por disparo) en un PR tuyo. Despues, hasta 2 contextos nuevos en
+  subagentes (`turno.sh --contexto-nuevo`) toman lo que la sesion no puede
+  firmar, en el mismo reloj: con la rotacion un turno llega cada varios dias,
+  y el del 2026-12-14 cerro a los 14 de sus 135 minutos con la QA de la 136
+  esperando una semana. Para apagarlo, `tope_nuevos=0` en el mismo archivo.
 - **Que las ramas mergeadas se borren solas**: en la nube el borrado
   (`git push --delete`) se le niega al equipo, y cada merge suma una rama a
   la linea `BORRAR` del tablero (73 al 2026-11-12). En GitHub, Settings >
