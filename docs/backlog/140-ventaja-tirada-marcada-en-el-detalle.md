@@ -1,7 +1,7 @@
 # 140. Ventaja tirada marcada en el detalle de partida
 
-estado: en curso 2026-12-21T21:17Z
-candado: dev 2026-12-21T21:17Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -159,6 +159,52 @@ Skills del repo: testing-strategy (regla y coincidencia con Duelos en Django, pr
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261221T2112Z-crmpqE6, sobre dev 8bbdb0c, con la 136 ya mergeada)
+
+Quedo el diseno completo:
+
+- `views.py`, `match_detail`: `max_advantage` por ronda con
+  `metrics.ventaja_maxima` y el mismo feed y `team_of` (por `player_id`) que
+  `aggregates.thrown_advantage`, sobre lo prefetcheado; `null` sin tu fila.
+  El valor va tal cual; el umbral lo aplica el frontend.
+- `ventajaTiradaDetalle.js` (`esVentajaTirada`, `textoVentajaTirada`) + vitest.
+- `MatchDetail.jsx`: clase `tirada`, `title` con " · ventaja tirada: +N",
+  y dentro del boton el `+N` visible seguido de un `.solo-lector` " de
+  ventaja tirada" (nombre "R6 DEF +1 de ventaja tirada": contiene lo
+  visible en orden, label-in-name). Sin `aria-label`; flechas, `p` y
+  `#ronda-N` sin cambios.
+- `styles.css`: `.round-tab.tirada` con raya inferior en `--bad` y
+  `.marca-tirada` (10 px, 700); en la activa el `+N` va en `--text`.
+- e2e "el detalle marca las rondas con ventaja tirada": numeros de
+  `/api/duels/thrown-advantage/` y `/api/matches/<id>/`. Sobre `seed_demo`
+  hay 25 tiradas de 64 con ventaja, asi que corre la rama que abre
+  `/partidas/29#ronda-6` (la rama sin tiradas queda para un seed sin ellas).
+- `docs/metricas.md`: la fila **Ventaja numérica tirada** suma el detalle.
+
+Desvios: el `title` y el texto van en minuscula ("ventaja tirada: +N") como
+las otras partes del `title`; el nombre accesible cambia de " · ventaja
+tirada de +N" (diseno) a "+N de ventaja tirada" por label-in-name.
+
+TDD: `tests.test_ventaja_tirada_en_detalle` en rojo (`KeyError:
+'max_advantage'`) y el vitest (`Failed to load url ./ventajaTiradaDetalle.js`)
+antes del codigo.
+
+Revision ciega (eje de estandares, `revision.md`, fallback del agente):
+aprobar, 2 MEDIUM y 4 LOW. Corregidos: label-in-name del `+N`, contraste del
+`+N` en la pestaña activa (rojo sobre el acento ~3,6:1), mayuscula en el
+`title`, y el test de eliminacion ganada (ahora un clutch real tras bajas
+intercambiadas, valor exacto 0). Sin corregir: la rama del e2e sin tiradas
+(el seed si las tiene) y el calculo al consultar (precedente de
+`thrown_advantage` y `death_state`: una sola regla para Duelos y el detalle).
+
+Verificacion: `verificar.sh` VERDE 1d2f80888 en 261s (1448 tests backend,
+474 vitest, 125 e2e).
+
+Skills: no aplica (marca en el selector existente, con precedente en la 136).
+Skills del repo: test-driven-development (rojo visto en Django y vitest), testing-strategy (regla en Django contra Duelos, umbral en vitest, marca en e2e con numeros de la API), verification-before-completion.
+OMC: plan=— · revisión=2 MEDIUM y 4 LOW (4 arreglados) · verificación=—
+
 
 ## Revision
 
