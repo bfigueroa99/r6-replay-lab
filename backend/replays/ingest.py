@@ -16,7 +16,7 @@ from django.utils import timezone
 import pydissect
 from pydissect import MatchReader
 
-from .analytics.metrics import analyse_round
+from .analytics.metrics import analyse_round, quien_te_venga
 from .analytics.reglas_partida import regla_para, resultado
 from .models import Event, ImportLog, Match, Player, Round, RoundPlayer
 
@@ -274,6 +274,14 @@ def _import_round(match: Match, round_data: dict, my_profile: str, cache: dict, 
                 kst=m["kst"],
             )
         )
+    # `analysis["events"]` ya trae `traded_by`: los `Kill` que anoto
+    # `annotate_trades` son los mismos dicts
+    yo = next((rp.username for rp in round_players if rp.is_me), None)
+    team_of = {p["username"]: p.get("teamIndex", 0) for p in round_data.get("players", [])}
+    valores = quien_te_venga(analysis["events"], team_of, yo)
+    for rp in round_players:
+        rp.avenged_me = valores.get(rp.username) == "avenged"
+        rp.alive_not_avenged_me = valores.get(rp.username) == "alive_not"
     RoundPlayer.objects.bulk_create(round_players)
 
     events = [

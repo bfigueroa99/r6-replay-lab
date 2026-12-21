@@ -88,6 +88,17 @@ class FormaTests(TestCase):
         ronda = inferidas.get()
         self.assertEqual((ronda.match.map_name, ronda.my_side), ("Bank", "Attack"))
 
+    def test_quien_te_venga_del_seed_es_el_que_afirma_el_e2e(self):
+        # humo.spec.js lee esta tabla en Compañeros con la muestra por defecto (10)
+        filas = {
+            r["username"]: (r["avenged"], r["alive_not_avenged"], r["avenge_rate"])
+            for r in self.client.get("/api/teammates/").json()["synergy"]
+        }
+        self.assertEqual(
+            filas,
+            {"Chamo": (0, 72, 0.0), "Seba": (7, 113, 5.8), "Nico": (6, 81, 6.9)},
+        )
+
     def test_hay_un_solo_jugador_principal(self):
         self.assertEqual(Player.objects.filter(is_me=True).count(), 1)
         self.assertEqual(RoundPlayer.objects.filter(is_me=True).count(), 203)

@@ -23,6 +23,7 @@ import { filasConPocaMuestra } from '../muestra.js'
 import { celdaSilenciosos, notaSilenciosos } from '../clutchSilencioso.js'
 import { filasClutchCompaneros } from '../clutchCompaneros.js'
 import { filasPorLadoSinTi, filasSostienen } from '../ganadasSinTi.js'
+import { filasQuienTeVenga } from '../quienTeVenga.js'
 
 const SAMPLES = [
   { value: 5, label: '5+ rondas' },
@@ -51,6 +52,7 @@ export default function Teammates({ filters, setFilters, runImport, importing })
     ...row,
     delta: baseline === null || row.winrate === null ? null : row.winrate - baseline,
   }))
+  const vengan = filasQuienTeVenga(data?.synergy)
   const clutches = data?.clutches || []
   // DataTable ordena y exporta por clave plana: los lados se aplanan aca
   const conversion = (data?.clutch_conversion || []).map((row) => ({
@@ -142,6 +144,30 @@ export default function Teammates({ filters, setFilters, runImport, importing })
           rowKey={(row) => row.player_id}
           csvName="companeros"
           empty={`Nadie llega a ${minRounds} rondas contigo con estos filtros.`}
+        />
+      </Panel>
+
+      <Panel
+        title="Quién te venga"
+        hint="De tus muertes con cada compañero vivo: cuántas vengó (mató a tu asesino dentro de la ventana de trade) y cuántas no. Mismos compañeros y muestra mínima que Sinergia."
+      >
+        <DataTable
+          columns={[
+            {
+              key: 'username',
+              label: 'Compañero',
+              left: true,
+              render: (row) => <Link to={`/jugadores/${row.player_id}`}>{row.username}</Link>,
+            },
+            { key: 'avenged', label: 'Vengó' },
+            { key: 'alive_not_avenged', label: 'Vivo y no vengó' },
+            { key: 'avenge_rate', label: '%', render: (row) => pct(row.avenge_rate) },
+          ]}
+          rows={vengan}
+          initialSort={{ key: 'avenge_rate', dir: 'desc' }}
+          rowKey={(row) => row.player_id}
+          csvName="quien-te-venga"
+          empty="Ningún compañero estaba vivo cuando caíste con estos filtros."
         />
       </Panel>
 
