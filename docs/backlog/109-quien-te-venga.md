@@ -1,8 +1,8 @@
 # 109. Quien te venga
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
 area: fullstack
