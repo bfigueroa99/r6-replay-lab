@@ -1,7 +1,7 @@
 # 142. Operadores con los que mueres solo
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-21T21:11Z
 rama: -
 tipo: funcionalidad
 epica: operadores
