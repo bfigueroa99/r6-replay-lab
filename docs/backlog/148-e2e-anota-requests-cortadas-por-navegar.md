@@ -1,7 +1,7 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-21T21:09Z
 rama: -
 tipo: bug
 epica: -
