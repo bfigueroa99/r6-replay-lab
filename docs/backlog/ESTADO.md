@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-21 21:11 UTC por investigador, dev, arquitecto (sesion 20261221T2046Z-crmpqE6; motivo: reloj: investigador; sigue: disenado y lugar en cola; sigue: propuesto de un issue)
+actualizado: 2026-12-21 21:30 UTC por investigador, dev, arquitecto (sesion 20261221T2112Z-crmpqE6; motivo: reloj: investigador; sigue: disenado y lugar en cola; sigue: revalidar disenados)
 playbook: origin/dev@8bbdb0c
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo a mano la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 1 en 48 h | 0 de 2 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -14,27 +14,29 @@ pausa: no
 | claude/equipo-dev/139-rondas-perdidas-sobreviviendo | docs/backlog/139-rondas-perdidas-sobreviviendo.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/139-rondas-perdidas-sobreviviendo?expand=1) |
 | claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos | docs/backlog/83-partidas-excluidas-en-partidas-y-datos.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos?expand=1) |
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/109-quien-te-venga?expand=1) |
+| claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle | docs/backlog/140-ventaja-tirada-marcada-en-el-detalle.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle?expand=1) |
 
-COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=11 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=113 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=3 estancadas=0 pedidos_papel=7 pedidos=0
+COLA=4 (tope 4)  TOTAL=4 (tope 6)
+RESUMEN propuesto=11 disenado=4 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=4 estancadas=0 pedidos_papel=7 pedidos=0
 
-(las 3 bloqueadas lo estan solo para este contexto: 139 espera la QA, 83 y 109 la revision, de otra sesion)
+(las 4 bloqueadas lo estan solo para este contexto: 139 espera la QA; 83, 109 y 140 la revision, de otra sesion. Con COLA=4 nadie abre otra rama de trabajo hasta que algo se mergee.)
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` por pares entre 139, 83 y 109: sin conflictos.
+`git merge-tree --write-tree` por pares entre 139, 83, 109 y 140: sin conflictos.
 
 1. `claude/equipo-dev/139-rondas-perdidas-sobreviviendo` (revisado: falta QA).
-2. `claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos` (implementado: falta revision).
-3. `claude/equipo-dev/109-quien-te-venga` (implementado: falta revision; trae la migracion 0007).
+2. `claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos` (implementado).
+3. `claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle` (implementado).
+4. `claude/equipo-dev/109-quien-te-venga` (implementado; migracion 0007). Libera la 141.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): DEV_7D=funcionalidad:1 (136-prorroga-marcada-en-el-detalle) otros:0 (fichas que llegaron a dev en 7 dias)
-- Epicas en curso: revision-de-rondas: 136 en dev, 139 en cola, 140 en papel; datos: 79 en dev, 83 en cola; escuadra: 109 en cola, 141 y 144 en papel; operadores: 142 disenada
-- Papel: PAPEL_TIPOS=funcionalidad:12 otros:5 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
-- `ALCANCE.md`: ALCANCE=backlog, ideas libres: 113. Ideas nuevas de este turno: A11, A12, A13, E24, P9, P10 y R7 (Investigador)
-- Investigacion: ultima entrada 2026-12-21 (familias 8, 3, 5 y 6; paridad 89.1)
+- Epicas en curso: revision-de-rondas: 136 en dev, 139 y 140 en cola; datos: 79 en dev, 83 en cola; escuadra: 109 en cola, 141 (frenada tras la 109) y 144 en papel; operadores: 142 disenada
+- Papel: PAPEL_TIPOS=funcionalidad:11 otros:5 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:4 de 4 ramas de trabajo.
+- `ALCANCE.md`: ALCANCE=backlog, ideas libres: 122. Ideas nuevas de este turno: P11, P12, P13, A14, B23, E25, K17, K18 y C21 (Investigador)
+- Investigacion: ultima entrada 2026-12-21 (familias 1, 2, 4 y 7)
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=15h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 136:907 79:773 138:153 137:105 134:26 135:0 132:0 131:0 128:0 129:4)
 
@@ -42,7 +44,6 @@ RESUMEN propuesto=11 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0
 
 | ficha | estado | tipo | epica | prioridad | area | candado |
 |---|---|---|---|---|---|---|
-| 140-ventaja-tirada-marcada-en-el-detalle | disenado | funcionalidad | revision-de-rondas | 3 | fullstack | - |
 | 141-companeros-que-pierden-vivos | disenado | funcionalidad | escuadra | 3 | fullstack | - |
 | 142-operadores-con-los-que-mueres-solo | disenado | funcionalidad | operadores | 3 | fullstack | - |
 | 143-quien-cierra-la-ronda | disenado | funcionalidad | impacto | 3 | fullstack | - |
@@ -60,6 +61,8 @@ RESUMEN propuesto=11 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0
 | 155-navegacion-compacta-en-movil | propuesto | funcionalidad | - | 1 | frontend | - |
 | 156-glosario-de-metricas | propuesto | funcionalidad | - | 1 | frontend | - |
 
+FRENADAS=1 (la 141 espera a la 109) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
+
 ## Ultimo turno de cada rol
 
 | rol | fecha-hora UTC | que hizo |
@@ -67,9 +70,9 @@ RESUMEN propuesto=11 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0
 | release | 2026-12-21 20:31 | (release 20261221T2020Z-crmpqE6, siguiendo como QA) 136: ficha recortada con `## PR`, `Entrega: 136`, VERDE 5b63a345a (1441, 468, 124), PUERTA_OK d, [PR #152](https://github.com/bfigueroa99/r6-replay-lab/pull/152) mergeado (8bbdb0c). Borrado de la rama: cortado por el proxy, sale en BORRAR. |
 | qa | 2026-12-21 20:30 | (qa 20261221T2020Z-crmpqE6, por estado: 1 revisado; turno lanzado a mano por la rotacion de turnos-loops) 136 `revisado` -> `aprobado`: VERDE 244d16026 (1441, 468, 124), base sembrada con 5 partidas de borde, curl con bordes, Chromium: corte, nombres, teclado y contraste (borde 5,71:1), 3 mutaciones caen, omc-verifier PASS. |
 | revisor | 2026-12-21 20:36 | (revisor 20261221T2020Z-crmpqE6, sigue) 139 `implementado` -> `revisado`: merge de dev 8bbdb0c, VERDE c9e37d856 (1454, 472, 125); revision ciega en dos ejes (estandares e intencion): aprobar, 4 LOW confirmados. |
-| dev | 2026-12-21 21:11 | (dev 20261221T2046Z-crmpqE6, sigue) 109 `disenado` -> `implementado`: `avenged_me`/`alive_not_avenged_me` al importar, migracion 0007, recompute, panel Quién te venga en Compañeros; TDD rojo visto; revision ciega 5 LOW (3 arreglados); VERDE 601482ffe (1467, 472, 125). |
-| arquitecto | 2026-12-21 21:11 | (arquitecto 20261221T2046Z-crmpqE6, sigue) Disena 148 (el vigilante de consola ignora solo los ERR_ABORTED de requests emitidas antes de la ultima navegacion; 3 e2e deterministas con page.route) y 142 (Mueres solo por operador contra tus otros operadores del lado, en la misma consulta de by_operator). Las 150 a 156 no: las propuso este contexto. |
-| investigador | 2026-12-21 21:11 | (investigador 20261221T2046Z-crmpqE6, reloj) Familias 8 (recon completo: paridad 79.4 -> 89.1, must 16 de 17, resenas 0 de 4), 3, 5 y 6 con cuatro subagentes. Y11S4 Vital Signal: Ranked Solo/Duo y Flex, mapas modernizados, indicador de mira. Ideas A11, A12, A13, E24, P9, P10 y R7. |
+| dev | 2026-12-21 21:30 | (dev 20261221T2112Z-crmpqE6, sigue) 140 `disenado` -> `implementado`: `max_advantage` en el detalle con la regla de Duelos, marca +N en las pestañas tiradas; TDD rojo visto; revision ciega 2 MEDIUM y 4 LOW (4 arreglados); VERDE 1d2f80888 (1448, 474, 125). |
+| arquitecto | 2026-12-21 21:30 | (arquitecto 20261221T2112Z-crmpqE6, sigue; 5 disenado y los pedidos 150-156 los propuso este contexto) Revalida 141 (frenada tras la 109: Teammates.jsx), 143 y 147 contra dev 8bbdb0c: siguen validas. |
+| investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). Ideas P11, P12, P13, A14, B23, E25, K17, K18 y C21; P9 con datos concretos. |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. Reconcilia: F25 en dev (136), espejo de 139. Ideas nuevas F30 y F31. |
 
 ## Para el humano
@@ -81,7 +84,9 @@ RESUMEN propuesto=11 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0
 - Release: RELEASE=dev lleva 27 commits que main no tiene (promover: https://github.com/bfigueroa99/r6-replay-lab/compare/main...dev?expand=1)
 - Verificar en el PC (97): `manage.py backup`, `migrate` (0005_roundplayer_clutch_kills), `recompute --dry-run` sin filas nuevas por `clutch_kills`; en Compañeros, Silenciosos con numeros creibles (no 100 % en todas las filas).
 - Verificar en el PC (109, cuando llegue a dev): `manage.py backup`, `migrate` (0007_roundplayer_avenged_me), `recompute --dry-run`, `recompute`; en Compañeros, Quién te venga con tasas creibles.
-- Y11S4 en el PC: P9, A11 y A13 de `ALCANCE.md` necesitan un `.rec` real de Y11S4 (code version, IDs de Ranked Solo/Duo y Flex, worldid de Bank) para no quedar como `Unknown`.
+- Verificar en el PC (109, cuando llegue a dev): `manage.py backup`, `migrate` (0007_roundplayer_avenged_me), `recompute --dry-run`, `recompute`; en Compañeros, Quién te venga con tasas creibles.
+- Y11S4 en el PC: P9, P11, A11 y A13 de `ALCANCE.md` necesitan un `.rec` real de Y11S4 (code version, IDs de Ranked Solo/Duo y Flex, worldid de Bank).
+- Pregunta (P10, regla dura de `CLAUDE.md`): dos forks MIT de r6-dissect (nicktstewart y prestonwillis10) ya decodifican en Y11S4 posiciones por jugador, plants y defuses atribuidos y bans (commits en `INVESTIGACION.md`, 2026-12-21). `CLAUDE.md` dice que el `.rec` no trae coordenadas y que los plants solo se infieren. ¿Se abre esa regla para portarlos (heatmaps, post-plant, P10 de mira)? Mientras no respondas, quedan en Ideas descartadas.
 - CI remota: GitHub Actions no ejecuta pasos (los jobs mueren en segundos; el de dev, por un bloqueo de facturacion de la cuenta). Lo que vale es `check.sh` local. (Aviso unico; no se repite por turno.)
 
 ## Para el equipo
