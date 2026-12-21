@@ -1,7 +1,7 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
-estado: en curso 2026-12-21T20:40Z
-candado: dev 2026-12-21T20:40Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
@@ -239,6 +239,40 @@ PR #83, sumo 3 lineas en `duels`); `Matches.jsx:92` y `celdaCsv`
 `CLAUDE.md`) y su rama mergea limpio contra dev: el orden se mantiene.
 
 ## Implementacion
+
+(dev 20261221T2020Z-crmpqE6, sobre dev 8bbdb0c, con la 79 ya mergeada)
+
+Quedo el diseno completo, sin desvios de logica:
+
+- `views.py`, `import_status`: `"excluded"` con `id`, `played_at`
+  (`isoformat`, como `match_list`), `map` (`etiquetas_de_mapas(...,
+  incluir_excluidas=True)`) y `score`, de la mas nueva a la mas vieja.
+  `import-status` sigue en `NO_AGREGADOS`.
+- `Matches.jsx`: chip "excluida" junto a la fecha, sin `csv:` en la columna
+  (el CSV exporta `row.played_at` y queda igual).
+- `Datos.jsx`: panel "Fuera de tus números" al final, con `COLUMNAS_EXCLUIDAS`
+  junto a `COLUMNAS_VERSIONES` (unico desvio: constante de modulo como la
+  vecina, en vez de columnas en linea) y `empty` que distingue "Cargando…" de
+  "Ninguna partida excluida.".
+- e2e `partidas-excluidas.spec.js`: pasos 3b (chip solo en esa fila), 3c
+  (enlace de Datos al detalle, con "Volver a contarla") y 5b (Datos vacio y
+  sin chips), con `networkidle` antes de cada salida para no abortar
+  requests; consola limpia.
+- `docs/metricas.md`: la frase de partidas excluidas, como pedia el diseno.
+
+TDD: `ExcluidasEnDatosTests` (2 tests) en rojo antes del codigo
+(`KeyError: 'excluded'`, errors=2), verdes despues.
+
+Revision ciega (eje de estandares, `revision.md`; el tipo
+`omc-code-reviewer` no existe en la sesion: fallback con su archivo de
+agente): aprobar, sin hallazgos.
+
+Verificacion: `verificar.sh` VERDE 136eebe8f en 242s (1443 tests backend,
+468 vitest, 124 e2e).
+
+Skills: no aplica (Panel y DataTable existentes).
+Skills del repo: test-driven-development (rojo visto en Django), ux-copy (textos del diseno; "Cargando…" con elipsis como "Cargando partidas…"), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=0 hallazgos · verificación=—
 
 ## Revision
 
