@@ -1,7 +1,7 @@
 # 140. Ventaja tirada marcada en el detalle de partida
 
-estado: revisado
-candado: qa 2026-12-22T02:11Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F26 (salio del Fuera de alcance y de la lista de la 133, ya en dev)
 archivos: backend/replays/views.py (match_detail), backend/tests/test_ventaja_tirada_en_detalle.py (nuevo), frontend/src/ventajaTiradaDetalle.js (nuevo), frontend/src/ventajaTiradaDetalle.test.js (nuevo), frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261113T2318Z-cpCpgff, arquitecto 20261114T0104Z-choi73m, dev 20261221T2112Z-crmpqE6, revisor 20261222T0123Z-ciYoKui
+turnos: po 20261113T2318Z-cpCpgff, arquitecto 20261114T0104Z-choi73m, dev 20261221T2112Z-crmpqE6, revisor 20261222T0123Z-ciYoKui, qa 20261222T0210Z-c94dc9R
 
 ## PR
 
@@ -248,7 +248,40 @@ Skills: no aplica.
 Skills del repo: omc (receta 2: estandares e intencion a ciegas; 5 LOW confirmados), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=5 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre 7471cd1
+
+(qa 20261222T0210Z-c94dc9R; la rama al dia con `origin/dev`, 0 commits atras)
+
+Veredicto: todos los criterios con evidencia -> `aprobado`.
+
+- Puerta: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s -- --de-nuevo`
+  -> `VERDE 7471cd173 en 198s: 1463 tests backend, 478 vitest, 126 e2e` (salida 0).
+- Base sembrada (`R6_ENV_FILE` y `SQLITE_PATH` en el scratchpad, `migrate`, `seed_demo`: 29
+  partidas, 203 rondas; `runserver 127.0.0.1:8140`). Criterio 1, recorriendo
+  `/api/matches/<id>/` de las 29: 64 rondas con `max_advantage >= 1` y ganador, 25 perdidas;
+  `/api/duels/thrown-advantage/` da `rounds 64`, `thrown 25`, y los 20 de `recent`
+  (`round` = `number + 1`) son todos rondas perdidas marcadas en el detalle.
+- Recalculado a mano desde `Event` (`Kill` en orden, vivos por `team_index`): partida 29 R3
+  -> ventaja maxima 2 (API 2, ganada: sin marca); R6 -> 1 (API 1, perdida: tirada).
+- Bordes: `/api/matches/0/`, `/999999/` y `/foo/` -> 404; `/api/matches/1/?until=foo`,
+  `thrown-advantage/?until=foo`, `?map=`, `/api/matches/?offset=-1`, `?limit=foo` -> 200.
+- Pantalla (Playwright, script en el scratchpad, `/partidas/29#ronda-6`): la pestaña lleva
+  `round-tab loss active tirada`, texto visible `R6 DEF +1 de ventaja tirada` y `title`
+  `... · ventaja tirada: +1`; las demas sin `tirada`. Consola: 0 errores.
+- Accesibilidad (skill `accessibility-review`): `<button>` nativo, alcanzable con Tab, nombre
+  accesible con el `+1` visible (label-in-name, 2.5.3); contraste de `.marca-tirada` (10 px,
+  700) 11.44:1 sobre el fondo compuesto de la pestaña activa (1.4.3). Sin Critical ni Major.
+- Chunk inicial de `vite build`: 200.38 kB en dev -> 200.50 kB en la rama (+0.06 %).
+- Mutacion: `>= 1` -> `> 1` en `esVentajaTirada` tumba 2 vitest; `=== false` -> `!== true`
+  tumba `sin ganador no es tirada`; `views.py` con el equipo rival (`1 - mia.team_index`)
+  tumba 4 tests Django, `test_el_detalle_coincide_con_duelos` entre ellos. Restaurado.
+- `validate-data` sobre la fila **Ventaja numérica tirada**: la marca es por ronda (sin tasa ni
+  muestra minima), la regla es la de Duelos (misma funcion), sin division.
+
+Skills del repo: accessibility-review (teclado, nombre y contraste medido: 0 hallazgos en lo
+agregado), validate-data (fila sin division ni tasa; 2 valores recalculados a mano: 2 y 1),
+verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS (omc-verifier: 5/5 VERIFIED; 1 LOW: CaptureQueriesContext en vez de assertNumQueries, equivalente)
 
 ## Para el humano
 
