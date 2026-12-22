@@ -243,3 +243,73 @@ test('los graficos dicen que es cada linea y cual se lee en el eje derecho', asy
 
   expect(errores).toEqual([])
 })
+
+test('el primer tab enfoca saltar al contenido y lleva el foco al contenido', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/tendencias')
+  // la pagina es un chunk diferido: sin su contenido no hay donde caer
+  await expect(page.locator('main .filters select').first()).toBeVisible()
+  const antes = page.url()
+
+  await page.keyboard.press('Tab')
+  const saltar = page.getByRole('link', { name: 'Saltar al contenido' })
+  await expect(saltar).toBeFocused()
+  await expect(saltar).toBeVisible()
+  expect((await saltar.boundingBox()).y).toBeGreaterThanOrEqual(0)
+
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main#contenido')).toBeFocused()
+
+  // el siguiente Tab ya cae en el contenido, no en la barra
+  await page.keyboard.press('Tab')
+  const donde = await page.evaluate(() => ({
+    enMain: Boolean(document.activeElement?.closest('main')),
+    enHeader: Boolean(document.activeElement?.closest('header')),
+  }))
+  expect(donde).toEqual({ enMain: true, enHeader: false })
+  expect(page.url()).toBe(antes)
+
+  expect(errores).toEqual([])
+})
+
+test('saltar al contenido no pisa la ronda del detalle', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const partidas = await (await request.get('/api/matches/')).json()
+  const id = (partidas.matches ?? partidas.results ?? partidas)[0].id
+  await page.goto(`/partidas/${id}#ronda-2`)
+  await expect(page.locator('h1')).toBeVisible()
+  const activa = page.locator('#rondas .round-tab.active .n')
+  await expect(activa).toHaveText('R2')
+
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  expect(page.url()).toMatch(/#ronda-2$/)
+  // y la ronda elegida sigue siendo la 2: el salto no re-monta el detalle
+  await expect(activa).toHaveText('R2')
+
+  expect(errores).toEqual([])
+})
+
+test('el foco de teclado se ve con un contorno de 2 px', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/')
+  await expect(page.locator('nav.nav a').first()).toBeVisible()
+
+  // el primer Tab es el salto; el segundo, el primer enlace de la barra
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const conTeclado = await page.evaluate(() => {
+    const a = document.activeElement
+    const s = getComputedStyle(a)
+    return { barra: Boolean(a.closest('nav')), ancho: s.outlineWidth, estilo: s.outlineStyle }
+  })
+  expect(conTeclado).toEqual({ barra: true, ancho: '2px', estilo: 'solid' })
+
+  // con el mouse no hay contorno: :focus-visible, no :focus
+  const otro = page.locator('nav.nav a').nth(1)
+  await otro.click()
+  expect(await otro.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('none')
+
+  expect(errores).toEqual([])
+})

@@ -21,10 +21,11 @@ from . import ajustes, perfil_externo, unknowns
 from . import export as exportador
 from .analytics import aggregates as agg
 from .analytics.coach import build_insights
+from .analytics.metrics import PLAYER_LEAVE, ventaja_maxima
 from .analytics.narrative import describe_round
 from .backup import backup_database
 from .ingest import find_match_folders, import_job, start_import
-from .models import ImportLog, Match, Player, Round, RoundPlayer, filtro_resultado
+from .models import Event, ImportLog, Match, Player, Round, RoundPlayer, filtro_resultado
 from .retag import retag
 
 # --------------------------------------------------------------------- helpers
@@ -350,6 +351,13 @@ def trends(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def lost_alive(request: HttpRequest) -> JsonResponse:
+    # Endpoint propio y no dentro de `trends`: ese payload ya es grande y lo
+    # comparten varios paneles de Tendencias.
+    return _ok(agg.lost_alive(**_filters(request)))
+
+
+@require_GET
 def teammates(request: HttpRequest) -> JsonResponse:
     filters = _filters(request)
     return _ok(
@@ -653,8 +661,22 @@ def match_detail(request: HttpRequest, pk: int) -> JsonResponse:
             }
             for e in rnd.events.all()
         ]
+        # La misma llamada que `aggregates.thrown_advantage` (Duelos), con lo ya
+        # prefetcheado: el detalle marca las mismas rondas tiradas sin consultas extra.
+        # El umbral (`>= 1`, perdida) lo aplica el frontend, como el de Duelos.
+        jugadores = list(rnd.players.all())
+        team_of = {rp.player_id: rp.team_index for rp in jugadores if rp.player_id}
+        mia = next((rp for rp in jugadores if rp.is_me), None)
+        feed = [
+            {"kind": e.kind, "actor": e.actor_id, "target": e.target_id, "clock": e.clock}
+            for e in rnd.events.all()
+            if e.kind in (Event.KILL, Event.DEATH, PLAYER_LEAVE)
+        ]
         datos = {
             "number": rnd.number,
+            # la misma regla que la tira de /api/matches/, asi el detalle y el listado no discrepan
+            "overtime": rnd.overtime_number > 0,
+            "max_advantage": ventaja_maxima(feed, team_of, mia.team_index) if mia else None,
             "label": f"R{rnd.number + 1}",
             "site": rnd.site,
             "my_side": rnd.my_side,
@@ -991,6 +1013,9 @@ def import_progress(request: HttpRequest) -> JsonResponse:
 def import_status(request: HttpRequest) -> JsonResponse:
     folders = find_match_folders(settings.REPLAY_DIR)
     known = set(Match.objects.values_list("folder", flat=True))
+    # inventario, no agregado: las excluidas se listan para poder volver a contarlas
+    excluidas = list(Match.objects.filter(excluded=True).order_by("-played_at"))
+    etiquetas = agg.etiquetas_de_mapas({m.map_slug for m in excluidas}, incluir_excluidas=True)
     return _ok(
         {
             "replay_dir": settings.REPLAY_DIR,
@@ -998,6 +1023,15 @@ def import_status(request: HttpRequest) -> JsonResponse:
             "folders_on_disk": len(folders),
             "folders_imported": len([f for f in folders if f.name in known]),
             "pending": [f.name for f in folders if f.name not in known][:50],
+            "excluded": [
+                {
+                    "id": m.pk,
+                    "played_at": m.played_at.isoformat(),
+                    "map": etiquetas.get((m.map_slug, m.map_id), m.map_name),
+                    "score": f"{m.my_score}-{m.opponent_score}",
+                }
+                for m in excluidas
+            ],
             "log": [_import_log_row(e) for e in ImportLog.objects.all()[:25]],
             "versions": unknowns.partidas_por_version(),
         }

@@ -126,6 +126,45 @@ test('Tendencias muestra la partida después de perder seguido', async ({ page }
   expect(errores).toEqual([])
 })
 
+test('Tendencias muestra las rondas perdidas sobreviviendo', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // numeros de la API y no a mano: si cambia seed_demo el test no se toca
+  const datos = await (await page.request.get('/api/rounds/lost-alive/')).json()
+  // seed_demo pierde rondas solo en defensa y en algunas quedas vivo: sin ellas
+  // el test miraria la nota y no las tablas
+  expect(datos.total.lost_alive).toBeGreaterThan(0)
+  await page.goto('/tendencias')
+
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Rondas perdidas sobreviviendo', exact: true }) })
+  await expect(panel).toHaveCount(1)
+  // "14%" o raya, con el aviso de muestra chica: escrito aca y no importado
+  const texto = (c) =>
+    c.pct === null ? '—' : `${c.pct.toFixed(0)}%${c.lost > 0 && c.lost < 30 ? ' · pocas rondas' : ''}`
+  const lados = panel.locator('table').first().locator('tbody tr')
+  await expect(lados).toHaveCount(3)
+  for (const [i, fila] of [...datos.sides, datos.total].entries()) {
+    await expect(lados.nth(i).locator('td').nth(1)).toHaveText(String(fila.lost))
+    await expect(lados.nth(i).locator('td').nth(2)).toHaveText(String(fila.lost_alive))
+    await expect(lados.nth(i).locator('td').nth(3)).toHaveText(texto(fila))
+  }
+  await expect(lados.nth(2).locator('td').first()).toHaveText('Total')
+  // el total por mapa suma lo mismo que la fila Total
+  expect(datos.maps.reduce((suma, m) => suma + m.lost, 0)).toBe(datos.total.lost)
+  await expect(panel.locator('table').nth(1).locator('tbody tr')).toHaveCount(datos.maps.length)
+
+  const primera = datos.recent[0]
+  const enlace = panel.locator('table').last().getByRole('link').first()
+  await expect(enlace).toHaveText(`Ronda ${primera.number + 1}`)
+  await expect(enlace).toHaveAttribute('href', `/partidas/${primera.match_id}#ronda-${primera.number + 1}`)
+  await enlace.click()
+  await expect(page).toHaveURL(new RegExp(`/partidas/${primera.match_id}#ronda-${primera.number + 1}$`))
+  await expect(page.locator('#rondas .round-tab.active .n')).toHaveText(`R${primera.number + 1}`)
+
+  expect(errores).toEqual([])
+})
+
 test('Tendencias muestra mapas y operadores que cambian', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/tendencias')
@@ -153,6 +192,34 @@ test('Operadores muestra presencia y delta', async ({ page }) => {
   const ash = panel.locator('tr', { has: page.getByRole('cell', { name: 'Ash', exact: true }) })
   await expect(ash.locator('td').nth(3)).toHaveText('34%')
   await expect(ash.locator('td').nth(5)).toHaveText('0')
+
+  expect(errores).toEqual([])
+})
+
+test('Operadores muestra con quien mueres solo', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const filas = (await (await request.get('/api/operators/')).json()).operators
+  const fila = filas.find((f) => f.operator === 'Ash' && f.side === 'Attack')
+  expect(fila.deaths).toBeGreaterThan(0)
+  await page.goto('/operadores')
+
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Ataque', exact: true }) })
+  const cabeceras = panel.locator('thead th')
+  await expect(panel.locator('th', { hasText: 'Mueres solo' })).toBeVisible()
+  await expect(panel.locator('th', { hasText: 'vs. resto' })).toBeVisible()
+  const textos = (await cabeceras.allTextContents()).map((t) => t.trim())
+  const col = (nombre) => {
+    const i = textos.findIndex((t) => t.startsWith(nombre))
+    expect(i, nombre).toBeGreaterThan(0)
+    return i
+  }
+  const ash = panel.locator('tr', { has: page.getByRole('cell', { name: 'Ash', exact: true }) })
+  await expect(ash.locator('td').nth(col('Mueres solo'))).toHaveText(
+    `${Math.round(fila.untraded_death_pct)}% (de ${fila.deaths})`,
+  )
+  const puntos = Math.round(fila.untraded_death_delta ?? 0) || 0
+  const delta = fila.untraded_death_delta === null ? '—' : `${puntos > 0 ? '+' : ''}${puntos}`
+  await expect(ash.locator('td').nth(col('vs. resto'))).toHaveText(delta)
 
   expect(errores).toEqual([])
 })
@@ -840,6 +907,32 @@ test('un record de ronda abre la partida en esa ronda', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el detalle marca las rondas con ventaja tirada', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const duelos = await (await request.get('/api/duels/thrown-advantage/')).json()
+  const tabs = page.locator('#rondas .round-tab')
+  if (!duelos.recent.length) {
+    const primera = (await (await request.get('/api/matches/?limit=1')).json()).matches[0]
+    await page.goto(`/partidas/${primera.id}`)
+    await expect(tabs.first()).toBeVisible()
+    await expect(page.locator('#rondas .round-tab.tirada')).toHaveCount(0)
+  } else {
+    const tirada = duelos.recent[0]
+    const detalle = await (await request.get(`/api/matches/${tirada.match_id}/`)).json()
+    const ronda = detalle.rounds.find((r) => r.number + 1 === tirada.round)
+    await page.goto(`/partidas/${tirada.match_id}#ronda-${tirada.round}`)
+    const activa = page.locator('#rondas .round-tab.active')
+    await expect(activa).toHaveClass(/tirada/)
+    await expect(activa.locator('.marca-tirada')).toHaveText(`+${ronda.max_advantage}`)
+    await expect(activa).toHaveAttribute('title', new RegExp(`ventaja tirada: \\+${ronda.max_advantage}`))
+    const ganada = detalle.rounds.findIndex((r) => r.my_team_won === true)
+    if (ganada >= 0) await expect(tabs.nth(ganada)).not.toHaveClass(/tirada/)
+  }
+  await page.waitForLoadState('networkidle')
+
+  expect(errores).toEqual([])
+})
+
 test('el detalle de una partida se abre desde la lista', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/partidas')
@@ -848,6 +941,12 @@ test('el detalle de una partida se abre desde la lista', async ({ page }) => {
   await expect(page).toHaveURL(/\/partidas\/\d+$/)
   await expect(page.locator('h1')).toContainText(/Club House|Border|Bank/)
   await expect(page.getByText('Racha: 1 ganada desde R1 · 1 perdida desde R2')).toBeVisible()
+
+  // seed_demo no tiene prorroga (ficha 136): ni corte ni pestañas marcadas; con datos lo cubren Django y vitest
+  const rondas = page.locator('#rondas')
+  await expect(rondas.locator('.round-tab').first()).toBeVisible()
+  await expect(rondas.locator('.round-tabs-corte')).toHaveCount(0)
+  await expect(rondas.locator('.round-tab.overtime')).toHaveCount(0)
 
   expect(errores).toEqual([])
 })
@@ -1271,13 +1370,56 @@ test('el Resumen muestra las aperturas que pesan', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el Inicio vacio dice que es MatchReplay y donde se cambia', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // la base del e2e tiene partidas: se vacia solo la respuesta del Resumen
+  await page.route('**/api/overview/**', async (route) => {
+    const respuesta = await route.fetch()
+    const datos = await respuesta.json()
+    datos.overall = { ...datos.overall, rounds: 0 }
+    await route.fulfill({ response: respuesta, json: datos })
+  })
+  await page.goto('/')
+
+  const vacio = page.locator('.empty-state')
+  await expect(vacio.getByRole('heading', { level: 1, name: 'Todavía no hay replays importados' })).toBeVisible()
+  await expect(vacio).toContainText('MatchReplay')
+  await expect(vacio.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/ajustes')
+  // un solo nombre para importar: el boton central dice lo mismo que el de la cabecera
+  await expect(vacio.getByRole('button', { name: 'Importar replays', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /ahora/ })).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
+test('cada tarjeta con color dice su referencia sin depender del color', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  for (const ruta of ['/', '/duelos']) {
+    await page.goto(ruta)
+    await expect(page.locator('.stat').first()).toBeVisible()
+    const conColor = page.locator('.stat.good, .stat.bad')
+    const n = await conColor.count()
+    // seed_demo deja tarjetas en verde en las dos paginas; sin ninguna el test no probaria nada
+    expect(n).toBeGreaterThan(0)
+    for (let i = 0; i < n; i++) {
+      const valor = conColor.nth(i).locator('.value')
+      await expect(valor).toHaveText(/[▲▼]/)
+      await expect(valor.locator('.solo-lector')).toHaveText(/^ ?\((verde desde|verde hasta) /)
+      await expect(conColor.nth(i)).toHaveAttribute('title', /^verde (desde|hasta) /)
+    }
+  }
+
+  expect(errores).toEqual([])
+})
+
 test('el Resumen muestra tus partidas', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/')
 
   // seed_demo: 29 partidas, todas ganadas, 203 rondas; Bank y Club House con 10, todos los mapas al 100 %
   const stat = (nombre) => page.locator('.stat', { has: page.locator('.label', { hasText: nombre }) })
-  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100%')
+  // con color, el valor lleva la marca y su referencia para lector (ficha 154)
+  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100% ▲ (verde desde 55%, rojo hasta 42%)')
   await expect(stat(/^Partidas ganadas$/).locator('.sub')).toHaveText('29 de 29')
   await expect(stat(/^Rondas por partida$/).locator('.value')).toHaveText('7.0')
   await expect(stat(/^Rondas por partida$/).locator('.sub')).toHaveText('203 rondas en 29 partidas')

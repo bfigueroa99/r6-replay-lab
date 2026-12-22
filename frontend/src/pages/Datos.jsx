@@ -23,6 +23,16 @@ const fechaCorta = (iso) => (iso ? iso.slice(0, 10) : '—')
 // que cada fila lleva su posicion y la tabla arranca ordenada por ella.
 const conPosicion = (versiones) => (versiones || []).map((v, i) => ({ ...v, posicion: i }))
 
+const COLUMNAS_EXCLUIDAS = [
+  {
+    key: 'played_at',
+    label: 'Cuándo',
+    render: (row) => <Link to={`/partidas/${row.id}`}>{row.played_at.slice(0, 16).replace('T', ' ')}</Link>,
+  },
+  { key: 'map', label: 'Mapa' },
+  { key: 'score', label: 'Marcador', sortable: false },
+]
+
 const COLUMNAS_VERSIONES = [
   {
     key: 'game_version',
@@ -297,6 +307,20 @@ export default function Datos() {
           rowKey={(row) => row.game_version || 'sin-version'}
           csvName="partidas-por-version"
           empty="Todavía no hay partidas importadas."
+        />
+      </Panel>
+
+      <Panel
+        title="Fuera de tus números"
+        hint="No cuentan en ningún agregado; se vuelven a contar desde su detalle."
+      >
+        <DataTable
+          columns={COLUMNAS_EXCLUIDAS}
+          rows={status.data?.excluded || []}
+          initialSort={{ key: 'played_at', dir: 'desc' }}
+          rowKey={(row) => row.id}
+          // sin datos todavia no es lo mismo que ninguna excluida
+          empty={status.data ? 'Ninguna partida excluida.' : 'Cargando…'}
         />
       </Panel>
     </>
