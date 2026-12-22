@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-22T11:52Z
 rama: -
 tipo: funcionalidad
 epica: -
