@@ -1,6 +1,6 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
-estado: aprobado
+estado: entregado
 candado: -
 rama: claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar
 tipo: bug
@@ -9,9 +9,51 @@ area: tests
 prioridad: 2
 fuente: QA 138 (20261121T0136Z-s7f07u7), y la implementacion de la 138 (dev 20261115T0219Z-i32143169)
 archivos: frontend/e2e/consola.js, frontend/e2e/consola.spec.js
-turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3, revisor 20261222T0159Z-ciYoKui, qa 20261222T0234Z-c94dc9R
+turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3, revisor 20261222T0159Z-ciYoKui, qa 20261222T0234Z-c94dc9R, release 20261222T0234Z-c94dc9R
 
 ## PR
+
+Titulo: `[equipo-dev][tests] El e2e no anota las requests que corta la propia prueba al navegar`
+
+### Que cambia
+
+Trabajo interno: `check.sh` deja de salir rojo cuando un e2e navega con requests en vuelo y
+Chromium las corta (`net::ERR_ABORTED`). Un rojo del e2e vuelve a significar un error de la app;
+los 404, 500 y las requests abortadas sin navegar siguen contando.
+
+### Por que esto y no otra cosa
+
+Ficha 148 (bug, de la QA de la 138: dos rojos falsos con el contenedor cargado). Se arregla el
+vigilante (`frontend/e2e/consola.js`), no los tests que navegan ni los reintentos de Playwright,
+que la frontera protege y esconderian bugs intermitentes.
+
+### Como se probo
+
+- `check.sh` (con `verificar.sh`): VERDE sobre el commit de entrega (en la QA: 1463 tests backend,
+  478 vitest, 129 e2e).
+- Tests nuevos (`frontend/e2e/consola.spec.js`): request cortada por navegar no cuenta; abortada
+  sin navegar sigue contando; un 500 sigue contando.
+- QA: mutaciones del filtro (caen los tests que corresponden), un 404 con spec temporal, y el test
+  del repro 8 de 8 con 4 CPU al 100 %.
+- OMC: revisión=1 MEDIUM descartado con repro y 4 LOW [revisor] · verificación=PASS [qa]
+- Skills del repo: testing-strategy, systematic-debugging, verification-before-completion.
+
+### Riesgos y lo que no entra
+
+El tramo «en camino» (requests nacidas entre el `goto` y la confirmacion del documento nuevo) no
+tiene test propio: la QA lo saco y los 3 tests siguieron verdes. Solo afecta al e2e, no a la app.
+
+### Como probarlo en 2 minutos
+
+`cd frontend; npx playwright test e2e/consola.spec.js` -> 3 passed.
+
+### Para el humano
+
+Nada.
+
+### Candidatos descubiertos
+
+Ninguno.
 
 ## Que gana quien usa la app
 
@@ -37,13 +79,13 @@ repite entera (unos 7 minutos) y un rojo de verdad se confunde con este.
 
 ## Criterios de aceptacion
 
-- [ ] Una request a `/api/` o `/assets/` cortada por una navegacion de la
+- [x] Una request a `/api/` o `/assets/` cortada por una navegacion de la
       propia prueba (`net::ERR_ABORTED` con la pagina ya navegando a otra
       URL) no cuenta como error; cualquier otra falla de request sigue
       contando. Test del criterio (p. ej. un e2e que navega con una request
       demorada por `page.route` y otro que la aborta sin navegar).
-- [ ] Un 404 o un 500 de `/api/` sigue haciendo caer el test que lo ve.
-- [ ] `check.sh` en verde.
+- [x] Un 404 o un 500 de `/api/` sigue haciendo caer el test que lo ve.
+- [x] `check.sh` en verde.
 
 ## Fuera de alcance
 
@@ -52,177 +94,20 @@ repite entera (unos 7 minutos) y un rojo de verdad se confunde con este.
 
 ## Diseno
 
-(arquitecto 20261221T2046Z-crmpqE6, sobre dev 8bbdb0c) Filtros duros: pasa
-(solo el vigilante del e2e; sin red, sin dependencias, sin tocar
-`playwright.config.js` ni los reintentos, que la frontera protege). Ficha
-chica y de una forma obvia: sin consenso ni arena.
-
-**Regla.** Una request se emite durante una "navegacion" de la pagina
-principal. `vigilarConsola` numera las navegaciones: cada request con
-`request.isNavigationRequest() && request.frame() === page.mainFrame()` suma 1
-a `navegacion` (es el `request` del documento nuevo, que Chromium emite antes
-de cortar las del documento viejo). En el evento `request` de cualquier otra
-request se guarda en un `WeakMap` la navegacion vigente. En `requestfailed`,
-si `request.failure()?.errorText === 'net::ERR_ABORTED'` y la navegacion
-guardada para esa request es menor que la vigente, no se anota (la corto la
-prueba al irse de la pagina). Todo lo demas se anota igual que hoy: un
-`ERR_ABORTED` sin navegacion de por medio, `ERR_FAILED`, `ERR_CONNECTION_*`,
-y los 404 y 500 siguen entrando por `console` ("Failed to load resource").
-
-**Archivos:**
-- `frontend/e2e/consola.js`: la regla de arriba dentro de `vigilarConsola`,
-  con el comentario de por que (repro de la QA 138); la firma y el array que
-  devuelve no cambian (83 usos en `humo.spec.js` y otros 9 archivos).
-- `frontend/e2e/consola.spec.js` (nuevo, corre con los demas; no lleva
-  numeros del seed):
-  - `una request cortada por navegar no cuenta como error`: `page.route('**/api/filters/**')`
-    retiene la request hasta ver la request de navegacion siguiente (un
-    `Promise` que resuelve en `page.on('request')` con
-    `isNavigationRequest()`) y entonces `route.abort('aborted')`;
-    `page.goto('/operadores')`, `page.goto('/partidas')`, esperar
-    `networkidle`; `errores` es `[]`.
-  - `una request abortada sin navegar sigue contando`: `route.abort('aborted')`
-    de inmediato sobre `/api/filters/` y sin navegar; `errores` trae una
-    entrada `request fallida: .../api/filters/ (net::ERR_ABORTED)`.
-  - `un 500 de la api sigue contando`: `route.fulfill({ status: 500 })` sobre
-    `/api/filters/`; `errores` no queda vacio (el error de consola del
-    recurso, o el `pageerror` si la pagina lo lanza: el test afirma
-    `errores.length > 0`, no el texto exacto del navegador).
-  - Cada test hace `page.unrouteAll({ behavior: 'ignoreErrors' })` al final.
-- No se tocan `humo.spec.js` ni `accesibilidad.spec.js`: la `archivos:` de
-  la ficha los nombraba por el repro; el arreglo es del vigilante.
-
-**Orden:** los tres tests con la regla vieja (el primero tiene que fallar:
-rojo visto), despues `consola.js`, despues `check.sh` completo dos veces
-seguidas (la segunda tambien verde: el flake no tiene que volver).
-
-**Puede romperse:** un test que hoy espera un `ERR_ABORTED` como error (no
-hay ninguno: `git grep ERR_ABORTED frontend/e2e` solo da `consola.js`); una
-navegacion por `history.pushState` (React Router) no es `isNavigationRequest`
-y no suma: un `ERR_ABORTED` tras un cambio de ruta en el cliente sigue
-contando, que es lo correcto (la app no deberia abortar sus requests sola).
-
-**Verificacion manual:** ninguna en el PC; la prueba es la segunda corrida
-verde de `check.sh` y, si aparece, el mismo repro de la QA 138 con el
-contenedor cargado.
-
-Skills: no aplica (Playwright ya en el repo; sin dominio nuevo).
-Skills del repo: testing-strategy (el vigilante se prueba con e2e propios, deterministas con `page.route`, sin tocar los numeros del seed), systematic-debugging (causa: las requests del documento viejo que corta el `goto` siguiente; spike en el scratchpad con latencia emulada no lo reprodujo a mano, por eso los tests lo fuerzan con `route.abort('aborted')`).
-OMC: plan=— · revisión=— · verificación=—
+(arquitecto 20261221T2046Z-crmpqE6) `vigilarConsola` numera las navegaciones del `mainFrame` y no
+anota un `net::ERR_ABORTED` de una request nacida antes de la ultima; todo lo demas se anota igual.
+Tres e2e deterministas con `page.route`. Detalle en `git log`.
 
 ## Implementacion
 
-(dev 20261222T0031Z-c9P6Dh3)
-
-Quedo:
-
-- `frontend/e2e/consola.js`: `vigilarConsola` numera las navegaciones de la
-  pagina principal (request de navegacion del `mainFrame`) y guarda en un
-  `WeakMap` en que navegacion nacio cada request y si nacio con una navegacion
-  en camino. En `requestfailed`, un `net::ERR_ABORTED` de una request nacida
-  antes de la ultima navegacion, o durante una navegacion en camino, no se
-  anota. Todo lo demas se anota igual que antes (`ERR_FAILED`,
-  `ERR_CONNECTION_*`, un ERR_ABORTED sin navegacion de por medio, y los 404 y
-  500 por `console`). La firma y el array que devuelve no cambian.
-- `frontend/e2e/consola.spec.js` (nuevo, 3 tests): `una request cortada por
-  navegar no cuenta como error` (retiene `/api/filters/` de `/operadores`
-  hasta la request de navegacion a `/partidas` y la aborta);
-  `una request abortada sin navegar sigue contando` (una sola entrada
-  `request fallida: .../api/filters/ (net::ERR_ABORTED)`);
-  `un 500 de la api sigue contando` (algun error que diga `500`).
-  `afterEach` con `unrouteAll({ behavior: 'ignoreErrors' })`.
-
-Desvios del diseno:
-
-- **El tramo "en camino".** Con solo la regla del diseno (contar la request de
-  navegacion) el test seguia rojo: el documento viejo sigue pidiendo cosas
-  despues de que sale la request de navegacion y antes de que el nuevo se
-  confirme, y Chromium tambien las corta. Depurado con marcas de tiempo:
-  `/api/health/`, `/api/import/progress/` y `/api/operators/?min_rounds=1`
-  nacian en la navegacion 2 con el frame todavia en `/operadores` y caian con
-  ERR_ABORTED al confirmarse `/partidas`. Por eso el tramo entre la request
-  de navegacion y el `framenavigated` al destino (o el `requestfinished` /
-  `requestfailed` de la request de navegacion, si no hay documento nuevo)
-  tambien cuenta como del documento viejo.
-- En el primer test, `page.waitForRequest` antes de navegar: sin eso, a veces
-  `/operadores` todavia no habia pedido `/api/filters/` y la request retenida
-  era la de `/partidas` (el test cortaba la request equivocada).
-- El test del 500 afirma un error que diga `500` (pedido de la revision
-  ciega) y no solo `length > 0`.
-
-TDD: los 3 tests con el `consola.js` de dev: el primero rojo
-(`request fallida: .../api/filters/`, `/api/operators/after-result/`,
-`/pool/`, `/sites/ (net::ERR_ABORTED)`, la forma del repro de la QA 138), los
-otros dos verdes (ya lo cumplia). Con el arreglo: 3 de 3, cinco corridas
-seguidas.
-
-Mutacion: sacar la rama `enCamino` no hace caer ningun test (3 de 3 en 3
-corridas): esa rama no tiene un test determinista; la cubre lo depurado de
-arriba. Forzar ese orden con `page.route` pide retener el commit del
-documento nuevo, que Playwright no expone.
-
-Revision ciega (subagente con `omc-code-reviewer.md` y el prompt de
-`revision.md`, eje de estandares): aprobar, 4 LOW. Corregidos: (1)
-`framenavigated` de un `replace` de React Router en el documento viejo
-cerraba el tramo antes de tiempo -> ahora solo lo cierra la URL de destino;
-(2) una navegacion sin documento nuevo (204) dejaba el tramo abierto -> lo
-cierra tambien su `requestfinished`; (4) el test del 500 aceptaba cualquier
-error. Sin corregir: (3) la rama `enCamino` sin test (arriba).
-
-Verificacion: `verificar.sh` VERDE e627c8e6a dos veces seguidas (la segunda
-con `--de-nuevo`): 1454 tests backend, 472 vitest, 128 e2e, en 255 s y 245 s.
-Antes, VERDE 912d0d605 (la version previa a la revision).
-
-Skills: no aplica.
-Skills del repo: systematic-debugging (causa con marcas de tiempo: requests del documento viejo nacidas con la navegacion en camino; dos arreglos, el segundo verde), test-driven-development (rojo visto con el vigilante viejo), testing-strategy (e2e deterministas con `page.route`, sin numeros del seed), verification-before-completion (dos verdes completos a la vista).
-OMC: plan=— · revisión=4 LOW (3 arreglados) · verificación=—
+(dev 20261222T0031Z-c9P6Dh3) El diseno, mas el tramo «en camino» (entre la request de navegacion y
+`framenavigated` al destino): sin el, el primer test seguia rojo en sus corridas. TDD: el primer
+test rojo con el `consola.js` de dev, con la forma del repro de la QA 138.
 
 ## Revision 2026-12-22 sobre ac0b456
 
-(revisor 20261222T0159Z-ciYoKui; la rama con `origin/dev` c6a94dd fusionado, sin conflicto)
-
-Veredicto: aprobar -> `revisado`.
-
-Partida en verde: `verificar.sh` VERDE ac0b4560f en 248s (1456 tests backend, 472 vitest, 128 e2e).
-
-Revision a ciegas, eje de estandares (el tipo `omc-code-reviewer` no existe en la sesion: subagente
-con su archivo de agente) sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (2
-archivos, +109/-3). Sin eje de intencion aparte (menos de 150 lineas) ni de seguridad (solo e2e).
-
-Hallazgo descartado por el lider:
-- [test] MEDIUM `consola.spec.js:19-47` ("el test de la request cortada podria pasar sin el
-  arreglo"): no se sostiene. Con el `consola.js` de `origin/dev` y `E2E_CHROMIUM` apuntando al
-  Chromium del contenedor, `npx playwright test e2e/consola.spec.js` da el primero en rojo con
-  `request fallida: .../api/filters/`, `/api/operators/pool/`, `/after-result/` y `/sites/`
-  (`net::ERR_ABORTED`) y los otros dos verdes; con el de la rama, los tres verdes (en el VERDE de
-  arriba). Coincide con el rojo que anoto el Dev.
-
-Confirmados por el lider (leidos en el codigo), todos LOW, ninguno bloquea:
-- [test] `consola.spec.js:36`: la rama `enCamino` (requests nacidas con la navegacion en camino) no
-  la ejercita ningun test: el caso cubre `origen.navegacion < navegacion`. Arreglo: un caso que
-  nazca dentro del tramo, o decirlo en el comentario.
-- [test] `consola.spec.js:67`: `errores.some((e) => e.includes('500'))` acepta cualquier texto con
-  "500". Arreglo: exigir tambien `status of 500`.
-- [bug] `consola.js:41-48`: `frame.url()` trae el hash y `destino` no (un `goto('...#ronda-N')`
-  cierra el tramo recien en `requestfinished`), y `cerrarTramo` no compara la URL con `destino`.
-  Solo afloja la ventana en que se perdona un `ERR_ABORTED` de una navegacion de la prueba; fuera de
-  eso sigue contando. Arreglo: comparar sin el hash y exigir `request.url() === destino`.
-- [regla] el comentario dice que lo que aborta la app sola sigue contando, pero una navegacion
-  completa de la app (`window.location`, un `<a href>` sin Router) tambien abre tramo. La app no la
-  usa hoy. Arreglo: matizar el comentario.
-
-Ficha:
-1. Request cortada por una navegacion de la prueba no cuenta; otra falla si: los tres tests de
-   `consola.spec.js` (rojo visto sin el arreglo, arriba). Cubierto.
-2. Un 500 de `/api/` sigue haciendo caer el test: `un 500 de la api sigue contando` (ver LOW 2).
-   Cubierto.
-3. `check.sh` en verde: arriba. Cubierto.
-
-`archivos:` respetado; no toca la configuracion de Playwright ni reintentos. Sin `console.log`.
-
-Skills: no aplica.
-Skills del repo: omc (receta 2: estandares a ciegas; 1 MEDIUM descartado con repro, 4 LOW confirmados), verification-before-completion (verde y rojo a la vista en este turno).
-OMC: plan=— · revisión=1 MEDIUM descartado, 4 LOW (0 arreglados, confirmados) · verificación=—
+(revisor 20261222T0159Z-ciYoKui) Aprobar: 1 MEDIUM descartado con repro (sin el arreglo el test cae
+con 4 `ERR_ABORTED`) y 4 LOW sin corregir que no bloquean. Detalle en `git log`.
 
 ## QA 2026-12-22 sobre a2196ab
 
