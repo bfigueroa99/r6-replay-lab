@@ -1,7 +1,7 @@
 # 150. Saltar al contenido y foco visible
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22 12:03
 rama: claude/equipo-dev/150-saltar-al-contenido-y-foco-visible
 tipo: bug
 epica: -
