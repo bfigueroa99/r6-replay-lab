@@ -1,7 +1,7 @@
 # 151. Enlaces y botones de orden de 24 px o mas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-22T02:08Z
 rama: -
 tipo: bug
 epica: -
