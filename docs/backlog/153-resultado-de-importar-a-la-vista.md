@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-22T20:46Z
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
