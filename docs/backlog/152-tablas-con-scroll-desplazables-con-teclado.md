@@ -182,7 +182,7 @@ Verificacion: `verificar.sh` VERDE fd8f4d344 en 216s (1472 tests backend, 507 vi
 
 Verificar en el PC: ventana a 390 px, detalle de una partida: Tab llega a la matriz de duelos si no entra, se ve el contorno y las flechas la mueven sin cambiar de ronda.
 
-Skills: modern-web-guidance (`guides/accessibility/accessibility.md`: region con nombre unico, enfocable solo si desborda).
+Skills: no aplica (patron del repo). `modern-web-guidance` no se leyo en este arreglo: se siguio el diseno y la revision.
 Skills del repo: test-driven-development (rojo visto en vitest y en los dos e2e nuevos), accessibility-review (WCAG 2.1.1, 2.4.7 y regiones con nombre distinto), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 MEDIUM y 2 LOW (3 arreglados) · verificación=—
 
