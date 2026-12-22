@@ -1,8 +1,8 @@
 # 151. Enlaces y botones de orden de 24 px o mas
 
-estado: disenado
+estado: en curso 2026-12-22
 candado: -
-rama: -
+rama: claude/equipo-dev/151-objetivos-de-toque-de-24-px
 tipo: bug
 epica: -
 area: frontend

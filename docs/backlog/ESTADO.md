@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 13:05 UTC por revisor y dev (sesiones 20261222T1245Z y 20261222T1250Z del contexto cXWXyNq; corrida a mano de la rotacion turnos-loops, segunda vuelta, relevo 3)
+actualizado: 2026-12-22 13:20 UTC por revisor y dev (sesiones 20261222T1245Z, 20261222T1250Z y 20261222T1303Z del contexto cXWXyNq; corrida a mano de la rotacion turnos-loops, segunda vuelta, relevo 3)
 playbook: origin/dev@b2c6660
 rutina: 0 en 48 h | 1 de 3 en 7 dias; sin herramientas para comparar (esta corrida no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 4 en 48 h | 0 de 4 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -12,13 +12,14 @@ pausa: no
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | entregado (PR pendiente de merge: 2 preguntas abiertas) | 9 | [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) |
+| claude/equipo-dev/151-objetivos-de-toque-de-24-px | docs/backlog/151-objetivos-de-toque-de-24-px.md | implementado (24 px de alto en enlaces de tablas, chip del jugador, stack rival y botones de orden; falta revision de un contexto que no sea cXWXyNq) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/151-objetivos-de-toque-de-24-px?expand=1) |
 | claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado | docs/backlog/152-tablas-con-scroll-desplazables-con-teclado.md | implementado (hallazgos arreglados: matriz de duelos y Comparar con teclado, nombres unicos por h2 + h3; falta revision de un contexto que no sea cXWXyNq) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado?expand=1) |
 | claude/equipo-dev/156-glosario-de-metricas | docs/backlog/156-glosario-de-metricas.md | con hallazgos (1 HIGH: el panel «Aperturas que pesan» usa «Ganada devuelta» y «Perdida vengada» sin enlace al glosario; 1 MEDIUM: las `Mini` del detalle; los arregla un Dev que no sea cS1oMMZ, cV7Yoww ni cXWXyNq) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/156-glosario-de-metricas?expand=1) |
 
-COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=4 disenado=4 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=1 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
+COLA=4/4  TOTAL=4/6
+RESUMEN propuesto=4 disenado=3 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=1 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
-(En el contexto cXWXyNq: 156 revisada y devuelta con hallazgos; hallazgos de la 152 arreglados, de vuelta en `implementado`. Antes, en cV7Yoww: 156 implementada; 152 revisada y devuelta con hallazgos; 150 aprobada en QA y fusionada con el [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) (b2c6660); issue #147 cerrado. Antes, en cS1oMMZ: 154 fusionada (#160), 150 revisada, 152 implementada, 155 y 156 disenadas.)
+(En el contexto cXWXyNq: 156 revisada y devuelta con hallazgos; hallazgos de la 152 arreglados, de vuelta en `implementado`; 151 implementada. Cola llena (4/4): nadie abre ramas nuevas hasta que algo entre a dev. Antes, en cV7Yoww: 156 implementada; 152 revisada y devuelta con hallazgos; 150 aprobada en QA y fusionada con el [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) (b2c6660); issue #147 cerrado. Antes, en cS1oMMZ: 154 fusionada (#160), 150 revisada, 152 implementada, 155 y 156 disenadas.)
 
 ## Orden de merge sugerido
 
@@ -26,7 +27,8 @@ RESUMEN propuesto=4 disenado=4 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 
 1. `claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado` (implementado). Destraba la 155.
 2. `claude/equipo-dev/156-glosario-de-metricas` (con hallazgos). Toca `App.jsx`, `Dashboard.jsx` y `Ajustes.jsx`; sin conflicto con 109 ni 152.
-3. `claude/equipo-dev/109-quien-te-venga` ([PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
+3. `claude/equipo-dev/151-objetivos-de-toque-de-24-px` (implementado). Toca `styles.css` en reglas distintas que la 152: `git merge-tree` sin conflicto con 152, 156 y 109.
+4. `claude/equipo-dev/109-quien-te-venga` ([PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
 
 ## Alcance
 
@@ -50,7 +52,7 @@ RESUMEN propuesto=4 disenado=4 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 | 146-que-mapas-te-tocan | propuesto | funcionalidad | progreso | 3 | fullstack | - |
 | 147-headshots-que-recibes-por-operador-rival | disenado | funcionalidad | rivales | 3 | fullstack | - |
 | 149-csv-por-ronda-y-jugador | propuesto | funcionalidad | exportar | 3 | fullstack | - |
-| 151-objetivos-de-toque-de-24-px | disenado | bug | - | 1 | frontend | - |
+| 151-objetivos-de-toque-de-24-px | en curso 2026-12-22 | bug | - | 1 | frontend | - |
 | 152-tablas-con-scroll-desplazables-con-teclado | en curso 2026-12-22 | bug | - | 1 | frontend | - |
 | 153-resultado-de-importar-a-la-vista | disenado | bug | - | 1 | frontend | - |
 | 155-navegacion-compacta-en-movil | disenado | funcionalidad | - | 1 | frontend | - |
@@ -65,7 +67,7 @@ FRENADAS=2 (la 141 espera a la 109; la 155 espera a la 152) | disenado que esper
 | release | 2026-12-22 12:17 | (release 20261222T1203Z-cV7Yoww, siguiendo como QA) 150: `Entrega: 150`, VERDE 91236beee (1472, 493, 135), INDEPENDENCIA_OK, PUERTA_OK d, [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) mergeado (b2c6660); issue #147 comentado y cerrado; el borrado de la rama lo corta el proxy (va en BORRAR). Rutina: sin herramientas para comparar (esta corrida no toca tareas programadas). |
 | qa | 2026-12-22 12:13 | (qa 20261222T1203Z-cV7Yoww, por estado: 1 revisado) 150 `revisado` -> `aprobado`: VERDE d5ff453f8 (1472, 493, 135); Chromium en 14 rutas sembradas y 3 vacias (salto, foco en main, URL intacta, `#ronda-2` intacto, movil, streamer); contorno 2 px con 6,51:1 o mas; chunk +0,10 %; 3 de 3 mutaciones caen; omc-verifier PASS. |
 | revisor | 2026-12-22 13:08 | (revisor 20261222T1245Z-cXWXyNq, por estado: 1 implementado) 156 `implementado` -> `con hallazgos`: VERDE aa96de054 (1472, 500, 140); revision ciega en dos ejes: 1 HIGH (el panel «Aperturas que pesan» del Inicio usa dos terminos del glosario sin enlace: falla el criterio 3), 1 MEDIUM (`Mini` del detalle sin enlace) y 5 LOW, confirmados. |
-| dev | 2026-12-22 13:05 | (dev 20261222T1250Z-cXWXyNq, pedido: con hallazgos) 152 `con hallazgos` -> `implementado`: la medicion pasa a `useTablaDesplazable`, que tambien usan la matriz de duelos y Comparar; nombre de region por h2 + h3 (unico entre paneles); e2e de matriz y de nombres en 4 paginas en rojo vistos; revision ciega 2 MEDIUM arreglados; VERDE fd8f4d344 (1472, 507, 144). |
+| dev | 2026-12-22 13:20 | (dev 20261222T1303Z-cXWXyNq, pedido) 151 `disenado` -> `implementado`: `td a`, `.stacks-rivales a`, `a.chip` y `.th-orden` a 24 px; e2e a 1280 y 390 px en `/`, `/partidas` y el detalle sin objetivos bajo 24 px (rojo visto: 130 enlaces); mutacion cae; VERDE 6f56ec007 (1472, 493, 141). Antes (20261222T1250Z) 152 `con hallazgos` -> `implementado`: matriz de duelos y Comparar con teclado, nombres unicos; VERDE fd8f4d344. |
 | arquitecto | 2026-12-22 12:00 | (arquitecto 20261222T1125Z-cS1oMMZ, sigue: 2 propuesto de un issue) 155 y 156 (issue #151) `propuesto` -> `disenado`: menu «Menú» bajo 600 px con Escape y tarjetas 5+4 (medido: h1 a 197 px hoy a 390); glosario de 8 terminos de `metricas.md` en `/glosario`, enlazado desde KST, aperturas, sin trade y Ajustes. Frenadas tras la 150 (y la 155 tras la 152). |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. |
