@@ -14,6 +14,8 @@
 #       EQUIPO_ISSUES_PY=<ruta> ...       (issues.py a usar en vez del de la ref; pruebas)
 #       EQUIPO_AHORA=<epoch> scripts/equipo-dev/estado.sh --rastros "<epochs>"
 #           (solo CADENCIA y TURNOS_SIN_RASTRO sobre esos commits; sin git; lo usa pruebas.sh)
+#       EQUIPO_DISPARADOR="rotacion <repo>" ...   (quien dispara, en vez de la linea
+#           `disparador:` de docs/backlog/README.md en la ref; pruebas y --rastros)
 #       scripts/equipo-dev/estado.sh --espera "<texto>"
 #           (los numeros de ficha de los que ese texto dice depender; sin git; lo usa pruebas.sh)
 #       EQUIPO_AHORA=<epoch> scripts/equipo-dev/estado.sh --vacio "R:<epoch> A:<epoch> ..."
@@ -80,12 +82,18 @@ rastros_calc() {
 # turno (16 dias) y lo unico que lo decia era TURNOS_SIN_RASTRO=11, con
 # TURNOS_EN_VACIO=0 de 0 al lado: dos o tres disparos perdidos seguidos son
 # una sesion que murio, tres cadencias sin nada es que nadie dispara.
+# $4 es quien dispara (disparador_de, abajo). Con la rotacion de la cuenta no
+# hay disparos fijos de este loop: el 2026-12-21 la medida daba "6 de 7 en 7
+# dias" perdidos que nadie lanzo (la rotacion le dio un turno en esa semana) y
+# mandaba a recrear una Routine que duplicaria los turnos.
 rastros_lineas() {
-    local p t48 f48 t7 f7 lista="" e ult=${2:-} ahora_r=${3:-} sin
+    local p t48 f48 t7 f7 lista="" e ult=${2:-} ahora_r=${3:-} disp=${4:-rutina} sin
     read -r p t48 f48 t7 f7 resto <<< "$1"
     for e in ${resto:-}; do lista="$lista ~$(date -u -d "@$e" +%m-%dT%H:%MZ)"; done
     echo "CADENCIA=$((p / 3600))h$(printf '%02d' $(( (p % 3600) / 60 ))) (mediana de los ultimos intervalos entre turnos con rastro)"
-    if [ "$f48" -gt 0 ]; then
+    if [ "$disp" != rutina ]; then
+        echo "TURNOS_SIN_RASTRO=no aplica: los turnos los lanza $(quien_dispara "$disp"), sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)"
+    elif [ "$f48" -gt 0 ]; then
         echo "TURNOS_SIN_RASTRO=$f48 en 48 h (${lista# }) | $f7 de $t7 en 7 dias"
     else
         echo "TURNOS_SIN_RASTRO=0 en 48 h | $f7 de $t7 en 7 dias"
@@ -93,14 +101,48 @@ rastros_lineas() {
     if [ -n "$ult" ] && [ -n "$ahora_r" ]; then
         sin=$(( ahora_r - ult ))
         if [ "$sin" -ge $(( 3 * p )) ] && [ "$sin" -ge 43200 ]; then
-            echo "RUTINA_PARADA=sin rastro desde $(date -u -d "@$ult" +%FT%H:%MZ) ($(( sin / 3600 )) h, $(( sin / p )) cadencias): nadie dispara o cada disparo muere antes de cerrar"
+            case "$disp" in
+                rutina) echo "RUTINA_PARADA=sin rastro desde $(date -u -d "@$ult" +%FT%H:%MZ) ($(( sin / 3600 )) h, $(( sin / p )) cadencias): nadie dispara o cada disparo muere antes de cerrar" ;;
+                rotacion*) echo "RUTINA_PARADA=sin rastro desde $(date -u -d "@$ult" +%FT%H:%MZ) ($(( sin / 3600 )) h, $(( sin / p )) cadencias): la $disp no le dio turnos a este loop o cada turno murio antes de cerrar" ;;
+                *) echo "RUTINA_PARADA=sin rastro desde $(date -u -d "@$ult" +%FT%H:%MZ) ($(( sin / 3600 )) h, $(( sin / p )) cadencias): nadie lanzo un turno o cada turno murio antes de cerrar" ;;
+            esac
         fi
     fi
+}
+# Quien dispara, de la linea `disparador:` de docs/backlog/README.md (la unica
+# ficha de eso): `rutina` (una Routine propia), `rotacion <repo>` (la rotacion
+# de loops de la cuenta) o `a mano`. Lo que no se reconoce cuenta como rutina,
+# que es lo que habia antes de la linea. Salida: el valor normalizado.
+disparador_de() {
+    local d
+    # Sin \r (README guardado en Windows) y con la tilde de rotacion; lo demas,
+    # exacto: un valor a medias cuenta como rutina y estado.sh lo avisa.
+    d=$(printf '%s' "${1:-}" | tr -d '\r' | tr 'A-Z' 'a-z' | sed 's/ó/o/g' | tr -s ' \t' '  ' | sed 's/^ //; s/ $//')
+    if [ "$d" = rutina ] || [ "$d" = "a mano" ]; then echo "$d"
+    elif [[ "$d" =~ ^rotacion\ [a-z0-9._-]+/[a-z0-9._-]+$ ]]; then echo "$d"
+    else echo rutina
+    fi
+}
+quien_dispara() {
+    case "$1" in
+        rutina) echo "la Routine" ;;
+        rotacion*) echo "la $1" ;;
+        *) echo "una persona" ;;
+    esac
+}
+# Lo que se le dice al humano para destrabar una rutina parada, segun quien dispara.
+remedio_parada() {
+    case "$1" in
+        rutina) echo "recrearla o lanzar un turno a mano (docs/backlog/README.md, Crear o reanudar la rutina)" ;;
+        rotacion*) echo "la rotacion reparte los turnos por la prioridad de cada proyecto, que se elige en PantherIA (Turnos): subir la de este o lanzar un turno a mano; no crear una Routine propia, que duplicaria los turnos (docs/backlog/README.md, Quien dispara)" ;;
+        *) echo "lanzar un turno a mano (docs/backlog/README.md, Quien dispara)" ;;
+    esac
 }
 if [ "${1:-}" = --rastros ]; then
     a_r=${EQUIPO_AHORA:-$(date -u +%s)}
     rastros_lineas "$(printf '%s\n' ${2:-} | rastros_calc "$a_r")" \
-        "$(printf '%s\n' ${2:-} | awk -v a="$a_r" '$1 <= a && $1 > m { m = $1 } END { if (m) print m }')" "$a_r"
+        "$(printf '%s\n' ${2:-} | awk -v a="$a_r" '$1 <= a && $1 > m { m = $1 } END { if (m) print m }')" "$a_r" \
+        "$(disparador_de "${EQUIPO_DISPARADOR:-}")"
     exit 0
 fi
 # De que fichas depende una ficha del papel: la frase que escriben el
@@ -445,6 +487,16 @@ echo "== rutina (disparos sin commit de ESTADO.md en backlog, a la cadencia medi
 # Cada turno que termina deja un commit de ESTADO.md; un disparo sin ninguno
 # es una sesion que no corrio o murio antes de cerrar. Es lo unico que mide la
 # capa de la rutina desde el repo. El calculo esta en rastros_calc, arriba.
+# Quien dispara sale de la misma ref que el playbook (disparador_de, arriba).
+disparo_linea=${EQUIPO_DISPARADOR-$(git show "$ref:docs/backlog/README.md" 2>/dev/null | sed -n 's/^disparador:[[:space:]]*//p' | head -1)}
+disparador=$(disparador_de "$disparo_linea")
+if [ -z "$disparo_linea" ]; then
+    echo "DISPARADOR=rutina (docs/backlog/README.md no trae la linea disparador: se cuenta como rutina)"
+elif [ "$disparador" = rutina ] && [ "$(disparador_de "$disparo_linea")" = rutina ] && ! printf '%s' "$disparo_linea" | grep -qiE '^[[:space:]]*rutina[[:space:]]*$'; then
+    echo "DISPARADOR=rutina (docs/backlog/README.md dice 'disparador: $disparo_linea', que no se reconoce: se cuenta como rutina)"
+else
+    echo "DISPARADOR=$disparador (docs/backlog/README.md, Quien dispara)"
+fi
 sin_rastro_48h=0; vacio_48h=0; turnos_48h=0; parada=""
 rastros=$(git log --format='%ct %s' "$B" -- docs/backlog/ESTADO.md 2>/dev/null)
 if [ -z "$rastros" ]; then
@@ -458,7 +510,9 @@ else
     fi
     calculo=$(echo "$rastros" | cut -d' ' -f1 | rastros_calc "$ahora")
     read -r _ _ sin_rastro_48h _ <<< "$calculo"
-    lineas_rastros=$(rastros_lineas "$calculo" "${ultimo%% *}" "$ahora")
+    # Sin disparos fijos no hay disparos perdidos que contar en RESUMEN.
+    [ "$disparador" = rutina ] || sin_rastro_48h=0
+    lineas_rastros=$(rastros_lineas "$calculo" "${ultimo%% *}" "$ahora" "$disparador")
     printf '%s\n' "$lineas_rastros"
     parada=$(sed -n 's/^RUTINA_PARADA=//p' <<< "$lineas_rastros")
     # Lo que el equipo firmo (Claude u OpenCode) en la ultima semana fuera de
@@ -482,7 +536,7 @@ en_vacio=no
 if [ "${#esperan[@]}" -eq 0 ] && [ "$en_vacio" = no ] && [ -z "$parada" ]; then echo "nada espera al humano"; fi
 # Primero, porque sin turnos nada de lo de abajo se mueve: lo lee quien lance
 # un turno a mano o una sesion del humano (README, "Crear o reanudar la rutina").
-[ -n "$parada" ] && echo "DESTRABA: la rutina esta parada: $parada; recrearla o lanzar un turno a mano (docs/backlog/README.md, Crear o reanudar la rutina)"
+[ -n "$parada" ] && echo "DESTRABA: la rutina esta parada: $parada; $(remedio_parada "$disparador")"
 for e in ${esperan[@]+"${esperan[@]}"}; do
     IFS='|' read -r r f edad estado <<< "$e"
     num=$(basename "$f" | cut -d- -f1)

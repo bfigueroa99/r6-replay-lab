@@ -78,7 +78,11 @@ Cuando el estado lo pide (reglas 1 y 5 de Turnos); por reloj, franja 0.
   El resultado va al informe (`**Playbook:** <ref>@<sha corto> (pruebas: ok |
   FALLAN k)`); un fallo va ademas a `## Para el humano` como `Playbook:
   pruebas.sh fallo: <linea FALLA>` (el equipo no toca `scripts/equipo-dev/`;
-  lo arregla una sesion que el humano inicie). (9) Rutina: con
+  lo arregla una sesion que el humano inicie). (9) Rutina: si `estado.sh`
+  dice `DISPARADOR=` otra cosa que `rutina` (la rotacion de la cuenta o a
+  mano: `docs/backlog/README.md`, Quien dispara), no hay Routine propia que
+  buscar ni prompt que sincronizar: `**Rutina:**` dice ese disparador y nada
+  mas. Con `rutina` y con
   `mcp__claude-code-remote__list_triggers` disponible, buscar la Routine del
   equipo por nombre (el que contenga `r6-replay-lab`; el id no se anota: la
   del 2026-10 se borro y su id quedo apuntando a nada). Si no hay ninguna:
