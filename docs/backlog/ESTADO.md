@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 02:58 UTC por revisor (sesion 20261222T0245Z-c94dc9R; motivo: por estado: 1 implementado; corrida a mano de la rotacion de turnos-loops, relevo 2)
+actualizado: 2026-12-22 03:00 UTC por dev (sesion 20261222T0249Z-c94dc9R; motivo: por estado: 7 disenado, lugar en cola; corrida a mano de la rotacion de turnos-loops, relevo 2)
 playbook: origin/dev@c434891
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo a mano la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 3 en 48 h | 0 de 3 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -13,24 +13,26 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | entregado (PR pendiente de merge: 2 preguntas abiertas en ## Para el humano) | 0 | [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) |
 | claude/equipo-dev/142-operadores-con-los-que-mueres-solo | docs/backlog/142-operadores-con-los-que-mueres-solo.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/142-operadores-con-los-que-mueres-solo?expand=1) |
+| claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia | docs/backlog/154-estado-vacio-claro-y-cifras-con-referencia.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia?expand=1) |
 
-COLA=2 (tope 4)  TOTAL=2 (tope 6)
-RESUMEN propuesto=6 disenado=7 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=2 pedidos=0
+COLA=3 (tope 4)  TOTAL=3 (tope 6)
+RESUMEN propuesto=6 disenado=6 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=2 pedidos=0
 
-(En este contexto, c94dc9R: 140 entro a dev con el [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) (f680e5e) y 148 con el [PR #158](https://github.com/bfigueroa99/r6-replay-lab/pull/158) (c434891). 109 entregada: [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge por dos preguntas abiertas.)
+(En el contexto c94dc9R: 140 entro a dev con el [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) (f680e5e) y 148 con el [PR #158](https://github.com/bfigueroa99/r6-replay-lab/pull/158) (c434891); 109 entregada en el [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge por dos preguntas abiertas; 142 revisada y 154 implementada.)
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` entre 109 y 142: sin conflicto (con 140 y 148 ya en dev).
+`git merge-tree --write-tree` por pares entre 109, 142 y 154: sin conflictos.
 
 1. `claude/equipo-dev/142-operadores-con-los-que-mueres-solo` (revisado: falta QA de otro contexto, no c94dc9R).
-2. `claude/equipo-dev/109-quien-te-venga` (entregado, [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
+2. `claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia` (implementado: falta revision de otro contexto, no c94dc9R; toca `styles.css`, como las 150 a 153).
+3. `claude/equipo-dev/109-quien-te-venga` (entregado, [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): DEV_7D=funcionalidad:4 (136-prorroga-marcada-en-el-detalle 139-rondas-perdidas-sobreviviendo 140-ventaja-tirada-marcada-en-el-detalle 83-partidas-excluidas-en-partidas-y-datos) otros:1 (fichas que llegaron a dev en 7 dias)
-- Epicas en curso: revision-de-rondas: 136, 139 y 140 en dev; datos: 79 y 83 en dev; escuadra: 109 entregada (PR #157), 141 (frenada tras la 109) y 144 en papel; operadores: 142 revisada, falta QA; los bugs de UX 150 a 153, libres desde que la 140 entro a dev
-- Papel: PAPEL_TIPOS=funcionalidad:10 otros:4 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 2 ramas de trabajo.
+- Epicas en curso: revision-de-rondas: 136, 139 y 140 en dev; datos: 79 y 83 en dev; escuadra: 109 entregada (PR #157), 141 (frenada tras la 109) y 144 en papel; operadores: 142 revisada, falta QA; los bugs de UX 150 a 153, libres desde que la 140 entro a dev; UX del issue #151: 154 implementada
+- Papel: PAPEL_TIPOS=funcionalidad:9 otros:4 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
 - `ALCANCE.md`: ALCANCE=backlog, ideas libres: 122. Ideas nuevas de este turno: ninguna
 - Investigacion: ultima entrada 2026-12-21 (familias 1, 2, 4 y 7)
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
@@ -51,7 +53,6 @@ RESUMEN propuesto=6 disenado=7 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 | 151-objetivos-de-toque-de-24-px | disenado | bug | - | 1 | frontend | - |
 | 152-tablas-con-scroll-desplazables-con-teclado | disenado | bug | - | 1 | frontend | - |
 | 153-resultado-de-importar-a-la-vista | disenado | bug | - | 1 | frontend | - |
-| 154-estado-vacio-claro-y-cifras-con-referencia | disenado | funcionalidad | - | 1 | frontend | - |
 | 155-navegacion-compacta-en-movil | propuesto | funcionalidad | - | 1 | frontend | - |
 | 156-glosario-de-metricas | propuesto | funcionalidad | - | 1 | frontend | - |
 
@@ -63,8 +64,8 @@ FRENADAS=1 (la 141 espera a la 109) | disenado que esperan a una ficha que no es
 |---|---|---|
 | release | 2026-12-22 02:44 | (release 20261222T0234Z-c94dc9R, siguiendo como QA) 148: `Entrega: 148`, VERDE 5518cf1b1 (1463, 478, 129), PUERTA_OK d, [PR #158](https://github.com/bfigueroa99/r6-replay-lab/pull/158) mergeado (c434891). Antes, 02:31 (sesion 20261222T0210Z-c94dc9R): 140 por el [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) (f680e5e) y 109 entregada en el [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge (condicion c). Rutina: sin herramientas para comparar. pruebas.sh: FALLAN 1 (resumen). |
 | qa | 2026-12-22 02:39 | (qa 20261222T0234Z-c94dc9R, por estado: 1 revisado) 148 `revisado` -> `aprobado`: merge de dev, VERDE a2196ab43 (1463, 478, 129); `consola.spec.js` 3 passed; 2 mutaciones caen y 1 sobrevive (tramo en camino sin test, MEDIUM); un 404 sigue contando; el test del repro 8/8 con 4 CPU al 100 %; omc-verifier PASS. Antes, 02:22 en este contexto (sesion 20261222T0210Z-c94dc9R): 140 y 109 aprobadas. |
-| revisor | 2026-12-22 02:58 | (revisor 20261222T0245Z-c94dc9R, por estado: 1 implementado) 142 `implementado` -> `revisado`: merge de dev, VERDE 601e1db6f (1472, 485, 130); revision ciega en dos ejes (estandares e intencion): aprobar, 4 LOW confirmados (e2e de «vs. resto» con el mismo redondeo, «vs. resto» sin el n del resto, redondeo repetido, resta de redondeados). |
-| dev | 2026-12-22 02:05 | (dev 20261222T0123Z-ciYoKui, sigue) 142 `disenado` -> `implementado`: "Mueres solo" y "vs. resto" por operador en Operadores; TDD rojo visto; revision ciega 3 LOW (2 arreglados); primer check.sh ROJO por el e2e nuevo (cabeceras en mayusculas), corregido; VERDE 94245fe03 (1465, 479, 126). |
+| revisor | 2026-12-22 02:49 | (revisor 20261222T0245Z-c94dc9R, por estado: 1 implementado) 142 `implementado` -> `revisado`: merge de dev, VERDE 601e1db6f (1472, 485, 130); revision ciega en dos ejes (estandares e intencion): aprobar, 4 LOW confirmados (e2e de «vs. resto» con el mismo redondeo, «vs. resto» sin el n del resto, redondeo repetido, resta de redondeados). |
+| dev | 2026-12-22 03:00 | (dev 20261222T0249Z-c94dc9R, por estado: 7 disenado, lugar en cola) 154 `disenado` -> `implementado`: marca ▲/▼ y referencia del umbral en las 9 tarjetas con color del Inicio y en Ganados de Duelos; Inicio vacio con h1, MatchReplay y enlace a Ajustes, un solo «Importar replays»; TDD rojo visto; revision ciega 2 MEDIUM y 4 LOW (3 arreglados); VERDE 6b1b63173 (1463, 486, 131). |
 | arquitecto | 2026-12-22 02:09 | (arquitecto 20261222T0207Z-ciYoKui, por estado: pedidos de issues) 153 (issue #150) y 151 (issue #148) `propuesto` -> `disenado`: aviso de importar fijo abajo, siempre en un `role=status`, con Cerrar fuera del status y foco devuelto; 24 px en `td a`, `.th-orden` y `a.chip`, con un e2e que mide a 1280 y 390 px. Las dos frenadas tras la 140 (styles.css). Antes, en este mismo contexto: 152 y 154. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. |
