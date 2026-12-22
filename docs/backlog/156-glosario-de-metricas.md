@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
-estado: revisado
-candado: qa 2026-12-22T19:54Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
@@ -197,6 +197,26 @@ Ficha: criterio 1 cubierto (8 definiciones contra sus filas de `metricas.md`, vi
 
 Skills del repo: omc (receta 2 en dos ejes; 1 MEDIUM y 1 LOW confirmados), accessibility-review (WCAG 3.1.3), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 MEDIUM y 1 LOW (0 arreglados, confirmados) · verificación=—
+
+## QA 2026-12-22 sobre 033a7cd
+
+(qa 20261222T1954Z-vgn395c, contexto nuevo; la rama ya contiene `origin/dev` 50f3b1a)
+
+Veredicto: `aprobado`. Los cuatro criterios se cumplen ejercitando la app; ningun Critical ni Major de accesibilidad.
+
+- `check.sh`: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --` -> `VERDE 033a7cd6b en 258s: 1472 tests backend, 514 vitest, 158 e2e`.
+- Chunk inicial: `npx vite build` en la rama `index-*.js` 203.41 kB (gzip 67.10) contra 202.96 kB (66.93) en `origin/dev` 50f3b1a: +0,2 %. `Glosario-*.js` va aparte (2.31 kB, lazy).
+- Servidores: dos `runserver --noreload` con `SQLITE_PATH` en el scratchpad, uno con base vacia (`migrate`) y otro sembrado con `build_dataset(matches=6, rounds_per_match=6)` de `factories.py`. `curl` en los dos: `/glosario`, `/glosario/`, `/glosario#kst`, `/glosario?x=%00`, `/ajustes` y `/` -> 200 (la SPA); `/api/overview/` con `until=foo`, `page=-1`, `map=&operator=` y `player=rival` -> 200 con el mismo JSON que sin parametros; `/api/matches/1/` 200 sembrada y 404 vacia; `/api/matches/999/` 404. Sin endpoint nuevo: la ficha no toca el backend.
+- Accesibilidad (skill `accessibility-review`, Chromium headless de Playwright con un script en el scratchpad, en las dos bases y consola limpia): `/glosario` con un `h1`, titulo «Glosario · R6 Replay Lab», `dl` con solo `dt`/`dd` (8 y 8); contraste medido: `dt` 14.17, `dd` 5.71, nota 6.45; a 320 px sin scroll horizontal. Inicio sembrado: 4 «¿Qué es?» con rol `link` y nombre «Qué es Duelos de apertura», «Qué es KST», «Qué es Muertes sin trade», «Qué es una apertura devuelta o vengada» (contienen el texto visible, WCAG 2.5.3), 52x24 px (2.5.8), subrayados, contraste 5.21 y 5.71 a 12 px. Teclado: 20 Tab llegan a «Qué es KST» con foco visible (`outline` 2px), Enter -> `/glosario#kst` con `dt#kst` enfocado y en pantalla (top 199 de 900); atras y el mismo enlace otra vez vuelve a enfocar `#kst`. Detalle `/partidas/1`: 3 «¿Qué es?» de 52x24, contraste 5.21; «Qué es Muertes sin trade» -> `#sin-trade` enfocado. Ajustes: `h2` «Ayuda» y el enlace «Glosario de métricas» en las dos bases. Anclas raras (`#nada`, `#%E0`, `#KST`, `#`): la pagina sigue con su `h1` y el foco no se mueve. Base vacia: el Inicio muestra el estado vacio sin «¿Qué es?»; el glosario queda a un clic desde Ajustes.
+- Textos (criterio 1): las 8 definiciones leidas contra sus filas de `docs/metricas.md` (`:204`, `:208`, `:209`, `:230`, `:231`, `:282`, `:283`); ninguna agrega una regla que la fila no diga.
+- `validate-data`: no aplica (no agrega ni cambia numeros; `metricas.md` sin cambios).
+- Mutacion: (1) `fila: 'Muertes sin trade'` -> cae `cada entrada nombra su fila de metricas.md`; (2) un `\n` en la definicion de `perdida-vengada` -> cae `cada termino tiene definicion de una linea`; (3) sin la linea de `/glosario` en `titulo.js` -> cae `el glosario tiene su titulo`; (4) sin el `focus()` de `Glosario.jsx` (con `vite build`) -> caen `desde la tarjeta KST se llega a su definicion` y los otros tres que esperan el foco (`toBeFocused`). Restaurado: `npx playwright test e2e/glosario.spec.js` 7 passed.
+- `design-critique` (pagina nueva, no frena): la pagina es una lista sobria y legible; lo que falta va a `ALCANCE.md`: tres terminos (Entry kill, Muerte tradeada, 1vX) no tienen ningun «¿Qué es?» que lleve a ellos, y la tarjeta «Aperturas» del perfil de un jugador (`Jugador.jsx:166`, el MEDIUM de la segunda revision) tampoco enlaza. El diseno limito los enlaces al Inicio; la revision los extendio al panel y al detalle.
+
+Para repetirlo: `SQLITE_PATH=<tmp>/s.sqlite3 R6_ENV_FILE=<tmp>/env python3 backend/manage.py migrate`, sembrar con `tests.factories.build_dataset()` desde un `django.setup()` con `sys.path` en `backend/`, `python3 backend/manage.py runserver 127.0.0.1:8761 --noreload` y abrir `/`, `/partidas/1`, `/ajustes` y `/glosario#kst`.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major; contraste 5.21 minimo, 24 px, foco al termino), design-critique (2 ideas a `ALCANCE.md`), verification-before-completion (verde a la vista en este turno), validate-data (no aplica: sin numeros nuevos). Hallazgos por severidad: ninguno que frene; valores recalculados: no aplica.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia: criterios 1, 2 y 4 VERIFIED; 3 VERIFIED en el alcance del diseno, con el perfil de jugador fuera)
 
 ## Para el humano
 
