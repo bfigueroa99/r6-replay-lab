@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22 00:40 UTC
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_perdidas_vivo.py, frontend/src/perdidasVivo.js, frontend/src/perdidasVivo.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv, revisor 20261207T1839Z-sf5dbine, dev 20261214T2331Z-cbFs9gF, revisor 20261221T2020Z-crmpqE6
+turnos: po 20261113T2318Z-chc2kiA, arquitecto 20261114T0040Z-c3LsMAo, dev 20261118T1211Z-cMNRUxv, revisor 20261207T1839Z-sf5dbine, dev 20261214T2331Z-cbFs9gF, revisor 20261221T2020Z-crmpqE6, qa 20261222T0031Z-c9P6Dh3
 
 ## PR
 
