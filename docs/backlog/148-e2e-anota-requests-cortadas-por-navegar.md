@@ -1,7 +1,7 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-22T02:00Z
 rama: claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar
 tipo: bug
 epica: -
