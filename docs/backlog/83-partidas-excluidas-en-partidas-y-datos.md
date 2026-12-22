@@ -1,7 +1,7 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T01:24Z
 rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
