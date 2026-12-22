@@ -207,16 +207,21 @@ export function DataTable({
   const sorted = useMemo(() => ordenarFilas(rows, sort), [rows, sort])
   const caja = useRef(null)
   const [desplazable, setDesplazable] = useState({ desborda: false, titulo: null })
+  const hayFilas = !!rows && rows.length > 0
 
   // Se mide en el DOM, no en las 84 llamadas: el titulo sale del panel que la
-  // contiene y el desborde cambia con el ancho de la ventana.
+  // contiene y el desborde cambia con el ancho de la ventana o de la tabla. El
+  // efecto depende solo de que haya filas (casi todas las llamadas pasan
+  // `columns` en linea, un arreglo nuevo por render); lo demas lo ve el
+  // observador, que mira la caja y la tabla.
   useLayoutEffect(() => {
     const el = caja.current
     if (!el) return undefined
     const medir = () =>
       setDesplazable((antes) => {
         const ahora = {
-          desborda: desborda(el),
+          // con el foco adentro no se le quita la parada: el foco caeria al body
+          desborda: desborda(el) || (antes.desborda && document.activeElement === el),
           titulo: el.closest('section.panel')?.querySelector('h2')?.textContent ?? null,
         }
         return antes.desborda === ahora.desborda && antes.titulo === ahora.titulo ? antes : ahora
@@ -225,10 +230,12 @@ export function DataTable({
     if (typeof ResizeObserver === 'undefined') return undefined
     const observador = new ResizeObserver(medir)
     observador.observe(el)
+    const tabla = el.querySelector('table')
+    if (tabla) observador.observe(tabla)
     return () => observador.disconnect()
-  }, [rows, columns])
+  }, [hayFilas])
 
-  if (!rows || rows.length === 0) return <p className="note">{empty}</p>
+  if (!hayFilas) return <p className="note">{empty}</p>
 
   const toggle = (key) =>
     setSort((current) =>
