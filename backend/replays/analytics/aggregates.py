@@ -691,6 +691,8 @@ def by_operator(min_rounds: int = 1, **filters) -> list[dict]:
         for r in qs.values("side").annotate(
             rounds=Count("id"),
             rounds_won=Count("id", filter=Q(won=True)),
+            deaths=AGGREGATES["deaths"],
+            untraded_deaths=AGGREGATES["untraded_deaths"],
         )
     }
     # Una ronda sin ganador cuenta como perdida en `won`; sin ninguna decidida
@@ -706,6 +708,15 @@ def by_operator(min_rounds: int = 1, **filters) -> list[dict]:
         base = _pct(lado.get("rounds_won") or 0, lado.get("rounds"))
         con_ganador = decididas.get((row["operator"], row["side"]))
         row["winrate_delta"] = _delta(row["winrate"], base) if con_ganador else None
+        # El resto son tus demas operadores del lado, ponderado por muertes: el
+        # total del lado contiene a la fila y la arrastraria hacia si misma.
+        muertes = row.get("deaths") or 0
+        solas = row.get("untraded_deaths") or 0
+        resto = _pct(
+            (lado.get("untraded_deaths") or 0) - solas, (lado.get("deaths") or 0) - muertes,
+        )
+        row["rest_untraded_death_pct"] = resto
+        row["untraded_death_delta"] = _delta(row["untraded_death_pct"], resto)
     return rows
 
 

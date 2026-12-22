@@ -196,6 +196,34 @@ test('Operadores muestra presencia y delta', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Operadores muestra con quien mueres solo', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const filas = (await (await request.get('/api/operators/')).json()).operators
+  const fila = filas.find((f) => f.operator === 'Ash' && f.side === 'Attack')
+  expect(fila.deaths).toBeGreaterThan(0)
+  await page.goto('/operadores')
+
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Ataque', exact: true }) })
+  const cabeceras = panel.locator('thead th')
+  await expect(panel.locator('th', { hasText: 'Mueres solo' })).toBeVisible()
+  await expect(panel.locator('th', { hasText: 'vs. resto' })).toBeVisible()
+  const textos = (await cabeceras.allTextContents()).map((t) => t.trim())
+  const col = (nombre) => {
+    const i = textos.findIndex((t) => t.startsWith(nombre))
+    expect(i, nombre).toBeGreaterThan(0)
+    return i
+  }
+  const ash = panel.locator('tr', { has: page.getByRole('cell', { name: 'Ash', exact: true }) })
+  await expect(ash.locator('td').nth(col('Mueres solo'))).toHaveText(
+    `${Math.round(fila.untraded_death_pct)}% (de ${fila.deaths})`,
+  )
+  const puntos = Math.round(fila.untraded_death_delta ?? 0) || 0
+  const delta = fila.untraded_death_delta === null ? '—' : `${puntos > 0 ? '+' : ''}${puntos}`
+  await expect(ash.locator('td').nth(col('vs. resto'))).toHaveText(delta)
+
+  expect(errores).toEqual([])
+})
+
 test('Operadores muestra tu pool por lado', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/operadores')
