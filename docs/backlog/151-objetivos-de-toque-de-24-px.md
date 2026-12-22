@@ -1,7 +1,7 @@
 # 151. Enlaces y botones de orden de 24 px o mas
 
-estado: revisado
-candado: qa 2026-12-22T15:35Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/151-objetivos-de-toque-de-24-px
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#148 (estudio de UX R6-2, WCAG 2.5.8)
 archivos: frontend/src/styles.css, frontend/e2e/objetivos-de-toque.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1303Z-cXWXyNq, revisor 20261222T1331Z-ci46UgC
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1303Z-cXWXyNq, revisor 20261222T1331Z-ci46UgC, qa 20261222T1532Z-cHyZVjP
 
 ## PR
 
@@ -132,6 +132,25 @@ Veredicto: aprobar -> `revisado`.
 
 Skills del repo: verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=0 hallazgos · verificación=—
+
+## QA 2026-12-22 sobre f801f146
+
+(qa 20261222T1532Z-cHyZVjP, turno de la rotacion de loops, relevo de chatgpt-glock)
+
+- `check.sh` completo: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --` -> VERDE f801f1465 en 278s (1472 tests backend, 493 vitest, 141 e2e). Criterio 4: ningun e2e existente cambio sus numeros.
+- Criterios 1 a 3, mas alla de las tres paginas: script de Chromium (Playwright, scratchpad) sobre `e2e/servidor.js` (`seed_demo`) en 12 rutas (`/`, `/coach`, `/operadores`, `/companeros`, `/duelos`, `/tendencias`, `/partidas`, el detalle, `/datos`, `/ajustes`, `/ruleta`, `/jugadores/1`), a 1280 y 390 px: 0 `a` ni `button` visibles fuera de un `p` bajo 24 px de alto, 0 `.th-orden` bajo 24 de ancho, 0 `td a` recortados, consola limpia. Filas: 38-41 px a 1280 y 34-37 a 390 (`/partidas`, 41 y 37). Base vacia (`migrate` sin seed, 10 rutas): 0 objetivos chicos, consola limpia.
+- Teclado: en `/partidas` el Tab 29 llega al primer enlace de tabla, con contorno `solid 2px` y 24 px de alto.
+- Contraste: el texto de `td a` (`rgb(230,237,243)`) da 14.17:1 sobre el panel; la ficha no cambia colores.
+- `curl` con parametros borde (`/api/matches/?limit=1&page=-1`, `?until=foo`, `/api/overview/?side=`, `/partidas`): 200. La ficha no toca el backend.
+- Build: el chunk JS inicial pesa lo mismo que en dev (201644 B, 0 %); el CSS pasa de 15330 a 15462 B (+0,9 %).
+- Mutacion (`vite build` + `playwright test e2e/objetivos-de-toque.spec.js`): sin la regla `td a, .stacks-rivales a`, 6 en rojo; sin `a.chip { min-height }`, 6 en rojo; sin el `min-height` de `.th-orden`, 6 en verde: el padding ya les da 24 px de alto (es redundante, no dana; el `min-width` lo probo la mutacion del Dev).
+- Lo que ya estaba (va a `ALCANCE.md`): `/tendencias` desborda a 390 px (`scrollWidth` 843), igual en dev (WCAG 1.4.10, Reflow).
+- OMC receta 3 (`omc-verifier`, subagente general con su archivo): PASS, los 4 criterios VERIFIED.
+
+Veredicto: `aprobado`.
+
+Skills del repo: accessibility-review (WCAG 2.5.8 en 12 rutas a dos anchos, teclado y contraste medidos; 0 Critical, 0 Major; 1 hallazgo previo a la ficha a ALCANCE), verification-before-completion (verde y medidas a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Para el humano
 
