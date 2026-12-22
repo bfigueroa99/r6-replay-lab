@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
-estado: implementado
-candado: revisor 2026-12-22 12:52
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-7, WCAG 3.1.3)
 archivos: frontend/src/glosario.js, frontend/src/glosario.test.js, frontend/src/pages/Glosario.jsx, frontend/src/App.jsx, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Ajustes.jsx, frontend/e2e/glosario.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq
 
 ## PR
 
@@ -126,6 +126,30 @@ Verificar en el PC: en el Inicio, «¿Qué es?» bajo KST lleva al glosario con 
 Skills: no aplica (patron del repo).
 Skills del repo: ux-copy (definiciones de una linea en el tuteo de la UI; «¿Qué es?» con nombre accesible «Qué es KST», que contiene el texto visible), accessibility-review (WCAG 3.1.3: `dl` con `dt` y `dd`, el ancla enfoca el termino), testing-strategy (textos y filas en vitest, pagina, enlaces y foco en e2e), test-driven-development (rojo visto en vitest y en el e2e del ancla), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 MEDIUM y 2 LOW (3 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre aa96de0
+
+(revisor 20261222T1245Z-cXWXyNq; la rama ya contenia `origin/dev` b2c6660)
+
+Veredicto: corregir -> `con hallazgos` (por el HIGH del eje de intencion: el criterio 3 no se cumple en el panel «Aperturas que pesan»).
+
+Partida en verde: `verificar.sh` VERDE aa96de054 en 214s (1472 tests backend, 500 vitest, 140 e2e).
+
+Revision a ciegas en dos ejes (`revision.md`; diff de ~256 lineas), cada uno con un subagente que siguio el archivo de `omc-code-reviewer` (el tipo no existe en la sesion): estandares, aprobar con 1 MEDIUM y 3 LOW; intencion, corregir con 1 HIGH, 1 MEDIUM y 3 LOW. Sin seguridad: solo frontend, sin POST, red ni dependencias.
+
+Confirmados por el lider:
+- [intencion] HIGH `frontend/src/pages/Dashboard.jsx:115`: el panel «Aperturas que pesan» del Inicio usa «Ganada devuelta» y «Perdida vengada» (`aperturasTrade.js:9-10`), tiene `hint` pero no `help` y no enlaza al glosario. Ninguna tarjeta ni panel de la app lleva a `#ganada-devuelta` ni a `#perdida-vengada`, y son dos de los terminos que nombra «Que gana». El criterio 3 pide que lo que usa un termino del glosario sin `help` enlace a su entrada. Arreglo: un «¿Qué es?» en el `right` del `Panel` (a `/glosario#ganada-devuelta`, cuya entrada esta junto a la vengada) y una linea de e2e que lo siga.
+- [intencion] MEDIUM `frontend/src/pages/MatchDetail.jsx:164-175`: en el detalle de partida las `Mini` «Duelos de apertura», «KST» y «Muertes sin trade» usan terminos del glosario sin `help` ni enlace (`Mini`, `:546`, no admite ninguno). Arreglo: la misma prop `glosario` que `Stat3`, o anotar en `## Implementacion` que el alcance quedo en el Inicio.
+- [intencion] LOW `frontend/src/glosario.js:41` (`sin-trade`): «Es la muerte que más rondas pierde» compara con otras muertes; la fila (`metricas.md:231`) dice «Es la muerte que realmente pierde rondas». El criterio 1 pide no inventar. Arreglo: el texto de la fila.
+- [intencion] LOW `frontend/src/glosario.js:21` (`apertura`): «cuando estuviste en ella» se puede leer como «en la ronda»; la fila (`metricas.md:204`) dice «estuviste en el primer contacto». Arreglo: «…, si estuviste en ese primer contacto: …».
+- [estilo] LOW `frontend/src/glosario.js:58`: espacio al final de `definicion: ` (entrada `clutch`). Arreglo: quitarlo.
+- [estandares] LOW `frontend/src/pages/Dashboard.jsx` (`Stat3`) y `frontend/src/pages/Glosario.jsx:37-44`: «¿Qué es?» con `.note` se ve igual que el `sub` gris (`styles.css:30` quita color y subrayado a todo `a`), y el `dl` sin estilos no distingue `dt` de `dd`. Bajado de MEDIUM: los enlaces sin clase ya son el patron de la app (`Datos.jsx:255`, `Duelos.jsx:266`, `Jugador.jsx:209`) y el diseno pidio no tocar `styles.css` (ocupado por la 152). Arreglo, cuando `styles.css` se libere: subrayar `.stat a.note` y una regla minima para `dt`.
+- [estandares] LOW `frontend/src/pages/Glosario.jsx:31`: la nota manda a `docs/metricas.md`, que quien usa la Release no tiene. Decision del diseno; queda anotado.
+
+Ficha: criterio 1 cubierto (vitest de una linea, 160 caracteres y fila presente), salvo `sin-trade` (LOW); criterio 2 cubierto (`/glosario` con `dl`, enlazada desde Ajustes, e2e); criterio 3 cubierto en las tres `Stat3` del Inicio, falla en «Aperturas que pesan» (HIGH) y en las `Mini` del detalle (MEDIUM); criterio 4 cubierto (e2e de la pagina, del enlace KST con foco y consola limpia). Diff dentro de `archivos:`; sin `console.log`; identificadores sin tildes, UI con tildes.
+
+Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 1 MEDIUM y 5 LOW confirmados), accessibility-review (WCAG 3.1.3: entradas sin camino desde su panel), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 HIGH, 1 MEDIUM y 5 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
