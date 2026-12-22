@@ -332,6 +332,9 @@ th.orden { padding: 0; }
   text-align: inherit;
   white-space: inherit;
   cursor: pointer;
+  /* objetivo de toque de 24x24 (WCAG 2.5.8, ficha 151): a 390 px el padding baja */
+  min-height: 24px;
+  min-width: 24px;
 }
 .th-orden:hover { color: var(--text); }
 .th-orden:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
@@ -363,6 +366,8 @@ td.dim { color: var(--muted); }
   border: 1px solid var(--border);
   background: var(--panel-2);
 }
+/* el chip del jugador es un enlace: 24 px de alto para tocarlo (ficha 151) */
+a.chip { min-height: 24px; }
 /* Fondo opaco (el color mezclado con el del panel) y no translucido: sobre una
    fila resaltada el translucido heredaba su tinte y el rojo bajaba de 4.5:1. */
 .chip.win { color: var(--good); border-color: #3fb95055; background: color-mix(in srgb, var(--good) 8%, var(--panel)); }
@@ -524,6 +529,10 @@ td.dim { color: var(--muted); }
 .loading { color: var(--muted); padding: 24px 0; }
 .note { color: var(--muted); font-size: 12px; }
 .stacks-rivales { margin-bottom: 18px; font-size: 13px; }
+/* Nombres, mapas y enlaces de las tablas y del stack rival: 24 px de alto para
+   tocarlos (WCAG 2.5.8, ficha 151). inline-flex y no padding: la fila crece
+   solo lo que falta y el texto no cambia de linea base. */
+td a, .stacks-rivales a { display: inline-flex; align-items: center; min-height: 24px; }
 
 @media (max-width: 700px) {
   main { padding: 12px; }

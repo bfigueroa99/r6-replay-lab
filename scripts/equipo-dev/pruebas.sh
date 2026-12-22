@@ -40,6 +40,8 @@ bl=$base/docs/backlog
 # El playbook entero: nucleo, Directiva de alcance y un archivo por rol.
 playbook=("$sk" "$al")
 for f in "$ro"/*.md; do [ -f "$f" ] && playbook+=("$f"); done
+cn=$base/.claude/skills/equipo-dev/contexto-nuevo.md
+[ -f "$cn" ] && playbook+=("$cn")
 
 n=0; fallos=0
 ok() { n=$((n + 1)); echo "OK $1"; }
@@ -99,7 +101,7 @@ while IFS= read -r p; do
     [ -n "$p" ] || continue
     case "$p" in *'<'*) continue ;; esac
     [ -e "$base/.claude/skills/equipo-dev/$p" ] || det="$det .claude/skills/equipo-dev/$p"
-done <<< "$(cat "${playbook[@]}" "$ru" 2>/dev/null | grep -oE '`(roles/[a-z<>]+\.md|alcance\.md|skills-del-repo\.md)`' | tr -d '`' | sort -u)"
+done <<< "$(cat "${playbook[@]}" "$ru" 2>/dev/null | grep -oE '`(roles/[a-z<>]+\.md|alcance\.md|skills-del-repo\.md|contexto-nuevo\.md)`' | tr -d '`' | sort -u)"
 cierra rutas "$det"
 
 # 5. topes: los numeros de estado.sh son los que el playbook y la plantilla
@@ -296,6 +298,64 @@ tr '\n' ' ' < "$ro/dev.md" | tr -s ' ' | grep -qF -- '--puedo dev' || det="$det 
 for t in DESTRABA FRENADAS; do grep -qF "$t" "$bl/ESTADO.plantilla.md" 2>/dev/null || det="$det ESTADO.plantilla.md sin $t;"; done
 cierra seguir "$det"
 
+# 9b2. contexto nuevo: lo que la sesion no puede firmar, en un subagente con
+# otro contexto (contexto-nuevo.md). El 2026-12-14 un turno de la rotacion
+# cerro a los 14 de 135 minutos con `bloqueadas=2`, y la QA de la 136 espero
+# al turno siguiente, siete dias. La regla toma solo release, qa, revisor o dev,
+# con tope por sesion y con los minutos del rol.
+casos_n=(
+'revisado=1 restante=100|nuevo=qa motivo=contexto nuevo: por estado: 1 revisado'
+'implementado=1 restante=100|nuevo=revisor motivo=contexto nuevo: por estado: 1 implementado'
+'con_hallazgos=1 disenado=1 cola=1 total=1 restante=100|nuevo=dev motivo=contexto nuevo: por estado: 1 con_hallazgos, 0 huerfanas'
+'aprobado=1 nuevos=1 restante=30|nuevo=release motivo=contexto nuevo: por estado: 1 aprobado'
+'revisado=1 nuevos=2 restante=100|fin=tope de 2 contextos nuevos por sesion'
+'revisado=1 restante=34|fin=quedan 34 min y qa pide 35'
+'propuesto=2 restante=100 ideas_libres=50|fin=lo que sigue es arquitecto, papel que no pide otro contexto'
+'propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50 restante=100|fin=nada que tomar para un contexto nuevo'
+'revisado=1 pausa=si restante=100|fin=PAUSA'
+'revisado=1 pedido_antes=si restante=100|fin=el turno vino pedido a mano: sin contexto nuevo'
+'espera_humano=1 propuesto=6 disenado=3 cola=4 total=4 ideas_libres=50 hora=0001 restante=100|fin=nada que tomar para un contexto nuevo'
+'revisado=1 nuevos=0 tope_nuevos=0 restante=100|fin=tope de 0 contextos nuevos por sesion'
+)
+# Con tope_nuevos=2 fijo: apagarlo en turno.sh (tope_nuevos=0) no cambia la regla.
+malos=0
+for c in "${casos_n[@]}"; do
+    a=${c%%|*}; e=${c#*|}
+    s=$(GIT_DIR="$base/.nogit" bash "$tu" --contexto-nuevo --simular "tope_nuevos=2 $a" 2>&1)
+    [ "$s" = "$e" ] || { malos=$((malos + 1)); echo "FALLA contexto_nuevo: $a -> $s (esperado $e)"; }
+done
+# Al seguir, un contexto nuevo tampoco toma papel (ni los issues que tria el PO).
+casos_ns=(
+'hechos=qa en_nuevo=si pedidos=1 restante=100|fin=lo que sigue es po, papel que un contexto nuevo no toma'
+'hechos=qa en_nuevo=si aprobado=1 restante=100|sigue=release motivo=sigue: por estado: 1 aprobado'
+'hechos=dev en_nuevo=si propuesto=2 ideas_libres=50 cola=1 total=1 restante=100|fin=lo que sigue es arquitecto, papel que un contexto nuevo no toma'
+'hechos=dev propuesto=2 ideas_libres=50 cola=1 total=1 restante=100|sigue=arquitecto motivo=sigue: por estado: 2 propuesto, 0 disenado de 3'
+)
+for c in "${casos_ns[@]}"; do
+    a=${c%%|*}; e=${c#*|}
+    s=$(GIT_DIR="$base/.nogit" bash "$tu" --seguir --simular "$a" 2>&1)
+    [ "$s" = "$e" ] || { malos=$((malos + 1)); echo "FALLA contexto_nuevo: --seguir $a -> $s (esperado $e)"; }
+done
+for x in 'qa' '--seguir'; do
+    GIT_DIR="$base/.nogit" bash "$tu" --contexto-nuevo $x --simular "revisado=1" >/dev/null 2>&1; codigo=$?
+    [ "$codigo" -eq 1 ] || { malos=$((malos + 1)); echo "FALLA contexto_nuevo: --contexto-nuevo $x -> salida $codigo (esperado 1)"; }
+done
+det=""; [ "$malos" -eq 0 ] || det=" $malos de $(( ${#casos_n[@]} + ${#casos_ns[@]} + 2 )) casos;"
+# El tope vive en turno.sh, contexto-nuevo.md y SKILL.md; el cierre comun lo nombra.
+tn=$(grep -oE '^tope_nuevos=[0-9]+' "$tu" 2>/dev/null | head -1 | cut -d= -f2)
+if [ -z "$tn" ]; then det="$det turno.sh sin tope_nuevos;"
+else
+    tr '\n' ' ' < "$cn" 2>/dev/null | tr -s ' ' | grep -qF -- "Hasta $tn por sesion" || det="$det contexto-nuevo.md sin 'Hasta $tn por sesion';"
+    tr '\n' ' ' < "$sk" | tr -s ' ' | grep -qF -- "hasta $tn contextos nuevos" || det="$det SKILL.md sin 'hasta $tn contextos nuevos';"
+fi
+grep -qF -- '--contexto-nuevo' "$sk" || det="$det SKILL.md no nombra --contexto-nuevo;"
+cnt=$(tr '\n' ' ' < "$cn" 2>/dev/null | tr -s ' ')
+for t in '# contexto nuevo:' '# fin contexto nuevo:' 'no agrega nada suyo' 'ESTADO.md y el informe final no son tuyos' 'No corras turno.sh sin `--seguir`'; do
+    grep -qF -- "$t" <<< "$cnt" || det="$det contexto-nuevo.md sin '$t';"
+done
+grep -qF -- 'contexto-nuevo.md' "$tu" || det="$det turno.sh no manda a contexto-nuevo.md;"
+cierra contexto_nuevo "$det"
+
 # 9c. dependencia: la frase con que el playbook manda escribir "esta ficha va
 # despues de aquella" es una que estado.sh sabe leer. Si alguien la redacta de
 # otro modo en un rol o en la plantilla, las FRENADAS vuelven a contarse como
@@ -412,6 +472,11 @@ te=$(mktemp -d)
     grep -E '^DESTRABA: ficha 79, entregado \(PR pendiente de merge: toca CLAUDE.md' <<< "$completa" | grep -qF '| frena a: 83 |' || echo "sin la linea DESTRABA de la 79 con 'frena a: 83': $(grep -m1 '^DESTRABA' <<< "$completa")"
     grep -q '^DESTRABA: la rutina esta parada: sin rastro desde .* (480 h, 160 cadencias)' <<< "$completa" || echo "sin la linea DESTRABA de la rutina parada: $(grep -E '^(RUTINA_PARADA|DESTRABA)' <<< "$completa" | tr '\n' ' ')"
     sed -n '/^== destraba/{n;p;q;}' <<< "$completa" | grep -q '^DESTRABA: la rutina esta parada: ' || echo "la rutina parada no va primera en == destraba"
+    grep -q '^DISPARADOR=rutina (docs/backlog/README.md no trae la linea disparador' <<< "$completa" || echo "sin README no se cuenta como rutina: $(grep -m1 '^DISPARADOR' <<< "$completa")"
+    rot=$(EQUIPO_DISPARADOR='rotacion x/y' bash "$es" 2>/dev/null)
+    grep '^DESTRABA: la rutina esta parada: ' <<< "$rot" | grep -qF 'subir la de este o lanzar un turno a mano' || echo "con la rotacion, la parada no dice subir la prioridad: $(grep -m1 '^DESTRABA: la rutina' <<< "$rot")"
+    grep '^DESTRABA: la rutina esta parada: ' <<< "$rot" | grep -qi 'recrear' && echo "con la rotacion, la parada manda a recrear una Routine"
+    grep -q '^TURNOS_SIN_RASTRO=no aplica: ' <<< "$rot" && grep -q '^RESUMEN .* sin_rastro_48h=0 ' <<< "$rot" || echo "con la rotacion se cuentan disparos sin rastro: $(grep -E '^TURNOS_SIN_RASTRO' <<< "$rot")"
     grep -F '102-pool.md' <<< "$completa" | grep -qF 'candado muerto' && echo "un candado recien puesto en el papel sale como muerto"
     EQUIPO_AHORA=$(( $(date -u +%s) + 14400 )) bash "$es" 2>/dev/null | grep -F '102-pool.md' | grep -qF 'candado muerto: si' || echo "un candado de 4 h en el papel no sale como muerto"
 
@@ -423,6 +488,7 @@ te=$(mktemp -d)
     env_f="$(git rev-parse --absolute-git-dir)/equipo-dev.env"
     campo_env() { sed -n "s/^export $1=//p" "$env_f"; }
     t --seguir >/dev/null; c=$?; [ "$c" = 1 ] || echo "--seguir sin turno en curso: salida $c (esperada 1)"
+    t --contexto-nuevo >/dev/null; c=$?; [ "$c" = 1 ] || echo "--contexto-nuevo sin turno en curso: salida $c (esperada 1)"
     s=$(t --contexto cSES001)
     grep -q '^# turno: arquitecto | motivo: por estado: 1 propuesto, 0 disenado de 3 ' <<< "$s" || echo "primer rol con la 83 frenada: $(grep -m1 '^# turno' <<< "$s") (esperado arquitecto)"
     grep -qF 'bash -s -- --seguir' <<< "$s" || echo "el arranque no anuncia --seguir"
@@ -469,11 +535,73 @@ te=$(mktemp -d)
     sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$fijo/" "$env_f"
     s=$(t --seguir)
     grep -q '^# turno: sigue como dev | motivo: sigue: por estado: 1 con_hallazgos, 0 huerfanas ' <<< "$s" || echo "con el reloj entero: $(grep -m1 '^# ' <<< "$s") (esperado sigue como dev)"
+
+    # Contexto nuevo: la 107 la reviso cSES001, que no la arregla; otro
+    # contexto si, con el reloj del arranque y su propia sesion. Con
+    # tope_nuevos=0 en turno.sh (apagado) el primero ya cierra por tope.
+    if [ "${tn:-0}" = 0 ]; then
+    t --contexto-nuevo | grep -q "^# fin contexto nuevo: tope de 0 contextos nuevos por sesion " || echo "con tope_nuevos=0 hubo contexto nuevo"
+    elif [ "$tn" != 2 ]; then
+    echo "este caso prueba tope_nuevos=2 o 0 (apagado), no $tn: ajustar sus cuentas aca"
+    else
+    m0=$(campo_env EQUIPO_MOTIVO)
+    s=$(t --contexto-nuevo)
+    grep -q '^# contexto nuevo: dev | motivo: contexto nuevo: por estado: 1 con_hallazgos, 0 huerfanas | contexto v[a-z0-9]\{6\}, 1 de 2 ' <<< "$s" || echo "primer contexto nuevo: $(grep -m1 '^# ' <<< "$s") (esperado dev, 1 de 2)"
+    n1=$(campo_env EQUIPO_CONTEXTO)
+    [ "$n1" != cSES001 ] && [[ "$n1" =~ ^v[a-z0-9]{6}$ ]] || echo "contexto nuevo con el contexto '$n1'"
+    [ "$(campo_env EQUIPO_INICIO)" = "$fijo" ] && [ "$(campo_env EQUIPO_NUEVOS)" = 1 ] && [ "$(campo_env EQUIPO_ROLES)" = '"dev"' ] || echo "env del contexto nuevo: inicio $(campo_env EQUIPO_INICIO), nuevos $(campo_env EQUIPO_NUEVOS), roles $(campo_env EQUIPO_ROLES)"
+    [ "$(campo_env EQUIPO_CONTEXTOS)" = "\"cSES001 $n1\"" ] && [ "$(campo_env EQUIPO_SESION)" = "${sesion%-*}-$n1" ] || echo "contextos o sesion del nuevo: $(campo_env EQUIPO_CONTEXTOS) $(campo_env EQUIPO_SESION)"
+    for k in "^# lanzar: un subagente" "^# leer: .*estado\.sh | EQUIPO_CONTEXTO=$n1 bash\$" '^# leer: .*SKILL\.md' '^# leer: .*roles/dev\.md' '^# al terminar el rol: .*--seguir .*contexto-nuevo\.md'; do
+        grep -q -- "$k" <<< "$s" || echo "el contexto nuevo no imprime '$k'"
+    done
+    # A mitad de su rol nadie lanza otro encima (seria el mismo subagente).
+    s=$(t --contexto-nuevo); [ $? -eq 1 ] && grep -q "^el contexto nuevo $n1 sigue abierto" <<< "$s" && [ "$(campo_env EQUIPO_CONTEXTO)" = "$n1" ] || echo "con $n1 abierto se lanzo otro: $s"
+    bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 || echo "el contexto nuevo no puede arreglar la 107 que reviso cSES001"
+    EQUIPO_CONTEXTO=cSES001 bash "$in" origin/claude/equipo-dev/107-otro --puedo dev >/dev/null 2>&1 && echo "cSES001 puede arreglar la 107 que reviso"
+    # Su --seguir es el de siempre sin papel, y su fin no es el cierre comun.
+    s=$(t --seguir)
+    grep -q '^# fin: lo que sigue es arquitecto, papel que un contexto nuevo no toma | roles de este contexto: dev | ahora candado - .*contexto-nuevo\.md' <<< "$s" || echo "fin del contexto nuevo: $(head -1 <<< "$s")"
+    sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$(( fijo - 120 * 60 ))/" "$env_f"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: quedan 15 min y dev pide 45 ' || echo "contexto nuevo sin minutos no cierra"
+    sed -i "s/^export EQUIPO_INICIO=.*/export EQUIPO_INICIO=$fijo/" "$env_f"
+    t --contexto-nuevo --contexto "$n1" >/dev/null 2>&1 && echo "un contexto nuevo repitio uno de la sesion"
+    s=$(t --contexto-nuevo)
+    n2=$(campo_env EQUIPO_CONTEXTO)
+    grep -q '^# contexto nuevo: dev .* 2 de 2 ' <<< "$s" && [ "$n2" != "$n1" ] && [ "$n2" != cSES001 ] || echo "segundo contexto nuevo: $(grep -m1 '^# ' <<< "$s"), contexto $n2"
+    # El segundo no informo (sin subagente, o se corto): --cancelar devuelve
+    # el env a la sesion del arranque, con su contexto, sus roles y su motivo.
+    t --contexto-nuevo | grep -q "^el contexto nuevo $n2 sigue abierto" || echo "con $n2 abierto se lanzo un tercero"
+    s=$(t --contexto-nuevo --cancelar)
+    grep -q "^# fin contexto nuevo: cancelado $n2 .* el env vuelve a $sesion " <<< "$s" || echo "cancelar: $s"
+    vuelta() { [ "$(campo_env EQUIPO_CONTEXTO)" = cSES001 ] && [ "$(campo_env EQUIPO_SESION)" = "$sesion" ] && [ "$(campo_env EQUIPO_ROLES)" = '"po dev"' ] && [ "$(campo_env EQUIPO_ROL)" = dev ] && [ "$(campo_env EQUIPO_MOTIVO)" = "$m0" ] && [ -z "$(campo_env EQUIPO_NUEVO_ABIERTO)" ] || echo "$1: el env no volvio al arranque: $(campo_env EQUIPO_CONTEXTO) $(campo_env EQUIPO_SESION) $(campo_env EQUIPO_ROLES) $(campo_env EQUIPO_ROL) $(campo_env EQUIPO_MOTIVO) abierto=$(campo_env EQUIPO_NUEVO_ABIERTO)"; }
+    vuelta "tras cancelar"
+    t --contexto-nuevo --cancelar | grep -q '^--cancelar: no hay contexto nuevo abierto' || echo "cancelar sin contexto nuevo abierto no se nego"
+    s=$(t --contexto-nuevo)
+    grep -q "^# fin contexto nuevo: tope de 2 contextos nuevos por sesion | sesiones de este turno: $sesion ${sesion%-*}-$n1 ${sesion%-*}-$n2 " <<< "$s" || echo "tercer contexto nuevo: $s"
+    [ "$(printf '%s\n' "$s" | grep -c .)" -eq 1 ] || echo "el fin del contexto nuevo imprime mas de una linea"
+    # Al cerrar, el env sigue en la sesion del arranque: ESTADO.md y lo que
+    # siga firman con cSES001 y sus roles, no con el ultimo contexto nuevo.
+    vuelta "tras el fin"
+    # Un env sin sesion es incompleto, y sin azar para el contexto se pide uno.
+    sed -i 's/^export EQUIPO_SESION=.*/export EQUIPO_SESION=/' "$env_f"
+    t --contexto-nuevo | grep -q 'equipo-dev.env incompleto' || echo "un env sin EQUIPO_SESION no se rechazo"
+    sed -i "s/^export EQUIPO_SESION=.*/export EQUIPO_SESION=$sesion/" "$env_f"
+    mkdir -p "$te/sin-azar" && printf '#!/bin/sh\nexit 0\n' > "$te/sin-azar/tr" && chmod +x "$te/sin-azar/tr"
+    s=$(PATH="$te/sin-azar:$PATH" t --contexto-nuevo); [ $? -eq 1 ] && grep -q '^no se pudo sacar un contexto al azar: pasar --contexto' <<< "$s" || echo "sin azar para el contexto: $s"
+    # Por el env y no por --simular: un turno pedido a mano no lanza
+    # contextos nuevos, y un EQUIPO_NUEVOS ilegible cuenta como tope.
+    sed -i -e 's/^export EQUIPO_NUEVOS=.*/export EQUIPO_NUEVOS=0/' -e 's/^export EQUIPO_MOTIVO=.*/export EQUIPO_MOTIVO="pedido"/' "$env_f"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: el turno vino pedido a mano: sin contexto nuevo ' || echo "con el turno pedido a mano hubo contexto nuevo"
+    sed -i -e 's/^export EQUIPO_NUEVOS=.*/export EQUIPO_NUEVOS=abc/' -e 's/^export EQUIPO_MOTIVO=.*/export EQUIPO_MOTIVO="x"/' "$env_f"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: tope de ' || echo "con EQUIPO_NUEVOS ilegible hubo contexto nuevo"
+    fi
     rama papel origin/claude/equipo-dev/backlog && : > docs/backlog/PAUSA
     sube pausa claude/equipo-dev/backlog || exit 9
     sed -i 's/^export EQUIPO_ROLES=.*/export EQUIPO_ROLES="po"/' "$env_f"
     s=$(t --seguir)
     grep -q '^# fin: PAUSA ' <<< "$s" || echo "con PAUSA: $(head -1 <<< "$s") (esperado fin: PAUSA)"
+    sed -i 's/^export EQUIPO_NUEVOS=.*/export EQUIPO_NUEVOS=0/' "$env_f"
+    t --contexto-nuevo | grep -q '^# fin contexto nuevo: PAUSA ' || echo "con PAUSA hubo contexto nuevo"
 
     # La 79 llega a dev: la 83 deja de estar frenada y nada espera al humano.
     rama d origin/dev
@@ -488,6 +616,15 @@ te=$(mktemp -d)
     grep -q '^FRENADAS=0 ' <<< "$completa" || echo "con la 79 en dev sigue habiendo frenadas: $(grep -m1 '^FRENADAS' <<< "$completa")"
     grep -q '^DESTRABA' <<< "$completa" && echo "con la 79 en dev sigue saliendo DESTRABA"
     grep -qF 'nada espera al humano' <<< "$completa" || echo "sin 'nada espera al humano'"
+    # Quien dispara sale del README de dev, como el playbook.
+    rama r origin/dev && printf '# Backlog\n\ndisparador: rotacion x/y\n' > docs/backlog/README.md
+    git add -A && git commit -qm 'quien dispara' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    completa=$(e)
+    grep -q '^DISPARADOR=rotacion x/y (docs/backlog/README.md, Quien dispara)' <<< "$completa" || echo "el README de dev no fija quien dispara: $(grep -m1 '^DISPARADOR' <<< "$completa")"
+    grep -q '^TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion x/y' <<< "$completa" || echo "con la rotacion en el README: $(grep -m1 '^TURNOS_SIN_RASTRO' <<< "$completa")"
+    rama r origin/dev && printf '# Backlog\n\ndisparador: un cron\n' > docs/backlog/README.md
+    git add -A && git commit -qm 'quien dispara, mal' && git push -q origin HEAD:dev && git checkout -q --detach origin/dev || exit 9
+    e | grep -q "^DISPARADOR=rutina (docs/backlog/README.md dice 'disparador: un cron', que no se reconoce" || echo "un disparador desconocido no se avisa"
 ) > "$te/fallos" 2>&1
 [ -s "$te/fallos" ] && det="$det $(tr '\n' ';' < "$te/fallos")"
 rm -rf "$te"
@@ -525,6 +662,34 @@ for c in "${rcasos[@]}"; do
     [ "$r" = "$e" ] || { malos=$((malos + 1)); echo "FALLA rastros: $nombre -> $r (esperado $e)"; }
 done
 det=""; [ "$malos" -eq 0 ] || det=" $malos de ${#rcasos[@]} casos"
+# Quien dispara (docs/backlog/README.md, Quien dispara). Con la rotacion de la
+# cuenta, el 2026-12-21 estado.sh contaba "6 de 7 en 7 dias" sin rastro y
+# mandaba a recrear una Routine que duplicaria los turnos: sin disparos fijos
+# no hay disparos perdidos, y el remedio de la parada es el de quien dispara.
+pr=$(( b0 + 240 + 47 * 4 * h + 16 * 24 * h )); ps=$(serie $((b0 + 240)) $((4 * h)) 48)
+dcasos=(
+"rotacion bfigueroa99/turnos-loops|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): la rotacion bfigueroa99/turnos-loops no le dio turnos a este loop o cada turno murio antes de cerrar"
+"A  Mano|CADENCIA=3h56 TURNOS_SIN_RASTRO=no aplica: los turnos los lanza una persona, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara) RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie lanzo un turno o cada turno murio antes de cerrar"
+"otra cosa|CADENCIA=3h56 TURNOS_SIN_RASTRO=11 en 48 h (~10-22T22:29Z ~10-23T02:25Z ~10-23T06:21Z ~10-23T10:17Z ~10-23T14:13Z ~10-23T18:09Z ~10-23T22:05Z ~10-24T02:01Z ~10-24T05:57Z ~10-24T09:53Z ~10-24T13:49Z) | 42 de 43 en 7 dias RUTINA_PARADA=sin rastro desde 2026-10-08T20:13Z (383 h, 97 cadencias): nadie dispara o cada disparo muere antes de cerrar"
+)
+# Un README de Windows (\r) o con la tilde sigue siendo la rotacion; un valor
+# a medias (con palabras de mas) no lo es.
+dcasos+=(
+"$(printf 'Rotación bfigueroa99/turnos-loops\r')|${dcasos[0]#*|}"
+"rotacion bfigueroa99 algo/turnos-loops|${dcasos[2]#*|}"
+)
+for c in "${dcasos[@]}"; do
+    d=${c%%|*}; e=${c#*|}
+    r=$(EQUIPO_DISPARADOR="$d" EQUIPO_AHORA=$pr bash "$es" --rastros "$ps" 2>&1 | sed 's/ (mediana[^)]*)//' | tr '\n' ' ' | sed 's/ $//')
+    [ "$r" = "$e" ] || { malos=$((malos + 1)); det="$det disparador '$d' -> $r (esperado $e);"; }
+done
+# El README dice quien dispara en una sola linea que estado.sh reconoce, y el
+# Release no busca una Routine propia cuando no la hay.
+dl=$(grep -c '^disparador:' "$bl/README.md" 2>/dev/null)
+dv=$(sed -n 's/^disparador:[[:space:]]*//p' "$bl/README.md" 2>/dev/null | head -1)
+[ "$dl" = 1 ] || det="$det README.md con $dl lineas disparador: (esperada 1);"
+printf '%s' "$dv" | grep -qE '^(rutina|a mano|rotacion [a-z0-9._-]+/[a-z0-9._-]+)$' || det="$det README.md con 'disparador: $dv', que estado.sh no reconoce;"
+grep -qF 'DISPARADOR=' "$ro/release.md" 2>/dev/null || det="$det roles/release.md no mira DISPARADOR=;"
 cierra rastros "$det"
 
 # 10b. tamano: cada parte del playbook entra en una salida de la herramienta
@@ -812,7 +977,9 @@ else
     det=""
     salida=$(bash "$es" --resumen 2>/dev/null)
     lineas=$(printf '%s\n' "$salida" | grep -c .)
-    claves=$(printf '%s\n' "$salida" | grep -m1 '^RESUMEN ' | sed 's/^RESUMEN //' | tr ' ' '\n' | grep -E '^[a-z_0-9]+=[^ ]+$' | cut -d= -f1 | tr '\n' ' ')
+    # Sin el espacio del final que deja `tr`: el merge del arnes (a0aaa50) se
+    # lo quito a `esperadas` y la prueba salio roja con los 24 pares en orden.
+    claves=$(printf '%s\n' "$salida" | grep -m1 '^RESUMEN ' | sed 's/^RESUMEN //' | tr ' ' '\n' | grep -E '^[a-z_0-9]+=[^ ]+$' | cut -d= -f1 | tr '\n' ' ' | sed 's/ *$//')
     esperadas='propuesto disenado en_curso huerfanas implementado revisado con_hallazgos aprobado entregado espera_humano cola total tope_cola tope_total tope_propuesto tope_disenado ideas_libres sin_merge pausa sin_rastro_48h bloqueadas estancadas pedidos_papel pedidos'
     [ "$lineas" -eq 1 ] || det="$det $lineas lineas en vez de 1;"
     [ "$claves" = "$esperadas" ] || det="$det pares: '${claves:-ninguno}';"

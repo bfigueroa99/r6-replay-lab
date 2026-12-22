@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: <fecha-hora UTC> por <rol>[, <rol>...] (sesion <EQUIPO_SESION>; motivo: <EQUIPO_MOTIVO>)
+actualizado: <fecha-hora UTC> por <rol>[, <rol>...] (sesion <EQUIPO_SESION del arranque>[; contextos nuevos: <las demas sesiones de `# fin contexto nuevo:`>]; motivo: <EQUIPO_MOTIVO>)
 playbook: <ref>@<sha corto>
 rutina: <linea TURNOS_SIN_RASTRO de estado.sh tal cual>[; prompt al dia | prompt sincronizado con rutina.md@<sha corto> | sin herramientas para comparar | apagada]
 en vacio: <linea TURNOS_EN_VACIO de estado.sh tal cual>

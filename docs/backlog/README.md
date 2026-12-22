@@ -37,7 +37,8 @@ equipo no puede mover sin vos (un PR que solo vos mergeas, como el que toca
 aviso de que el equipo gira en vacio, si un tercio o mas de los turnos de 48
 horas no dejaron otro commit que `ESTADO.md` (`TURNOS_EN_VACIO`). Si el
 ultimo turno con rastro tiene 3 cadencias o mas (y 12 horas), la primera
-linea dice que la rutina esta parada (`RUTINA_PARADA`).
+linea dice que la rutina esta parada (`RUTINA_PARADA`), con el remedio que
+toca a quien dispara (ver "Quien dispara").
 
 ## Quien mergea
 
@@ -127,6 +128,24 @@ los dos archivos estan en `docs/backlog/` del playbook y se copian a
 `backlog` la primera vez. `ESTADO.md` muestra en `## Alcance` cuantas funcionalidades llegaron a
 `dev` en la ultima semana y, si fueron cero, por que.
 
+## Quien dispara
+
+disparador: rotacion bfigueroa99/turnos-loops
+
+Esa linea es la unica ficha de quien lanza los turnos del equipo: la leen
+`estado.sh` (`DISPARADOR=` en `== rutina`) y el Release (paso 9). Vale
+`rutina` (una Routine propia de claude.ai, ver "Crear o reanudar la rutina"),
+`rotacion <repo>` (la rotacion de loops de la cuenta: cada turno le da una
+sesion a un proyecto segun la prioridad que se le elige en PantherIA, boton
+Turnos) o `a mano`. Hoy dispara la rotacion: su `rotacion.json` lista este
+repo, la sesion sigue `SKILL.md` de `dev` y no hay Routine propia (crear una
+duplicaria los turnos y el gasto). Con la rotacion o a mano no hay disparos
+fijos que contar (`TURNOS_SIN_RASTRO` no aplica: las corridas perdidas las
+anota la rotacion en su rama `datos`), y `RUTINA_PARADA` (el ultimo turno con
+rastro tiene 3 cadencias medidas o mas, y 12 horas) se destraba subiendo la
+prioridad del proyecto o lanzando un turno a mano. Si cambia quien dispara,
+la linea cambia en el mismo PR.
+
 ## Lo que hace el humano
 
 - **Dirigir el crecimiento**: editar `ALCANCE.md` en la rama `backlog` desde
@@ -158,7 +177,8 @@ los dos archivos estan en `docs/backlog/` del playbook y se copian a
   `.claude/skills/equipo-dev/rutina.md` (llega por merge o por una sesion
   tuya); lo que edites a mano en claude.ai lo revierte el Release al
   compararlo.
-- **Crear o reanudar la rutina**: el equipo nunca crea, enciende ni borra
+- **Crear o reanudar la rutina** (solo con `disparador: rutina`, ver "Quien
+  dispara"): el equipo nunca crea, enciende ni borra
   Routines; si no hay ninguna, el loop solo corre cuando alguien lo lanza (asi
   quedo desde el 2026-10-30 20:13 UTC, cuando la del equipo dejo de existir).
   Para recrearla en claude.ai: repositorio `bfigueroa99/r6-replay-lab`, un
@@ -179,7 +199,12 @@ los dos archivos estan en `docs/backlog/` del playbook y se copian a
   ocupaba tres disparos seguidos (8 horas de dev a `dev`, 44 de mediana desde
   que se propone) y entraban 1,4 por dia. Para gastar menos por disparo, bajar
   `tope_roles` en `scripts/equipo-dev/turno.sh` (con 1 vuelve a ser un rol
-  por disparo) en un PR tuyo.
+  por disparo) en un PR tuyo. Despues, hasta 2 contextos nuevos en
+  subagentes (`turno.sh --contexto-nuevo`) toman lo que la sesion no puede
+  firmar, en el mismo reloj: con la rotacion un turno llega cada varios dias,
+  y el del 2026-12-14 cerro a los 14 de sus 135 minutos con la QA de la 136
+  esperando una semana. Para apagarlo, `tope_nuevos=0` en el mismo archivo,
+  y el numero en `contexto-nuevo.md` y `SKILL.md` (`pruebas.sh` los compara).
 - **Que las ramas mergeadas se borren solas**: en la nube el borrado
   (`git push --delete`) se le niega al equipo, y cada merge suma una rama a
   la linea `BORRAR` del tablero (73 al 2026-11-12). En GitHub, Settings >
