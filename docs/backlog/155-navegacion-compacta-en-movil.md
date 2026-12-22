@@ -1,8 +1,8 @@
 # 155. Navegacion compacta en movil
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
 area: frontend
