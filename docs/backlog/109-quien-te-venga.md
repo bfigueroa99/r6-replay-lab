@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
-estado: implementado
-candado: revisor 2026-12-22T01:36Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C14 (primer tramo de C2 mirado desde ti)
 archivos: backend/replays/models.py, backend/replays/migrations/0007_roundplayer_avenged_me.py, backend/replays/analytics/metrics.py (annotate_trades traded_by, quien_te_venga), backend/replays/ingest.py (_import_round), backend/replays/recompute.py, backend/replays/management/commands/recompute.py (help), backend/replays/analytics/aggregates.py (teammate_synergy), backend/replays/management/commands/seed_demo.py, backend/tests/test_quien_te_venga.py, backend/tests/test_seed_demo.py, frontend/src/quienTeVenga.js, frontend/src/quienTeVenga.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6
+turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6, revisor 20261222T0123Z-ciYoKui
 
 ## PR
 
@@ -172,6 +172,52 @@ OMC: plan=APPROVE (2 rondas) · revisión=5 LOW (3 arreglados) · verificación=
 0 % ni 100 % en todos).
 
 
-## Revision
+## Revision 2026-12-22 sobre c667d6b
+
+(revisor 20261222T0123Z-ciYoKui; la rama con `origin/dev` c6a94dd fusionado, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE c667d6bb1 en 256s (check.sh completo: lint, tests,
+build y e2e).
+
+Revision a ciegas sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (16 archivos,
++679/-24), en tres ejes (el tipo `omc-code-reviewer` no existe en la sesion: subagentes con su
+archivo de agente). Estandares: aprobar, 3 LOW. Intencion (contra Que gana, Criterios y Fuera de
+alcance): aprobar, 2 LOW. Seguridad (`omc-security-reviewer`, por `ingest.py` y la migracion):
+sin hallazgos. Los subagentes corrieron `test_quien_te_venga`, `test_recompute` y
+`test_seed_demo` (74 OK) y `makemigrations --check` (sin cambios).
+
+Confirmados por el lider (leidos en el codigo), todos LOW, ninguno bloquea:
+- [test] `backend/tests/test_quien_te_venga.py:162`:
+  `test_la_sinergia_trae_las_mismas_filas_y_muestra_minima` solo afirma `[]` con `min_rounds=2`;
+  no compara las filas. Arreglo: con `min_rounds=1`, afirmar los mismos `player_id`, `rounds` y
+  `winrate` que sin las columnas nuevas.
+- [formato] `frontend/src/pages/Teammates.jsx:152`: el hint dice "Mismos compañeros y muestra
+  mínima que Sinergia", pero `filasQuienTeVenga` (`quienTeVenga.js:9`) saca a los que suman 0/0:
+  el panel puede tener menos filas. Arreglo: decirlo en el hint.
+- [test] `Teammates.jsx:150-172`: el texto vacio del criterio 4 no lo ejercita ningun test (solo
+  `filasQuienTeVenga(undefined)`). Arreglo: un paso e2e con un filtro sin rondas.
+- [bug] `migrations/0007_roundplayer_avenged_me.py:45`: solo recorre tus filas con `died=True`;
+  import y `recompute` miran el `Kill` sobre ti. Hoy `analyse_round` pone `died` desde el feed,
+  asi que no se da, y `recompute` lo cubre. Arreglo: anotarlo en el docstring.
+- [perf] `0007:51-57`: dos consultas por ronda tuya en que moriste; ya lo anoto el Dev, corre una
+  vez al migrar.
+
+Ficha:
+1. Columnas `avenged`, `alive_not_avenged` y la tasa en `synergy`, con su muestra minima; 2 s
+   cuenta, 5 s con ventana 3 no: `QuienTeVengaTests`, `ApiTests`. Cubierto (ver LOW 1).
+2. Compañero ya muerto y trade de otro no suman: tests propios. Cubierto.
+3. Misma ventana que `was_traded`, sin duplicarla: `VentanaTests` con `self.settings` y
+   `recompute` a 3, 1 y 10. Cubierto.
+4. Panel en Compañeros y e2e de humo con consola limpia: cubierto; el texto vacio, por lectura.
+5. Fila "Quien te venga" en `docs/metricas.md`. Cubierto.
+
+`archivos:` y desvios explicados en Implementacion. Identificadores sin tildes, UI con tildes; sin
+`print` ni `console.log`.
+
+Skills: no aplica.
+Skills del repo: omc (receta 2: estandares, intencion y seguridad a ciegas; 5 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=5 LOW (0 arreglados, confirmados) · verificación=—
 
 ## QA
