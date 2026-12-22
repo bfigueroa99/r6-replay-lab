@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22 12:27
+estado: implementado
+candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
@@ -97,6 +97,33 @@ tiene el enlace al glosario.
 Skills: no aplica (patron del repo).
 Skills del repo: ux-copy (definiciones de una linea, «¿Qué es?» con nombre accesible «Qué es KST»), accessibility-review (WCAG 3.1.3: dl con dt y dd, el ancla enfoca el termino), testing-strategy (textos en vitest, pagina y enlaces en e2e).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T1227Z-cV7Yoww, sobre dev b2c6660, que ya trae la 150)
+
+Quedo el diseno completo:
+
+- `glosario.js` (nuevo): `GLOSARIO` con los 8 terminos en el orden del diseno (`{ id, termino, definicion, fila }`, textos sacados de su fila de `metricas.md`) y `entradaDe(id)`.
+- `glosario.test.js` (nuevo, 6): orden de los 8, una linea de 160 o menos, ids unicos `[a-z-]+`, `fila` presente como `| **<fila>** |` en `docs/metricas.md` (lo lee del disco: si la fila cambia de nombre alla, cae), `entradaDe` con id existente y con `no-existe`, vacio y `undefined`.
+- `pages/Glosario.jsx` (nuevo, lazy): `page-head` con `h1` «Glosario» y la nota de `metricas.md`; `Panel` con `<dl>`, cada `dt` con `id` y `tabIndex={-1}`; un efecto sobre `hash` y `location.key` hace `scrollIntoView` y `focus` del termino.
+- `App.jsx`: la ruta `/glosario` (fuera de `LINKS`). `titulo.js`: `Glosario` en `CON_PARAMETRO`; `titulo.test.js`: `el glosario tiene su titulo`.
+- `Dashboard.jsx`: `Stat3` con prop `glosario` -> «¿Qué es?» (`aria-label` «Qué es <label>») en Duelos de apertura, KST y Muertes sin trade. `Ajustes.jsx`: panel «Ayuda» con «Glosario de métricas».
+- `e2e/glosario.spec.js` (nuevo, 5, consola limpia): la pagina con su `h1`, 8 `dt`/`dd` y titulo; desde «Qué es KST» a `/glosario#kst` con el termino enfocado y en pantalla; apertura y sin trade enlazan (y sin trade enfoca); Ajustes enlaza; un ancla mal escrita (`#%E0`) no rompe la pagina.
+
+Desvios del diseno: (1) el hash no se decodifica (los ids son `[a-z-]+`; con `decodeURIComponent`, `/glosario#%E0` dejaba la pagina en blanco: hallazgo de la revision ciega, e2e en rojo visto y despues verde); (2) un e2e mas (las otras dos tarjetas) y el del ancla; (3) sin `className` en el `dl`: el diseno no toca `styles.css`.
+
+TDD: `npx vitest run src/glosario.test.js src/titulo.test.js` en rojo antes del codigo («Failed to load url ./glosario.js»; el titulo daba «Esa página no existe · R6 Replay Lab»), despues 13 en verde.
+
+Revision ciega (eje de estandares, `revision.md`; subagente con el archivo de `omc-code-reviewer`): aprobar, 1 MEDIUM y 2 LOW, los 3 corregidos: el `decodeURIComponent` que lanzaba con un hash mal codificado; «la ganás ... vos» en voseo (la UI tutea: «Cambia alguno o usa Limpiar»; solo Comparar vosea); la X del 1vX, que ahora sigue `metricas.md:283` (tus bajas desde que quedaste solo mas los rivales vivos al final) y no la de `clutch_vs`.
+
+Para el Revisor: `metricas.md` no cambia (el glosario no agrega numeros); la nota de la pagina nombra `docs/metricas.md` como texto, sin enlace (la app no sirve el repo).
+
+Verificar en el PC: en el Inicio, «¿Qué es?» bajo KST lleva al glosario con KST a la vista; Ajustes tiene «Glosario de métricas» en Ayuda.
+
+Skills: no aplica (patron del repo).
+Skills del repo: ux-copy (definiciones de una linea en el tuteo de la UI; «¿Qué es?» con nombre accesible «Qué es KST», que contiene el texto visible), accessibility-review (WCAG 3.1.3: `dl` con `dt` y `dd`, el ancla enfoca el termino), testing-strategy (textos y filas en vitest, pagina, enlaces y foco en e2e), test-driven-development (rojo visto en vitest y en el e2e del ancla), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 MEDIUM y 2 LOW (3 arreglados) · verificación=—
 
 ## Para el humano
 
