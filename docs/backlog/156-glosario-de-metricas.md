@@ -1,15 +1,15 @@
 # 156. Glosario de metricas
 
-estado: con hallazgos
-candado: dev 2026-12-22T16:09Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
 area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-7, WCAG 3.1.3)
-archivos: frontend/src/glosario.js, frontend/src/glosario.test.js, frontend/src/pages/Glosario.jsx, frontend/src/App.jsx, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Ajustes.jsx, frontend/e2e/glosario.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq
+archivos: frontend/src/glosario.js, frontend/src/glosario.test.js, frontend/src/pages/Glosario.jsx, frontend/src/App.jsx, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Ajustes.jsx, frontend/e2e/glosario.spec.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq, dev 20261222T1532Z-cHyZVjP
 
 ## PR
 
@@ -150,6 +150,32 @@ Ficha: criterio 1 cubierto (vitest de una linea, 160 caracteres y fila presente)
 
 Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 1 MEDIUM y 5 LOW confirmados), accessibility-review (WCAG 3.1.3: entradas sin camino desde su panel), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 HIGH, 1 MEDIUM y 5 LOW (0 arreglados, confirmados) · verificación=—
+
+## Arreglo de hallazgos 2026-12-22
+
+(dev 20261222T1532Z-cHyZVjP, turno de la rotacion de loops; la rama con `origin/dev` 7e8fc15 fusionado, que trae la 151 y la 152)
+
+Los de la revision del 2026-12-22 sobre aa96de0:
+- HIGH «Aperturas que pesan» sin camino al glosario: el `Panel` lleva en su `right` un «¿Qué es?» a `/glosario#ganada-devuelta` (`aria-label` «Qué es una apertura devuelta o vengada»; la vengada va pegada a la devuelta en el glosario).
+- MEDIUM `Mini` del detalle sin enlace: `Mini` acepta `glosario`, como `Stat3`; «Duelos de apertura», «KST» y «Muertes sin trade» enlazan a `#apertura`, `#kst` y `#sin-trade`.
+- LOW `sin-trade` y LOW `apertura`: el texto de su fila de `metricas.md` («Es la muerte que realmente pierde rondas»; «si estuviste en ese primer contacto»).
+- LOW espacio de mas en `clutch`: quitado.
+- LOW «¿Qué es?» igual que el texto gris y `dl` sin estilos: con `styles.css` libre (la 152 ya esta en dev), `a.note` va subrayado y `dl dt` en negrita con su `dd` en gris.
+- LOW la nota que manda a `docs/metricas.md`: queda como la decidio el diseno.
+
+Desvio: al fusionar dev, el e2e de la 151 (`objetivos-de-toque.spec.js`) cayo en `/` y el detalle por los «¿Qué es?» (15-18 px de alto): `a.note` tambien lleva `inline-flex` y `min-height: 24px`, como `td a`. `archivos:` suma `frontend/src/pages/MatchDetail.jsx` y `frontend/src/styles.css`.
+
+Tests: e2e nuevos «el panel Aperturas que pesan enlaza a la apertura devuelta» y «el detalle de partida enlaza apertura, KST y sin trade al glosario», los dos en rojo antes del codigo (`locator.click: Test timeout` y «element(s) not found»), despues en verde, con los 6 de `objetivos-de-toque.spec.js`.
+
+Revision ciega (eje de estandares, `revision.md`, subagente general con el archivo de `omc-code-reviewer`): aprobar, 2 LOW; arreglado el del comentario de `Glosario.jsx`. Queda el LOW de la duplicacion del «¿Qué es?» entre `Mini` y `Stat3` (sacar un `EnlaceGlosario` a `ui.jsx` si cambia el texto).
+
+Verificacion: `verificar.sh` VERDE 75c87a83b en 303s (1472 tests backend, 514 vitest, 158 e2e); se repite sobre el commit con el comentario.
+
+Verificar en el PC: Inicio y detalle de una partida: el «¿Qué es?» de las tarjetas y del panel Aperturas que pesan abre el glosario en su termino.
+
+Skills: no aplica (patron del repo: el `Stat3` de la misma ficha). `modern-web-guidance` no se leyo en este arreglo: se siguio la revision.
+Skills del repo: test-driven-development (rojo visto en los dos e2e nuevos), accessibility-review (WCAG 3.1.3 y 2.5.8 en los enlaces nuevos), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 LOW (1 arreglado) · verificación=—
 
 ## Para el humano
 

@@ -6,7 +6,8 @@ import { GLOSARIO, entradaDe } from '../glosario.js'
 
 /**
  * Glosario (ficha 156): los terminos de juego que la app usa sin explicar.
- * Se llega desde el «¿Qué es?» de las tarjetas del Resumen y desde Ajustes.
+ * Se llega desde el «¿Qué es?» de las tarjetas del Resumen, del panel Aperturas que pesan y del
+ * detalle de partida, y desde Ajustes.
  */
 export default function Glosario() {
   const { hash, key: navegacion } = useLocation()
