@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T02:11Z
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
