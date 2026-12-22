@@ -68,7 +68,7 @@ COMPARADAS = {
     "filters", "overview", "coach", "positioning", "operators", "trends", "teammates",
     "duels", "sessions", "compare", "player-detail", "export", "operators-by-site",
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
-    "thrown-advantage", "kill-state", "defense-opener", "spawn-after-result",
+    "thrown-advantage", "kill-state", "defense-opener", "spawn-after-result", "lost-alive",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -163,6 +163,7 @@ class _ConPartidaX(TestCase):
             "trends": "/api/trends/",
             "trends session": "/api/trends/?session=0",
             "trends mapa": "/api/trends/?map=club-house&side=Attack",
+            "lost-alive": "/api/rounds/lost-alive/",
             "teammates": "/api/teammates/",
             "duels": "/api/duels/",
             "death-state": "/api/duels/death-state/",
@@ -491,3 +492,35 @@ class GuardiaEstaticaTests(TestCase):
         raiz, eslabones = _cadena(llamada)
         self.assertTrue(_es_manager(raiz, "RoundPlayer"))
         self.assertTrue(any(_lleva_is_me(e) for e in eslabones))
+
+
+# ------------------------------------------- tramo 2: las excluidas en Datos
+
+
+@override_settings(REPLAY_DIR=tempfile.mkdtemp())
+class ExcluidasEnDatosTests(TestCase):
+    """`/api/import/status/` lista las partidas excluidas para volver a contarlas."""
+
+    def test_import_status_lista_las_excluidas(self):
+        a = make_match(map_name="Bank", map_id=1, index=0, excluded=True)
+        make_match(map_name="Bank", map_id=2, index=1)
+        b = make_match(map_name="Club House", index=2, excluded=True)
+
+        excluidas = self.client.get("/api/import/status/").json()["excluded"]
+
+        # la mas nueva primero; la que cuenta no aparece
+        self.assertEqual([e["id"] for e in excluidas], [b.pk, a.pk])
+        for fila in excluidas:
+            self.assertEqual(set(fila), {"id", "played_at", "map", "score"})
+        fila_a = excluidas[1]
+        listado = self.client.get("/api/matches/").json()["matches"]
+        mapa_en_partidas = next(m["map"] for m in listado if m["id"] == a.pk)
+        # la otra version de Bank comparte nombre y slug: va la etiqueta de version
+        self.assertEqual(fila_a["map"], mapa_en_partidas)
+        self.assertIn("(id 1)", fila_a["map"])
+        self.assertEqual(fila_a["score"], "4-2")
+        self.assertEqual(fila_a["played_at"], a.played_at.isoformat())
+
+    def test_import_status_sin_excluidas_da_lista_vacia(self):
+        make_match(map_name="Bank")
+        self.assertEqual(self.client.get("/api/import/status/").json()["excluded"], [])
