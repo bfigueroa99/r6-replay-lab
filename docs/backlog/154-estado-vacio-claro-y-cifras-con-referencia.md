@@ -1,7 +1,7 @@
 # 154. Estado vacio claro y cifras con referencia
 
-estado: implementado
-candado: revisor 2026-12-22T03:15Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-6 y R6-8)
 archivos: frontend/src/tonoKpi.js, frontend/src/tonoKpi.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Duelos.jsx, frontend/src/components/ui.jsx, frontend/e2e/humo.spec.js, frontend/src/styles.css, docs/metricas.md
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0159Z-ciYoKui, dev 20261222T0249Z-c94dc9R
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0159Z-ciYoKui, dev 20261222T0249Z-c94dc9R, revisor 20261222T0302Z-c6mrFb2
 
 ## PR
 
@@ -164,6 +164,46 @@ importar; el parrafo dice que es MatchReplay y donde se cambia, con el tuteo del
 accessibility-review (marca y texto ademas del color, WCAG 1.4.1; un h1 en la pagina vacia),
 verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 MEDIUM y 4 LOW (3 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre ad5b02b
+
+(revisor 20261222T0302Z-c6mrFb2; la rama con `origin/dev` e859cd0 fusionado, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE ad5b02b0f en 234s (1472 tests backend, 493 vitest, 132 e2e).
+
+Revision a ciegas sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (8 archivos), en
+dos ejes (el tipo `omc-code-reviewer` no existe en la sesion: subagentes con su archivo de agente).
+Estandares: aprobar, 2 LOW. Intencion (contra Que gana, Criterios y Fuera de alcance): corregir por un
+MEDIUM, que el lider rebaja (abajo). Seguridad: no aplica (solo frontend, sin POST, red ni
+dependencias). Los subagentes corrieron `tonoKpi.test.js` (8 OK).
+
+Confirmados por el lider (leidos en el codigo):
+- [regla] LOW (el eje de intencion lo dio MEDIUM) `frontend/src/pages/Jugador.jsx:128`: «Balance» se
+  pinta verde o rojo sin ▲/▼. No falla WCAG 1.4.1: el valor ya lleva el signo `+`/`-` a la vista y en
+  0 queda sin color, asi que el color nunca es la unica senal; el diseno lo decidio y lo anoto. Si se
+  quiere uniformar: `tonoKpi` con la marca y una ruta `/jugadores/...` en el e2e.
+- [bug] LOW `frontend/src/tonoKpi.js:45-46` y `Dashboard.jsx:386`: el color se decide sin redondear; un
+  winrate de 54.7 se ve «55%» sin color junto a «verde desde 55%» (igual KPR 0.915 -> «0.92»). Esta
+  documentado en `metricas.md` (fila **Color de las tarjetas**); los umbrales no cambian.
+- [test] LOW `frontend/e2e/humo.spec.js:1397`: en `seed_demo` todas las tarjetas con color son verdes;
+  el camino rojo (▼ y su `title`) solo lo cubre el vitest. Arreglo: un caso con `page.route` que
+  fuerce una tarjeta roja.
+- [test] LOW `frontend/e2e/humo.spec.js:1373`: el Inicio vacio se simula con `page.route`
+  (`rounds: 0`), no con una base vacia; cubre el `h1` y el enlace.
+
+Positivo (estandares): en Duelos, un `base` nulo antes quedaba rojo (`null <= 40`); `tonoKpi` lo deja
+sin tono.
+
+Ficha: los 4 criterios cubiertos (`h1` y enlace a Ajustes en `EmptyState`; «Importar replays» en los
+dos botones; ▲/▼ y referencia en las tarjetas del Inicio y de Duelos, «Balance» con su signo, vitest
+de la regla; e2e del vacio y de las tarjetas con color sobre `seed_demo`). Umbrales sin cambio
+(55/42 y 50/40, mismos factores). Fuera de alcance respetado. Identificadores sin tildes, UI con
+tildes, sin `print` ni `console.log`.
+
+Skills del repo: omc (receta 2: estandares e intencion a ciegas; 4 LOW confirmados, 1 MEDIUM rebajado), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
