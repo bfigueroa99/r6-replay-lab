@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { avisoAutomatico, etiquetaImportacion } from './importacion.js'
+import { avisoAutomatico, avisoManual, etiquetaImportacion } from './importacion.js'
 
 const terminado = (extra = {}) => ({
   running: false,
@@ -72,5 +72,40 @@ describe('avisoAutomatico', () => {
     expect(avisoAutomatico(antes, terminado({ count: 0, errors: 1 }))).toBe(
       'No se pudo importar sola una partida: el detalle está en Datos.',
     )
+  })
+})
+
+describe('avisoManual', () => {
+  const fin = (extra = {}) => ({ running: false, origin: 'manual', count: 0, errors: 0, error: '', ...extra })
+
+  it('una partida, en singular', () => {
+    expect(avisoManual(fin({ count: 1 }))).toBe('Se importó 1 partida nueva.')
+  })
+
+  it('varias, en plural', () => {
+    expect(avisoManual(fin({ count: 3 }))).toBe('Se importaron 3 partidas nuevas.')
+  })
+
+  it('sin nada nuevo lo dice igual que antes', () => {
+    expect(avisoManual(fin())).toBe('No había partidas nuevas para importar.')
+  })
+
+  it('los errores mandan a Datos, con o sin partidas nuevas', () => {
+    expect(avisoManual(fin({ count: 2, errors: 1 }))).toBe(
+      'Se importaron 2 partidas nuevas. 1 con error: el detalle está en Datos.',
+    )
+    expect(avisoManual(fin({ errors: 2 }))).toBe(
+      'No había partidas nuevas para importar. 2 con error: el detalle está en Datos.',
+    )
+  })
+
+  it('un error de la importacion manda sobre el conteo', () => {
+    expect(avisoManual(fin({ count: 2, error: 'no existe la carpeta' }))).toBe(
+      'Error al importar: no existe la carpeta',
+    )
+  })
+
+  it('sin conteo (respuesta incompleta) no inventa numeros', () => {
+    expect(avisoManual({ running: false })).toBe('No había partidas nuevas para importar.')
   })
 })

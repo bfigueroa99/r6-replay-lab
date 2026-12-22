@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationTy
 
 import { get, post, useApi } from './api.js'
 import { conFiltros, filtrosDeUrl, mismosFiltros, queryDeFiltros, usaFiltros } from './filtrosUrl.js'
-import { avisoAutomatico, etiquetaImportacion } from './importacion.js'
+import { avisoAutomatico, avisoManual, etiquetaImportacion } from './importacion.js'
 import { tituloDePagina } from './titulo.js'
 import Dashboard from './pages/Dashboard.jsx'
 import { Loading } from './components/ui.jsx'
@@ -60,6 +60,7 @@ export default function App() {
   const [importing, setImporting] = useState(false)
   const [progreso, setProgreso] = useState(null)
   const [flash, setFlash] = useState(null)
+  const botonImportar = useRef(null)
   const [auto, setAuto] = useState(null)
   const health = useApi('/health/')
   const recargarHealth = health.reload
@@ -111,15 +112,7 @@ export default function App() {
         job = await get('/import/progress/')
       }
 
-      const ok = job.count || 0
-      setFlash(
-        job.error
-          ? `Error al importar: ${job.error}`
-          : ok
-            ? `Importadas ${ok} partida(s).` + (job.errors ? ` ${job.errors} con error.` : '')
-            : 'No había partidas nuevas para importar.' +
-              (job.errors ? ` ${job.errors} con error.` : ''),
-      )
+      setFlash(avisoManual(job))
       health.reload()
     } catch (err) {
       setFlash(`Error al importar: ${err.message}`)
@@ -160,7 +153,16 @@ export default function App() {
     }
   }, [location.pathname, location.search, navigationType, navigate])
 
+  // El aviso no se va solo: un error tiene que poder leerse entero (WCAG
+  // 2.2.1). Al cerrarlo el boton Cerrar desaparece, y el foco vuelve al de
+  // importar para no caer al body.
+  const cerrarAviso = () => {
+    setFlash(null)
+    botonImportar.current?.focus()
+  }
+
   const enCurso = importing ? progreso : auto
+  const ocupado = importing || Boolean(auto)
   const etiquetaImport = etiquetaImportacion(enCurso, importing)
 
   const context = { filters, setFilters: cambiarFiltros, runImport, importing, health: health.data }
@@ -209,9 +211,12 @@ export default function App() {
             </span>
           ) : null}
           <button
+            ref={botonImportar}
             className="btn primary small"
-            onClick={runImport}
-            disabled={importing || Boolean(auto)}
+            // aria-disabled y no disabled: un boton deshabilitado suelta el foco al
+            // body mientras importa, y el Tab volveria a empezar desde arriba (ficha 153)
+            onClick={ocupado ? undefined : runImport}
+            aria-disabled={ocupado}
             title={enCurso?.current ? `Leyendo ${enCurso.current}` : undefined}
           >
             {etiquetaImport}
@@ -226,11 +231,6 @@ export default function App() {
             {enCurso.total} listas.
           </div>
         ) : null}
-        {/* el contenedor esta siempre: un lector de pantalla anuncia lo que
-            cambia dentro de una region que ya existia, no una que aparece */}
-        <div role="status">
-          {flash ? <div className="panel" style={{ marginBottom: 14 }}>{flash}</div> : null}
-        </div>
         <Suspense fallback={<Loading />}>
           <Routes>
           <Route path="/" element={<Dashboard {...context} />} />
@@ -261,6 +261,19 @@ export default function App() {
           />
           </Routes>
         </Suspense>
+        {/* Fijo abajo, para que el resultado se vea aunque la pagina este
+            desplazada (ficha 153). El status esta siempre: un lector de
+            pantalla anuncia lo que cambia dentro de una region que ya
+            existia, no una que aparece. Cerrar queda fuera del status para
+            que no se lea como parte del aviso. */}
+        <div className="aviso-flotante">
+          <div role="status">{flash ? <div className="panel">{flash}</div> : null}</div>
+          {flash ? (
+            <button type="button" className="btn small" aria-label="Cerrar el aviso" onClick={cerrarAviso}>
+              Cerrar
+            </button>
+          ) : null}
+        </div>
       </main>
     </div>
   )

@@ -1710,6 +1710,29 @@ test('los POST de la UI mandan JSON', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el resultado de importar se ve aunque la pagina este abajo', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+
+  // la carpeta de replays del e2e no existe: no hay nada que importar
+  const importar = page.locator('.topbar').getByRole('button', { name: 'Importar replays' })
+  await importar.click()
+  const aviso = page.getByRole('status')
+  await expect(aviso).toHaveText('No había partidas nuevas para importar.')
+  await expect(aviso).toBeInViewport()
+  await expect(importar).toBeFocused()
+
+  await page.getByRole('button', { name: 'Cerrar el aviso' }).click()
+  await expect(aviso).toHaveText('')
+  await expect(page.getByRole('button', { name: 'Cerrar el aviso' })).toHaveCount(0)
+  await expect(importar).toBeFocused()
+
+  expect(errores).toEqual([])
+})
+
 test('una ruta que no existe no rompe la app', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/no-existe')
