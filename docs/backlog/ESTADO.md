@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 12:40 UTC por qa, release (sesion 20261222T1203Z-cV7Yoww; motivo: por estado: 1 revisado; corrida a mano de la rotacion turnos-loops, segunda vuelta, relevo 2)
+actualizado: 2026-12-22 12:28 UTC por qa, release, revisor (sesion 20261222T1203Z-cV7Yoww y 20261222T1219Z-cV7Yoww; corrida a mano de la rotacion turnos-loops, segunda vuelta, relevo 2)
 playbook: origin/dev@95008a6 (al arrancar; dev ahora en b2c6660)
 rutina: 0 en 48 h | 1 de 3 en 7 dias; sin herramientas para comparar (esta corrida no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 4 en 48 h | 0 de 4 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -12,18 +12,18 @@ pausa: no
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | entregado (PR pendiente de merge: 2 preguntas abiertas) | 9 | [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) |
-| claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado | docs/backlog/152-tablas-con-scroll-desplazables-con-teclado.md | implementado (falta revision de otro contexto: no cS1oMMZ) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado?expand=1) |
+| claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado | docs/backlog/152-tablas-con-scroll-desplazables-con-teclado.md | con hallazgos (1 HIGH: `.matriz-scroll` del detalle sin teclado a 390 px; 1 MEDIUM: regiones con el mismo nombre; los arregla un Dev que no sea cS1oMMZ ni cV7Yoww) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado?expand=1) |
 
 COLA=2/4  TOTAL=2/6
-RESUMEN propuesto=4 disenado=5 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=4 disenado=5 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=1 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
-(En el contexto cV7Yoww: 150 aprobada en QA y fusionada con el [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) (b2c6660); issue #147 cerrado. Antes, en cS1oMMZ: 154 fusionada (#160), 150 revisada, 152 implementada, 155 y 156 disenadas.)
+(En el contexto cV7Yoww: 152 revisada y devuelta con hallazgos; 150 aprobada en QA y fusionada con el [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) (b2c6660); issue #147 cerrado. Antes, en cS1oMMZ: 154 fusionada (#160), 150 revisada, 152 implementada, 155 y 156 disenadas.)
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` entre 109 y 152, y de cada una con dev (b2c6660, ya trae la 150): sin conflictos.
 
-1. `claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado` (implementado). Destraba la 155.
+1. `claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado` (con hallazgos). Destraba la 155.
 2. `claude/equipo-dev/109-quien-te-venga` ([PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
 
 ## Alcance
@@ -62,7 +62,7 @@ FRENADAS=2 (la 141 espera a la 109; la 155 espera a la 152) | disenado que esper
 |---|---|---|
 | release | 2026-12-22 12:35 | (release 20261222T1203Z-cV7Yoww, siguiendo como QA) 150: `Entrega: 150`, VERDE 91236beee (1472, 493, 135), INDEPENDENCIA_OK, PUERTA_OK d, [PR #161](https://github.com/bfigueroa99/r6-replay-lab/pull/161) mergeado (b2c6660); issue #147 comentado y cerrado; el borrado de la rama lo corta el proxy (va en BORRAR). Rutina: sin herramientas para comparar (esta corrida no toca tareas programadas). |
 | qa | 2026-12-22 12:30 | (qa 20261222T1203Z-cV7Yoww, por estado: 1 revisado) 150 `revisado` -> `aprobado`: VERDE d5ff453f8 (1472, 493, 135); Chromium en 14 rutas sembradas y 3 vacias (salto, foco en main, URL intacta, `#ronda-2` intacto, movil, streamer); contorno 2 px con 6,51:1 o mas; chunk +0,10 %; 3 de 3 mutaciones caen; omc-verifier PASS. |
-| revisor | 2026-12-22 11:40 | (revisor 20261222T1125Z-cS1oMMZ, sigue: 1 implementado) 150 `implementado` -> `revisado`: merge de dev (trae la 154), VERDE 9f4e54d93 (1472, 493, 135); revision ciega de estandares: aprobar, 2 LOW del e2e confirmados (`/api/matches/` sin `limit`; comentario que promete mas de lo que prueba). |
+| revisor | 2026-12-22 12:27 | (revisor 20261222T1219Z-cV7Yoww, por estado: 1 implementado) 152 `implementado` -> `con hallazgos`: merge de dev (trae la 150), VERDE 7f3b17702 (1472, 501, 139); revision ciega en dos ejes: 1 HIGH (`.matriz-scroll` del detalle desborda 6 px a 390 px sin nada enfocable: falla el criterio 3), 1 MEDIUM (regiones repetidas en 5 paginas, medido) y 4 LOW, confirmados (uno con mutacion). |
 | dev | 2026-12-22 11:51 | (dev 20261222T1125Z-cS1oMMZ, sigue: disenado y lugar en cola) 152 `disenado` -> `implementado`: las tablas que desbordan se vuelven region enfocable con nombre y se desplazan con flechas; las que entran no suman Tab; e2e rojo visto (3) y verde; revision ciega 3 LOW arreglados; VERDE 49d4d0c09 (1472, 501, 136). |
 | arquitecto | 2026-12-22 12:00 | (arquitecto 20261222T1125Z-cS1oMMZ, sigue: 2 propuesto de un issue) 155 y 156 (issue #151) `propuesto` -> `disenado`: menu «Menú» bajo 600 px con Escape y tarjetas 5+4 (medido: h1 a 197 px hoy a 390); glosario de 8 terminos de `metricas.md` en `/glosario`, enlazado desde KST, aperturas, sin trade y Ajustes. Frenadas tras la 150 (y la 155 tras la 152). |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
