@@ -1,7 +1,7 @@
 # 152. Tablas con scroll desplazables con teclado
 
-estado: implementado
-candado: revisor 2026-12-22T13:32Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#149 (estudio de UX R6-3, WCAG 2.1.1)
 archivos: frontend/src/tablaDesplazable.js, frontend/src/tablaDesplazable.test.js, frontend/src/components/ui.jsx, frontend/src/styles.css, frontend/e2e/tablas-con-teclado.spec.js, frontend/src/components/useTablaDesplazable.js, frontend/src/components/MatrizDuelos.jsx, frontend/src/pages/Comparar.jsx
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ, revisor 20261222T1219Z-cV7Yoww, dev 20261222T1250Z-cXWXyNq
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ, revisor 20261222T1219Z-cV7Yoww, dev 20261222T1250Z-cXWXyNq, revisor 20261222T1331Z-ci46UgC
 
 ## PR
 
@@ -185,6 +185,30 @@ Verificar en el PC: ventana a 390 px, detalle de una partida: Tab llega a la mat
 Skills: no aplica (patron del repo). `modern-web-guidance` no se leyo en este arreglo: se siguio el diseno y la revision.
 Skills del repo: test-driven-development (rojo visto en vitest y en los dos e2e nuevos), accessibility-review (WCAG 2.1.1, 2.4.7 y regiones con nombre distinto), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 MEDIUM y 2 LOW (3 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre 7274b3c6
+
+(revisor 20261222T1331Z-ci46UgC, segunda pasada, turno de la rotacion de loops, relevo de chatgpt-glock)
+
+Revision a ciegas (eje de estandares, prompt de `revision.md`, subagente general con el brief de `omc-code-reviewer`): sin hallazgos. Reviso el hook (se llama antes de los retornos tempranos en `DataTable` y `ConB`; el cleanup quita el `blur` y desconecta el `ResizeObserver`; el updater no re-renderiza si nada cambio), la dependencia `clave` de `ConB` (se remonta con `key={b}`), los atributos solo con desborde, el foco que no cae al `body` cuando la tabla deja de desbordar, los nombres de region en los paneles con varias tablas (cada una con su `h3`) y que el e2e del detalle prueba de verdad que la flecha no cambia de ronda. Sin eje de intencion aparte: la primera pasada lo hizo y esta revisa sus arreglos uno por uno.
+
+Hallazgos de la primera pasada, confirmados cerrados por el lider:
+
+- HIGH `.matriz-scroll`: `MatrizDuelos.jsx` usa `useTablaDesplazable`; e2e a 390 px «la matriz de duelos que desborda tambien se desplaza con las flechas».
+- MEDIUM nombres repetidos: `tituloCercano` (vitest) y e2e «las tablas de un mismo panel no se llaman igual en» `/companeros`, `/operadores`, `/duelos` y `/coach`.
+- LOW «no cambia de ronda»: el e2e afirma `#rondas .round-tab.active .n` en «R1».
+- LOW contorno repetido y LOW `Comparar.jsx`: arreglados como dice `## Arreglo de hallazgos`.
+
+Criterios: 1 y 2 cubiertos por vitest y e2e a 390 y 1280 px; 3 (axe a 390 px en Resumen y el detalle) queda para QA, como dice la ficha, con la matriz ya enfocable; 4 cubierto por la regla global de la 150 y el e2e de 2 px. Diff dentro de `archivos:` (con los desvios anotados), sin numeros nuevos, sin `console.log`, identificadores sin tildes.
+
+Queda el LOW que anoto el Dev (el titulo no se recalcula si un encabezado cambia de texto sin cambiar de tamano): no bloquea.
+
+Verificacion: `verificar.sh` VERDE 7274b3c6d en 258s (1472 tests backend, 507 vitest, 144 e2e).
+
+Veredicto: aprobar -> `revisado`.
+
+Skills del repo: verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=0 hallazgos nuevos · verificación=—
 
 ## Para el humano
 
