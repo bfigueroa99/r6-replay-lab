@@ -18,7 +18,7 @@ export const GLOSARIO = [
     id: 'apertura',
     termino: 'Duelo de apertura',
     definicion:
-      'La primera baja de la ronda, cuando estuviste en ella: la ganas si la hiciste tú y la pierdes si caíste tú.',
+      'La primera baja de la ronda, si estuviste en ese primer contacto: la ganas si la hiciste tú y la pierdes si caíste tú.',
     fila: 'Duelos de apertura',
   },
   {
@@ -37,7 +37,7 @@ export const GLOSARIO = [
   {
     id: 'sin-trade',
     termino: 'Muerte sin trade',
-    definicion: 'Moriste y nadie te vengó: tu equipo queda 4 contra 5 gratis. Es la muerte que más rondas pierde.',
+    definicion: 'Moriste y nadie te vengó: tu equipo queda 4 contra 5 gratis. Es la muerte que realmente pierde rondas.',
     fila: 'Muerte sin trade',
   },
   {
@@ -55,7 +55,7 @@ export const GLOSARIO = [
   {
     id: 'clutch',
     termino: '1vX (clutch)',
-    definicion: 
+    definicion:
       'Ronda en la que quedaste último de tu equipo y la ganaste. La X son tus bajas desde que quedaste solo más los rivales vivos al final.',
     fila: '1vX (clutch)',
   },

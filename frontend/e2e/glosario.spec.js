@@ -60,3 +60,33 @@ test('un ancla mal escrita no rompe el glosario', async ({ page }) => {
 
   expect(errores).toEqual([])
 })
+
+test('el panel Aperturas que pesan enlaza a la apertura devuelta', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Qué es una apertura devuelta o vengada' }).click()
+  await expect(page).toHaveURL(/\/glosario#ganada-devuelta$/)
+  await expect(page.locator('dt#ganada-devuelta')).toBeFocused()
+  // la vengada va pegada: se lee en la misma vista
+  await expect(page.locator('dt#perdida-vengada')).toBeInViewport()
+
+  expect(errores).toEqual([])
+})
+
+test('el detalle de partida enlaza apertura, KST y sin trade al glosario', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const { matches } = await (await request.get('/api/matches/?limit=1')).json()
+  await page.goto(`/partidas/${matches[0].id}`)
+  await expect(page.locator('h1')).toBeVisible()
+  for (const [nombre, ancla] of [
+    ['Duelos de apertura', 'apertura'],
+    ['KST', 'kst'],
+    ['Muertes sin trade', 'sin-trade'],
+  ]) {
+    await expect(page.getByRole('link', { name: `Qué es ${nombre}` })).toHaveAttribute('href', `/glosario#${ancla}`)
+  }
+  await page.getByRole('link', { name: 'Qué es KST' }).click()
+  await expect(page.locator('dt#kst')).toBeFocused()
+
+  expect(errores).toEqual([])
+})

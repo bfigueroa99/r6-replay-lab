@@ -115,6 +115,12 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
       <Panel
         title="Aperturas que pesan"
         hint="Si tu apertura sobrevivió al trade y si tu equipo vengó la que perdiste."
+        right={
+          // las dos entradas van pegadas en el glosario: un enlace alcanza (ficha 156)
+          <Link className="note" to="/glosario#ganada-devuelta" aria-label="Qué es una apertura devuelta o vengada">
+            ¿Qué es?
+          </Link>
+        }
       >
         <DataTable
           columns={[

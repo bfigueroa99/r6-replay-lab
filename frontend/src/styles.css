@@ -528,6 +528,12 @@ a.chip { min-height: 24px; }
 }
 .loading { color: var(--muted); padding: 24px 0; }
 .note { color: var(--muted); font-size: 12px; }
+/* el «¿Qué es?» de las tarjetas y paneles lleva al glosario: subrayado para que no se lea como el texto
+   gris de al lado, y de 24 px de alto para tocarlo (WCAG 2.5.8; fichas 151 y 156) */
+a.note { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; text-underline-offset: 2px; }
+/* glosario: el termino se distingue de su definicion */
+dl dt { font-weight: 600; margin-top: 12px; }
+dl dd { margin: 4px 0 0; color: var(--muted); }
 .stacks-rivales { margin-bottom: 18px; font-size: 13px; }
 /* Nombres, mapas y enlaces de las tablas y del stack rival: 24 px de alto para
    tocarlos (WCAG 2.5.8, ficha 151). inline-flex y no padding: la fila crece
