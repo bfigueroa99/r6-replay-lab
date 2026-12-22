@@ -1,7 +1,7 @@
 # 150. Saltar al contenido y foco visible
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22T03:20Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/150-saltar-al-contenido-y-foco-visible
 tipo: bug
 epica: -
@@ -117,6 +117,43 @@ el primer control del contenido, con contorno naranja de 2 px.
 Skills: no aplica (WCAG ya citado en la ficha; sin dominio nuevo).
 Skills del repo: modern-web-guidance (`guides/accessibility/accessibility.md`: skip link y `:focus-visible`; el Dev la lee antes del JSX y el CSS), testing-strategy (sin logica pura: todo e2e, que es donde se ve el foco), accessibility-review (criterios 2.4.1, 2.4.7 y 1.4.11; QA la corre).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T0302Z-c6mrFb2, sobre dev e859cd0)
+
+Quedo el diseno completo:
+
+- `App.jsx`: primer hijo de `.app`, el enlace «Saltar al contenido» (`href="#contenido"`, `onClick` con
+  `preventDefault` y foco a `main`, sin tocar el hash por el `#ronda-N` del detalle); `<main
+  id="contenido" tabIndex={-1}>`.
+- `styles.css`, junto a `.solo-lector`: `.saltar` fuera de pantalla (`top: -48px`) y a la vista con
+  foco (`top: 8px`), con el aspecto de `.btn.primary`; `:focus-visible` global de 2 px en `--accent`
+  con separacion de 2 px; `main:focus { outline: none; }`; `body.streamer .saltar` oculto.
+  `.th-orden` y `.rueda` conservan la suya (mas especificas).
+- `e2e/accesibilidad.spec.js`: los tres tests del diseno.
+
+Desvios: (1) el test del primer Tab espera a que el chunk diferido de Tendencias pinte sus filtros
+antes del Tab (sin eso el foco salia de `main`, que estaba vacio); (2) el test del detalle afirma
+ademas que la ronda activa sigue siendo «R2» antes y despues del salto. Ningun e2e existente contaba
+Tab desde el inicio (`git grep "keyboard.press('Tab')" frontend/e2e`: ninguno).
+
+Causa (tipo bug, `systematic-debugging` fases 1-3): no habia enlace de salto ni regla de foco; el
+contorno era el de fabrica. Rojo antes del codigo: `npx playwright test e2e/accesibilidad.spec.js`
+-> 3 failed, 8 passed (`toBeFocused` sin «Saltar al contenido»; `outlineWidth` distinto de 2px).
+El tipo `omc-test-engineer` no existe en la sesion: los tests son los del diseno.
+
+Revision ciega (eje de estandares, `revision.md`; `omc-code-reviewer` como subagente con su archivo
+de agente): aprobar, 2 LOW, los dos corregidos: el e2e del detalle no miraba la ronda activa; el
+comentario del contorno no decia que un campo de texto lo muestra tambien con el mouse (Chrome).
+
+Merge de prueba contra la 154 (tambien toca `styles.css`): `git merge-tree` limpio.
+
+Verificacion: `verificar.sh` VERDE 700816ffe en 247s (1472 tests backend, 485 vitest, 133 e2e).
+
+Skills: no aplica (WCAG ya citado en la ficha).
+Skills del repo: modern-web-guidance (guides/accessibility/accessibility.md, «Skip links»: destino con `tabindex="-1"`), systematic-debugging (causa antes del arreglo; el race del chunk diferido visto con la ascendencia del foco), test-driven-development (rojo visto en el e2e), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 LOW (2 arreglados) · verificación=—
 
 ## Para el humano
 
