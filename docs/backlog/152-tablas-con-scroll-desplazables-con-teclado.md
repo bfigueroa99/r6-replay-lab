@@ -157,8 +157,8 @@ No confirmado (no reproducido): una tabla que deja de desbordar con el foco aden
 
 Ficha: criterio 1 cubierto (e2e de 390 px y de 1280 px, vitest de `desborda` y `etiquetaTabla`), salvo nombres repetidos (MEDIUM); criterio 2, desplazamiento cubierto, «no cambia de ronda» solo indirecto (LOW); criterio 3 falla en el detalle por `.matriz-scroll` (HIGH); criterio 4, 2 px cubiertos por la regla global. Diff dentro de `archivos:`; sin `console.log`; textos sin tildes que falten.
 
-Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 2 MEDIUM y 3 LOW confirmados), verification-before-completion (verde y medidas a la vista en este turno).
-OMC: plan=— · revisión=1 HIGH, 2 MEDIUM y 4 LOW (0 arreglados, confirmados) · verificación=—
+Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 1 MEDIUM y 4 LOW confirmados), verification-before-completion (verde y medidas a la vista en este turno).
+OMC: plan=— · revisión=1 HIGH, 1 MEDIUM y 4 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
