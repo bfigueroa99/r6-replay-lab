@@ -1,8 +1,8 @@
 # 150. Saltar al contenido y foco visible
 
-estado: disenado
+estado: en curso 2026-12-22
 candado: -
-rama: -
+rama: claude/equipo-dev/150-saltar-al-contenido-y-foco-visible
 tipo: bug
 epica: -
 area: frontend
