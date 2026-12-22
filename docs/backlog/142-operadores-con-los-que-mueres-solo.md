@@ -1,7 +1,7 @@
 # 142. Operadores con los que mueres solo
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-22T02:45Z
 rama: claude/equipo-dev/142-operadores-con-los-que-mueres-solo
 tipo: funcionalidad
 epica: operadores
