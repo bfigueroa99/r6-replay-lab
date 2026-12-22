@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
 estado: con hallazgos
-candado: -
+candado: dev 2026-12-22T16:09Z
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
