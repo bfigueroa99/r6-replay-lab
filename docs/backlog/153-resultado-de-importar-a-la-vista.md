@@ -74,17 +74,18 @@ del manual salga de `importacion.js`.
   errores; 0 -> "No había partidas nuevas para importar." + " N con error." si hubo.
 - `frontend/src/importacion.test.js`: `avisoManual` con 1, 3, 0, 0 con errores, 2 con 1 error y
   `error`.
-- `frontend/src/App.jsx`: `runImport` usa `avisoManual(job)` en vez de armar el texto en linea. El
-  `<div role="status">` pasa al final de `main` (despues de `Suspense`) con `className="aviso-flotante"`
-  y sigue siempre presente; adentro, con `flash`, el texto y un `<button className="btn small"
-  onClick={cerrarAviso}>Cerrar</button>`. `cerrarAviso` hace `setFlash(null)` y devuelve el foco al
-  boton de importar de la cabecera (`ref` nuevo en ese boton): el boton Cerrar desaparece y sin eso
-  el foco caeria al `body`. El foco no se mueve al aparecer el aviso (lo pide el criterio 4). El panel
+- `frontend/src/App.jsx`: `runImport` usa `avisoManual(job)` en vez de armar el texto en linea. Al
+  final de `main` (despues de `Suspense`), un `<div className="aviso-flotante">` siempre presente con
+  dos hijos: el `<div role="status">` de hoy (se mueve, sigue siempre renderizado y lleva solo el
+  texto, dentro de su `.panel` como ahora) y, solo con `flash`, un `<button className="btn small"
+  onClick={cerrarAviso}>Cerrar</button>` **fuera** del status, asi el texto del status no suma
+  "Cerrar" y los e2e que lo afirman exacto no cambian. `cerrarAviso` hace `setFlash(null)` y devuelve
+  el foco al boton de importar de la cabecera (`ref` nuevo en ese boton): el boton Cerrar desaparece
+  y sin eso el foco caeria al `body`. El foco no se mueve al aparecer el aviso (criterio 4). El panel
   de progreso "Leyendo X · n de N" se queda donde esta (el boton sticky ya dice el avance).
 - `frontend/src/styles.css`: `.aviso-flotante { position: fixed; left: 50%; bottom: 16px; transform:
-  translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 32px)); }` y `.aviso-flotante
-  .panel { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }`. `z-index` sobre la topbar (20). Sin animacion.
+  translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 32px)); }` y `.aviso-flotante:has(.panel) { display: flex; gap: 12px; align-items: center; }`
+  y `.aviso-flotante .panel { flex: 1; margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }`. `z-index` sobre la topbar (20). Sin animacion.
 - `frontend/e2e/humo.spec.js` (al lado de `humo.spec.js:1600`), un test nuevo `el resultado de
   importar se ve aunque la pagina este abajo`: `goto('/')`, `window.scrollTo(0, document.body.scrollHeight)`,
   clic en "Importar replays" de `.topbar`; el `role="status"` tiene "No había partidas nuevas para
@@ -98,12 +99,9 @@ del manual salga de `importacion.js`.
 **Orden:** vitest en rojo -> `avisoManual` -> `App.jsx` -> CSS -> e2e -> `check.sh`.
 
 **Puede romperse:** a 390 px el aviso tapa el pie de la pagina mientras esta abierto: por eso se
-cierra. `accesibilidad.spec.js:52` pide `toHaveText` exacto sobre el status: con el boton "Cerrar"
-adentro, el texto del status suma "Cerrar". Arreglo en el Dev: el texto va en un `<p>` y el e2e
-existente se ajusta a `getByRole('status').locator('p')` (mismo numero, mismo texto), o el boton
-lleva el nombre fuera del status (preferible: el boton va fuera del `div role="status"`, dentro del
-mismo `.aviso-flotante`, y el status queda solo con el texto). Elegido: lo segundo; asi ningun e2e
-existente cambia.
+cierra. `accesibilidad.spec.js:52` y `humo.spec.js:1610` buscan el texto exacto en el status: no
+cambian porque el boton Cerrar queda fuera de el. `ajustes.spec.js` usa su propio `.flash` (Ajustes),
+no este.
 
 **Verificacion manual:** en el PC, bajar hasta el fondo del Inicio, apretar "Importar replays": el
 aviso aparece abajo al centro; "Cerrar" lo saca y el foco queda en el boton. Con NVDA o Narrador,
