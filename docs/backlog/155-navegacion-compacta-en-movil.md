@@ -1,7 +1,7 @@
 # 155. Navegacion compacta en movil
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T20:30Z
 rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
