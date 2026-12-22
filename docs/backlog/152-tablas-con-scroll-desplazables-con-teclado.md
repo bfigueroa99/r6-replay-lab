@@ -1,15 +1,15 @@
 # 152. Tablas con scroll desplazables con teclado
 
-estado: con hallazgos
-candado: dev 2026-12-22 12:52
+estado: implementado
+candado: -
 rama: claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado
 tipo: bug
 epica: -
 area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#149 (estudio de UX R6-3, WCAG 2.1.1)
-archivos: frontend/src/tablaDesplazable.js, frontend/src/tablaDesplazable.test.js, frontend/src/components/ui.jsx, frontend/src/styles.css, frontend/e2e/tablas-con-teclado.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ, revisor 20261222T1219Z-cV7Yoww
+archivos: frontend/src/tablaDesplazable.js, frontend/src/tablaDesplazable.test.js, frontend/src/components/ui.jsx, frontend/src/styles.css, frontend/e2e/tablas-con-teclado.spec.js, frontend/src/components/useTablaDesplazable.js, frontend/src/components/MatrizDuelos.jsx, frontend/src/pages/Comparar.jsx
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ, revisor 20261222T1219Z-cV7Yoww, dev 20261222T1250Z-cXWXyNq
 
 ## PR
 
@@ -159,6 +159,32 @@ Ficha: criterio 1 cubierto (e2e de 390 px y de 1280 px, vitest de `desborda` y `
 
 Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 1 MEDIUM y 4 LOW confirmados), verification-before-completion (verde y medidas a la vista en este turno).
 OMC: plan=— · revisión=1 HIGH, 1 MEDIUM y 4 LOW (0 arreglados, confirmados) · verificación=—
+
+## Arreglo de hallazgos 2026-12-22
+
+(dev 20261222T1250Z-cXWXyNq, sobre la rama en 5bb7482, que ya trae dev b2c6660)
+
+Los de la revision del 2026-12-22 sobre 7f3b177:
+- HIGH `.matriz-scroll` sin teclado: la medicion salio de `DataTable` a `components/useTablaDesplazable.js` (`useTablaDesplazable(clave)` devuelve el `ref` y `{ desborda, titulo }`; `atributosDeRegion` da `tabIndex`, `role` y `aria-label` solo con desborde). `MatrizDuelos.jsx` lo usa en cada matriz: la que desborda a 390 px es una region «Tabla: Matriz de duelos, <h3>», enfocable y desplazable con las flechas sin cambiar de ronda.
+- MEDIUM regiones con el mismo nombre: el nombre sale del encabezado mas cercano antes de la tabla dentro del panel (`tituloCercano` en `tablaDesplazable.js`); si es un `h3`, lleva delante el `h2` del panel, porque dos paneles de Duelos repiten «Por estado exacto» (hallazgo de la revision ciega de este arreglo).
+- LOW «no cambia de ronda»: el e2e afirma que `#rondas .round-tab.active .n` sigue en «R1», como `accesibilidad.spec.js:281`.
+- LOW contorno repetido: `.table-wrap:focus-visible` (y `.matriz-scroll`) quedan solo con `border-radius: 4px`; los 2 px son la regla global de la 150 y el e2e de 2 px los sigue afirmando.
+- LOW `Comparar.jsx:98`: su `.table-wrap` usa el mismo hook (una linea mas el `ref`).
+- No confirmado (parada que queda tras el blur): el hook vuelve a medir en `blur`.
+
+Tests: vitest de `tituloCercano` (6) en rojo antes del codigo («tituloCercano is not a function», y despues 5 en rojo al cambiar a `{ nivel, texto }`); e2e nuevos a 390 px «la matriz de duelos que desborda tambien se desplaza con las flechas» y «las tablas de un mismo panel no se llaman igual en» `/companeros`, `/operadores`, `/duelos` y `/coach`, los dos primeros en rojo sobre la rama sin arreglo (matriz sin `role`; 9 regiones con 5 nombres en `/companeros`). El e2e de 1280 px caia una vez de cada varias por medir antes de que llegaran los paneles: ahora espera con `expect.poll` a que haya tablas que entran (no cambia lo que afirma); el de nombres espera a que el numero de paneles se quede quieto y no haya `.loading`.
+
+Desvios: `archivos:` suma `components/useTablaDesplazable.js`, `components/MatrizDuelos.jsx` y `pages/Comparar.jsx` (los pide el arreglo).
+
+Revision ciega (eje de estandares, `revision.md`, subagente con el archivo de `omc-code-reviewer`): aprobar, 2 MEDIUM y 2 LOW; arreglados los 2 MEDIUM (h3 repetido entre paneles; e2e de nombres que medía antes de cargar) y el LOW del comentario doble. Queda el LOW del titulo que no se recalcula si un encabezado cambia de texto sin cambiar de tamano: hoy no hay tabla que lo sufra.
+
+Verificacion: `verificar.sh` VERDE fd8f4d344 en 216s (1472 tests backend, 507 vitest, 144 e2e).
+
+Verificar en el PC: ventana a 390 px, detalle de una partida: Tab llega a la matriz de duelos si no entra, se ve el contorno y las flechas la mueven sin cambiar de ronda.
+
+Skills: modern-web-guidance (`guides/accessibility/accessibility.md`: region con nombre unico, enfocable solo si desborda).
+Skills del repo: test-driven-development (rojo visto en vitest y en los dos e2e nuevos), accessibility-review (WCAG 2.1.1, 2.4.7 y regiones con nombre distinto), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 MEDIUM y 2 LOW (3 arreglados) · verificación=—
 
 ## Para el humano
 
