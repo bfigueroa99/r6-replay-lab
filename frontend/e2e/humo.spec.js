@@ -1391,7 +1391,7 @@ test('el Resumen muestra tus partidas', async ({ page }) => {
   // seed_demo: 29 partidas, todas ganadas, 203 rondas; Bank y Club House con 10, todos los mapas al 100 %
   const stat = (nombre) => page.locator('.stat', { has: page.locator('.label', { hasText: nombre }) })
   // con color, el valor lleva la marca y su referencia para lector (ficha 154)
-  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100% ▲ (verde desde 55 %, rojo hasta 42 %)')
+  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100% ▲ (verde desde 55%, rojo hasta 42%)')
   await expect(stat(/^Partidas ganadas$/).locator('.sub')).toHaveText('29 de 29')
   await expect(stat(/^Rondas por partida$/).locator('.value')).toHaveText('7.0')
   await expect(stat(/^Rondas por partida$/).locator('.sub')).toHaveText('203 rondas en 29 partidas')

@@ -11,10 +11,8 @@ import { filasOperadoresQueTeAbren } from '../operadoresQueTeAbren.js'
 import { MUESTRA_CORTE } from '../muestra.js'
 import { conPocaMuestra, filasMuertesHeadshot, textoCelda } from '../muertesHeadshot.js'
 import { textosSinDuelos, vistaDuelos } from '../tipoPartida.js'
-import { UMBRAL_DUELOS, textoReferencia, tonoKpi } from '../tonoKpi.js'
+import { REFERENCIA_DUELOS, UMBRAL_DUELOS, tonoKpi } from '../tonoKpi.js'
 import { fechaCorta, fechaCsv } from '../ultimaVez.js'
-
-const REF_GANADOS = textoReferencia(UMBRAL_DUELOS, 'pct')
 
 const MUESTRAS = [
   { value: 3, label: '3+ duelos' },
@@ -139,14 +137,14 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
           <div className="value">{totals.duels}</div>
           <div className="sub">bajas y muertes contra rivales</div>
         </div>
-        <div className={`stat ${tonoGanados.tono}`} title={tonoGanados.marca ? REF_GANADOS : undefined}>
+        <div className={`stat ${tonoGanados.tono}`} title={tonoGanados.marca ? REFERENCIA_DUELOS : undefined}>
           <div className="label">Ganados</div>
           <div className="value">
             {pct(base)}
             {tonoGanados.marca ? (
               <>
                 <span aria-hidden="true"> {tonoGanados.marca}</span>
-                <span className="solo-lector"> ({REF_GANADOS})</span>
+                <span className="solo-lector"> ({REFERENCIA_DUELOS})</span>
               </>
             ) : null}
           </div>

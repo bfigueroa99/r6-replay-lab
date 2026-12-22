@@ -19,7 +19,8 @@ export function tonoKpi(valor, { alto, bajo }) {
 }
 
 const FORMATOS = {
-  pct: (n) => `${n} %`,
+  // como `pct` de ui.jsx: sin espacio, asi la referencia se lee igual que la cifra
+  pct: (n) => `${n}%`,
   ratio: (n) => n.toFixed(2),
 }
 
@@ -33,3 +34,21 @@ export function textoReferencia({ alto, bajo, menosEsMejor = false }, formato) {
     ? `verde hasta ${f(alto)}, rojo desde ${f(bajo)}`
     : `verde desde ${f(alto)}, rojo hasta ${f(bajo)}`
 }
+
+/**
+ * Referencias de las tarjetas del Inicio, en su unidad: los factores que
+ * normalizan `value_` en Dashboard.jsx (K/D * 50, KPR * 60, 100 - sin trade)
+ * llevados al umbral.
+ */
+export const REFERENCIAS_INICIO = {
+  pct: textoReferencia(UMBRAL_INICIO, 'pct'),
+  kd: textoReferencia({ alto: UMBRAL_INICIO.alto / 50, bajo: UMBRAL_INICIO.bajo / 50 }, 'ratio'),
+  kpr: textoReferencia({ alto: UMBRAL_INICIO.alto / 60, bajo: UMBRAL_INICIO.bajo / 60 }, 'ratio'),
+  sinTrade: textoReferencia(
+    { alto: 100 - UMBRAL_INICIO.alto, bajo: 100 - UMBRAL_INICIO.bajo, menosEsMejor: true },
+    'pct',
+  ),
+}
+
+/** Referencia de "Ganados" en Duelos. */
+export const REFERENCIA_DUELOS = textoReferencia(UMBRAL_DUELOS, 'pct')

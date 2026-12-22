@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { UMBRAL_DUELOS, UMBRAL_INICIO, textoReferencia, tonoKpi } from './tonoKpi.js'
+import {
+  REFERENCIAS_INICIO,
+  REFERENCIA_DUELOS,
+  UMBRAL_DUELOS,
+  UMBRAL_INICIO,
+  textoReferencia,
+  tonoKpi,
+} from './tonoKpi.js'
 
 describe('tonoKpi', () => {
   it('el umbral alto del Inicio es verde con su marca', () => {
@@ -28,7 +35,7 @@ describe('tonoKpi', () => {
 
 describe('textoReferencia', () => {
   it('en porcentaje', () => {
-    expect(textoReferencia({ alto: 55, bajo: 42 }, 'pct')).toBe('verde desde 55 %, rojo hasta 42 %')
+    expect(textoReferencia({ alto: 55, bajo: 42 }, 'pct')).toBe('verde desde 55%, rojo hasta 42%')
   })
 
   it('en dos decimales', () => {
@@ -37,7 +44,19 @@ describe('textoReferencia', () => {
 
   it('al reves, cuando menos es mejor', () => {
     expect(textoReferencia({ alto: 45, bajo: 58, menosEsMejor: true }, 'pct')).toBe(
-      'verde hasta 45 %, rojo desde 58 %',
+      'verde hasta 45%, rojo desde 58%',
     )
+  })
+})
+
+describe('referencias de las tarjetas', () => {
+  it('cada tarjeta dice el umbral en su unidad', () => {
+    expect(REFERENCIAS_INICIO).toEqual({
+      pct: 'verde desde 55%, rojo hasta 42%',
+      kd: 'verde desde 1.10, rojo hasta 0.84',
+      kpr: 'verde desde 0.92, rojo hasta 0.70',
+      sinTrade: 'verde hasta 45%, rojo desde 58%',
+    })
+    expect(REFERENCIA_DUELOS).toBe('verde desde 50%, rojo hasta 40%')
   })
 })

@@ -21,17 +21,12 @@ import {
   pct,
   ratio,
 } from '../components/ui.jsx'
-import { UMBRAL_INICIO, textoReferencia, tonoKpi } from '../tonoKpi.js'
+import { REFERENCIAS_INICIO, UMBRAL_INICIO, tonoKpi } from '../tonoKpi.js'
 
-// Referencias de las tarjetas, en su unidad: los factores que normalizan
-// `value_` (K/D * 50, KPR * 60, 100 - sin trade) llevados a los umbrales.
-const REF_PCT = textoReferencia(UMBRAL_INICIO, 'pct')
-const REF_KD = textoReferencia({ alto: UMBRAL_INICIO.alto / 50, bajo: UMBRAL_INICIO.bajo / 50 }, 'ratio')
-const REF_KPR = textoReferencia({ alto: UMBRAL_INICIO.alto / 60, bajo: UMBRAL_INICIO.bajo / 60 }, 'ratio')
-const REF_SIN_TRADE = textoReferencia(
-  { alto: 100 - UMBRAL_INICIO.alto, bajo: 100 - UMBRAL_INICIO.bajo, menosEsMejor: true },
-  'pct',
-)
+const REF_PCT = REFERENCIAS_INICIO.pct
+const REF_KD = REFERENCIAS_INICIO.kd
+const REF_KPR = REFERENCIAS_INICIO.kpr
+const REF_SIN_TRADE = REFERENCIAS_INICIO.sinTrade
 
 // recharts son casi 400 kB y esta pantalla se ve completa sin el grafico: se
 // carga aparte para que el Resumen pinte antes.
