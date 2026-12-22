@@ -1,15 +1,15 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: propuesto
-candado: arquitecto 2026-12-22T02:07Z
+estado: disenado
+candado: -
 rama: -
 tipo: bug
 epica: -
 area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#150 (estudio de UX R6-4, WCAG 4.1.3)
-archivos: frontend/src/App.jsx, frontend/src/importacion.js, frontend/src/styles.css, frontend/e2e/
-turnos: po 20261221T2020Z-crmpqE6
+archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui
 
 ## PR
 
@@ -38,6 +38,80 @@ lector de pantalla lo anuncia.
 ## Fuera de alcance
 
 - Cambiar como importa el backend o el vigilante automatico.
+
+## Diseno
+
+(arquitecto 20261222T0207Z-ciYoKui, sobre dev c6a94dd) Filtros duros: pasa (solo frontend; sin red
+nueva, dependencias, POST ni endpoints: usa `/api/import/` y `/api/import/progress/` como hoy). Una
+forma obvia: sin consenso ni arena.
+
+**Implementar despues de que #140 se mergee**: comparte `frontend/src/styles.css` con la rama de la
+140 (`revisado`). Choque de contexto, no de logica.
+
+**Lo que ya esta y lo que falta.** `App.jsx:216` ya tiene un `<div role="status">` presente desde el
+inicio (lo afirma `accesibilidad.spec.js:46`), asi que el anuncio funciona; lo que falla es que vive
+arriba de `main` y con la pagina desplazada queda fuera de la vista. El progreso (criterio 2) ya lo
+muestra el boton de la cabecera, que es `sticky` (`etiquetaImportacion`: "Importando 3 de 10"): se
+deja como esta y el e2e lo afirma. Falta: llevar el aviso a la vista, poder cerrarlo y que el texto
+del manual salga de `importacion.js`.
+
+**Decisiones anotadas:**
+- `position: fixed` abajo y al centro, no `popover`: el contenedor `role="status"` tiene que estar
+  siempre renderizado para que el lector anuncie, y un popover cerrado es `display: none`. La guia
+  `persistent-toast-notifications` de modern-web-guidance admite el fijo como camino sin popover, y
+  su polyfill seria una dependencia (prohibido).
+- Se cierra con un boton, no se va solo: un aviso de error ("Error al importar: …") no puede
+  desaparecer antes de leerlo (WCAG 2.2.1). Se reemplaza en la proxima importacion, como hoy.
+- Texto del manual (ux-copy, mismas palabras que el aviso automatico): "Se importó 1 partida nueva." /
+  "Se importaron 3 partidas nuevas.", con " 2 con error: el detalle está en Datos." si hubo errores;
+  "No había partidas nuevas para importar." queda igual (lo afirman dos e2e) y "Error al importar:
+  …" tambien.
+
+**Archivos y por que:**
+
+- `frontend/src/importacion.js`: `avisoManual(job)` puro, con `partidas(n)` que ya esta: `job.error`
+  -> `Error al importar: <error>`; `count` > 0 -> "Se importó/Se importaron N partida(s) nueva(s)." +
+  errores; 0 -> "No había partidas nuevas para importar." + " N con error." si hubo.
+- `frontend/src/importacion.test.js`: `avisoManual` con 1, 3, 0, 0 con errores, 2 con 1 error y
+  `error`.
+- `frontend/src/App.jsx`: `runImport` usa `avisoManual(job)` en vez de armar el texto en linea. El
+  `<div role="status">` pasa al final de `main` (despues de `Suspense`) con `className="aviso-flotante"`
+  y sigue siempre presente; adentro, con `flash`, el texto y un `<button className="btn small"
+  onClick={cerrarAviso}>Cerrar</button>`. `cerrarAviso` hace `setFlash(null)` y devuelve el foco al
+  boton de importar de la cabecera (`ref` nuevo en ese boton): el boton Cerrar desaparece y sin eso
+  el foco caeria al `body`. El foco no se mueve al aparecer el aviso (lo pide el criterio 4). El panel
+  de progreso "Leyendo X · n de N" se queda donde esta (el boton sticky ya dice el avance).
+- `frontend/src/styles.css`: `.aviso-flotante { position: fixed; left: 50%; bottom: 16px; transform:
+  translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 32px)); }` y `.aviso-flotante
+  .panel { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }`. `z-index` sobre la topbar (20). Sin animacion.
+- `frontend/e2e/humo.spec.js` (al lado de `humo.spec.js:1600`), un test nuevo `el resultado de
+  importar se ve aunque la pagina este abajo`: `goto('/')`, `window.scrollTo(0, document.body.scrollHeight)`,
+  clic en "Importar replays" de `.topbar`; el `role="status"` tiene "No había partidas nuevas para
+  importar." y su `boundingBox()` cae dentro del viewport; `document.activeElement` sigue siendo el
+  boton de importar; clic en "Cerrar": el status queda vacio (`toHaveText('')`) y el foco vuelve al
+  boton; consola limpia. Los dos e2e que ya buscan el texto (`humo.spec.js:1610`,
+  `accesibilidad.spec.js:52`) siguen igual.
+
+**Tests:** vitest de `avisoManual`; el e2e nuevo; los dos existentes sin tocar.
+
+**Orden:** vitest en rojo -> `avisoManual` -> `App.jsx` -> CSS -> e2e -> `check.sh`.
+
+**Puede romperse:** a 390 px el aviso tapa el pie de la pagina mientras esta abierto: por eso se
+cierra. `accesibilidad.spec.js:52` pide `toHaveText` exacto sobre el status: con el boton "Cerrar"
+adentro, el texto del status suma "Cerrar". Arreglo en el Dev: el texto va en un `<p>` y el e2e
+existente se ajusta a `getByRole('status').locator('p')` (mismo numero, mismo texto), o el boton
+lleva el nombre fuera del status (preferible: el boton va fuera del `div role="status"`, dentro del
+mismo `.aviso-flotante`, y el status queda solo con el texto). Elegido: lo segundo; asi ningun e2e
+existente cambia.
+
+**Verificacion manual:** en el PC, bajar hasta el fondo del Inicio, apretar "Importar replays": el
+aviso aparece abajo al centro; "Cerrar" lo saca y el foco queda en el boton. Con NVDA o Narrador,
+el resultado se anuncia.
+
+Skills: no aplica (patron del repo; guia persistent-toast-notifications de modern-web-guidance, sin su polyfill).
+Skills del repo: ux-copy (mismas palabras que el aviso automatico; error persistente), accessibility-review (WCAG 4.1.3 status siempre presente, 2.2.1 sin cierre por tiempo, foco devuelto al cerrar), testing-strategy (texto en vitest, posicion y foco en e2e).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Para el humano
 
