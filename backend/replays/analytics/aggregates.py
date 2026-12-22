@@ -3736,6 +3736,77 @@ _MI_LADO = Subquery(
 )
 
 
+#: Ultimo evento de baja de la ronda, de cualquier tipo: el que la cierra si
+#: termino por eliminacion. Espejo de `_PRIMER_EVENTO`; incluye `Death` y
+#: abandonos para no premiar con el cierre una baja que no fue la ultima.
+_ULTIMA_BAJA = Subquery(
+    Event.objects.filter(
+        kind__in=(Event.KILL, Event.DEATH, PLAYER_LEAVE), round_id=OuterRef("round_id")
+    )
+    .order_by("-order")
+    .values("id")[:1]
+)
+
+#: Filas de Quien cierra la ronda, en el orden en que se muestran.
+CIERRE_LADOS = ("Attack", "Defense", "total")
+
+
+def closing_kills(**filters) -> dict:
+    """En tus rondas que terminan por eliminacion, si la ultima baja fue tuya o si caiste ultimo.
+
+    Ganada: cuenta si la ultima baja del feed es un `Kill` de tu equipo sobre
+    un rival, y la cerraste si el autor eres tu. Perdida: cuenta si es un
+    `Kill` de un rival sobre tu equipo, y caiste ultimo si la victima eres tu.
+    Un teamkill, una muerte sin autor, un `Death`, un abandono o una ronda sin
+    feed no se pueden atribuir: van a `unknown` y no al denominador, porque no
+    saber quien cerro no es "no la cerraste". Se lee del feed al consultar,
+    como `kill_state`.
+    """
+    mine = base_queryset(**filters).filter(
+        round__win_condition="KilledOpponents", round__my_team_won__isnull=False
+    )
+    universo = sum(
+        fila["n"] for fila in mine.values("side", "round__my_team_won").annotate(n=Count("id"))
+    )
+    ultimas = (
+        Event.objects.filter(Exists(mine.filter(round_id=OuterRef("round_id"))), id=_ULTIMA_BAJA)
+        .annotate(
+            mi_equipo=_MI_EQUIPO,
+            eq_autor=_equipo_de("actor_id"),
+            eq_victima=_equipo_de("target_id"),
+            lado=_MI_LADO,
+        )
+        .values("kind", "actor_id", "target_id", "mi_equipo", "eq_autor", "eq_victima",
+                "lado", "round__my_team_won")
+    )
+    yo = set(_me_ids())
+    filas = {
+        lado: {"side": lado, "won_rounds": 0, "closed": 0, "lost_rounds": 0, "last_to_fall": 0}
+        for lado in CIERRE_LADOS
+    }
+    contadas = 0
+    for ev in ultimas:
+        equipo = ev["mi_equipo"]
+        if ev["kind"] != Event.KILL or None in (equipo, ev["eq_autor"], ev["eq_victima"]):
+            continue
+        de_los_mios = ev["eq_autor"] == equipo and ev["eq_victima"] != equipo
+        de_los_rivales = ev["eq_autor"] != equipo and ev["eq_victima"] == equipo
+        if ev["round__my_team_won"] and de_los_mios:
+            clave, conteo, mia = "won_rounds", "closed", ev["actor_id"] in yo
+        elif ev["round__my_team_won"] is False and de_los_rivales:
+            clave, conteo, mia = "lost_rounds", "last_to_fall", ev["target_id"] in yo
+        else:
+            continue
+        contadas += 1
+        # una fila sin lado suma al total y a ningun lado
+        for lado in {ev["lado"], "total"} & set(CIERRE_LADOS):
+            filas[lado][clave] += 1
+            filas[lado][conteo] += int(mia)
+    for fila in filas.values():
+        fila["closed_pct"] = _pct(fila["closed"], fila["won_rounds"])
+        fila["last_to_fall_pct"] = _pct(fila["last_to_fall"], fila["lost_rounds"])
+    return {"sides": [filas[lado] for lado in CIERRE_LADOS], "unknown": universo - contadas}
+
 def _celda_headshot() -> dict:
     return {"deaths": 0, "with_data": 0, "headshots": 0, "pct": None}
 
