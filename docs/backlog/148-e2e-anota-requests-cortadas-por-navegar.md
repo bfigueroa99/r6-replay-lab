@@ -1,7 +1,7 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22 01:20 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar
 tipo: bug
 epica: -
@@ -109,5 +109,72 @@ contenedor cargado.
 Skills: no aplica (Playwright ya en el repo; sin dominio nuevo).
 Skills del repo: testing-strategy (el vigilante se prueba con e2e propios, deterministas con `page.route`, sin tocar los numeros del seed), systematic-debugging (causa: las requests del documento viejo que corta el `goto` siguiente; spike en el scratchpad con latencia emulada no lo reprodujo a mano, por eso los tests lo fuerzan con `route.abort('aborted')`).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T0031Z-c9P6Dh3)
+
+Quedo:
+
+- `frontend/e2e/consola.js`: `vigilarConsola` numera las navegaciones de la
+  pagina principal (request de navegacion del `mainFrame`) y guarda en un
+  `WeakMap` en que navegacion nacio cada request y si nacio con una navegacion
+  en camino. En `requestfailed`, un `net::ERR_ABORTED` de una request nacida
+  antes de la ultima navegacion, o durante una navegacion en camino, no se
+  anota. Todo lo demas se anota igual que antes (`ERR_FAILED`,
+  `ERR_CONNECTION_*`, un ERR_ABORTED sin navegacion de por medio, y los 404 y
+  500 por `console`). La firma y el array que devuelve no cambian.
+- `frontend/e2e/consola.spec.js` (nuevo, 3 tests): `una request cortada por
+  navegar no cuenta como error` (retiene `/api/filters/` de `/operadores`
+  hasta la request de navegacion a `/partidas` y la aborta);
+  `una request abortada sin navegar sigue contando` (una sola entrada
+  `request fallida: .../api/filters/ (net::ERR_ABORTED)`);
+  `un 500 de la api sigue contando` (algun error que diga `500`).
+  `afterEach` con `unrouteAll({ behavior: 'ignoreErrors' })`.
+
+Desvios del diseno:
+
+- **El tramo "en camino".** Con solo la regla del diseno (contar la request de
+  navegacion) el test seguia rojo: el documento viejo sigue pidiendo cosas
+  despues de que sale la request de navegacion y antes de que el nuevo se
+  confirme, y Chromium tambien las corta. Depurado con marcas de tiempo:
+  `/api/health/`, `/api/import/progress/` y `/api/operators/?min_rounds=1`
+  nacian en la navegacion 2 con el frame todavia en `/operadores` y caian con
+  ERR_ABORTED al confirmarse `/partidas`. Por eso el tramo entre la request
+  de navegacion y el `framenavigated` al destino (o el `requestfinished` /
+  `requestfailed` de la request de navegacion, si no hay documento nuevo)
+  tambien cuenta como del documento viejo.
+- En el primer test, `page.waitForRequest` antes de navegar: sin eso, a veces
+  `/operadores` todavia no habia pedido `/api/filters/` y la request retenida
+  era la de `/partidas` (el test cortaba la request equivocada).
+- El test del 500 afirma un error que diga `500` (pedido de la revision
+  ciega) y no solo `length > 0`.
+
+TDD: los 3 tests con el `consola.js` de dev: el primero rojo
+(`request fallida: .../api/filters/`, `/api/operators/after-result/`,
+`/pool/`, `/sites/ (net::ERR_ABORTED)`, la forma del repro de la QA 138), los
+otros dos verdes (ya lo cumplia). Con el arreglo: 3 de 3, cinco corridas
+seguidas.
+
+Mutacion: sacar la rama `enCamino` no hace caer ningun test (3 de 3 en 3
+corridas): esa rama no tiene un test determinista; la cubre lo depurado de
+arriba. Forzar ese orden con `page.route` pide retener el commit del
+documento nuevo, que Playwright no expone.
+
+Revision ciega (subagente con `omc-code-reviewer.md` y el prompt de
+`revision.md`, eje de estandares): aprobar, 4 LOW. Corregidos: (1)
+`framenavigated` de un `replace` de React Router en el documento viejo
+cerraba el tramo antes de tiempo -> ahora solo lo cierra la URL de destino;
+(2) una navegacion sin documento nuevo (204) dejaba el tramo abierto -> lo
+cierra tambien su `requestfinished`; (4) el test del 500 aceptaba cualquier
+error. Sin corregir: (3) la rama `enCamino` sin test (arriba).
+
+Verificacion: `verificar.sh` VERDE e627c8e6a dos veces seguidas (la segunda
+con `--de-nuevo`): 1454 tests backend, 472 vitest, 128 e2e, en 255 s y 245 s.
+Antes, VERDE 912d0d605 (la version previa a la revision).
+
+Skills: no aplica.
+Skills del repo: systematic-debugging (causa con marcas de tiempo: requests del documento viejo nacidas con la navegacion en camino; dos arreglos, el segundo verde), test-driven-development (rojo visto con el vigilante viejo), testing-strategy (e2e deterministas con `page.route`, sin numeros del seed), verification-before-completion (dos verdes completos a la vista).
+OMC: plan=— · revisión=4 LOW (3 arreglados) · verificación=—
 
 ## Para el humano
