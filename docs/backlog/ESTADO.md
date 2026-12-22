@@ -1,10 +1,10 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 02:06 UTC por revisor, arquitecto (sesion 20261222T0159Z-ciYoKui; motivo: por estado: 1 implementado; sigue: 9 propuesto, 2 disenado de 3)
+actualizado: 2026-12-22 02:09 UTC por arquitecto (sesion 20261222T0207Z-ciYoKui; motivo: por estado: 4 propuesto de un issue, 3 disenado de 3 (un pedido no espera al tope))
 playbook: origin/dev@0e8d064
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo a mano la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 3 en 48 h | 0 de 3 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
-issues: ISSUES=bfigueroa99/r6-replay-lab: 5 abiertos | pedidos 0 | en curso 5 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (154, de #151, disenada)
+issues: ISSUES=bfigueroa99/r6-replay-lab: 5 abiertos | pedidos 0 | en curso 5 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (153, de #150, y 151, de #148, disenadas)
 pausa: no
 
 ## Cola (items con codigo, esperando al humano o en trabajo)
@@ -17,7 +17,7 @@ pausa: no
 | claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar | docs/backlog/148-e2e-anota-requests-cortadas-por-navegar.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar?expand=1) |
 
 COLA=4 (tope 4)  TOTAL=4 (tope 6)
-RESUMEN propuesto=8 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=4 estancadas=0 pedidos_papel=4 pedidos=0
+RESUMEN propuesto=6 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=4 estancadas=0 pedidos_papel=2 pedidos=0
 
 (83 entro a dev en este turno: [PR #155](https://github.com/bfigueroa99/r6-replay-lab/pull/155), c6a94dd.)
 
@@ -52,14 +52,14 @@ RESUMEN propuesto=8 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 | 147-headshots-que-recibes-por-operador-rival | disenado | funcionalidad | rivales | 3 | fullstack | - |
 | 149-csv-por-ronda-y-jugador | propuesto | funcionalidad | exportar | 3 | fullstack | - |
 | 150-saltar-al-contenido-y-foco-visible | disenado | bug | - | 1 | frontend | - |
-| 151-objetivos-de-toque-de-24-px | propuesto | bug | - | 1 | frontend | - |
+| 151-objetivos-de-toque-de-24-px | disenado | bug | - | 1 | frontend | - |
 | 152-tablas-con-scroll-desplazables-con-teclado | disenado | bug | - | 1 | frontend | - |
-| 153-resultado-de-importar-a-la-vista | propuesto | bug | - | 1 | frontend | - |
+| 153-resultado-de-importar-a-la-vista | disenado | bug | - | 1 | frontend | - |
 | 154-estado-vacio-claro-y-cifras-con-referencia | disenado | funcionalidad | - | 1 | frontend | - |
 | 155-navegacion-compacta-en-movil | propuesto | funcionalidad | - | 1 | frontend | - |
 | 156-glosario-de-metricas | propuesto | funcionalidad | - | 1 | frontend | - |
 
-FRENADAS=3 (la 141 espera a la 109; la 150 espera a la 140; la 152 espera a la 140) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
+FRENADAS=5 (la 141 espera a la 109; la 150 espera a la 140; la 151 espera a la 140; la 152 espera a la 140; la 153 espera a la 140) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
 ## Ultimo turno de cada rol
 
@@ -69,7 +69,7 @@ FRENADAS=3 (la 141 espera a la 109; la 150 espera a la 140; la 152 espera a la 1
 | qa | 2026-12-22 01:33 | (qa 20261222T0123Z-ciYoKui, por estado: 1 revisado; corrida a mano de la rotacion de turnos-loops) 83 `revisado` -> `aprobado`: VERDE d75cc575d (1456, 472, 125), base vacia y sembrada, bordes en 200, Chromium: teclado, contraste 12,92:1, 2 mutaciones caen, chunk igual, omc-verifier PASS. |
 | revisor | 2026-12-22 02:06 | (revisor 20261222T0159Z-ciYoKui, por estado: 1 implementado) 148 `implementado` -> `revisado`: merge de dev, VERDE ac0b4560f (1456, 472, 128); revision ciega: 1 MEDIUM descartado con repro (sin el arreglo el test cae con 4 ERR_ABORTED), 4 LOW confirmados. |
 | dev | 2026-12-22 02:05 | (dev 20261222T0123Z-ciYoKui, sigue) 142 `disenado` -> `implementado`: "Mueres solo" y "vs. resto" por operador en Operadores; TDD rojo visto; revision ciega 3 LOW (2 arreglados); primer check.sh ROJO por el e2e nuevo (cabeceras en mayusculas), corregido; VERDE 94245fe03 (1465, 479, 126). |
-| arquitecto | 2026-12-22 02:06 | (arquitecto 20261222T0159Z-ciYoKui, sigue) 154 (issue #151) `propuesto` -> `disenado`: h1 y texto de MatchReplay en la pagina vacia, un solo "Importar replays", marca ▲/▼ con su referencia en las tarjetas de color (sin cambiar umbrales). Antes, en la sesion 20261222T0123Z-ciYoKui: 152 disenada. |
+| arquitecto | 2026-12-22 02:09 | (arquitecto 20261222T0207Z-ciYoKui, por estado: pedidos de issues) 153 (issue #150) y 151 (issue #148) `propuesto` -> `disenado`: aviso de importar fijo abajo, siempre en un `role=status`, con Cerrar fuera del status y foco devuelto; 24 px en `td a`, `.th-orden` y `a.chip`, con un e2e que mide a 1280 y 390 px. Las dos frenadas tras la 140 (styles.css). Antes, en este mismo contexto: 152 y 154. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. |
 
