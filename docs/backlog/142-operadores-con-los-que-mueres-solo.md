@@ -1,7 +1,7 @@
 # 142. Operadores con los que mueres solo
 
-estado: revisado
-candado: qa 2026-12-22T03:02Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/142-operadores-con-los-que-mueres-solo
 tipo: funcionalidad
 epica: operadores
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md O9 (`by_operator` ya devuelve `untraded_death_pct` por `derive`, pero la tabla de Operadores no lo muestra)
 archivos: backend/replays/analytics/aggregates.py (by_operator), backend/tests/test_operadores_mueres_solo.py, frontend/src/muertesSolo.js, frontend/src/muertesSolo.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0123Z-ciYoKui, revisor 20261222T0245Z-c94dc9R
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0123Z-ciYoKui, revisor 20261222T0245Z-c94dc9R, qa 20261222T0302Z-c6mrFb2
 
 ## PR
 
@@ -200,7 +200,42 @@ respetado. Identificadores sin tildes, UI con tildes, sin `print` ni `console.lo
 Skills del repo: omc (receta 2: estandares e intencion a ciegas; 4 LOW confirmados), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre 5aa5c857c
+
+(qa 20261222T0302Z-c6mrFb2; la rama ya contiene `origin/dev` c434891)
+
+Veredicto: `aprobado`. Ningun criterio falla.
+
+- Puerta: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --` -> salida 0,
+  `VERDE 5aa5c857c en 235s: 1472 tests backend, 485 vitest, 130 e2e`.
+- API sobre base vacia y sembrada (`seed_demo`, 29 partidas): `R6_ENV_FILE=<env con DATA_DIR>
+  python manage.py runserver` y `curl /api/operators/` con `""`, `?until=foo`, `?page=-1`, `?map=`,
+  `?min_rounds=99999`, `?min_rounds=-3`, `?operator=Ash`, `?map=nomapa`: todo 200. Vacia ->
+  `{"operators": []}`. Con `?operator=Ash` el resto y el delta quedan nulos (no hay otro operador).
+- Valores recalculados a mano desde `RoundPlayer` (`is_me=True`): Ash murio 39, sin trade 35; lado
+  Ataque 98/90, Defensa 75/70. Resto de Ash = (90-35)/(98-39) = 93.2 % = API; delta 89.7-93.2 = -3.5
+  = API. Las 6 filas recalculadas desde sus cuentas coinciden (p. ej. Mute 100.0 contra 91.4, +8.6).
+- `validate-data` sobre la fila **Mueres solo** de `metricas.md`: division por cero cubierta (nulo,
+  no 0 %), ponderado por muertes (no promedio de promedios), la tasa lleva su `n`; el resto no
+  muestra el suyo (ya anotado LOW por la revision).
+- Chunk inicial de `vite build`: `index-*.js` 200495 bytes en dev y en la rama (+0 %); el chunk
+  diferido de Operadores 10474 -> 11275 bytes.
+- `accessibility-review` en Chromium (Playwright, base sembrada, `/operadores`): las dos cabeceras
+  son botones con nombre propio; Tab llega a «Mueres solo», Enter ordena (`aria-sort=descending`);
+  foco visible (contorno solido 2px); el chip «vs. resto» lleva signo y numero (no solo color);
+  contraste del chip verde sobre su fondo ~5.9:1 y de la celda 14.2:1; consola sin errores.
+  Sin Critical ni Major.
+- Mutacion: el resto con la fila adentro -> `tests.test_operadores_mueres_solo` FAILED (8); el
+  delta con el signo al reves -> FAILED (4); `claseContraResto` con colores invertidos -> vitest 2
+  de 7 fallan; `celdaMueresSolo` sin el guion del nulo -> 1 de 7 falla. Sin mutar: 9 OK y 7 OK.
+- Receta 3 de OMC (`omc-verifier`; el tipo no existe en la sesion: subagente con su archivo de
+  agente): PASS, los 5 criterios VERIFIED, confianza alta.
+
+Sin migracion, `recompute`, parser, Electron ni `.ps1`: no hay `## Verificar en el PC`.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major), validate-data (6 filas recalculadas,
+todas iguales), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Para el humano
 
