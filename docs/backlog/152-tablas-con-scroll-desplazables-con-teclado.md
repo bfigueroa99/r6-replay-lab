@@ -1,7 +1,7 @@
 # 152. Tablas con scroll desplazables con teclado
 
-estado: implementado
-candado: revisor 2026-12-22 12:19
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#149 (estudio de UX R6-3, WCAG 2.1.1)
 archivos: frontend/src/tablaDesplazable.js, frontend/src/tablaDesplazable.test.js, frontend/src/components/ui.jsx, frontend/src/styles.css, frontend/e2e/tablas-con-teclado.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0123Z-ciYoKui, dev 20261222T1125Z-cS1oMMZ, revisor 20261222T1219Z-cV7Yoww
 
 ## PR
 
@@ -135,6 +135,30 @@ Verificar en el PC: ventana angosta (o 390 px en las herramientas del navegador)
 Skills: modern-web-guidance (`guides/accessibility/accessibility.md`: region con nombre, foco visible, enfocable solo lo que hace falta).
 Skills del repo: systematic-debugging (causa antes del arreglo), test-driven-development (rojo visto en vitest y e2e), accessibility-review (WCAG 2.1.1 y 2.4.7), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=3 LOW (3 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre 7f3b177
+
+(revisor 20261222T1219Z-cV7Yoww; la rama con `origin/dev` b2c6660 fusionado, que trae la 150; `styles.css` se fusiono solo)
+
+Veredicto: corregir -> `con hallazgos` (por el HIGH del eje de intencion: el criterio 3 no se cumple en el detalle).
+
+Partida en verde: `verificar.sh` VERDE 7f3b17702 en 318s (1472 tests backend, 501 vitest, 139 e2e).
+
+Revision a ciegas en dos ejes (`revision.md`; diff de ~200 lineas), cada uno con un subagente que siguio el archivo de `omc-code-reviewer` (el tipo no existe en la sesion): estandares, aprobar con 3 MEDIUM y 3 LOW; intencion, corregir con 1 HIGH, 1 MEDIUM y 1 LOW. Sin seguridad: solo frontend, sin POST, red ni dependencias.
+
+Confirmados por el lider:
+- [intencion] HIGH `frontend/src/components/MatrizDuelos.jsx:10` y `styles.css` (`.matriz-scroll`): en el detalle a 390 px la segunda matriz desborda (`scrollWidth` 338 contra `clientWidth` 332 en `/partidas/29`, 28, 20, 10 y 1 de `seed_demo`) y no tiene nada enfocable adentro (0 `a`, `button` ni `[tabindex]`): es justo el nodo que axe `scrollable-region-focusable` marca, y el criterio 3 pide 0 en el detalle a 390 px. `pasoDeTecla` ya le cede las flechas (`navegacionRondas.js:11`), pero no se puede llegar a ella con Tab. Arreglo: sacar la medicion de `DataTable` a un hook (`useTablaDesplazable(ref)`) y aplicarlo tambien a `.matriz-scroll`, con su `aria-label` («Tabla: Duelos de la partida» o el titulo que tenga); e2e a 390 px que la enfoque y la desplace.
+- [bug] MEDIUM `frontend/src/components/ui.jsx:227`: en un panel con varias tablas todas toman el primer `h2` del panel y quedan como regiones con el mismo nombre; el `h3` que nombra cada tabla no se usa. Medido a 390 px: `/operadores` («Repetir o cambiar tras perder»), `/companeros` («Rondas que tu equipo ganó sin ti», «Clutches»), `/duelos` («Ventaja numérica tirada») y `/coach` («Dónde quedas fuera de posición»), dos regiones o mas con el mismo `aria-label`. Arreglo: el encabezado mas cercano antes de la tabla dentro del panel (`h3` o `h2`), y el `h2` del panel solo si no hay otro; vitest de la eleccion y e2e que afirme nombres distintos en `/companeros`.
+- [test] LOW `frontend/e2e/tablas-con-teclado.spec.js:41`: `expect(page.url()).toMatch(/#ronda-1$/)` no prueba «no cambia de ronda»: cambiar de ronda no reescribe el hash. Mutacion: sin `.table-wrap` en `CON_SCROLL` el test cae igual, pero por `scrollLeft` (el `preventDefault`), no por esa linea. Arreglo: afirmar que `#rondas .round-tab.active .n` sigue en «R1», como `accesibilidad.spec.js:281`.
+- [test] LOW `frontend/e2e/tablas-con-teclado.spec.js:48-62` y [estilo] LOW `frontend/src/styles.css:301`: con la regla global `:focus-visible` de la 150 ya en dev, `.table-wrap:focus-visible` repite contorno y separacion; el test de 2 px pasa sin ella. Arreglo: dejar solo `border-radius: 4px` (o quitarla) y, si queda, afirmar el radio.
+- [intencion] LOW `frontend/src/pages/Comparar.jsx:98`: un `.table-wrap` escrito a mano fuera de `DataTable` queda sin teclado. Fuera de las paginas del criterio 3; con el hook de arriba cuesta una linea.
+
+No confirmado (no reproducido): una tabla que deja de desbordar con el foco adentro conserva la parada despues del blur hasta el proximo resize (LOW, estandares). Si el Dev pasa a un hook, medir tambien en `blur` lo cierra.
+
+Ficha: criterio 1 cubierto (e2e de 390 px y de 1280 px, vitest de `desborda` y `etiquetaTabla`), salvo nombres repetidos (MEDIUM); criterio 2, desplazamiento cubierto, «no cambia de ronda» solo indirecto (LOW); criterio 3 falla en el detalle por `.matriz-scroll` (HIGH); criterio 4, 2 px cubiertos por la regla global. Diff dentro de `archivos:`; sin `console.log`; textos sin tildes que falten.
+
+Skills del repo: omc (receta 2 en dos ejes; 1 HIGH, 2 MEDIUM y 3 LOW confirmados), verification-before-completion (verde y medidas a la vista en este turno).
+OMC: plan=— · revisión=1 HIGH, 2 MEDIUM y 4 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
