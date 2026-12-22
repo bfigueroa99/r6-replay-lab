@@ -1,7 +1,7 @@
 # 152. Tablas con scroll desplazables con teclado
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22T11:42Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado
 tipo: bug
 epica: -
@@ -107,6 +107,34 @@ pasa de largo.
 Skills: no aplica (patron del repo; la guia `accessibility.md` de modern-web-guidance la lee el Dev).
 Skills del repo: testing-strategy (medida y etiqueta en vitest, teclado y foco en e2e a 390 px), accessibility-review (WCAG 2.1.1 y 2.4.7: region nombrada, enfocable solo si desborda).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T1125Z-cS1oMMZ, sobre dev 95008a6)
+
+Quedo el diseno completo:
+
+- `tablaDesplazable.js` (nuevo): `desborda(el)` (mas ancho que la caja por mas de 1 px) y `etiquetaTabla(titulo, columnas)` («Tabla: <titulo del panel>», o las dos primeras columnas, o «Tabla»). Vitest: 8 tests.
+- `ui.jsx`, `DataTable`: `ref` a `div.table-wrap` y un `useLayoutEffect` que mide con `desborda`, lee el `h2` del `section.panel` que la contiene y observa con `ResizeObserver` (`disconnect` al desmontar). Solo con desborde, el `div` lleva `tabIndex={0}`, `role="region"` y `aria-label`; las tablas que entran no suman parada de Tab. Las 84 llamadas no cambian.
+- `styles.css`: `.table-wrap:focus-visible` con contorno de 2 px en `--accent` (la regla global de la 150 todavia no esta en dev).
+- `e2e/tablas-con-teclado.spec.js` (nuevo): a 390 px, «una tabla que desborda se desplaza con las flechas», «en el detalle la flecha desplaza la tabla y no cambia de ronda» y «el foco del contenedor se ve con un contorno de 2 px»; a 1280 px, «una tabla que entra no suma parada de Tab» en `/operadores`. Consola limpia en los cuatro.
+- `navegacionRondas.js` sin cambios: `pasoDeTecla` ya cede las flechas dentro de `.table-wrap`.
+
+Causa (systematic-debugging, fases 1 a 3): `.table-wrap` tiene `overflow-x: auto` y ningun `tabindex`, y sus celdas con enlaces hacen que el navegador no la vuelva enfocable por su cuenta: con teclado no hay como llegar al scroll. Test que falla primero: el e2e nuevo sobre el build de dev dio 3 en rojo (`.table-wrap[role="region"]`: «element(s) not found») y la guarda de 1280 px en verde, como debe; `npx vitest run src/tablaDesplazable.test.js` en rojo (`Failed to load url ./tablaDesplazable.js`). Despues del codigo, 4 e2e y 8 vitest en verde. Sin `omc-test-engineer`: el test que falla lo fijaba el diseno.
+
+Desvios del diseno:
+- El efecto depende de `hayFilas` y no de `[rows, columns]`: 63 llamadas pasan `columns` en linea y el efecto corria en cada render (revision ciega, LOW). El observador mira tambien la `<table>`, asi un contenido que se ensancha sin cambiar la caja se ve (LOW). Con el foco adentro, la tabla no pierde la parada aunque deje de desbordar: si no, el foco caia al `body` (LOW).
+- `etiquetaTabla` recorta espacios del titulo y salta columnas sin `label`.
+
+Revision ciega (eje de estandares, `revision.md`, subagente con el archivo de `omc-code-reviewer`): aprobar, 3 LOW; los 3 corregidos.
+
+Verificacion: `verificar.sh` VERDE 49d4d0c09 en 214s (1472 tests backend, 501 vitest, 136 e2e).
+
+Verificar en el PC: ventana angosta (o 390 px en las herramientas del navegador), Tab hasta una tabla ancha del Inicio: se ve el contorno y las flechas la mueven; en una tabla que entra, Tab pasa de largo.
+
+Skills: modern-web-guidance (`guides/accessibility/accessibility.md`: region con nombre, foco visible, enfocable solo lo que hace falta).
+Skills del repo: systematic-debugging (causa antes del arreglo), test-driven-development (rojo visto en vitest y e2e), accessibility-review (WCAG 2.1.1 y 2.4.7), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=3 LOW (3 arreglados) · verificación=—
 
 ## Para el humano
 
