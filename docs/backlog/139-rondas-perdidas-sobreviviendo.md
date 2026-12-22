@@ -1,7 +1,7 @@
 # 139. Rondas perdidas sobreviviendo
 
-estado: revisado
-candado: qa 2026-12-22 00:40 UTC
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/139-rondas-perdidas-sobreviviendo
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -412,7 +412,56 @@ Skills: no aplica.
 Skills del repo: omc (receta 2: dos ejes a ciegas, 4 LOW confirmados), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre eb5ad41
+
+(qa 20261222T0031Z-c9P6Dh3; la rama ya contiene `origin/dev` 8bbdb0c, `merge-tree` sin conflicto)
+
+- `check.sh` completo: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --`
+  -> VERDE eb5ad41fe en 271s (1454 tests backend, 472 vitest, 125 e2e).
+- Base vacia (`SQLITE_PATH=<scratch>/vacia.sqlite3`, `migrate`, `runserver 8765`):
+  `curl /api/rounds/lost-alive/` con `""`, `until=foo`, `page=-1`, `side=`, `map=`,
+  `side=Attack`, `since=2099-01-01` -> todos 200, total 0/0 `pct: null`, lados en
+  cero, `maps: []`, `recent: []`.
+- Base sembrada con `factories.py` (script temporal, sin `.rec`): Bank R0 ataque
+  perdida vivo, R1 ataque perdida muerto, R2 defensa perdida vivo, R3 defensa
+  ganada vivo, R4 defensa sin ganador vivo, R5 sin lado perdida vivo (un
+  companero con la supervivencia opuesta en cada ronda); Club House, una hora
+  despues: R0 defensa perdida muerto, R1 ataque perdida vivo.
+  Recalculado a mano y comparado con la API (igual en los 5): total 6/4 66.7;
+  ataque 3/2 66.7; defensa 2/1 50.0; Bank 4/3 75.0; Club House 2/1 50.0;
+  recientes CH R1, Bank R5, R2, R0. `side=Attack` -> 3/2, defensa 0/0 `null`,
+  Bank 2/1, CH 1/1; `map=bank` -> 4/3; `gamemode=Hostage` -> todo en cero;
+  `until=foo&page=-1` y `days=99999999999` -> 200 y como sin filtro.
+- UI (Playwright, Chromium, script en el scratchpad, sobre esa base, `/tendencias`):
+  panel con 3 tablas y 12 `th`, 4 enlaces "Ronda 2/6/3/1" (1-based), "· pocas
+  rondas" en las tres filas por lado (n < 30); el primer enlace se alcanza con
+  Tab, foco visible (outline 1px), Enter abre `/partidas/2#ronda-2`; contraste
+  minimo del texto del panel 5.71:1; consola sin errores.
+  accessibility-review: 0 Critical, 0 Major en lo que agrega la ficha.
+- Build: chunk inicial `index-*.js` 200,38 kB (200,34 antes de la ficha, +0,02 %);
+  `Trends-*.js` 38,73 kB, diferido.
+- validate-data sobre la fila de `metricas.md`: division por cero -> `pct` None
+  (base vacia y defensa con `side=Attack`); proporcion de conteos, sin promedio
+  de promedios (total 6/4 no es la media de 66.7 y 50.0); `n` a la vista en
+  Perdidas; redondeo a 1 decimal en la API y a entero en la UI.
+- Mutaciones (codigo roto a mano y restaurado; `git status` limpio despues):
+  recientes por numero ascendente -> cae `test_las_recientes_...`; tope 11 -> cae
+  el mismo; conteo vivo por lado sin el filtro de vivo -> caen
+  `test_parte_por_lado` y `test_una_ronda_sin_lado_...`.
+- Sin migracion, parser, `recompute`, Electron ni `.ps1`: no hay Verificar en el PC.
+- Receta 3 (`omc-verifier`, por su archivo de agente en un subagente): PASS, los
+  5 criterios VERIFIED; corrio `tests.test_perdidas_vivo tests.test_excluir_partida`
+  (33 OK) y `vitest src/perdidasVivo.test.js` (4 OK). Puntos debiles, bajos: el
+  e2e mira solo el primer enlace, y `seed_demo` no pierde rondas en ataque.
+
+Los 4 LOW de la revision del 2026-12-21 no frenan: quedan para una ficha de pulido
+si el PO lo ve.
+
+Veredicto: `aprobado`.
+
+Skills: no aplica.
+Skills del repo: accessibility-review (teclado, nombre y rol, contraste 5.71:1: 0 Critical/Major), validate-data (division por cero, conteos y no promedios, n visible; 5 valores recalculados a mano), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Para el humano
 
