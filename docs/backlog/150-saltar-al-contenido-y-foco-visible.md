@@ -1,6 +1,6 @@
 # 150. Saltar al contenido y foco visible
 
-estado: aprobado
+estado: entregado
 candado: -
 rama: claude/equipo-dev/150-saltar-al-contenido-y-foco-visible
 tipo: bug
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#147 (estudio de UX R6-1, WCAG 2.4.1 y 2.4.7)
 archivos: frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/accesibilidad.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0031Z-c9P6Dh3, dev 20261222T0302Z-c6mrFb2, revisor 20261222T1125Z-cS1oMMZ, qa 20261222T1203Z-cV7Yoww
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0031Z-c9P6Dh3, dev 20261222T0302Z-c6mrFb2, revisor 20261222T1125Z-cS1oMMZ, qa 20261222T1203Z-cV7Yoww, release 20261222T1203Z-cV7Yoww
 
 ## PR
 
