@@ -1,7 +1,7 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
-estado: revisado
-candado: qa 2026-12-22T02:34Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: tests
 prioridad: 2
 fuente: QA 138 (20261121T0136Z-s7f07u7), y la implementacion de la 138 (dev 20261115T0219Z-i32143169)
 archivos: frontend/e2e/consola.js, frontend/e2e/consola.spec.js
-turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3, revisor 20261222T0159Z-ciYoKui
+turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3, revisor 20261222T0159Z-ciYoKui, qa 20261222T0234Z-c94dc9R
 
 ## PR
 
@@ -224,6 +224,30 @@ Skills: no aplica.
 Skills del repo: omc (receta 2: estandares a ciegas; 1 MEDIUM descartado con repro, 4 LOW confirmados), verification-before-completion (verde y rojo a la vista en este turno).
 OMC: plan=— · revisión=1 MEDIUM descartado, 4 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre a2196ab
+
+(qa 20261222T0234Z-c94dc9R; la rama con `origin/dev` f680e5e fusionado, sin conflicto)
+
+Veredicto: todos los criterios con evidencia -> `aprobado`.
+
+- Puerta: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --`
+  -> `VERDE a2196ab43 en 197s: 1463 tests backend, 478 vitest, 129 e2e` (salida 0).
+- `cd frontend; E2E_CHROMIUM=/opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell
+  npx playwright test e2e/consola.spec.js --trace off` -> 3 passed.
+- Criterio 1 (mutacion de `consola.js`): ignorar todo `ERR_ABORTED` tumba «una request abortada sin
+  navegar sigue contando»; sacar el filtro tumba «una request cortada por navegar no cuenta como
+  error». Restaurado.
+- Criterio 2: el 500 lo cubre el spec; un 404 con una spec temporal (`route.fulfill` 404 en
+  `/api/filters/`, `goto /operadores`, borrada despues) tambien queda anotado: passed.
+- El flake de la repro: 4 procesos de CPU al 100 % y `npx playwright test e2e/humo.spec.js -g
+  "Operadores muestra si repites" --repeat-each 8` -> 8 passed, sin `ERR_ABORTED`.
+- Hallazgo LOW (no bloquea): sacar `origen.enCamino ||` deja pasar los 3 tests; el tramo «en camino»
+  (requests nacidas entre el `goto` y `framenavigated`) no tiene test propio. Idea para una ficha
+  `tests` si el flake vuelve.
+
+Skills del repo: verification-before-completion (verde a la vista en este turno). No aplican
+accessibility-review ni validate-data: no toca pantallas ni numeros.
+OMC: plan=— · revisión=— · verificación=PASS (omc-verifier: 3/3 VERIFIED; 1 MEDIUM: la rama `enCamino` sin test propio, la misma que dejo viva M3; 3 LOW)
+
 
 ## Para el humano
