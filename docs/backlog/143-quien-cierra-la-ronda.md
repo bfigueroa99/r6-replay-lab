@@ -1,8 +1,8 @@
 # 143. Quien cierra la ronda
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/143-quien-cierra-la-ronda
 tipo: funcionalidad
 epica: impacto
 area: fullstack
