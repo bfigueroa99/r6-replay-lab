@@ -1,7 +1,7 @@
 # 155. Navegacion compacta en movil
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-22T20:09Z
 rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-5)
 archivos: frontend/src/App.jsx, frontend/src/styles.css, frontend/src/pages/Dashboard.jsx, frontend/e2e/navegacion-movil.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1934Z-cDJa3LC
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1934Z-cDJa3LC, revisor 20261222T1954Z-vgn395c
 
 ## PR
 
