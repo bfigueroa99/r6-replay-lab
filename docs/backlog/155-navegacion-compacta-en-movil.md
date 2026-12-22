@@ -1,7 +1,7 @@
 # 155. Navegacion compacta en movil
 
-estado: implementado
-candado: revisor 2026-12-22T20:09Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
@@ -130,6 +130,28 @@ Verificar en el PC: ventana angosta (o 390 px en las herramientas del navegador)
 Skills: no aplica (patron de WAI-ARIA: boton de divulgacion).
 Skills del repo: accessibility-review (boton de divulgacion con `aria-expanded` y `aria-controls`, `nav` con nombre, Escape y la eleccion devuelven el foco, orden del Tab), ux-copy («Menú», con tilde), testing-strategy (todo en e2e: es disposicion y teclado), test-driven-development (rojo visto en los 8 e2e antes del codigo), verification-before-completion (verde a la vista en este turno). `modern-web-guidance` no se leyo: el patron ya estaba fijado en el diseno.
 OMC: plan=— · revisión=2 MEDIUM y 4 LOW (5 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre 609af3f
+
+(revisor 20261222T1954Z-vgn395c, contexto nuevo de la rotacion de loops; la rama con `origin/dev` 46751ee fusionado, que trae la 156: merge sin conflictos en `App.jsx`, `Dashboard.jsx` y `styles.css`)
+
+Veredicto: aprobar -> `revisado` (sin CRITICAL ni HIGH).
+
+Partida en verde: `verificar.sh` VERDE 609af3fbe en 292s (1472 tests backend, 514 vitest, 166 e2e), con los «¿Qué es?» de la 156 dentro de las tarjetas `kpis-9`.
+
+Revision a ciegas en dos ejes (`revision.md`; diff de ~214 lineas sin la ficha), hechas por el lider como pasada propia (este contexto no lanza subagentes): estandares sobre el diff solo, aprobar con 1 LOW; intencion contra «Que gana», los criterios y «Fuera de alcance», aprobar sin hallazgos. Sin seguridad: solo frontend, sin POST, red ni dependencias.
+
+Ejercitado en Chromium (script en el scratchpad, `runserver` con base vacia y sembrada desde `factories.py`, consola limpia): `h1` a 93 px (sembrada) y 147 px (vacia) a 390 px; boton «Menú» bajo 600 px y no desde 600; tarjetas del Inicio 3+3+3 de 600 a 899 px y 5+4 desde 900 (1024 y 1280 incluidos), ninguna tarjeta desborda; menu abierto a 390: 10 enlaces de 33 px o mas, lista de 366 px; elegir «Partidas» navega, cierra y deja el foco en el boton; abierto a 390 y agrandado a 1280, un clic en «Duelos» deja el foco en el enlace y al volver a 390 el menu esta cerrado.
+
+Confirmados por el lider:
+- [bug] LOW `frontend/src/App.jsx:173`: con el menu abierto, tocar fuera (el contenido) no lo cierra, y Escape solo lo cierra si el foco esta en el boton o en la lista. Repro: 390x800, «Menú», clic en (200, 780): `aria-expanded` sigue en `true` y la lista tapa 366 px del contenido bajo la barra sticky; con el foco en `main`, Escape tampoco. El patron de divulgacion no lo exige y el criterio 1 (Escape desde el menu) se cumple. Arreglo sugerido, si se quiere: cerrar en un `pointerdown` fuera de `.topbar`.
+
+Descartado: a 320 px el Inicio sembrado tiene scroll horizontal (332 de 320), pero lo causan los paneles «Ataque vs defensa» y «Últimas partidas», que esta ficha no toca (preexistente).
+
+Ficha: criterio 1 cubierto (e2e de `aria-expanded`, `aria-controls`, Escape con foco al boton y 1280 sin boton); criterio 2 cubierto (e2e `el titulo empieza arriba`, y 93 px medidos); criterio 3 cubierto (e2e de filas, 5+4 medido); criterio 4 cubierto (166 e2e en verde, uno nuevo navega a 390). Diff dentro de `archivos:`; sin `console.log`; identificadores sin tildes, UI con tildes («Menú»).
+
+Skills del repo: accessibility-review (boton de divulgacion, foco tras Escape y tras elegir, orden del Tab, 33 px), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 LOW (0 arreglados, confirmado; pasada propia en dos ejes) · verificación=—
 
 ## Para el humano
 
