@@ -107,7 +107,7 @@ Verificacion: `verificar.sh` VERDE 6f56ec007 en 209s (1472 tests backend, 493 vi
 
 Verificar en el PC: a 390 px (herramientas del navegador), Partidas y el detalle de una partida: los nombres y mapas se tocan sin errar y las tablas se ven igual de densas.
 
-Skills: no aplica (CSS del repo; `modern-web-guidance` no tiene guia de tamano de objetivo que agregue algo a WCAG 2.5.8).
+Skills: no aplica (CSS del repo). `modern-web-guidance` no se leyo en este turno (P9: se siguio con el diseno y WCAG 2.5.8).
 Skills del repo: accessibility-review (WCAG 2.5.8 con su excepcion en linea), testing-strategy (medida a dos anchos con excepciones en el propio test), test-driven-development (rojo visto en el e2e y mutacion), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
 
