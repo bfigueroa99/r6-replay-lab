@@ -33,6 +33,7 @@ selector de filtros).
 | **KPR** | bajas / rondas. Mas honesto que el K/D porque no premia esconderse. Referencia razonable en ranked: 0.7-0.9. |
 | **HS%** | headshots / bajas. El replay marca el headshot en cada kill; solo cuentan los de bajas a rivales, asi que nunca pasa de 100. |
 | **Sobrevives** | Rondas donde no moriste / rondas jugadas. |
+| **Color de las tarjetas** | Las tarjetas del Inicio se pintan de verde o rojo segun un valor llevado a 0-100: verde desde 55, rojo hasta 42. En su unidad: Rondas ganadas, Headshots, Duelos de apertura, KST, Sobrevives y Partidas ganadas verde desde 55% y rojo hasta 42%; K/D (x50) verde desde 1.10 y rojo hasta 0.84; KPR (x60) verde desde 0.92 (0.9167) y rojo hasta 0.70; Muertes sin trade (100 - valor) verde hasta 45% y rojo desde 58%. Ganados de Duelos: verde desde 50%, rojo hasta 40%. El color se decide con el valor sin redondear: un 54.7 se muestra 55% y queda sin color. Cada tarjeta con color lleva ▲ (verde) o ▼ (rojo) y la referencia para lector de pantalla y en el `title` (`frontend/src/tonoKpi.js`, ficha 154). |
 
 ## Rating
 
