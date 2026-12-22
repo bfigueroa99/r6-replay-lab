@@ -1,7 +1,7 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
-estado: implementado
-candado: revisor 2026-12-22 01:10 UTC
+estado: revisado
+candado: -
 rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
@@ -275,6 +275,53 @@ Skills del repo: test-driven-development (rojo visto en Django), ux-copy (textos
 OMC: plan=— · revisión=0 hallazgos · verificación=—
 
 ## Revision
+
+## Revision 2026-12-22 sobre 451e7bf
+
+(revisor 20261222T0031Z-c9P6Dh3; `origin/dev` 0e8d064, con la 139, fusionado sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE 451e7bf7d en 263s (1456 tests backend,
+472 vitest, 125 e2e).
+
+Revision a ciegas, eje de estandares (el tipo `omc-code-reviewer` no existe en
+la sesion: subagente con su archivo de agente y el prompt de `revision.md`) sobre
+`git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (6 archivos, +111/-3).
+Sin eje de intencion aparte (el diff no pasa de 150 lineas: lo cubre la lectura
+de la ficha de abajo). Seguridad: no aplica (un GET que ya existia, sin
+`externo/`, `.rec`, rutas nuevas, Electron ni dependencias). El subagente corrio
+`tests.test_excluir_partida` (22 OK).
+
+Confirmados por el lider (leidos en el codigo):
+- [bug] LOW `frontend/src/pages/Datos.jsx:323`: si `/api/import/status/` falla,
+  la tabla de excluidas dice "Cargando…" para siempre (`status.error` no se lee;
+  los paneles vecinos muestran `—`). Arreglo: `status.error ? '—' : ...` o
+  `ErrorBox`.
+- [test] LOW `backend/tests/test_excluir_partida.py:500`:
+  `@override_settings(REPLAY_DIR=tempfile.mkdtemp())` se evalua al importar el
+  modulo y deja un directorio vacio en `/tmp` por corrida. Arreglo:
+  `TemporaryDirectory` en `setUpClass`, o una ruta que no exista.
+
+Ficha:
+1. Chip "excluida" en el `render` de `played_at` (`Matches.jsx:93`); CSV igual
+   porque la columna no tiene `csv:` y `celdaCsv` (`components/ui.jsx:115`)
+   exporta `row[col.key]`. Cubierto (e2e para el chip; el CSV, por lectura).
+2. `excluded` en `/api/import/status/`, por `-played_at`, con la etiqueta de
+   version: `test_import_status_lista_las_excluidas` (orden, campos, la misma
+   etiqueta que `/api/matches/`, "(id 1)") y
+   `test_import_status_sin_excluidas_da_lista_vacia`. Cubierto.
+3. Panel "Fuera de tus números" en Datos con su hint, Cuándo con link, Mapa,
+   Marcador y la nota vacia: `Datos.jsx` y el e2e. Cubierto.
+4. e2e `partidas-excluidas.spec.js`: chip en `/partidas`, link en `/datos`, ida
+   y vuelta al volver a contarla, consola limpia (en verde arriba). Cubierto.
+
+`archivos:`: el diff no sale de la lista. Fila de `metricas.md` al dia.
+Identificadores sin tildes, UI con tildes; sin `print` ni `console.log`.
+
+Skills: no aplica.
+Skills del repo: omc (receta 2: eje de estandares a ciegas, 2 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 LOW (0 arreglados, confirmados) · verificación=—
 
 ## QA
 
