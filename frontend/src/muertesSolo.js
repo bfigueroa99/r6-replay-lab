@@ -11,7 +11,7 @@ export function celdaMueresSolo(row) {
 }
 
 /**
- * Color del chip "vs resto". Va al reves que el winrate: morir solo menos que
+ * Color del chip "vs. resto". Va al reves que el winrate: morir solo menos que
  * con tus otros operadores es lo bueno. Se redondea antes, como `DeltaLado`,
  * para que un -0.4 que se ve 0 no salga verde.
  */
