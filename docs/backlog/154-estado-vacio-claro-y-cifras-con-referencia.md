@@ -1,8 +1,8 @@
 # 154. Estado vacio claro y cifras con referencia
 
-estado: disenado
+estado: en curso 2026-12-22
 candado: -
-rama: -
+rama: claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia
 tipo: funcionalidad
 epica: -
 area: frontend
