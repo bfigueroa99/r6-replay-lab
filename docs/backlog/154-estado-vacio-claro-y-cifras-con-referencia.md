@@ -86,8 +86,8 @@ hereda el color de `.stat.good .value` / `.stat.bad .value` y el texto para lect
   de `MatchReplay`, la carpeta donde Siege guarda los replays. Se detecta sola; si usas otra, la
   cambias en <Link to="/ajustes">Ajustes</Link>. Con la importación automática prendida, cada
   partida nueva entra sola al terminar." y la nota "¿No aparece nada?…" se va (el enlace ya esta en
-  el parrafo). Boton: "Importar replays" / "Importando…". El otro `.empty-state` de `ui.jsx:320` (no
-  existe) y el de `App.jsx:239` no se tocan.
+  el parrafo). Boton: "Importar replays" / "Importando…". El `.empty-state` de `ui.jsx:320` (partida o
+  jugador que no existe) y el de `App.jsx:239` no se tocan.
 - `frontend/e2e/humo.spec.js`, dos tests nuevos:
   - `el Inicio vacio dice que es MatchReplay y donde se cambia`: `page.route('**/api/overview/**')`
     responde lo real con `overall.rounds = 0` (leer con `route.fetch()`, cambiar y `fulfill`);
