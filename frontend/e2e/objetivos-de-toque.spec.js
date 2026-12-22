@@ -3,10 +3,12 @@ import { expect, test } from '@playwright/test'
 import { vigilarConsola } from './consola.js'
 
 // Ficha 151 (WCAG 2.5.8, objetivo minimo 24x24 CSS px): ningun enlace ni
-// boton visible mide menos de 24 px de alto, salvo el enlace en linea dentro
-// de un parrafo, que la norma exceptua.
+// boton visible mide menos de 24 px de alto; los botones de orden de columna,
+// tampoco de ancho. Se exceptua el enlace en linea dentro de un parrafo, como
+// dice la norma.
 
-// Lo que queda por debajo de 24 px con su motivo (la lista del criterio 3).
+// Lo que queda por debajo de 24 px con su motivo (la lista del criterio 3):
+// `{ selector, texto, motivo }`, comparados exactos.
 const EXCEPCIONES = []
 
 const ANCHOS = [
@@ -22,9 +24,15 @@ async function chicos(page) {
         const caja = el.getBoundingClientRect()
         const clase = el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).join('.')}` : ''
         const padre = el.parentElement ? el.parentElement.tagName.toLowerCase() : ''
-        return { selector: `${padre} ${el.tagName.toLowerCase()}${clase}`, texto: el.textContent.trim().slice(0, 30), alto: caja.height }
+        return {
+          selector: `${padre} ${el.tagName.toLowerCase()}${clase}`,
+          texto: el.textContent.trim().slice(0, 30),
+          alto: caja.height,
+          // el ancho solo en los botones de orden: un enlace de texto corto es ancho por su texto
+          angosto: el.classList.contains('th-orden') && caja.width < 24,
+        }
       })
-      .filter((e) => e.alto > 0 && e.alto < 24),
+      .filter((e) => e.alto > 0 && (e.alto < 24 || e.angosto)),
   )
 }
 
@@ -45,7 +53,7 @@ for (const { ancho, alto } of ANCHOS) {
         await expect(page.locator('.loading')).toHaveCount(0)
 
         const quedan = (await chicos(page)).filter(
-          (e) => !EXCEPCIONES.some((x) => e.selector.includes(x.selector)),
+          (e) => !EXCEPCIONES.some((x) => e.selector === x.selector && e.texto === x.texto),
         )
         expect(quedan).toEqual([])
 
