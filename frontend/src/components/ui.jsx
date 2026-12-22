@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react'
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+
+import { desborda, etiquetaTabla } from '../tablaDesplazable.js'
 
 /** Formatea numeros que pueden venir null desde la API. */
 export const fmt = (value, digits = 0, suffix = '') =>
@@ -203,6 +205,28 @@ export function DataTable({
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' })
 
   const sorted = useMemo(() => ordenarFilas(rows, sort), [rows, sort])
+  const caja = useRef(null)
+  const [desplazable, setDesplazable] = useState({ desborda: false, titulo: null })
+
+  // Se mide en el DOM, no en las 84 llamadas: el titulo sale del panel que la
+  // contiene y el desborde cambia con el ancho de la ventana.
+  useLayoutEffect(() => {
+    const el = caja.current
+    if (!el) return undefined
+    const medir = () =>
+      setDesplazable((antes) => {
+        const ahora = {
+          desborda: desborda(el),
+          titulo: el.closest('section.panel')?.querySelector('h2')?.textContent ?? null,
+        }
+        return antes.desborda === ahora.desborda && antes.titulo === ahora.titulo ? antes : ahora
+      })
+    medir()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observador = new ResizeObserver(medir)
+    observador.observe(el)
+    return () => observador.disconnect()
+  }, [rows, columns])
 
   if (!rows || rows.length === 0) return <p className="note">{empty}</p>
 
@@ -211,8 +235,12 @@ export function DataTable({
       current.key === key ? { key, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' },
     )
 
+  const region = desplazable.desborda
+    ? { tabIndex: 0, role: 'region', 'aria-label': etiquetaTabla(desplazable.titulo, columns) }
+    : {}
+
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" ref={caja} {...region}>
       {csvName ? (
         <div className="table-tools">
           <button

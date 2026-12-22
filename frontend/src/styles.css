@@ -274,6 +274,8 @@ input:not([type='checkbox']) {
 /* ------------------------------------------------------------------ tablas */
 
 .table-wrap { overflow-x: auto; }
+/* solo la que desborda es enfocable (ficha 152); el contorno es el de la 150 */
+.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .table-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
