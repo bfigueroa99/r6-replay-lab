@@ -1,7 +1,7 @@
 # 150. Saltar al contenido y foco visible
 
-estado: implementado
-candado: revisor 2026-12-22T11:37Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/150-saltar-al-contenido-y-foco-visible
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#147 (estudio de UX R6-1, WCAG 2.4.1 y 2.4.7)
 archivos: frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/accesibilidad.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0031Z-c9P6Dh3, dev 20261222T0302Z-c6mrFb2
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0031Z-c9P6Dh3, dev 20261222T0302Z-c6mrFb2, revisor 20261222T1125Z-cS1oMMZ
 
 ## PR
 
@@ -154,6 +154,25 @@ Verificacion: `verificar.sh` VERDE 700816ffe en 247s (1472 tests backend, 485 vi
 Skills: no aplica (WCAG ya citado en la ficha).
 Skills del repo: modern-web-guidance (guides/accessibility/accessibility.md, «Skip links»: destino con `tabindex="-1"`), systematic-debugging (causa antes del arreglo; el race del chunk diferido visto con la ascendencia del foco), test-driven-development (rojo visto en el e2e), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 LOW (2 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre 9f4e54d
+
+(revisor 20261222T1125Z-cS1oMMZ; la rama con `origin/dev` 95008a6 fusionado, que trae la 154; `styles.css` se fusiono solo, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE 9f4e54d93 en 204s (1472 tests backend, 493 vitest, 135 e2e).
+
+Revision a ciegas, eje de estandares (`revision.md`; diff de un solo tema y 109 lineas: sin eje de intencion; sin seguridad: solo frontend, sin POST, red ni dependencias), con un subagente que siguio el archivo de `omc-code-reviewer` (el tipo no existe en la sesion): aprobar, 2 LOW. Comprobo sin correrlo que el e2e cae sin cada pieza: sin el enlace (`toBeFocused`), sin `.saltar:focus` (`boundingBox().y >= 0`), sin `preventDefault` (`page.url()`), sin la regla global (2 px) y con `:focus` en vez de `:focus-visible` (la parte del clic); y que `.th-orden:focus-visible` y `.rueda:focus-visible` siguen ganando por especificidad, igual que `main:focus` sobre la global.
+
+Confirmados por el lider (leidos en el codigo):
+- [test] LOW `frontend/e2e/accesibilidad.spec.js:277-278`: «saltar al contenido no pisa la ronda del detalle» pide `/api/matches/` sin `limit` y adivina la forma (`matches ?? results ?? partidas`); el resto del archivo usa `?limit=N` y `{ matches }`. Arreglo: `const { matches } = await (await request.get('/api/matches/?limit=1')).json()`.
+- [test] LOW `frontend/e2e/accesibilidad.spec.js:288-289`: el comentario dice que el salto «no re-monta el detalle», pero la segunda `toHaveText('R2')` pasaria igual con el bug; lo que lo detecta es `toMatch(/#ronda-2$/)`. Arreglo: que el comentario diga que se verifica la URL, o quitar esa asercion.
+
+Ficha: criterio 1 (enlace primero, visible con foco, lleva a `main#contenido`, el Tab siguiente cae en el contenido) y criterio 4 (`:focus-visible`, clic sin contorno, consola limpia) cubiertos por el e2e; criterio 2 (2 px en `--accent`, separacion 2 px, `.th-orden` y `.rueda` con la suya) por el e2e de `outline-width` y la lectura de `styles.css`; criterio 3 (contraste 3:1 del contorno) lo mide la QA. Diff dentro de `archivos:`. Fuera de alcance respetado (la barra no cambia). Sin `console.log`; el texto de UI no lleva tildes que falten.
+
+Skills del repo: omc (receta 2: eje de estandares a ciegas; 2 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
