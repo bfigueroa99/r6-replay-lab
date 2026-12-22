@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-22T02:07Z
 rama: -
 tipo: bug
 epica: -
