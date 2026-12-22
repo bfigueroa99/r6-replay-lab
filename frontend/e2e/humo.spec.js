@@ -207,8 +207,12 @@ test('Operadores muestra con quien mueres solo', async ({ page, request }) => {
   const cabeceras = panel.locator('thead th')
   await expect(panel.locator('th', { hasText: 'Mueres solo' })).toBeVisible()
   await expect(panel.locator('th', { hasText: 'vs. resto' })).toBeVisible()
-  const textos = await cabeceras.allInnerTexts()
-  const col = (nombre) => textos.findIndex((t) => t.startsWith(nombre))
+  const textos = (await cabeceras.allTextContents()).map((t) => t.trim())
+  const col = (nombre) => {
+    const i = textos.findIndex((t) => t.startsWith(nombre))
+    expect(i, nombre).toBeGreaterThan(0)
+    return i
+  }
   const ash = panel.locator('tr', { has: page.getByRole('cell', { name: 'Ash', exact: true }) })
   await expect(ash.locator('td').nth(col('Mueres solo'))).toHaveText(
     `${Math.round(fila.untraded_death_pct)}% (de ${fila.deaths})`,
