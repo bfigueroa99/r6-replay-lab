@@ -1,14 +1,14 @@
 # 143. Quien cierra la ronda
 
-estado: en curso 2026-12-22T20:52Z
-candado: dev 2026-12-22T20:52Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/143-quien-cierra-la-ronda
 tipo: funcionalidad
 epica: impacto
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md K7
-archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_quien_cierra.py, frontend/src/cierreDeRonda.js, frontend/src/cierreDeRonda.test.js, frontend/src/components/CierreDeRonda.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_quien_cierra.py, frontend/src/cierreDeRonda.js, frontend/src/cierreDeRonda.test.js, frontend/src/components/CierreDeRonda.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md, backend/tests/test_excluir_partida.py
 turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261222T2029Z-vpl079i
 
 ## PR
@@ -177,6 +177,32 @@ OMC: plan=— · revisión=— · verificación=—
 Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c: sigue valido. `Duelos.jsx` no lo toca ninguna rama abierta; `views.py`, `urls.py` y `aggregates.py` los tocan 139, 83, 109 y 140 en funciones distintas (cambios aditivos, sin pisada). Sin freno.
 
 ## Implementacion
+
+(dev 20261222T2029Z-vpl079i, contexto nuevo de la rotacion de loops, sobre dev 03553b9)
+
+Quedo el diseno completo:
+
+- `aggregates.py`: `_ULTIMA_BAJA` (espejo de `_PRIMER_EVENTO`, por `-order`, con `Kill`, `Death` y `PLAYER_LEAVE` de `metrics.py`) y `closing_kills(**filters)`, junto a `_MI_LADO` (lo usa). Tres consultas: el universo por lado y resultado, la ultima baja de cada ronda con los equipos de autor y victima y tu lado, y tus ids; la clasificacion va en Python. Devuelve `sides` (Attack, Defense, total, siempre las tres) y `unknown`.
+- `views.py` + `urls.py`: `GET /api/duels/closing/` (url `closing`) junto a `duels/kill-state/`.
+- `tests/test_quien_cierra.py` (12): los 12 del diseno, con `assertNumQueries(3)` con 1 y con 6 rondas y la API con `until=foo` y `side=Defense`.
+- `cierreDeRonda.js` + vitest (7): `hayCierres`, `filasDeCierre` (orden, etiquetas, `poca` en 29 y no en 30, mitad vacia sin aviso) y `textoCelda` («12 de 30 (40%)», raya sin rondas).
+- `components/CierreDeRonda.jsx`: panel «Quién cierra la ronda» con su `useApi`, tabla Lado / Ganadas: la cerraste / Perdidas: caíste último, aviso de muestra, nota de `unknown`, nota sin datos, CSV `quien-cierra-la-ronda`; `Duelos.jsx` suma el import y la linea despues de `<EstadoAlMatar />`.
+- `humo.spec.js`: `Duelos muestra quién cierra la ronda` (las tres filas contra la API formateadas a mano, nota de `unknown` segun la API, consola limpia).
+- `docs/metricas.md`: fila **Quién cierra la ronda** junto a Estado al matar y su linea en `## Muestra minima`.
+
+Desvio: `backend/tests/test_excluir_partida.py` (fuera de `archivos:`) suma `"closing"` a `COMPARADAS`: `test_toda_ruta_esta_clasificada` exige clasificar cada ruta nueva, y esta da numeros, asi que se compara con y sin la partida excluida (pasa).
+
+TDD: `python3 manage.py test tests.test_quien_cierra` en rojo antes del codigo (12 errores, `closing_kills` no existe), despues 12 en verde (dos arreglos del helper del test: `RoundPlayer.won` no admite nulo y la fabrica reemplaza el lado vacio); `npx vitest run src/cierreDeRonda.test.js` en rojo (`Failed to load url ./cierreDeRonda.js`), despues 7 en verde; el e2e nuevo en verde con el build.
+
+Revision ciega (eje de estandares, `revision.md`): pasada propia del lider sobre el diff sin `docs/backlog` (este contexto no lanza subagentes): aprobar, sin hallazgos (sin tildes en identificadores, UI con tildes, sin `console.log`, numero nuevo con su fila en `metricas.md`, sin dependencias ni POST).
+
+Verificacion: `verificar.sh` ROJO 4d70f7da (`test_toda_ruta_esta_clasificada`: `'closing'` sin clasificar), arreglado; VERDE a43992d5a en 270s (1484 tests backend, 521 vitest, 167 e2e).
+
+Verificar en el PC: en Duelos, con la base real, Ganadas + Perdidas del Total + las rondas de la nota «no entran» = rondas por eliminacion de *Como se cierran tus rondas* (Tendencias) con los mismos filtros; con «Solo ataque», Defensa queda en raya.
+
+Skills: no aplica (lectura del feed con precedentes `kill_state` y `_PRIMER_EVENTO`).
+Skills del repo: statistical-analysis (denominador = rondas atribuibles, `unknown` aparte, `n` a la vista, `MUESTRA_CORTE`), testing-strategy (regla y API en `TestCase`, helper en vitest, panel en e2e), test-driven-development (rojo visto en Django y vitest), verification-before-completion (verde a la vista en este turno). `modern-web-guidance` y `ux-copy` no se leyeron: el panel repite el patron de `VentajaTirada` y los textos son los del diseno.
+OMC: plan=— · revisión=sin hallazgos (pasada propia) · verificación=—
 
 ## Revision
 
