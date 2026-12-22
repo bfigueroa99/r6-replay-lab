@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T19:54Z
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-7, WCAG 3.1.3)
 archivos: frontend/src/glosario.js, frontend/src/glosario.test.js, frontend/src/pages/Glosario.jsx, frontend/src/App.jsx, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Ajustes.jsx, frontend/e2e/glosario.spec.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq, dev 20261222T1532Z-cHyZVjP, revisor 20261222T1934Z-cDJa3LC
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq, dev 20261222T1532Z-cHyZVjP, revisor 20261222T1934Z-cDJa3LC, qa 20261222T1954Z-vgn395c
 
 ## PR
 
