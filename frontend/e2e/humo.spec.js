@@ -1370,13 +1370,56 @@ test('el Resumen muestra las aperturas que pesan', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el Inicio vacio dice que es MatchReplay y donde se cambia', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // la base del e2e tiene partidas: se vacia solo la respuesta del Resumen
+  await page.route('**/api/overview/**', async (route) => {
+    const respuesta = await route.fetch()
+    const datos = await respuesta.json()
+    datos.overall = { ...datos.overall, rounds: 0 }
+    await route.fulfill({ response: respuesta, json: datos })
+  })
+  await page.goto('/')
+
+  const vacio = page.locator('.empty-state')
+  await expect(vacio.getByRole('heading', { level: 1, name: 'Todavía no hay replays importados' })).toBeVisible()
+  await expect(vacio).toContainText('MatchReplay')
+  await expect(vacio.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/ajustes')
+  // un solo nombre para importar: el boton central dice lo mismo que el de la cabecera
+  await expect(vacio.getByRole('button', { name: 'Importar replays', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /ahora/ })).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
+test('cada tarjeta con color dice su referencia sin depender del color', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  for (const ruta of ['/', '/duelos']) {
+    await page.goto(ruta)
+    await expect(page.locator('.stat').first()).toBeVisible()
+    const conColor = page.locator('.stat.good, .stat.bad')
+    const n = await conColor.count()
+    // seed_demo deja tarjetas en verde en las dos paginas; sin ninguna el test no probaria nada
+    expect(n).toBeGreaterThan(0)
+    for (let i = 0; i < n; i++) {
+      const valor = conColor.nth(i).locator('.value')
+      await expect(valor).toHaveText(/[▲▼]/)
+      await expect(valor.locator('.solo-lector')).toHaveText(/^ ?\((verde desde|verde hasta) /)
+      await expect(conColor.nth(i)).toHaveAttribute('title', /^verde (desde|hasta) /)
+    }
+  }
+
+  expect(errores).toEqual([])
+})
+
 test('el Resumen muestra tus partidas', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/')
 
   // seed_demo: 29 partidas, todas ganadas, 203 rondas; Bank y Club House con 10, todos los mapas al 100 %
   const stat = (nombre) => page.locator('.stat', { has: page.locator('.label', { hasText: nombre }) })
-  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100%')
+  // con color, el valor lleva la marca y su referencia para lector (ficha 154)
+  await expect(stat(/^Partidas ganadas$/).locator('.value')).toHaveText('100% ▲ (verde desde 55%, rojo hasta 42%)')
   await expect(stat(/^Partidas ganadas$/).locator('.sub')).toHaveText('29 de 29')
   await expect(stat(/^Rondas por partida$/).locator('.value')).toHaveText('7.0')
   await expect(stat(/^Rondas por partida$/).locator('.sub')).toHaveText('203 rondas en 29 partidas')
