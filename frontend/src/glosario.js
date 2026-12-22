@@ -18,7 +18,7 @@ export const GLOSARIO = [
     id: 'apertura',
     termino: 'Duelo de apertura',
     definicion:
-      'La primera baja de la ronda, cuando estuviste en ella: la ganás si la hiciste vos y la perdés si caíste vos.',
+      'La primera baja de la ronda, cuando estuviste en ella: la ganas si la hiciste tú y la pierdes si caíste tú.',
     fila: 'Duelos de apertura',
   },
   {
@@ -55,7 +55,8 @@ export const GLOSARIO = [
   {
     id: 'clutch',
     termino: '1vX (clutch)',
-    definicion: 'Ronda en la que quedaste último de tu equipo y la ganaste. La X son los rivales que quedaban.',
+    definicion: 
+      'Ronda en la que quedaste último de tu equipo y la ganaste. La X son tus bajas desde que quedaste solo más los rivales vivos al final.',
     fila: '1vX (clutch)',
   },
 ]

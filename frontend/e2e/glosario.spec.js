@@ -51,3 +51,12 @@ test('Ajustes enlaza al glosario', async ({ page }) => {
 
   expect(errores).toEqual([])
 })
+
+test('un ancla mal escrita no rompe el glosario', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/glosario#%E0')
+  await expect(page.getByRole('heading', { level: 1, name: 'Glosario' })).toBeVisible()
+  await expect(page.locator('dl dt')).toHaveCount(8)
+
+  expect(errores).toEqual([])
+})

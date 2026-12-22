@@ -13,9 +13,11 @@ export default function Glosario() {
 
   // React Router no lleva a un `#ancla` por su cuenta. El foco va al termino
   // ademas del scroll: el lector de pantalla tiene que empezar a leer ahi.
-  // `navegacion` vuelve a correrlo si se repite el mismo enlace.
+  // `navegacion` vuelve a correrlo si se repite el mismo enlace. El hash no se
+  // decodifica: los ids son `[a-z-]+`, y un `#%E0` haria lanzar a
+  // decodeURIComponent y dejaria la pagina en blanco.
   useEffect(() => {
-    const entrada = entradaDe(decodeURIComponent(hash.slice(1)))
+    const entrada = entradaDe(hash.slice(1))
     if (!entrada) return
     const termino = document.getElementById(entrada.id)
     termino?.scrollIntoView({ block: 'center' })
