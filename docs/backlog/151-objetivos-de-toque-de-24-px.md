@@ -1,7 +1,7 @@
 # 151. Enlaces y botones de orden de 24 px o mas
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22 13:04
+estado: implementado
+candado: -
 rama: claude/equipo-dev/151-objetivos-de-toque-de-24-px
 tipo: bug
 epica: -
@@ -86,6 +86,30 @@ de una partida: los nombres y mapas se tocan sin errar y las tablas se ven igual
 Skills: no aplica (CSS del repo).
 Skills del repo: accessibility-review (WCAG 2.5.8 con su excepcion en linea), testing-strategy (medida en e2e a dos anchos, excepciones con motivo en el propio test).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T1303Z-cXWXyNq, sobre dev b2c6660, que ya trae la 140 y la 150)
+
+Quedo el diseno completo, mas una regla:
+
+- `styles.css`: `td a` con `display: inline-flex; align-items: center; min-height: 24px` (nombres, mapas, fechas y rondas de las tablas: 16-17 px -> 24); `.th-orden` con `min-height` y `min-width` de 24 px; `a.chip { min-height: 24px }` (el chip del jugador de la topbar, 23 px). Los `span.chip` no cambian.
+- Desvio: `.stacks-rivales a` entra en la misma regla que `td a`. Al medir salieron los nicks y «Ver en Duelos» del stack rival del detalle (16 px, en un `div`, no en un `p`): es una regla de una linea, asi que se arreglo en vez de exceptuarse (lo pide el diseno).
+- `e2e/objetivos-de-toque.spec.js` (nuevo, 6: `/`, `/partidas` y el detalle, a 1280 y 390 px, consola limpia): lista los `a` y `button` visibles fuera de un `p` con menos de 24 px de alto, y los `.th-orden` con menos de 24 de ancho; afirma que esa lista es `EXCEPCIONES`, que queda vacia: **no queda ningun objetivo bajo 24 px en esas tres paginas** (la lista del criterio 3). Las excepciones se comparan por selector y texto exactos.
+
+Test que falla primero: el e2e sobre dev dio 6 en rojo (116 `td a`, 6 `a.chip` y 8 enlaces del stack rival bajo 24 px); con las reglas, 6 en verde. Mutacion: sin el `min-width` de `.th-orden`, cae el detalle a 390 px.
+
+Criterio 4: `check.sh` completo en verde sin tocar ningun numero de los e2e existentes. Las filas con enlace pasan de ~37 a ~40 px de alto (lo que falta para 24, como pide el criterio 1).
+
+Revision ciega (eje de estandares, `revision.md`, subagente con el archivo de `omc-code-reviewer`; reviso las 20 columnas con `<Link>` y ninguna se rompe con `inline-flex`): aprobar, 3 LOW; arreglados 2 (el e2e no medía el ancho de `.th-orden`; `EXCEPCIONES` comparaba por subcadena). Queda 1: el e2e recorre solo las tres paginas del criterio 3, aunque la regla vale para todas.
+
+Verificacion: `verificar.sh` VERDE 6f56ec007 en 209s (1472 tests backend, 493 vitest, 141 e2e).
+
+Verificar en el PC: a 390 px (herramientas del navegador), Partidas y el detalle de una partida: los nombres y mapas se tocan sin errar y las tablas se ven igual de densas.
+
+Skills: no aplica (CSS del repo; `modern-web-guidance` no tiene guia de tamano de objetivo que agregue algo a WCAG 2.5.8).
+Skills del repo: accessibility-review (WCAG 2.5.8 con su excepcion en linea), testing-strategy (medida a dos anchos con excepciones en el propio test), test-driven-development (rojo visto en el e2e y mutacion), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
 
 ## Para el humano
 
