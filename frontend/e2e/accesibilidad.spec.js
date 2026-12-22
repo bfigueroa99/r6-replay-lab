@@ -278,11 +278,15 @@ test('saltar al contenido no pisa la ronda del detalle', async ({ page, request 
   const id = (partidas.matches ?? partidas.results ?? partidas)[0].id
   await page.goto(`/partidas/${id}#ronda-2`)
   await expect(page.locator('h1')).toBeVisible()
+  const activa = page.locator('#rondas .round-tab.active .n')
+  await expect(activa).toHaveText('R2')
 
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
   await page.keyboard.press('Enter')
   expect(page.url()).toMatch(/#ronda-2$/)
+  // y la ronda elegida sigue siendo la 2: el salto no re-monta el detalle
+  await expect(activa).toHaveText('R2')
 
   expect(errores).toEqual([])
 })

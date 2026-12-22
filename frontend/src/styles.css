@@ -63,7 +63,8 @@ button { font: inherit; }
 .saltar:focus { top: 8px; }
 
 /* El contorno de fabrica (auto, 1 px) casi no se ve sobre el fondo oscuro.
-   Solo con teclado: con el mouse :focus-visible no aplica a un enlace. */
+   Con el mouse un enlace o un boton no lo muestra (:focus-visible); un campo
+   de texto si, como en todo navegador, porque ahi se escribe. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* el destino del salto es un contenedor, no un control */
 main:focus { outline: none; }
