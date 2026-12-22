@@ -422,20 +422,20 @@ OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=�
   `curl /api/rounds/lost-alive/` con `""`, `until=foo`, `page=-1`, `side=`, `map=`,
   `side=Attack`, `since=2099-01-01` -> todos 200, total 0/0 `pct: null`, lados en
   cero, `maps: []`, `recent: []`.
-- Base sembrada con `factories.py` (script temporal, sin `.rec`): Bank R0 ataque
-  perdida vivo, R1 ataque perdida muerto, R2 defensa perdida vivo, R3 defensa
-  ganada vivo, R4 defensa sin ganador vivo, R5 sin lado perdida vivo (un
+- Base sembrada con `factories.py` (script temporal, sin `.rec`): Bank `number` 1 ataque
+  perdida vivo, 2 ataque perdida muerto, 3 defensa perdida vivo, 4 defensa
+  ganada vivo, 5 defensa sin ganador vivo, 6 sin lado perdida vivo (un
   companero con la supervivencia opuesta en cada ronda); Club House, una hora
-  despues: R0 defensa perdida muerto, R1 ataque perdida vivo.
+  despues: 1 defensa perdida muerto, 2 ataque perdida vivo.
   Recalculado a mano y comparado con la API (igual en los 5): total 6/4 66.7;
   ataque 3/2 66.7; defensa 2/1 50.0; Bank 4/3 75.0; Club House 2/1 50.0;
-  recientes CH R1, Bank R5, R2, R0. `side=Attack` -> 3/2, defensa 0/0 `null`,
+  recientes CH 2, Bank 6, 3, 1 (`number`). `side=Attack` -> 3/2, defensa 0/0 `null`,
   Bank 2/1, CH 1/1; `map=bank` -> 4/3; `gamemode=Hostage` -> todo en cero;
   `until=foo&page=-1` y `days=99999999999` -> 200 y como sin filtro.
 - UI (Playwright, Chromium, script en el scratchpad, sobre esa base, `/tendencias`):
-  panel con 3 tablas y 12 `th`, 4 enlaces "Ronda 2/6/3/1" (1-based), "· pocas
+  panel con 3 tablas y 12 `th`, 4 enlaces "Ronda 3/7/4/2" (`number` + 1), "· pocas
   rondas" en las tres filas por lado (n < 30); el primer enlace se alcanza con
-  Tab, foco visible (outline 1px), Enter abre `/partidas/2#ronda-2`; contraste
+  Tab, foco visible (outline 1px), Enter abre `/partidas/2#ronda-3`; contraste
   minimo del texto del panel 5.71:1; consola sin errores.
   accessibility-review: 0 Critical, 0 Major en lo que agrega la ficha.
 - Build: chunk inicial `index-*.js` 200,38 kB (200,34 antes de la ficha, +0,02 %);
