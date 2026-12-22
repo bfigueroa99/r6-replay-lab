@@ -123,6 +123,34 @@ test.describe('a 390 px', () => {
   })
 })
 
+// QA de la 152: con el foco adentro, una tabla que deja de desbordar conserva su
+// parada (si no, el foco caeria al body) y la suelta al salir.
+test('la tabla enfocada que deja de desbordar no pierde el foco', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.locator('.table-wrap[role="region"]').first()).toBeVisible()
+  // la region mas angosta es la que entra al ensanchar la ventana
+  const indice = await page.locator('.table-wrap[role="region"]').evaluateAll((els) => {
+    const anchos = els.map((el) => el.scrollWidth)
+    return anchos.indexOf(Math.min(...anchos))
+  })
+  const tabla = page.locator('.table-wrap[role="region"]').nth(indice)
+  await tabla.evaluate((el) => el.setAttribute('data-qa', 'enfocada'))
+  const marcada = page.locator('[data-qa="enfocada"]')
+  await marcada.focus()
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect.poll(() => marcada.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  expect(await marcada.evaluate((el) => document.activeElement === el)).toBe(true)
+  await expect(marcada).toHaveAttribute('tabindex', '0')
+
+  await marcada.evaluate((el) => el.blur())
+  await expect(marcada).not.toHaveAttribute('tabindex', '0')
+
+  expect(errores).toEqual([])
+})
+
 test('una tabla que entra no suma parada de Tab', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.setViewportSize({ width: 1280, height: 900 })
