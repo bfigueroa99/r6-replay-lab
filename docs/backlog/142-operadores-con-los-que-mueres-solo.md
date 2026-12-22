@@ -1,8 +1,8 @@
 # 142. Operadores con los que mueres solo
 
-estado: disenado
+estado: en curso 2026-12-22
 candado: -
-rama: -
+rama: claude/equipo-dev/142-operadores-con-los-que-mueres-solo
 tipo: funcionalidad
 epica: operadores
 area: fullstack
