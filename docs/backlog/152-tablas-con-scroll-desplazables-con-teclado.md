@@ -1,7 +1,7 @@
 # 152. Tablas con scroll desplazables con teclado
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-22T01:58Z
 rama: -
 tipo: bug
 epica: -
