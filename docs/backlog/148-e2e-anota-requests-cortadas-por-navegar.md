@@ -1,7 +1,7 @@
 # 148. El e2e anota como error las requests que corta una navegacion
 
-estado: implementado
-candado: revisor 2026-12-22T02:00Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: tests
 prioridad: 2
 fuente: QA 138 (20261121T0136Z-s7f07u7), y la implementacion de la 138 (dev 20261115T0219Z-i32143169)
 archivos: frontend/e2e/consola.js, frontend/e2e/consola.spec.js
-turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3
+turnos: qa 20261121T0136Z-s7f07u7, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0031Z-c9P6Dh3, revisor 20261222T0159Z-ciYoKui
 
 ## PR
 
@@ -176,5 +176,54 @@ Antes, VERDE 912d0d605 (la version previa a la revision).
 Skills: no aplica.
 Skills del repo: systematic-debugging (causa con marcas de tiempo: requests del documento viejo nacidas con la navegacion en camino; dos arreglos, el segundo verde), test-driven-development (rojo visto con el vigilante viejo), testing-strategy (e2e deterministas con `page.route`, sin numeros del seed), verification-before-completion (dos verdes completos a la vista).
 OMC: plan=— · revisión=4 LOW (3 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre ac0b456
+
+(revisor 20261222T0159Z-ciYoKui; la rama con `origin/dev` c6a94dd fusionado, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE ac0b4560f en 248s (1456 tests backend, 472 vitest, 128 e2e).
+
+Revision a ciegas, eje de estandares (el tipo `omc-code-reviewer` no existe en la sesion: subagente
+con su archivo de agente) sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (2
+archivos, +109/-3). Sin eje de intencion aparte (menos de 150 lineas) ni de seguridad (solo e2e).
+
+Hallazgo descartado por el lider:
+- [test] MEDIUM `consola.spec.js:19-47` ("el test de la request cortada podria pasar sin el
+  arreglo"): no se sostiene. Con el `consola.js` de `origin/dev` y `E2E_CHROMIUM` apuntando al
+  Chromium del contenedor, `npx playwright test e2e/consola.spec.js` da el primero en rojo con
+  `request fallida: .../api/filters/`, `/api/operators/pool/`, `/after-result/` y `/sites/`
+  (`net::ERR_ABORTED`) y los otros dos verdes; con el de la rama, los tres verdes (en el VERDE de
+  arriba). Coincide con el rojo que anoto el Dev.
+
+Confirmados por el lider (leidos en el codigo), todos LOW, ninguno bloquea:
+- [test] `consola.spec.js:36`: la rama `enCamino` (requests nacidas con la navegacion en camino) no
+  la ejercita ningun test: el caso cubre `origen.navegacion < navegacion`. Arreglo: un caso que
+  nazca dentro del tramo, o decirlo en el comentario.
+- [test] `consola.spec.js:67`: `errores.some((e) => e.includes('500'))` acepta cualquier texto con
+  "500". Arreglo: exigir tambien `status of 500`.
+- [bug] `consola.js:41-48`: `frame.url()` trae el hash y `destino` no (un `goto('...#ronda-N')`
+  cierra el tramo recien en `requestfinished`), y `cerrarTramo` no compara la URL con `destino`.
+  Solo afloja la ventana en que se perdona un `ERR_ABORTED` de una navegacion de la prueba; fuera de
+  eso sigue contando. Arreglo: comparar sin el hash y exigir `request.url() === destino`.
+- [regla] el comentario dice que lo que aborta la app sola sigue contando, pero una navegacion
+  completa de la app (`window.location`, un `<a href>` sin Router) tambien abre tramo. La app no la
+  usa hoy. Arreglo: matizar el comentario.
+
+Ficha:
+1. Request cortada por una navegacion de la prueba no cuenta; otra falla si: los tres tests de
+   `consola.spec.js` (rojo visto sin el arreglo, arriba). Cubierto.
+2. Un 500 de `/api/` sigue haciendo caer el test: `un 500 de la api sigue contando` (ver LOW 2).
+   Cubierto.
+3. `check.sh` en verde: arriba. Cubierto.
+
+`archivos:` respetado; no toca la configuracion de Playwright ni reintentos. Sin `console.log`.
+
+Skills: no aplica.
+Skills del repo: omc (receta 2: estandares a ciegas; 1 MEDIUM descartado con repro, 4 LOW confirmados), verification-before-completion (verde y rojo a la vista en este turno).
+OMC: plan=— · revisión=1 MEDIUM descartado, 4 LOW (0 arreglados, confirmados) · verificación=—
+
+## QA
 
 ## Para el humano
