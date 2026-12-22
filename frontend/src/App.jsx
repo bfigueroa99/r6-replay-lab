@@ -14,6 +14,7 @@ import { Loading } from './components/ui.jsx'
 const Ajustes = lazy(() => import('./pages/Ajustes.jsx'))
 const Coach = lazy(() => import('./pages/Coach.jsx'))
 const Comparar = lazy(() => import('./pages/Comparar.jsx'))
+const Glosario = lazy(() => import('./pages/Glosario.jsx'))
 const Datos = lazy(() => import('./pages/Datos.jsx'))
 const Duelos = lazy(() => import('./pages/Duelos.jsx'))
 const Jugador = lazy(() => import('./pages/Jugador.jsx'))
@@ -245,6 +246,7 @@ export default function App() {
           <Route path="/jugadores/:id" element={<Jugador />} />
           <Route path="/ruleta" element={<Ruleta />} />
           <Route path="/datos" element={<Datos />} />
+          <Route path="/glosario" element={<Glosario />} />
           <Route path="/ajustes" element={<Ajustes onCambio={recargarHealth} />} />
           <Route
             path="*"

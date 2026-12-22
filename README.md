@@ -444,7 +444,9 @@ data/                   SQLite y overrides (no se versiona)
 
 ## Metricas
 
-Las definiciones completas estan en `docs/metricas.md`. Las que mas se usan:
+Las definiciones completas estan en `docs/metricas.md`. En la app, el «¿Qué es?»
+de las tarjetas y **Ajustes > Ayuda** llevan al glosario, con una linea por
+termino. Las que mas se usan:
 
 - **Duelo de apertura**: la primera baja de la ronda. Se cuenta como ganado para
   quien mata y perdido para quien muere.

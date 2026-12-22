@@ -92,8 +92,9 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
           sub={`${total.opening_kills}-${total.opening_deaths} en ${total.opening_duels} duelos`}
           value_={total.opening_winrate}
           referencia={REF_PCT}
+          glosario="apertura"
         />
-        <Stat3 label="KST" value={pct(total.kst_pct)} sub="rondas donde aportas algo" value_={total.kst_pct} referencia={REF_PCT} />
+        <Stat3 label="KST" value={pct(total.kst_pct)} sub="rondas donde aportas algo" value_={total.kst_pct} referencia={REF_PCT} glosario="kst" />
         <Stat3 label="Sobrevives" value={pct(total.survival_pct)} sub={`${total.survived} rondas`} value_={total.survival_pct} referencia={REF_PCT} />
         <Stat3
           label="Multikills"
@@ -107,12 +108,19 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
           sub={`${total.untraded_deaths} de ${total.deaths}`}
           value_={total.untraded_death_pct === null ? null : 100 - total.untraded_death_pct}
           referencia={REF_SIN_TRADE}
+          glosario="sin-trade"
         />
       </div>
 
       <Panel
         title="Aperturas que pesan"
         hint="Si tu apertura sobrevivió al trade y si tu equipo vengó la que perdiste."
+        right={
+          // las dos entradas van pegadas en el glosario: un enlace alcanza (ficha 156)
+          <Link className="note" to="/glosario#ganada-devuelta" aria-label="Qué es una apertura devuelta o vengada">
+            ¿Qué es?
+          </Link>
+        }
       >
         <DataTable
           columns={[
@@ -382,7 +390,7 @@ function ResumenPartidas({ s }) {
  * tambien la marca y la referencia (en la unidad de la tarjeta), para que no
  * dependa solo del color.
  */
-function Stat3({ label, value, sub, value_, referencia }) {
+function Stat3({ label, value, sub, value_, referencia, glosario }) {
   const { tono, marca } = tonoKpi(value_, UMBRAL_INICIO)
   return (
     <div className={`stat ${tono}`} title={marca ? referencia : undefined}>
@@ -397,6 +405,11 @@ function Stat3({ label, value, sub, value_, referencia }) {
         ) : null}
       </div>
       {sub ? <div className="sub">{sub}</div> : null}
+      {glosario ? (
+        <Link className="note" to={`/glosario#${glosario}`} aria-label={`Qué es ${label}`}>
+          ¿Qué es?
+        </Link>
+      ) : null}
     </div>
   )
 }
