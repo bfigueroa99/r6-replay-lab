@@ -129,7 +129,7 @@ TDD: `npx vitest run src/importacion.test.js` en rojo antes del codigo (`TypeErr
 
 Revision ciega (eje de estandares, `revision.md`): pasada propia del lider sobre el diff sin `docs/backlog` (este contexto no lanza subagentes): aprobar, 1 LOW arreglado (el hover del primario con `aria-disabled` lo hacia parecer activo).
 
-Verificacion: `verificar.sh` VERDE 5257cbfa6 en 264s (1472 tests backend, 520 vitest, 159 e2e); se repite sobre el commit con el arreglo del hover.
+Verificacion: `verificar.sh` VERDE 5257cbfa6 en 264s (1472 tests backend, 520 vitest, 159 e2e); VERDE 9b2b57f09 en 271s (1472, 520, 159) sobre el commit con el arreglo del hover.
 
 Verificar en el PC: bajar hasta el fondo del Inicio y apretar «Importar replays»: el aviso aparece abajo al centro; «Cerrar» lo saca y el foco queda en el boton. Con NVDA o Narrador, el resultado se anuncia.
 
