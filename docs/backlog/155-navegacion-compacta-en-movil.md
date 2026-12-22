@@ -1,7 +1,7 @@
 # 155. Navegacion compacta en movil
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22T19:41Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
@@ -105,6 +105,31 @@ ocupa dos filas, «Menú» abre la lista, Escape la cierra; en 1280 px el Inicio
 Skills: no aplica (patron del repo y de WAI-ARIA: boton de divulgacion).
 Skills del repo: accessibility-review (boton con aria-expanded y aria-controls, Escape devuelve el foco, nav con nombre), ux-copy («Menú», con tilde), testing-strategy (todo en e2e: es disposicion y teclado).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T1934Z-cDJa3LC, turno de la rotacion de loops, sobre dev 50f3b1a, que ya trae la 150, la 151 y la 152)
+
+Quedo el diseno completo:
+
+- `App.jsx`: boton «Menú» (`btn small menu-boton`, `aria-expanded`, `aria-controls="navegacion"`) entre la marca y la `nav`; la `nav` lleva `id="navegacion"`, `aria-label="Secciones"` y la clase `abierta` cuando el menu esta abierto. Se cierra con el mismo boton, con Escape (en el boton o en la lista; el foco vuelve al boton), al cambiar `location.pathname` y al elegir cualquier seccion.
+- `styles.css`: `.menu-boton` oculto por defecto; bajo 600 px (`max-width: 599px`) el boton aparece en la fila de la marca y la `nav` se esconde salvo `.abierta` (columna a lo ancho). Las 9 tarjetas del Inicio (`.kpis.kpis-9`): 5 columnas desde 900 px y 3 entre 600 y 899 px; bajo 600 queda el `auto-fit`.
+- `Dashboard.jsx`: el `div.kpis` de las 9 tarjetas pasa a `kpis kpis-9` (el de «Partidas ganadas» no cambia).
+- `e2e/navegacion-movil.spec.js` (nuevo, 8, `vigilarConsola`): los 5 del diseno (abrir, navegar y cerrar a 390 px; Escape devuelve el foco; `h1` con `y < 160` a 390 px; sin boton y con las 10 secciones a 1280 px; ninguna fila de tarjetas con menos de la mitad a 1280 px) y 3 de la revision ciega (elegir una seccion con el teclado deja el foco en el boton; tocar la seccion actual cierra el menu; a 568x320 la ultima seccion del menu abierto se alcanza).
+
+Desvios del diseno, todos por la revision ciega: (1) la lista no lleva `order: 3`; lo lleva `.topbar-right` (`order: 1`), asi la lista abierta queda pegada al boton y el Tab sigue el orden visual (WCAG 2.4.3); (2) la lista abierta tiene `max-height: 60vh` con `overflow-y: auto`: la barra es sticky y, en un telefono apaisado, los ultimos enlaces quedaban fuera de alcance; (3) cerrar al elegir una seccion (el `onClick` de cada `NavLink`) ademas del efecto sobre `pathname`, que no corre si la seccion es la actual, y el foco al boton para que no caiga al `body`; (4) sin `body.streamer .menu-boton`: el modo streamer ya esconde toda la `.topbar`.
+
+TDD: los 5 e2e del diseno en rojo antes del codigo (`locator resolved to 0 elements` para el boton y `.kpis-9`), despues en verde; los 3 de la revision en rojo (`toBeFocused`, `aria-expanded` seguia en `true`, `toBeInViewport`) antes del arreglo, despues en verde, junto con `objetivos-de-toque`, `accesibilidad` y `humo` (122 en verde).
+
+Revision ciega (eje de estandares, `revision.md`; subagente general con el archivo de `omc-code-reviewer`): corregir, 2 MEDIUM y 4 LOW, 5 arreglados (los de arriba). Queda el LOW de la tilde de «Menú» en un comentario del e2e: es la cita literal del texto de la UI.
+
+Verificacion: `verificar.sh` VERDE e0fa63602 en 268s (1472 tests backend, 507 vitest, 159 e2e).
+
+Verificar en el PC: ventana angosta (o 390 px en las herramientas del navegador): la barra ocupa dos filas, «Menú» abre la lista, Escape la cierra; en 1280 px el Inicio muestra las tarjetas en 5+4.
+
+Skills: no aplica (patron de WAI-ARIA: boton de divulgacion).
+Skills del repo: accessibility-review (boton de divulgacion con `aria-expanded` y `aria-controls`, `nav` con nombre, Escape y la eleccion devuelven el foco, orden del Tab), ux-copy («Menú», con tilde), testing-strategy (todo en e2e: es disposicion y teclado), test-driven-development (rojo visto en los 8 e2e antes del codigo), verification-before-completion (verde a la vista en este turno). `modern-web-guidance` no se leyo: el patron ya estaba fijado en el diseno.
+OMC: plan=— · revisión=2 MEDIUM y 4 LOW (5 arreglados) · verificación=—
 
 ## Para el humano
 
