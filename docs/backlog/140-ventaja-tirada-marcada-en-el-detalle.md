@@ -1,7 +1,7 @@
 # 140. Ventaja tirada marcada en el detalle de partida
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T02:11Z
 rama: claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
