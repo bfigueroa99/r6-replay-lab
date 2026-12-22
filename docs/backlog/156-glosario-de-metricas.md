@@ -119,6 +119,8 @@ Revision ciega (eje de estandares, `revision.md`; subagente con el archivo de `o
 
 Para el Revisor: `metricas.md` no cambia (el glosario no agrega numeros); la nota de la pagina nombra `docs/metricas.md` como texto, sin enlace (la app no sirve el repo).
 
+Verificacion: `verificar.sh` VERDE 89e06aaf2 en 288s (1472 tests backend, 500 vitest, 140 e2e).
+
 Verificar en el PC: en el Inicio, «¿Qué es?» bajo KST lleva al glosario con KST a la vista; Ajustes tiene «Glosario de métricas» en Ayuda.
 
 Skills: no aplica (patron del repo).
