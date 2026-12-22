@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: implementado
-candado: revisor 2026-12-22T20:46Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#150 (estudio de UX R6-4, WCAG 4.1.3)
 archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i
 
 ## PR
 
@@ -136,6 +136,28 @@ Verificar en el PC: bajar hasta el fondo del Inicio y apretar «Importar replays
 Skills: no aplica (patron del repo).
 Skills del repo: modern-web-guidance (`persistent-toast-notifications`: «Use popover="manual" so the notification stays visible until explicitly closed»; se tomo que no se cierre solo y el Cerrar explicito, y el fijo sin popover que el diseno eligio porque el status tiene que estar siempre en el DOM y el polyfill seria dependencia), ux-copy (las palabras del aviso automatico sin «sola»; «Cerrar el aviso» contiene el texto visible), accessibility-review (WCAG 4.1.3 status siempre presente, 2.2.1 sin cierre por tiempo, 2.4.3 el foco no se pierde al importar ni al cerrar), test-driven-development (rojo visto en vitest y en el e2e), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 LOW (1 arreglado; pasada propia) · verificación=—
+
+## Revision 2026-12-22 sobre 6b34428
+
+(revisor 20261222T2029Z-vpl079i, contexto nuevo de la rotacion de loops; la rama con `origin/dev` 03553b9 fusionado, que trae la 155: conflicto de contexto en `App.jsx` (`cerrarAviso` de esta ficha junto al menu de la 155), resuelto dejando los dos bloques; `styles.css` sin conflicto)
+
+Veredicto: aprobar -> `revisado` (sin CRITICAL ni HIGH).
+
+Partida en verde: `verificar.sh` VERDE 6b34428b5 en 278s (1472 tests backend, 520 vitest, 167 e2e).
+
+Revision a ciegas en el eje de estandares (`revision.md`; diff de ~140 lineas y un solo tema, sin eje de intencion), hecha por el lider como pasada propia (este contexto no lanza subagentes): aprobar con 1 MEDIUM. Sin seguridad: solo frontend, sin POST nuevo, red ni dependencias.
+
+Ejercitado en Chromium (script en el scratchpad, `runserver` sobre base sembrada con `seed_demo`, carpeta de replays inexistente): `/partidas` y `/` a 1280x800 y 390x700, «Importar replays» con la pagina arriba; el aviso aparece abajo al centro (1280: y=730, 54x560 px; 390: y=616, 68x358 px) y despues se recorre la pagina con Tab hasta el aviso.
+
+Confirmados por el lider:
+- [bug] MEDIUM `frontend/src/styles.css:555` (`.aviso-flotante`, tras fusionar dev): con el aviso abierto, un elemento enfocado con Tab puede quedar tapado entero por el aviso (WCAG 2.4.11, Focus Not Obscured, AA), porque el navegador desplaza el foco a la vista sin contar la tarjeta fija. Repro: base sembrada, 1280x800, `/`, «Importar replays», Tab hasta el enlace «Bank» de «Últimas partidas»: su caja (y=743) queda dentro de la del aviso (730-784). A 390x700 en `/partidas`, tres fechas de la tabla (y=622-634) quedan dentro (616-684). El aviso no se va solo y cerrarlo exige mover el foco a «Cerrar». Arreglo sugerido: `html:has(.aviso-flotante .panel) { scroll-padding-bottom: <alto del aviso + 16 px>; }`, y un e2e que enfoque el ultimo enlace del Inicio con el aviso abierto y compare su caja con la del aviso.
+
+Descartado: el boton «Importar replays» del estado vacio (`ui.jsx:372`) usa `disabled={importing}` y no mira la importacion automatica; esta ficha no lo toca (previo).
+
+Ficha: criterio 1 cubierto (status siempre en el DOM dentro de `.aviso-flotante` fijo; e2e `el resultado de importar se ve aunque la pagina este abajo`); criterio 2 cubierto (el progreso sigue en el boton, «Importando N de M», y en «Leyendo …», sin endpoint nuevo); criterio 3 cubierto (`avisoManual` con 6 vitest); criterio 4 cubierto (e2e: desplazada >300 px, `toBeInViewport`, `role="status"`, foco en el boton); criterio 5 cubierto (Cerrar vacia el status y devuelve el foco; e2e con `vigilarConsola`). Diff dentro de `archivos:`; sin `console.log`; identificadores sin tildes, UI con tildes.
+
+Skills del repo: accessibility-review (2.4.11 medido con Tab en dos anchos; 4.1.3 y 2.4.3 cubiertos por el e2e), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 MEDIUM (0 arreglados, confirmado; pasada propia) · verificación=—
 
 ## Para el humano
 
