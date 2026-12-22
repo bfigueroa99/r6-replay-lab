@@ -82,6 +82,18 @@ test.describe('a 390 px', () => {
       const errores = vigilarConsola(page)
       await page.goto(ruta)
       await expect(page.locator('.table-wrap').first()).toBeVisible()
+      const contar = () => page.locator('.panel').evaluateAll((els) => els.length)
+      // los paneles llegan de a uno: se mide cuando su numero deja de cambiar
+      let antes = -1
+      await expect
+        .poll(async () => {
+          const ahora = await contar()
+          const quieto = ahora === antes
+          antes = ahora
+          return quieto
+        }, { intervals: [500] })
+        .toBe(true)
+      await expect(page.locator('.loading')).toHaveCount(0)
       const nombres = await page
         .locator('.table-wrap[role="region"], .matriz-scroll[role="region"]')
         .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))

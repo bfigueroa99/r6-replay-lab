@@ -29,11 +29,18 @@ export function etiquetaTabla(titulo, columnas) {
 
 /**
  * Titulo de una tabla a partir de los encabezados del panel que la preceden,
- * en orden de documento: el mas cercano (el `h3` de esa tabla, o el `h2` del
- * panel si no tiene uno propio). Asi dos tablas del mismo panel no quedan con
- * el mismo nombre.
+ * en orden de documento (`{ nivel: 'H2' | 'H3', texto }`): el mas cercano. Si
+ * es el `h3` de esa tabla, lleva delante el `h2` del panel, porque dos paneles
+ * de la misma pagina pueden repetir un `h3` («Por estado exacto» en Duelos) y
+ * dos regiones no deben llamarse igual.
  */
 export function tituloCercano(encabezados) {
-  const llenos = (encabezados || []).map((t) => (t || '').trim()).filter(Boolean)
-  return llenos.length ? llenos[llenos.length - 1] : null
+  const llenos = (encabezados || [])
+    .map((e) => ({ nivel: e.nivel, texto: (e.texto || '').trim() }))
+    .filter((e) => e.texto)
+  if (!llenos.length) return null
+  const ultimo = llenos[llenos.length - 1]
+  if (ultimo.nivel !== 'H3') return ultimo.texto
+  const panel = llenos.filter((e) => e.nivel === 'H2').pop()
+  return panel ? `${panel.texto}, ${ultimo.texto}` : ultimo.texto
 }

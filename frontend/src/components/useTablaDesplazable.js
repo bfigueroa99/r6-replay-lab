@@ -8,7 +8,7 @@ function encabezadosAntes(el) {
   if (!panel) return []
   return [...panel.querySelectorAll('h2, h3')]
     .filter((h) => h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
-    .map((h) => h.textContent)
+    .map((h) => ({ nivel: h.tagName, texto: h.textContent }))
 }
 
 /**

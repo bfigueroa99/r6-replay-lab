@@ -46,16 +46,31 @@ describe('etiquetaTabla', () => {
 })
 
 describe('tituloCercano', () => {
-  test('gana el encabezado mas cercano antes de la tabla', () => {
-    expect(tituloCercano(['Compañeros', 'Clutches de tus compañeros'])).toBe('Clutches de tus compañeros')
+  const h2 = (texto) => ({ nivel: 'H2', texto })
+  const h3 = (texto) => ({ nivel: 'H3', texto })
+
+  test('el h3 de la tabla lleva delante el h2 de su panel', () => {
+    expect(tituloCercano([h2('Compañeros'), h3('Clutches de tus compañeros')])).toBe(
+      'Compañeros, Clutches de tus compañeros',
+    )
+  })
+
+  test('dos paneles con el mismo h3 no quedan con el mismo nombre', () => {
+    const morir = tituloCercano([h2('Estado al morir'), h3('Por estado exacto')])
+    const matar = tituloCercano([h2('Estado al matar'), h3('Por estado exacto')])
+    expect(morir).not.toBe(matar)
   })
 
   test('sin h3 propio queda el titulo del panel', () => {
-    expect(tituloCercano(['Rondas que tu equipo ganó sin ti'])).toBe('Rondas que tu equipo ganó sin ti')
+    expect(tituloCercano([h2('Rondas que tu equipo ganó sin ti')])).toBe('Rondas que tu equipo ganó sin ti')
+  })
+
+  test('un h3 sin h2 delante queda solo', () => {
+    expect(tituloCercano([h3('Por estado exacto')])).toBe('Por estado exacto')
   })
 
   test('un encabezado vacio no cuenta', () => {
-    expect(tituloCercano(['Matriz de duelos', '  '])).toBe('Matriz de duelos')
+    expect(tituloCercano([h2('Matriz de duelos'), h3('  ')])).toBe('Matriz de duelos')
   })
 
   test('sin encabezados no hay titulo', () => {
