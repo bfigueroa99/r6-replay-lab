@@ -1,7 +1,7 @@
 # 154. Estado vacio claro y cifras con referencia
 
-estado: revisado
-candado: qa 2026-12-22T11:25Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-6 y R6-8)
 archivos: frontend/src/tonoKpi.js, frontend/src/tonoKpi.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Duelos.jsx, frontend/src/components/ui.jsx, frontend/e2e/humo.spec.js, frontend/src/styles.css, docs/metricas.md
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0159Z-ciYoKui, dev 20261222T0249Z-c94dc9R, revisor 20261222T0302Z-c6mrFb2
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0159Z-ciYoKui, dev 20261222T0249Z-c94dc9R, revisor 20261222T0302Z-c6mrFb2, qa 20261222T1125Z-cS1oMMZ
 
 ## PR
 
@@ -204,6 +204,23 @@ tildes, sin `print` ni `console.log`.
 
 Skills del repo: omc (receta 2: estandares e intencion a ciegas; 4 LOW confirmados, 1 MEDIUM rebajado), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
+
+## QA 2026-12-22 sobre 46e1f29
+
+(qa 20261222T1125Z-cS1oMMZ; la rama ya contiene `origin/dev` e859cd0)
+
+Veredicto: todos los criterios se cumplen -> `aprobado`.
+
+- Puerta: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --` -> salida 0, `VERDE 46e1f29a2 en 209s: 1472 tests backend, 493 vitest, 132 e2e`.
+- Chunk inicial (`npx vite build`): `index-*.js` 201440 B contra 200495 B en `origin/dev` (+945 B, +0.47 %).
+- Mutacion (`npx vitest run src/tonoKpi.test.js`, cada cambio revertido): `valor >= alto` -> `>`: 2 fallan; `valor <= bajo` -> `<`: 2 fallan; KPR `/ 60` -> `/ 50`: 1 falla; `menosEsMejor` invertido: 2 fallan.
+- Base vacia (`SQLITE_PATH`, `DATA_DIR` y `R6_ENV_FILE` en el scratchpad, `migrate`, `runserver 127.0.0.1:8765`), Chromium con Playwright: un `h1` «Todavía no hay replays importados»; el parrafo nombra `MatchReplay` y enlaza a `/ajustes`; los dos botones dicen «Importar replays»; el enlace del texto se alcanza con Tab (12 pulsaciones) y Enter lleva a `/ajustes`; contraste del parrafo y del enlace 6.45:1; consola limpia. `curl` a `/api/overview/`, `/api/overview/?until=foo` y `/api/duels/`: 200.
+- Base sembrada (`manage.py seed_demo`): en `/`, 9 tarjetas con color (2 verdes, 7 rojas), cada una con ▲/▼ `aria-hidden`, `.solo-lector` y `title` con su referencia (pct 55/42, K/D 1.10/0.84, KPR 0.92/0.70, Muertes sin trade «verde hasta 45%, rojo desde 58%»); en `/duelos`, «Ganados» 36% ▼ con 50/40. Nombre accesible: «Rondas ganadas 40% (verde desde 55%, rojo hasta 42%) 116 de 203». Contraste del valor: 6.01:1 verde, 4.55:1 rojo (AA). Camino rojo forzado con `page.route` sobre `/api/overview/`: 8 tarjetas `.bad`, todas con ▼, referencia y `title`. Consola limpia. Esto cubre el LOW de la revision sobre el camino rojo (en esta base el seed ya da tarjetas rojas).
+- validate-data (fila **Color de las tarjetas** de `metricas.md`): SQL a mano sobre la base sembrada (rondas `is_me` de partidas no excluidas) da 203 rondas, 116 ganadas -> 57.1 %, y 99 bajas / 173 muertes -> 0.57; la API da `winrate` 57.1 y `kd` 0.57. 57.1 >= 55 -> ▲ verde; 0.57 x 50 = 28.5 <= 42 -> ▼ rojo, como la UI. Umbrales convertidos: 55/50 = 1.10, 42/50 = 0.84, 55/60 = 0.917 -> 0.92, 42/60 = 0.70, 100 - 55 = 45, 100 - 42 = 58. Sin division por cero (nulo -> sin tono).
+- Hallazgos de accesibilidad en lo que agrega la ficha: ninguno Critical ni Major.
+
+Skills del repo: accessibility-review (teclado, nombre accesible y contraste medidos en Chromium; 0 Critical, 0 Major), validate-data (2 valores recalculados en SQL contra la API; umbrales convertidos a mano), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Para el humano
 
