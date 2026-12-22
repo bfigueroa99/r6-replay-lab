@@ -1,7 +1,7 @@
 # 142. Operadores con los que mueres solo
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22T01:46Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/142-operadores-con-los-que-mueres-solo
 tipo: funcionalidad
 epica: operadores
@@ -119,6 +119,48 @@ Skills del repo: statistical-analysis (tasa sobre muertes, resto ponderado por m
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261222T0123Z-ciYoKui, sobre dev c6a94dd)
+
+Quedo el diseno completo, sin desvios de regla:
+
+- `aggregates.by_operator`: el `annotate` de `lados` suma `deaths` y `untraded_deaths` (las mismas
+  expresiones de `AGGREGATES`, sin consultas nuevas); por fila, `rest_untraded_death_pct` =
+  (sin trade del lado - las de la fila) / (muertes del lado - las de la fila), contado antes de
+  `min_rounds`, y `untraded_death_delta` con `_delta`. `deaths`, `untraded_deaths` y
+  `untraded_death_pct` ya venian en la fila (`derive` no los quita). Nulos: fila sin muertes ->
+  tasa y delta nulos; resto sin muertes -> resto y delta nulos.
+- `muertesSolo.js` + vitest: `celdaMueresSolo` ("75% (de 4)" o "—") y `claseContraResto` (al
+  reves que el winrate, redondeando antes como `DeltaLado`).
+- `Operators.jsx`: columnas "Mueres solo" y "vs. resto" al final de la tabla principal (despues de
+  KST), ordenables; el CSV trae las claves planas (`untraded_deaths`,
+  `rest_untraded_death_pct`, `untraded_death_delta`). Componente `ContraResto` junto a `DeltaLado`.
+- e2e "Operadores muestra con quien mueres solo": las dos cabeceras, y la fila de Ash en Ataque
+  igual a lo que da `/api/operators/` (seed: "90% (de 39)"), consola limpia.
+- `docs/metricas.md`: fila **Mueres solo** debajo de **vs. tu lado**.
+
+Desvios: (1) la etiqueta es "vs. resto" (con punto, como "vs. tu lado"); (2) un test mas que el
+diseno, `test_el_resto_pondera_por_muertes` (resto 1 de 4 = 25 %, no el promedio de 100 % y 0 %);
+(3) el `assertNumQueries` va como comparacion de una contra varias filas (`CaptureQueriesContext`,
+como el test de la 140), no contra un numero fijo.
+
+TDD: `tests.test_operadores_mueres_solo` en rojo antes del codigo (errors=8,
+`KeyError: 'rest_untraded_death_pct'`); vitest en rojo (`Failed to load url ./muertesSolo.js`).
+El primer `check.sh` salio ROJO en el e2e nuevo: `allInnerTexts()` devuelve las cabeceras en
+mayusculas (`text-transform`) y la busqueda de columna daba -1; se busca por `textContent` y el
+indice se afirma mayor que 0.
+
+Revision ciega (eje de estandares, `revision.md`; el tipo `omc-code-reviewer` no existe en la
+sesion: subagente con su archivo de agente): aprobar, 3 LOW. Corregidos: la fila de
+`metricas.md` dice que con filtro de operador el resto queda vacio; un comentario decia "vs resto".
+Sin corregir: el e2e calcula el signo de "vs. resto" con el mismo redondeo que la pagina (sigue
+detectando columnas movidas y un render roto).
+
+Verificacion: `verificar.sh` VERDE 94245fe03 en 236s (1465 tests backend, 479 vitest, 126 e2e).
+
+Skills: no aplica (columnas en una tabla existente).
+Skills del repo: test-driven-development (rojo visto en Django y vitest), modern-web-guidance (guides/accessibility/accessibility.md: el chip lleva signo y numero, no solo color), ux-copy (ayudas en voseo neutro y con tildes, como las vecinas), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
 
 ## Revision
 
