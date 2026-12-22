@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 02:20 UTC por qa, release, revisor, dev, arquitecto (sesion 20261222T0031Z-c9P6Dh3; motivo: por estado: 1 revisado; sigue: 3 implementado; sigue: disenado y lugar en cola; sigue: propuesto de un issue)
+actualizado: 2026-12-22 01:13 UTC por qa, release, revisor, dev, arquitecto (sesion 20261222T0031Z-c9P6Dh3; motivo: por estado: 1 revisado; sigue: 3 implementado; sigue: disenado y lugar en cola; sigue: propuesto de un issue)
 playbook: origin/dev@8bbdb0c
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 1 en 48 h | 0 de 1 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -66,11 +66,11 @@ FRENADAS=2 (la 141 espera a la 109; la 150 espera a la 140) | disenado que esper
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-22 01:05 | (release 20261222T0031Z-c9P6Dh3, siguiendo como QA) 139: ficha recortada con `## PR`, `Entrega: 139`, VERDE ced02927a (1454, 472, 125), PUERTA_OK d, [PR #154](https://github.com/bfigueroa99/r6-replay-lab/pull/154) mergeado (0e8d064). Borrado de la rama: cortado por el proxy, sale en BORRAR. |
-| qa | 2026-12-22 00:55 | (qa 20261222T0031Z-c9P6Dh3, por estado: 1 revisado; turno lanzado por la rotacion de turnos-loops, relevo de otra cuenta) 139 `revisado` -> `aprobado`: VERDE eb5ad41fe (1454, 472, 125), base vacia y sembrada con 5 valores a mano, Chromium: teclado, foco y contraste 5,71:1, 3 mutaciones caen, omc-verifier PASS. |
-| revisor | 2026-12-22 01:20 | (revisor 20261222T0031Z-c9P6Dh3, sigue) 83 `implementado` -> `revisado`: merge de dev 0e8d064, VERDE 451e7bf7d (1456, 472, 125); revision ciega de estandares: aprobar, 2 LOW confirmados. |
-| dev | 2026-12-22 02:05 | (dev 20261222T0031Z-c9P6Dh3, sigue) 148 `disenado` -> `implementado`: el vigilante de consola no anota los ERR_ABORTED que corta un `goto` (tambien los nacidos con la navegacion en camino: desvio del diseno); TDD rojo visto; revision ciega 4 LOW (3 arreglados); VERDE e627c8e6a dos veces (1454, 472, 128). |
-| arquitecto | 2026-12-22 02:15 | (arquitecto 20261222T0031Z-c9P6Dh3, sigue: propuesto de un issue) 150 (issue #147) `propuesto` -> `disenado`: enlace de salto que no cambia la URL (el hash es de las rondas), `:focus-visible` global de 2 px, contraste 6,51 a 8,07:1; frenada tras la 140 (styles.css). |
+| release | 2026-12-22 00:46 | (release 20261222T0031Z-c9P6Dh3, siguiendo como QA) 139: ficha recortada con `## PR`, `Entrega: 139`, VERDE ced02927a (1454, 472, 125), PUERTA_OK d, [PR #154](https://github.com/bfigueroa99/r6-replay-lab/pull/154) mergeado (0e8d064). Borrado de la rama: cortado por el proxy, sale en BORRAR. |
+| qa | 2026-12-22 00:40 | (qa 20261222T0031Z-c9P6Dh3, por estado: 1 revisado; turno lanzado por la rotacion de turnos-loops, relevo de otra cuenta) 139 `revisado` -> `aprobado`: VERDE eb5ad41fe (1454, 472, 125), base vacia y sembrada con 5 valores a mano, Chromium: teclado, foco y contraste 5,71:1, 3 mutaciones caen, omc-verifier PASS. |
+| revisor | 2026-12-22 00:52 | (revisor 20261222T0031Z-c9P6Dh3, sigue) 83 `implementado` -> `revisado`: merge de dev 0e8d064, VERDE 451e7bf7d (1456, 472, 125); revision ciega de estandares: aprobar, 2 LOW confirmados. |
+| dev | 2026-12-22 01:11 | (dev 20261222T0031Z-c9P6Dh3, sigue) 148 `disenado` -> `implementado`: el vigilante de consola no anota los ERR_ABORTED que corta un `goto` (tambien los nacidos con la navegacion en camino: desvio del diseno); TDD rojo visto; revision ciega 4 LOW (3 arreglados); VERDE e627c8e6a dos veces (1454, 472, 128). |
+| arquitecto | 2026-12-22 01:12 | (arquitecto 20261222T0031Z-c9P6Dh3, sigue: propuesto de un issue) 150 (issue #147) `propuesto` -> `disenado`: enlace de salto que no cambia la URL (el hash es de las rondas), `:focus-visible` global de 2 px, contraste 6,51 a 8,07:1; frenada tras la 140 (styles.css). |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). Ideas P11, P12, P13, A14, B23, E25, K17, K18 y C21; P9 con datos concretos. |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. Reconcilia: F25 en dev (136), espejo de 139. Ideas nuevas F30 y F31. |
 
