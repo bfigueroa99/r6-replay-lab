@@ -8,8 +8,10 @@ aca esta la definicion exacta.
 detalle) no cuenta en ninguna metrica de este documento ni en los CSV de
 agregados (incluido el "por partida"): ni en el 1.00 del rating, ni en los
 companeros habituales, ni en las sesiones, ni en las opciones de los filtros.
-Es como si no estuviera importada. Sigue en la pagina Partidas (y en el CSV que
-baja su boton), en su detalle y en el conteo de importadas; un clic la vuelve a
+Es como si no estuviera importada. Sigue en la pagina Partidas, con el chip
+"excluida" junto a la fecha (el CSV que baja su boton no cambia), en su detalle,
+en el conteo de importadas y en Datos, que las lista en "Fuera de tus números"
+con enlace a cada una; un clic la vuelve a
 contar y nada se borra. Dos efectos a la vista: su detalle y su fila en
 Partidas miden el rating contra el 1.00 de las que cuentan, y si era la unica
 partida de una version de mapa, los agregados muestran el mapa sin "(id N)"
