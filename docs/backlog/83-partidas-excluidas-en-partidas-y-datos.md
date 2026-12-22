@@ -1,7 +1,7 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
-estado: revisado
-candado: qa 2026-12-22T01:24Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: tramo 2 de la ficha 79 (G2 de ALCANCE.md), partida por el arquitecto 20261105T0349Z-cCqeUqM porque el total (~630 lineas) no entra en un turno de Dev
 archivos: backend/replays/views.py (import_status), frontend/src/pages/Matches.jsx, frontend/src/pages/Datos.jsx, backend/tests/test_excluir_partida.py, frontend/e2e/partidas-excluidas.spec.js, docs/metricas.md
-turnos: arquitecto 20261105T0349Z-cCqeUqM, arquitecto 20261105T1303Z-cfek47z, dev 20261221T2020Z-crmpqE6, revisor 20261222T0031Z-c9P6Dh3
+turnos: arquitecto 20261105T0349Z-cCqeUqM, arquitecto 20261105T1303Z-cfek47z, dev 20261221T2020Z-crmpqE6, revisor 20261222T0031Z-c9P6Dh3, qa 20261222T0123Z-ciYoKui
 
 **Implementar despues de que #79 se mergee**: usa su columna `Match.excluded`,
 el campo `"excluded"` de `/api/matches/`, el POST y el e2e
@@ -321,7 +321,40 @@ Skills: no aplica.
 Skills del repo: omc (receta 2: eje de estandares a ciegas, 2 LOW confirmados), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre d75cc575
+
+(qa 20261222T0123Z-ciYoKui; la rama ya trae `origin/dev` 0e8d064)
+
+Veredicto: `aprobado`.
+
+- `check.sh` completo: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --`
+  -> `VERDE d75cc575d en 282s: 1456 tests backend, 472 vitest, 125 e2e`, salida 0.
+- API, base vacia (`SQLITE_PATH=<tmp>/db.sqlite3 REPLAY_DIR=<tmp>/rec python3 manage.py migrate`,
+  `runserver`): `curl -s localhost:8000/api/import/status/` -> `"excluded": []`.
+- API, base sembrada con `factories.make_match` (A Bank `map_id=1` excluida, C Bank `map_id=2`,
+  B Club House excluida, D Oregon 0-0): `excluded` = `[{id 3, 2026-09-01T22:00:00, "Club House",
+  "4-2"}, {id 1, 2026-09-01T20:00:00, "Bank (id 1)", "4-2"}]`; la misma etiqueta "Bank (id 1)"
+  que `/api/matches/`. Bordes `?until=foo`, `?page=-1`, `?map=`, `?excluded=1` en
+  `/api/matches/` y `/api/import/status/`: 200 en todos.
+- Pantallas en Chromium (Playwright, script en el scratchpad, base sembrada): `/partidas` con 2
+  chips "excluida" (title "No cuenta en tus números", contraste 12.92:1); `/datos`, panel
+  "Fuera de tus números" con `h2` y 2 enlaces; Tab llega al primero (19 tabs), Enter abre
+  `/partidas/3` con "Volver a contarla"; al volver a contarla, el panel queda con 1 enlace.
+  Consola limpia.
+- Accesibilidad (skill `accessibility-review`): teclado, nombre y rol, y contraste del chip
+  bien; sin Critical ni Major en lo que agrega la ficha.
+- Con `/api/import/status/` forzado a 500, el panel dice "Cargando…" para siempre: es el LOW
+  que ya confirmo la revision; no rompe un criterio.
+- Mutacion: `order_by("played_at")` -> `ExcluidasEnDatosTests` FAILED (failures=1); sin
+  `excluded=True` -> FAILED (failures=2). Codigo restaurado.
+- Chunk inicial de `vite build`: 200.38 kB en dev y en la rama (no crece).
+- Sin migracion, parser, Electron ni `.ps1`: nada para verificar en el PC aparte de lo del diseno.
+- `omc-verifier` (receta 3, subagente con su archivo de agente): PASS, 4 de 4 criterios
+  VERIFIED; anota el LOW de arriba y que el CSV byte a byte lo cuida el codigo, sin vitest.
+
+Skills: no aplica.
+Skills del repo: accessibility-review (teclado, rol y contraste medidos: 0 hallazgos nuevos), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS
 
 ## Verificar en el PC
 
