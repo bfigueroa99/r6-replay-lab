@@ -13,6 +13,7 @@ import {
   SinRondasFiltradas,
   pct,
 } from '../components/ui.jsx'
+import { celdaMueresSolo, claseContraResto } from '../muertesSolo.js'
 import { claseFilaOperador, sinOperador, textoOperadorElegido } from '../operadorElegido.js'
 import { claseSitio, conOrdenDelBackend, etiquetaSitio, textoSinFilas } from '../operadorSitio.js'
 import {
@@ -130,6 +131,18 @@ function Table({ rows, nombre, operador }) {
         { key: 'opening_winrate', label: 'Aperturas', digits: 0, suffix: '%' },
         { key: 'survival_pct', label: 'Sobrevives', digits: 0, suffix: '%' },
         { key: 'kst_pct', label: 'KST', digits: 0, suffix: '%' },
+        {
+          key: 'untraded_death_pct',
+          label: 'Mueres solo',
+          help: 'De tus muertes con ese operador, cuántas nadie vengó. Entre paréntesis, cuántas muertes son.',
+          render: (row) => celdaMueresSolo(row),
+        },
+        {
+          key: 'untraded_death_delta',
+          label: 'vs. resto',
+          help: 'Mueres solo con este operador menos lo mismo con tus otros operadores de ese lado, en puntos. En verde si mueres solo menos.',
+          render: (row) => <ContraResto valor={row.untraded_death_delta} />,
+        },
       ]}
       rows={rows}
       initialSort={{ key: 'rounds', dir: 'desc' }}
@@ -245,6 +258,18 @@ function DeltaLado({ valor }) {
   // Redondear antes de elegir signo y color: un -0.4 se ve 0, no -0.
   const puntos = Math.round(valor) || 0
   const clase = puntos > 0 ? 'chip win' : puntos < 0 ? 'chip loss' : 'chip'
+  return (
+    <span className={clase}>
+      {puntos > 0 ? '+' : ''}
+      {puntos}
+    </span>
+  )
+}
+
+function ContraResto({ valor }) {
+  const clase = claseContraResto(valor)
+  if (!clase) return <span className="dim">—</span>
+  const puntos = Math.round(valor) || 0
   return (
     <span className={clase}>
       {puntos > 0 ? '+' : ''}
