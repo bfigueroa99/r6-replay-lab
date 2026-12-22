@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { etiquetaTabla } from '../tablaDesplazable.js'
+import { atributosDeRegion, useTablaDesplazable } from './useTablaDesplazable.js'
+
 /** Formatea numeros que pueden venir null desde la API. */
 export const fmt = (value, digits = 0, suffix = '') =>
   value === null || value === undefined ? '—' : `${Number(value).toFixed(digits)}${suffix}`
@@ -203,16 +206,22 @@ export function DataTable({
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' })
 
   const sorted = useMemo(() => ordenarFilas(rows, sort), [rows, sort])
+  const hayFilas = !!rows && rows.length > 0
+  // casi todas las llamadas pasan `columns` en linea (un arreglo nuevo por
+  // render): la medicion se rehace solo cuando aparecen filas
+  const [caja, desplazable] = useTablaDesplazable(hayFilas)
 
-  if (!rows || rows.length === 0) return <p className="note">{empty}</p>
+  if (!hayFilas) return <p className="note">{empty}</p>
 
   const toggle = (key) =>
     setSort((current) =>
       current.key === key ? { key, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' },
     )
 
+  const region = atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo, columns))
+
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" ref={caja} {...region}>
       {csvName ? (
         <div className="table-tools">
           <button
