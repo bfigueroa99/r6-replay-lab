@@ -426,6 +426,11 @@ td.dim { color: var(--muted); }
 .round-tab.overtime { border-style: dashed; }
 /* el trazo solo no basta: con --border queda a 1,26:1 del fondo y en reposo no se distingue (WCAG 1.4.11 pide 3:1); :not(.active) deja el acento de la activa */
 .round-tab.overtime:not(.active) { border-color: var(--muted); }
+/* ventaja tirada (ficha 140): una raya abajo y el +N, no solo color */
+.round-tab.tirada { box-shadow: inset 0 -2px 0 var(--bad); }
+.marca-tirada { font-size: 10px; font-weight: 700; color: var(--bad); }
+/* sobre el acento de la activa el rojo baja de 4,5:1: ahi el +N va en el color de texto */
+.round-tab.active .marca-tirada { color: var(--text); }
 .round-tabs-corte {
   align-self: center;
   font-size: 11px;
