@@ -25,20 +25,30 @@ export function vigilarConsola(page) {
   // otra falla.
   let navegacion = 0
   let enCamino = false
+  let destino = null
   const nacio = new WeakMap()
   page.on('request', (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
       navegacion += 1
       enCamino = true
+      destino = request.url()
     } else {
       nacio.set(request, { navegacion, enCamino })
     }
   })
+  // un `replace` de React Router en el documento viejo tambien dispara
+  // `framenavigated`: solo cierra el tramo el documento al que se iba
   page.on('framenavigated', (frame) => {
-    if (frame === page.mainFrame()) enCamino = false
+    if (frame === page.mainFrame() && frame.url() === destino) enCamino = false
   })
-  page.on('requestfailed', (request) => {
+  // una navegacion que termina sin documento nuevo (redireccion, 204) o que
+  // falla tambien cierra el tramo
+  const cerrarTramo = (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) enCamino = false
+  }
+  page.on('requestfinished', cerrarTramo)
+  page.on('requestfailed', (request) => {
+    cerrarTramo(request)
     // favicon y compania no importan; lo que importa es que la app pida algo
     // suyo y no este
     const url = request.url()

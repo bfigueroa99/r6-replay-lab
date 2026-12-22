@@ -63,6 +63,6 @@ test('un 500 de la api sigue contando', async ({ page }) => {
 
   await page.goto('/operadores')
 
-  // el texto exacto lo pone el navegador o la pagina; basta con que se vea
-  await expect.poll(() => errores.length).toBeGreaterThan(0)
+  // el texto exacto lo pone el navegador ("Failed to load resource: ... 500")
+  await expect.poll(() => errores.some((e) => e.includes('500'))).toBe(true)
 })
