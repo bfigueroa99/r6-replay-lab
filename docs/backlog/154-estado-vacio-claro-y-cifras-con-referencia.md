@@ -1,7 +1,7 @@
 # 154. Estado vacio claro y cifras con referencia
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-22T02:05Z
 rama: -
 tipo: funcionalidad
 epica: -
