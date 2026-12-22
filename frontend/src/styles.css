@@ -162,14 +162,18 @@ main:focus { outline: none; }
 
 /* Menu de la barra en movil (ficha 155): bajo 600 px las 10 secciones ocupaban
    tres filas antes del titulo. El boton queda en la fila de la marca y la lista
-   abierta debajo, a lo ancho; sobre 600 px el boton no existe y la lista se ve
-   siempre. */
+   abierta justo debajo, a lo ancho; sobre 600 px el boton no existe y la lista
+   se ve siempre. Lo que se mueve con `order` es la fila de la derecha y no la
+   lista: asi el Tab sigue el orden en que se ve (WCAG 2.4.3). La barra es
+   sticky, asi que la lista abierta no puede medir mas que la ventana: con un
+   telefono apaisado, lo de abajo no se alcanzaria desplazando la pagina. */
 .menu-boton { display: none; }
 @media (max-width: 599px) {
   .menu-boton { display: inline-flex; margin-left: auto; }
-  .nav { display: none; order: 3; width: 100%; flex-direction: column; }
+  .nav { display: none; width: 100%; flex-direction: column; max-height: 60vh; overflow-y: auto; }
+  .nav a { flex-shrink: 0; }
   .nav.abierta { display: flex; }
-  .topbar-right { margin-left: 0; }
+  .topbar-right { margin-left: 0; order: 1; }
 }
 
 main { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; flex: 1; }
@@ -676,8 +680,7 @@ body.streamer .topbar,
 body.streamer .ruleta-aside,
 body.streamer .ruleta-head p,
 body.streamer .ruleta-head h1,
-body.streamer .saltar,
-body.streamer .menu-boton { display: none; }
+body.streamer .saltar { display: none; }
 body.streamer .ruleta { grid-template-columns: 1fr; justify-items: center; }
 body.streamer .ruleta-centro { background: transparent; border-color: transparent; }
 body.streamer .ruleta-head { justify-content: flex-end; }

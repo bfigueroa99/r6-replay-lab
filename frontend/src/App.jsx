@@ -165,10 +165,18 @@ export default function App() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const botonMenu = useRef(null)
   useEffect(() => setMenuAbierto(false), [location.pathname])
-  const cerrarConEscape = (e) => {
-    if (e.key !== 'Escape' || !menuAbierto) return
+  const cerrarMenu = () => {
     setMenuAbierto(false)
     botonMenu.current?.focus()
+  }
+  const cerrarConEscape = (e) => {
+    if (e.key === 'Escape' && menuAbierto) cerrarMenu()
+  }
+  // Elegir una seccion cierra el menu aunque sea la actual (ahi el pathname no
+  // cambia y el efecto de arriba no corre), y el foco no queda en un enlace
+  // que se esconde: volveria al body y el Tab empezaria desde arriba.
+  const elegirSeccion = () => {
+    if (menuAbierto) cerrarMenu()
   }
 
   const enCurso = importing ? progreso : auto
@@ -217,6 +225,7 @@ export default function App() {
               key={link.to}
               to={usaFiltros(link.to) ? conFiltros(link.to, filters) : link.to}
               end={link.to === '/'}
+              onClick={elegirSeccion}
             >
               {link.label}
             </NavLink>

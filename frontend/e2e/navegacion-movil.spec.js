@@ -57,6 +57,38 @@ test.describe('a 390 px', () => {
     expect(errores).toEqual([])
   })
 
+  test('elegir una seccion con el teclado deja el foco en el boton', async ({ page }) => {
+    const errores = vigilarConsola(page)
+    await page.goto('/')
+    await expect(page.locator('h1')).toBeVisible()
+
+    const boton = page.getByRole('button', { name: 'Menú' })
+    await boton.focus()
+    await page.keyboard.press('Enter')
+    await page.locator('#navegacion').getByRole('link', { name: 'Duelos' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/duelos/)
+    await expect(page.locator('#navegacion')).toBeHidden()
+    // con el foco en el body, el Tab siguiente volvia a empezar desde arriba
+    await expect(boton).toBeFocused()
+
+    expect(errores).toEqual([])
+  })
+
+  test('tocar la seccion actual tambien cierra el menu', async ({ page }) => {
+    const errores = vigilarConsola(page)
+    await page.goto('/partidas')
+    await expect(page.locator('h1')).toBeVisible()
+
+    const boton = page.getByRole('button', { name: 'Menú' })
+    await boton.click()
+    await page.locator('#navegacion').getByRole('link', { name: 'Partidas' }).click()
+    await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#navegacion')).toBeHidden()
+
+    expect(errores).toEqual([])
+  })
+
   test('el titulo empieza arriba', async ({ page }) => {
     const errores = vigilarConsola(page)
     await page.goto('/')
@@ -64,6 +96,27 @@ test.describe('a 390 px', () => {
     await expect(titulo).toBeVisible()
     const caja = await titulo.boundingBox()
     expect(caja.y).toBeLessThan(160)
+
+    expect(errores).toEqual([])
+  })
+})
+
+test.describe('en un telefono apaisado (568x320)', () => {
+  test.use({ viewport: { width: 568, height: 320 } })
+
+  test('la ultima seccion del menu abierto se alcanza', async ({ page }) => {
+    const errores = vigilarConsola(page)
+    await page.goto('/')
+    await expect(page.locator('h1')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Menú' }).click()
+    // la barra es sticky: si la lista abierta mide mas que la ventana, lo de
+    // abajo no se alcanza desplazando la pagina
+    const ultimo = page.locator('#navegacion').getByRole('link', { name: 'Ajustes' })
+    await ultimo.scrollIntoViewIfNeeded()
+    await expect(ultimo).toBeInViewport()
+    await ultimo.click()
+    await expect(page).toHaveURL(/\/ajustes/)
 
     expect(errores).toEqual([])
   })
