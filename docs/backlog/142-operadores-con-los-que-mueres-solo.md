@@ -1,7 +1,7 @@
 # 142. Operadores con los que mueres solo
 
-estado: implementado
-candado: revisor 2026-12-22T02:45Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/142-operadores-con-los-que-mueres-solo
 tipo: funcionalidad
 epica: operadores
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md O9 (`by_operator` ya devuelve `untraded_death_pct` por `derive`, pero la tabla de Operadores no lo muestra)
 archivos: backend/replays/analytics/aggregates.py (by_operator), backend/tests/test_operadores_mueres_solo.py, frontend/src/muertesSolo.js, frontend/src/muertesSolo.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0123Z-ciYoKui
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261221T2046Z-crmpqE6, dev 20261222T0123Z-ciYoKui, revisor 20261222T0245Z-c94dc9R
 
 ## PR
 
@@ -163,6 +163,44 @@ Skills del repo: test-driven-development (rojo visto en Django y vitest), modern
 OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
 
 ## Revision
+
+## Revision 2026-12-22 sobre 601e1db
+
+(revisor 20261222T0245Z-c94dc9R; la rama con `origin/dev` c434891 fusionado, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE 601e1db6f en 193s (1472 tests backend, 485 vitest, 130 e2e).
+
+Revision a ciegas sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (7 archivos,
++248), en dos ejes (el tipo `omc-code-reviewer` no existe en la sesion: subagentes con su archivo
+de agente). Estandares: aprobar, sin hallazgos (2 notas LOW que no son defectos). Intencion (contra
+Que gana, Criterios y Fuera de alcance): aprobar, 2 LOW. Seguridad: no aplica (un GET que ya
+existia; sin `externo/`, `.rec`, POST, rutas, Electron ni dependencias). Los subagentes corrieron
+`test_operadores_mueres_solo` (9 OK) y `muertesSolo.test.js` (7 OK).
+
+Confirmados por el lider (leidos en el codigo), todos LOW, ninguno bloquea:
+- [test] `frontend/e2e/humo.spec.js:220-222`: la celda «vs. resto» se compara con un texto que el
+  e2e arma con el mismo redondeo que `ContraResto`; si ese redondeo se rompe en los dos lados, el e2e
+  sigue verde. La celda «Mueres solo» si se compara contra la API. Arreglo: fijar el valor de
+  `seed_demo` o importar el helper.
+- [regla] `frontend/src/pages/Operators.jsx:141`: «vs. resto» no dice sobre cuantas muertes del
+  resto se calcula; un resto de 2 muertes da ±75 en color fuerte (lo muestra
+  `test_la_tasa_del_resto_es_la_de_tus_otros_operadores_del_lado`). Arreglo: el n del resto en el
+  `title` o en la ayuda, o una ficha aparte.
+- [estilo] `Operators.jsx:269-279`: `ContraResto` repite el `Math.round(valor) || 0` de
+  `claseContraResto` (copia el patron de `DeltaLado`).
+- [formato] «vs. resto» resta valores redondeados en distinto punto (fila en la celda, delta a 1
+  decimal en el backend): puede no ser la resta exacta de lo que se ve; igual que «vs. tu lado».
+
+Ficha: los 5 criterios cubiertos (API con `deaths`, `untraded_deaths`, `untraded_death_pct` y el
+resto ponderado por muertes antes de la muestra minima, con tests de lado, filtros y consultas;
+tasa nula sin muertes; columna con su n, ordenable y en el CSV, helper con vitest; e2e sobre
+`seed_demo` con la consola limpia; fila **Mueres solo** en `docs/metricas.md`). Fuera de alcance
+respetado. Identificadores sin tildes, UI con tildes, sin `print` ni `console.log`.
+
+Skills del repo: omc (receta 2: estandares e intencion a ciegas; 4 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=4 LOW (0 arreglados, confirmados) · verificación=—
 
 ## QA
 
