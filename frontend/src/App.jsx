@@ -161,6 +161,26 @@ export default function App() {
     botonImportar.current?.focus()
   }
 
+  // Menu de la barra en movil (ficha 155): bajo 600 px las secciones viven
+  // detras de un boton. Se cierra al navegar y con Escape, que devuelve el foco
+  // al boton para que el teclado no quede dentro de una lista escondida.
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const botonMenu = useRef(null)
+  useEffect(() => setMenuAbierto(false), [location.pathname])
+  const cerrarMenu = () => {
+    setMenuAbierto(false)
+    botonMenu.current?.focus()
+  }
+  const cerrarConEscape = (e) => {
+    if (e.key === 'Escape' && menuAbierto) cerrarMenu()
+  }
+  // Elegir una seccion cierra el menu aunque sea la actual (ahi el pathname no
+  // cambia y el efecto de arriba no corre), y el foco no queda en un enlace
+  // que se esconde: volveria al body y el Tab empezaria desde arriba.
+  const elegirSeccion = () => {
+    if (menuAbierto) cerrarMenu()
+  }
+
   const enCurso = importing ? progreso : auto
   const ocupado = importing || Boolean(auto)
   const etiquetaImport = etiquetaImportacion(enCurso, importing)
@@ -186,12 +206,29 @@ export default function App() {
         <div className="brand">
           R6 <span>Replay Lab</span>
         </div>
-        <nav className="nav">
+        <button
+          ref={botonMenu}
+          type="button"
+          className="btn small menu-boton"
+          aria-expanded={menuAbierto}
+          aria-controls="navegacion"
+          onClick={() => setMenuAbierto((abierto) => !abierto)}
+          onKeyDown={cerrarConEscape}
+        >
+          Menú
+        </button>
+        <nav
+          id="navegacion"
+          className={menuAbierto ? 'nav abierta' : 'nav'}
+          aria-label="Secciones"
+          onKeyDown={cerrarConEscape}
+        >
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={usaFiltros(link.to) ? conFiltros(link.to, filters) : link.to}
               end={link.to === '/'}
+              onClick={elegirSeccion}
             >
               {link.label}
             </NavLink>
