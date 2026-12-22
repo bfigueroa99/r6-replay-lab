@@ -166,6 +166,19 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* El salto no deja que el navegador ponga #contenido en la URL: el
+          detalle de partida lee el hash para abrir una ronda (#ronda-N) y lo
+          perderia. Solo mueve el foco. */}
+      <a
+        className="saltar"
+        href="#contenido"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('contenido')?.focus()
+        }}
+      >
+        Saltar al contenido
+      </a>
       <header className="topbar">
         <div className="brand">
           R6 <span>Replay Lab</span>
@@ -205,7 +218,7 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {enCurso?.current ? (
           <div className="panel" style={{ marginBottom: 14 }}>
             {importing ? 'Leyendo' : 'Importando sola'} <b>{enCurso.current}</b> · {enCurso.done} de{' '}

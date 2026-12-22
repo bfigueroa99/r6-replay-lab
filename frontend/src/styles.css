@@ -46,6 +46,29 @@ button { font: inherit; }
   border: 0;
 }
 
+/* Saltar al contenido: fuera de pantalla y no con display: none, para que
+   siga siendo el primer Tab de cada pagina. */
+.saltar {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1a1005;
+  font-weight: 600;
+  text-decoration: none;
+}
+.saltar:focus { top: 8px; }
+
+/* El contorno de fabrica (auto, 1 px) casi no se ve sobre el fondo oscuro.
+   Con el mouse un enlace o un boton no lo muestra (:focus-visible); un campo
+   de texto si, como en todo navegador, porque ahi se escribe. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* el destino del salto es un contenedor, no un control */
+main:focus { outline: none; }
+
 /* ------------------------------------------------------------------- datos */
 
 .unknown {
@@ -628,7 +651,8 @@ td.dim { color: var(--muted); }
 body.streamer .topbar,
 body.streamer .ruleta-aside,
 body.streamer .ruleta-head p,
-body.streamer .ruleta-head h1 { display: none; }
+body.streamer .ruleta-head h1,
+body.streamer .saltar { display: none; }
 body.streamer .ruleta { grid-template-columns: 1fr; justify-items: center; }
 body.streamer .ruleta-centro { background: transparent; border-color: transparent; }
 body.streamer .ruleta-head { justify-content: flex-end; }
