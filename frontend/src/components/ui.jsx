@@ -353,17 +353,15 @@ export function SinRondasFiltradas({
 export function EmptyState({ onImport, importing }) {
   return (
     <div className="empty-state">
-      <h2>Todavía no hay replays importados</h2>
+      <h1>Todavía no hay replays importados</h1>
       <p>
-        Dale a importar para leer tus partidas de <code>MatchReplay</code>. Con la importación
-        automática prendida, cada partida nueva entra sola al terminar.
-      </p>
-      <p className="note">
-        ¿No aparece nada? Revisa la carpeta de replays en <Link to="/ajustes">Ajustes</Link>.
+        La app lee tus partidas de <code>MatchReplay</code>, la carpeta donde Siege guarda los
+        replays. Se detecta sola; si usas otra, la cambias en <Link to="/ajustes">Ajustes</Link>.
+        Con la importación automática prendida, cada partida nueva entra sola al terminar.
       </p>
       {onImport ? (
         <button className="btn primary" onClick={onImport} disabled={importing}>
-          {importing ? 'Importando...' : 'Importar replays ahora'}
+          {importing ? 'Importando...' : 'Importar replays'}
         </button>
       ) : null}
     </div>
