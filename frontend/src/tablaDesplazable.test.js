@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { desborda, etiquetaTabla } from './tablaDesplazable.js'
+import { desborda, etiquetaTabla, tituloCercano } from './tablaDesplazable.js'
 
 describe('desborda', () => {
   test('una tabla mas ancha que su caja desborda', () => {
@@ -42,5 +42,24 @@ describe('etiquetaTabla', () => {
     expect(etiquetaTabla(null, [])).toBe('Tabla')
     expect(etiquetaTabla(undefined, undefined)).toBe('Tabla')
     expect(etiquetaTabla('', [{ label: '' }])).toBe('Tabla')
+  })
+})
+
+describe('tituloCercano', () => {
+  test('gana el encabezado mas cercano antes de la tabla', () => {
+    expect(tituloCercano(['Compañeros', 'Clutches de tus compañeros'])).toBe('Clutches de tus compañeros')
+  })
+
+  test('sin h3 propio queda el titulo del panel', () => {
+    expect(tituloCercano(['Rondas que tu equipo ganó sin ti'])).toBe('Rondas que tu equipo ganó sin ti')
+  })
+
+  test('un encabezado vacio no cuenta', () => {
+    expect(tituloCercano(['Matriz de duelos', '  '])).toBe('Matriz de duelos')
+  })
+
+  test('sin encabezados no hay titulo', () => {
+    expect(tituloCercano([])).toBe(null)
+    expect(tituloCercano(undefined)).toBe(null)
   })
 })

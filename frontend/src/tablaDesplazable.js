@@ -26,3 +26,14 @@ export function etiquetaTabla(titulo, columnas) {
     .filter(Boolean)
   return nombres.length ? `Tabla: ${nombres.join(', ')}` : 'Tabla'
 }
+
+/**
+ * Titulo de una tabla a partir de los encabezados del panel que la preceden,
+ * en orden de documento: el mas cercano (el `h3` de esa tabla, o el `h2` del
+ * panel si no tiene uno propio). Asi dos tablas del mismo panel no quedan con
+ * el mismo nombre.
+ */
+export function tituloCercano(encabezados) {
+  const llenos = (encabezados || []).map((t) => (t || '').trim()).filter(Boolean)
+  return llenos.length ? llenos[llenos.length - 1] : null
+}

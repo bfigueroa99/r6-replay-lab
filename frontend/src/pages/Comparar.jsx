@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { useApi } from '../api.js'
 import { ErrorBox, Loading, NoExiste, Panel } from '../components/ui.jsx'
+import { atributosDeRegion, useTablaDesplazable } from '../components/useTablaDesplazable.js'
 import { filasDeComparacion, opcionesParaComparar } from '../compararPartidas.js'
+import { etiquetaTabla } from '../tablaDesplazable.js'
 
 export default function Comparar() {
   const { a, b } = useParams()
@@ -88,6 +90,8 @@ function Pagina({ a, b }) {
 
 function ConB({ b, datosA }) {
   const partidaB = useApi(`/matches/${b}/`)
+  // antes de los retornos tempranos: la tabla aparece cuando llegan los datos
+  const [caja, desplazable] = useTablaDesplazable(!!partidaB.data)
   if (partidaB.status === 404) return <NoExiste titulo="Esa partida no existe" a="/partidas" texto="Ver tus partidas" />
   if (partidaB.error) return <ErrorBox error={partidaB.error} />
   if (!partidaB.data) return <Loading />
@@ -95,7 +99,7 @@ function ConB({ b, datosA }) {
 
   return (
     <Panel title="Lado a lado" hint="La diferencia se lee desde A: verde si A sale mejor, rojo si sale mejor B.">
-      <div className="table-wrap">
+      <div className="table-wrap" ref={caja} {...atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo))}>
         <table className="comparar">
           <thead>
             <tr>

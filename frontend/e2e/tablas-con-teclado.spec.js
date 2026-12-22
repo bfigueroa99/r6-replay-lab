@@ -38,10 +38,59 @@ test.describe('a 390 px', () => {
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
     await expect.poll(() => tabla.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
-    expect(page.url()).toMatch(/#ronda-1$/)
+    // cambiar de ronda no reescribe el hash: lo que dice si cambio es la pestaña activa
+    await expect(page.locator('#rondas .round-tab.active .n')).toHaveText('R1')
 
     expect(errores).toEqual([])
   })
+
+  test('la matriz de duelos que desborda tambien se desplaza con las flechas', async ({ page, request }) => {
+    const errores = vigilarConsola(page)
+    const { matches } = await (await request.get('/api/matches/?limit=1')).json()
+    await page.goto(`/partidas/${matches[0].id}#ronda-1`)
+    await expect(page.locator('h1')).toBeVisible()
+    const matrices = page.locator('.matriz-scroll')
+    await expect(matrices.first()).toBeVisible()
+    const estados = await matrices.evaluateAll((els) =>
+      els.map((el) => ({
+        desborda: el.scrollWidth > el.clientWidth + 1,
+        tabindex: el.getAttribute('tabindex'),
+        rol: el.getAttribute('role'),
+      })),
+    )
+    // cada matriz que desborda es una region enfocable; la que entra, no
+    for (const e of estados) {
+      expect(e).toEqual(
+        e.desborda
+          ? { desborda: true, tabindex: '0', rol: 'region' }
+          : { desborda: false, tabindex: null, rol: null },
+      )
+    }
+    const ancha = page.locator('.matriz-scroll[role="region"]').first()
+    await expect(ancha).toHaveAttribute('aria-label', /^Tabla: /)
+    await ancha.focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+    await expect.poll(() => ancha.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    await expect(page.locator('#rondas .round-tab.active .n')).toHaveText('R1')
+
+    expect(errores).toEqual([])
+  })
+
+  // las paginas donde un panel tiene varias tablas con su h3 (medidas en la revision)
+  for (const ruta of ['/companeros', '/operadores', '/duelos', '/coach']) {
+    test(`las tablas de un mismo panel no se llaman igual en ${ruta}`, async ({ page }) => {
+      const errores = vigilarConsola(page)
+      await page.goto(ruta)
+      await expect(page.locator('.table-wrap').first()).toBeVisible()
+      const nombres = await page
+        .locator('.table-wrap[role="region"], .matriz-scroll[role="region"]')
+        .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
+      expect(nombres.length).toBeGreaterThan(1)
+      expect(new Set(nombres).size).toBe(nombres.length)
+
+      expect(errores).toEqual([])
+    })
+  }
 
   test('el foco del contenedor se ve con un contorno de 2 px', async ({ page }) => {
     const errores = vigilarConsola(page)
@@ -67,15 +116,17 @@ test('una tabla que entra no suma parada de Tab', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/operadores')
   await expect(page.locator('.table-wrap').first()).toBeVisible()
-  const tablas = await page.locator('.table-wrap').evaluateAll((els) =>
-    els.map((el) => ({
-      entra: el.scrollWidth <= el.clientWidth + 1,
-      tabindex: el.getAttribute('tabindex'),
-      rol: el.getAttribute('role'),
-    })),
-  )
-  const queEntran = tablas.filter((t) => t.entra)
-  expect(queEntran.length).toBeGreaterThan(0)
+  const medir = () =>
+    page.locator('.table-wrap').evaluateAll((els) =>
+      els.map((el) => ({
+        entra: el.scrollWidth <= el.clientWidth + 1,
+        tabindex: el.getAttribute('tabindex'),
+        rol: el.getAttribute('role'),
+      })),
+    )
+  // los paneles llegan de a uno: se espera a que haya alguna tabla que entra
+  await expect.poll(async () => (await medir()).filter((t) => t.entra).length).toBeGreaterThan(0)
+  const queEntran = (await medir()).filter((t) => t.entra)
   for (const t of queEntran) expect(t).toEqual({ entra: true, tabindex: null, rol: null })
 
   expect(errores).toEqual([])

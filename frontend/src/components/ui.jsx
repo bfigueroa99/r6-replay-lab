@@ -1,7 +1,8 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { desborda, etiquetaTabla } from '../tablaDesplazable.js'
+import { etiquetaTabla } from '../tablaDesplazable.js'
+import { atributosDeRegion, useTablaDesplazable } from './useTablaDesplazable.js'
 
 /** Formatea numeros que pueden venir null desde la API. */
 export const fmt = (value, digits = 0, suffix = '') =>
@@ -205,35 +206,10 @@ export function DataTable({
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' })
 
   const sorted = useMemo(() => ordenarFilas(rows, sort), [rows, sort])
-  const caja = useRef(null)
-  const [desplazable, setDesplazable] = useState({ desborda: false, titulo: null })
   const hayFilas = !!rows && rows.length > 0
-
-  // Se mide en el DOM, no en las 84 llamadas: el titulo sale del panel que la
-  // contiene y el desborde cambia con el ancho de la ventana o de la tabla. El
-  // efecto depende solo de que haya filas (casi todas las llamadas pasan
-  // `columns` en linea, un arreglo nuevo por render); lo demas lo ve el
-  // observador, que mira la caja y la tabla.
-  useLayoutEffect(() => {
-    const el = caja.current
-    if (!el) return undefined
-    const medir = () =>
-      setDesplazable((antes) => {
-        const ahora = {
-          // con el foco adentro no se le quita la parada: el foco caeria al body
-          desborda: desborda(el) || (antes.desborda && document.activeElement === el),
-          titulo: el.closest('section.panel')?.querySelector('h2')?.textContent ?? null,
-        }
-        return antes.desborda === ahora.desborda && antes.titulo === ahora.titulo ? antes : ahora
-      })
-    medir()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const observador = new ResizeObserver(medir)
-    observador.observe(el)
-    const tabla = el.querySelector('table')
-    if (tabla) observador.observe(tabla)
-    return () => observador.disconnect()
-  }, [hayFilas])
+  // casi todas las llamadas pasan `columns` en linea (un arreglo nuevo por
+  // render): la medicion se rehace solo cuando aparecen filas
+  const [caja, desplazable] = useTablaDesplazable(hayFilas)
 
   if (!hayFilas) return <p className="note">{empty}</p>
 
@@ -242,9 +218,7 @@ export function DataTable({
       current.key === key ? { key, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' },
     )
 
-  const region = desplazable.desborda
-    ? { tabIndex: 0, role: 'region', 'aria-label': etiquetaTabla(desplazable.titulo, columns) }
-    : {}
+  const region = atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo, columns))
 
   return (
     <div className="table-wrap" ref={caja} {...region}>
