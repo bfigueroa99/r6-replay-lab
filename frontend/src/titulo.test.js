@@ -41,4 +41,9 @@ describe('tituloDePagina', () => {
     expect(tituloDePagina('', LINKS)).toBe(APP)
     expect(tituloDePagina(undefined, LINKS)).toBe(APP)
   })
+
+  it('el glosario tiene su titulo', () => {
+    expect(tituloDePagina('/glosario', LINKS)).toBe(`Glosario · ${APP}`)
+    expect(tituloDePagina('/glosario/', LINKS)).toBe(`Glosario · ${APP}`)
+  })
 })
