@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
-estado: revisado
-candado: qa 2026-12-22T02:11Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C14 (primer tramo de C2 mirado desde ti)
 archivos: backend/replays/models.py, backend/replays/migrations/0007_roundplayer_avenged_me.py, backend/replays/analytics/metrics.py (annotate_trades traded_by, quien_te_venga), backend/replays/ingest.py (_import_round), backend/replays/recompute.py, backend/replays/management/commands/recompute.py (help), backend/replays/analytics/aggregates.py (teammate_synergy), backend/replays/management/commands/seed_demo.py, backend/tests/test_quien_te_venga.py, backend/tests/test_seed_demo.py, frontend/src/quienTeVenga.js, frontend/src/quienTeVenga.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6, revisor 20261222T0123Z-ciYoKui
+turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6, revisor 20261222T0123Z-ciYoKui, qa 20261222T0210Z-c94dc9R
 
 ## PR
 
@@ -220,4 +220,39 @@ Skills: no aplica.
 Skills del repo: omc (receta 2: estandares, intencion y seguridad a ciegas; 5 LOW confirmados), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=5 LOW (0 arreglados, confirmados) · verificación=—
 
-## QA
+## QA 2026-12-22 sobre 96b9f71
+
+(qa 20261222T0210Z-c94dc9R; la rama al dia con `origin/dev`)
+
+Veredicto: todos los criterios con evidencia -> `aprobado`.
+
+- Puerta: `git show origin/dev:scripts/equipo-dev/verificar.sh | bash -s --`
+  -> `VERDE 96b9f71b6 en 197s: 1482 tests backend, 476 vitest, 126 e2e` (salida 0).
+- Migracion: base con el codigo y el esquema de `origin/dev` (`migrate` hasta 0006, `seed_demo`),
+  despues `migrate` con la rama -> `Applying replays.0007_roundplayer_avenged_me... OK`;
+  `recompute --dry-run` -> 981 filas cambiarian, la misma cifra que da sobre un seed de dev puro
+  (artefacto del seed, no de la 109); `recompute`; segundo `--dry-run` -> `Nada que recalcular
+  con ventana de 3s: las 203 rondas ya estan al dia`.
+- API sobre `seed_demo` (`runserver 127.0.0.1:8109`): `/api/teammates/` `synergy` da jugador 3
+  `7/113` (5.8), jugador 4 `6/81` (6.9), jugador 2 `0/72` (0.0). Recalculado a mano contando
+  `RoundPlayer.avenged_me` y `alive_not_avenged_me` por compañero: 7/113, 6/81, 0/72;
+  7/120 = 5.83 y 6/87 = 6.90.
+- Bordes: `?until=foo`, `?since=2099-01-01`, `?map=`, `?map=Nada`, `?min_rounds=-1` -> 200; con
+  `since=2099` `synergy` vacio.
+- Pantalla (Playwright, `/companeros`): panel «Quién te venga» con Compañero, Vengó, Vivo y no
+  vengó y %, 3 filas, cabeceras con `<button>` ordenable; consola 0 errores. Sin datos
+  (`?since=2099-01-01`): «Ninguna ronda con estos filtros. Cambia alguno o usa Limpiar.», sin error.
+- Accesibilidad (skill `accessibility-review`): contraste minimo del panel 5.71:1; orden por teclado
+  con botones nativos. Sin Critical ni Major en lo agregado. Los `<th>` sin `scope` son de
+  `DataTable`, de antes de la ficha.
+- Chunk inicial: 200.38 kB en dev -> 200.50 kB (+0.06 %).
+- Mutacion: sacar `nick not in afuera` en `quien_te_venga` tumba 2 tests; contar teamkills
+  (sin `asesino == equipo`) tumba 2; `>= 0` en `filasQuienTeVenga` tumba 1 vitest. Restaurado.
+- `validate-data` sobre «Quién te venga»: la tasa es `avenged / (avenged + alive_not_avenged)`,
+  nula sin muertes contadas, y la tabla muestra los dos conteos al lado (la `n` esta a la vista).
+- No evaluado: la 0007 y `recompute` sobre la base real (ver «Verificar en el PC»).
+
+Skills del repo: accessibility-review (contraste medido y teclado: 0 hallazgos en lo agregado),
+validate-data (tasa con su n; 3 valores recalculados a mano), verification-before-completion
+(verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS (omc-verifier: 5/5 VERIFIED; 1 LOW: el texto vacio del panel sin e2e; 1 MEDIA no evaluable: la 0007 sobre la base real)
