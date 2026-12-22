@@ -1,14 +1,14 @@
 # 154. Estado vacio claro y cifras con referencia
 
-estado: en curso 2026-12-22
-candado: dev 2026-12-22T02:50Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia
 tipo: funcionalidad
 epica: -
 area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-6 y R6-8)
-archivos: frontend/src/tonoKpi.js, frontend/src/tonoKpi.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Duelos.jsx, frontend/src/components/ui.jsx, frontend/e2e/humo.spec.js
+archivos: frontend/src/tonoKpi.js, frontend/src/tonoKpi.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Duelos.jsx, frontend/src/components/ui.jsx, frontend/e2e/humo.spec.js, frontend/src/styles.css, docs/metricas.md
 turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0159Z-ciYoKui, dev 20261222T0249Z-c94dc9R
 
 ## PR
@@ -114,6 +114,56 @@ rojo llevan ▲/▼ y al pasar el mouse dicen desde cuanto.
 Skills: no aplica (patron del repo).
 Skills del repo: ux-copy (un solo nombre para importar; el parrafo explica que es MatchReplay y donde se cambia), accessibility-review (WCAG 1.4.1: marca y texto ademas del color; un h1 por pagina), testing-strategy (regla en vitest, pagina vacia y tarjetas en e2e).
 OMC: plan=— · revisión=— · verificación=—
+
+## Implementacion
+
+(dev 20261222T0249Z-c94dc9R, sobre dev c434891)
+
+Quedo el diseno completo:
+
+- `tonoKpi.js` (nuevo): `tonoKpi(valor, { alto, bajo })` -> `{ tono, marca }` con los umbrales de
+  siempre (`UMBRAL_INICIO` 55/42, `UMBRAL_DUELOS` 50/40); `textoReferencia` en `%` o en dos decimales,
+  con `menosEsMejor`; `REFERENCIAS_INICIO` y `REFERENCIA_DUELOS` ya armadas. Vitest: 8 tests.
+- `Dashboard.jsx`, `Stat3`: el tono sale de `tonoKpi`; con color, el valor lleva
+  `<span aria-hidden> ▲|▼</span>` y `<span className="solo-lector"> (referencia)</span>`, y la
+  tarjeta `title={referencia}`. Las 9 tarjetas con color tienen su referencia.
+- `Duelos.jsx`: "Ganados" con la misma marca, texto para lector y `title` (50/40).
+- `ui.jsx`, `EmptyState`: `h1`, el parrafo que dice que es `MatchReplay`, que se detecta sola y que
+  se cambia en Ajustes (enlace); el boton dice "Importar replays", como el de la cabecera.
+- `humo.spec.js`: «el Inicio vacio dice que es MatchReplay y donde se cambia» (vacia `overall.rounds`
+  de `/api/overview/` con `route.fetch`) y «cada tarjeta con color dice su referencia sin depender
+  del color» (en `/` y `/duelos`, exige al menos una); «el Resumen muestra tus partidas» afirma ahora
+  el valor con la marca y la referencia.
+- `docs/metricas.md`: fila **Color de las tarjetas** con los umbrales en cada unidad.
+
+Desvios del diseno:
+- La tarjeta «Muertes sin trade» (`Dashboard.jsx`, `value_ = 100 - sin trade`) tambien tiene color y
+  el diseno no la listaba: lleva la referencia al reves («verde hasta 45%, rojo desde 58%»).
+- `styles.css`: `.empty-state h1` con el color y el tamano del `h2` que reemplaza (sin eso el titulo
+  cambiaba de color y de tamano). Fuera de `archivos:`; una linea junto a `.empty-state h2`.
+- "Importando..." con tres puntos, como `etiquetaImportacion` de la cabecera (el diseno decia «…»).
+- La referencia escribe `55%` sin espacio, como `pct` (pedido de la revision ciega).
+
+TDD: `npx vitest run src/tonoKpi.test.js` en rojo antes del codigo (`Failed to load url
+./tonoKpi.js`), despues 7 y, con las referencias exportadas, 8 en verde.
+
+Revision ciega (eje de estandares, `revision.md`, fallback del agente `omc-code-reviewer`):
+corregir, 2 MEDIUM y 4 LOW. Corregidos: los umbrales sin fila en `metricas.md` (MEDIUM), las
+conversiones `/50`, `/60` y `100 -` sin test (LOW: `REFERENCIAS_INICIO` con su vitest) y `55 %`
+contra `55%` (LOW). Sin corregir, a proposito: el color se decide con el valor sin redondear (un
+54.7 se ve `55%` sin color; cambiarlo mueve los umbrales, fuera de alcance; queda dicho en la fila
+de `metricas.md`); el sub «referencia sólida: 0.8» de KPR, de antes de la ficha; ▲ en «Muertes sin
+trade» significa «bien» y no «alto» (marca del diseno; el texto para lector lo aclara).
+
+Verificacion: `verificar.sh` VERDE 6b1b63173 en 198s (1463 tests backend, 486 vitest, 131 e2e).
+
+Skills: modern-web-guidance (`guides/accessibility/accessibility.md`: texto oculto para lector en vez
+de `title` como nombre, encabezados en orden, color con alternativa).
+Skills del repo: test-driven-development (rojo visto en vitest), ux-copy (un solo nombre para
+importar; el parrafo dice que es MatchReplay y donde se cambia, con el tuteo del resto de la UI),
+accessibility-review (marca y texto ademas del color, WCAG 1.4.1; un h1 en la pagina vacia),
+verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 MEDIUM y 4 LOW (3 arreglados) · verificación=—
 
 ## Para el humano
 
