@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { post, useApi } from '../api.js'
 import { Aviso, DataTable, ErrorBox, Loading, Panel } from '../components/ui.jsx'
@@ -267,6 +268,10 @@ export default function Ajustes({ onCambio }) {
             </button>
           ) : null}
         </div>
+      </Panel>
+
+      <Panel title="Ayuda">
+        <Link to="/glosario">Glosario de métricas</Link>
       </Panel>
     </>
   )
