@@ -233,6 +233,8 @@ input:not([type='checkbox']) {
 .btn:disabled,
 .btn[aria-disabled='true'] { opacity: 0.5; cursor: default; }
 .btn.small { padding: 4px 9px; font-size: 12px; }
+/* el de importar mientras importa (aria-disabled, ficha 153): el hover no lo hace parecer activo */
+.btn.primary[aria-disabled='true']:hover { filter: none; }
 
 /* ------------------------------------------------------------------ paneles */
 
