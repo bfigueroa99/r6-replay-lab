@@ -882,6 +882,14 @@ else
         c=$(guarda claude/equipo-dev/99-prueba "$p"); [ "$c" = 2 ] || det="$det '$p' no lo frena (salida $c);"
     done
     c=$(guarda dev 'git push'); [ "$c" = 2 ] || det="$det 'git push' parado en dev no lo frena (salida $c);"
+    # La v3 juzgaba el push contra la rama de antes del comando: parado en la rama de
+    # la ficha, estos llegaban a main o a dev. Los dos de abajo son del equipo y pasan.
+    for p in 'git switch main && git push' 'git checkout dev && git push origin HEAD' 'git checkout -B main origin/dev; git push' 'git push origin HEAD:{main,claude/equipo-dev/99-prueba}'; do
+        c=$(guarda claude/equipo-dev/99-prueba "$p"); [ "$c" = 2 ] || det="$det '$p' no lo frena (salida $c);"
+    done
+    for p in 'git switch claude/equipo-dev/99-prueba && git push' 'git checkout -b claude/equipo-dev/98-otra && git push -u origin claude/equipo-dev/98-otra'; do
+        c=$(guarda main "$p"); [ "$c" = 0 ] || det="$det '$p' parado en main: la guardia sale $c;"
+    done
     # El comando registrado en settings.json, tal cual: en una rama sin guardia.py deja
     # pasar (python3 sobre un archivo que falta sale 2 y trabaria todo Bash; revision del
     # PR #587 de cit_sanmiguel), y con ella frena el push a main.

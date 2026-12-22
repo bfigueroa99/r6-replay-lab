@@ -73,8 +73,9 @@ Dos frenos que no dependen de que el turno se acuerde de la prosa:
 - **Guardia** (`.claude/hooks/guardia.py`, hook `PreToolUse` de
   `.claude/settings.json`): antes de cada comando de Bash y de cada escritura
   con el MCP de GitHub frena el push forzado (`--force`, `-f`, `+rama`,
-  `--mirror`), todo push a `main` o a `dev` (`.claude/hooks/guardia.json`; la
-  rama del playbook no, porque la puede mover una sesion tuya), `--no-verify`,
+  `--mirror`), todo push a `main` o a `dev`, tambien si el mismo comando acaba de
+  cambiar a esa rama (`.claude/hooks/guardia.json`; la rama del playbook no,
+  porque la puede mover una sesion tuya), `--no-verify`,
   `git commit -n`, `core.hooksPath` y `rm -r` sobre `/`, `~` o `.git`. Sale 2,
   el turno ve el motivo y el bloqueo queda en `.git/guardia.log`. Ve lo que
   escribe el agente, no lo que corre un script por dentro. Rige en las
