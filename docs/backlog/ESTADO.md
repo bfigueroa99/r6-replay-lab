@@ -1,7 +1,7 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 02:58 UTC por qa y release (sesion 20261222T0210Z-c94dc9R; motivo: por estado: 3 revisado; corrida a mano de la rotacion de turnos-loops, relevo 2)
-playbook: origin/dev@f680e5e
+actualizado: 2026-12-22 02:44 UTC por qa y release (sesion 20261222T0234Z-c94dc9R; motivo: por estado: 1 revisado; corrida a mano de la rotacion de turnos-loops, relevo 2)
+playbook: origin/dev@c434891
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo a mano la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
 en vacio: TURNOS_EN_VACIO=0 de 3 en 48 h | 0 de 3 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
 issues: ISSUES=bfigueroa99/r6-replay-lab: 5 abiertos | pedidos 0 | en curso 5 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
@@ -13,26 +13,24 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | entregado (PR pendiente de merge: 2 preguntas abiertas en ## Para el humano) | 0 | [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) |
 | claude/equipo-dev/142-operadores-con-los-que-mueres-solo | docs/backlog/142-operadores-con-los-que-mueres-solo.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/142-operadores-con-los-que-mueres-solo?expand=1) |
-| claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar | docs/backlog/148-e2e-anota-requests-cortadas-por-navegar.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar?expand=1) |
 
-COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=6 disenado=7 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=2 pedidos=0
+COLA=2 (tope 4)  TOTAL=2 (tope 6)
+RESUMEN propuesto=6 disenado=7 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=2 pedidos=0
 
-(140 entro a dev en este turno: [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156), f680e5e. 109 entregada: [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge por dos preguntas abiertas.)
+(En este contexto, c94dc9R: 140 entro a dev con el [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) (f680e5e) y 148 con el [PR #158](https://github.com/bfigueroa99/r6-replay-lab/pull/158) (c434891). 109 entregada: [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge por dos preguntas abiertas.)
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` por pares entre 109, 142 y 148: sin conflictos (con 140 ya en dev).
+`git merge-tree --write-tree` entre 109 y 142: sin conflicto (con 140 y 148 ya en dev).
 
-1. `claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar` (revisado: falta QA de otro contexto; baja el flake del e2e de las demas).
-2. `claude/equipo-dev/109-quien-te-venga` (entregado, [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
-3. `claude/equipo-dev/142-operadores-con-los-que-mueres-solo` (implementado: falta revision de otro contexto).
+1. `claude/equipo-dev/109-quien-te-venga` (entregado, [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): espera tus respuestas; migracion 0007). Libera la 141.
+2. `claude/equipo-dev/142-operadores-con-los-que-mueres-solo` (implementado: falta revision de otro contexto).
 
 ## Alcance
 
-- Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): DEV_7D=funcionalidad:4 (136-prorroga-marcada-en-el-detalle 139-rondas-perdidas-sobreviviendo 140-ventaja-tirada-marcada-en-el-detalle 83-partidas-excluidas-en-partidas-y-datos) otros:0 (fichas que llegaron a dev en 7 dias)
-- Epicas en curso: revision-de-rondas: 136, 139 y 140 en dev; datos: 79 y 83 en dev; escuadra: 109 entregada (PR #157), 141 (frenada tras la 109) y 144 en papel; operadores: 142 en cola
-- Papel: PAPEL_TIPOS=funcionalidad:10 otros:4 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
+- Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): DEV_7D=funcionalidad:4 (136-prorroga-marcada-en-el-detalle 139-rondas-perdidas-sobreviviendo 140-ventaja-tirada-marcada-en-el-detalle 83-partidas-excluidas-en-partidas-y-datos) otros:1 (fichas que llegaron a dev en 7 dias)
+- Epicas en curso: revision-de-rondas: 136, 139 y 140 en dev; datos: 79 y 83 en dev; escuadra: 109 entregada (PR #157), 141 (frenada tras la 109) y 144 en papel; operadores: 142 en cola; los bugs de UX 150 a 153, libres desde que la 140 entro a dev
+- Papel: PAPEL_TIPOS=funcionalidad:10 otros:4 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 2 ramas de trabajo.
 - `ALCANCE.md`: ALCANCE=backlog, ideas libres: 122. Ideas nuevas de este turno: ninguna
 - Investigacion: ultima entrada 2026-12-21 (familias 1, 2, 4 y 7)
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
@@ -63,8 +61,8 @@ FRENADAS=1 (la 141 espera a la 109) | disenado que esperan a una ficha que no es
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-22 02:58 | (release 20261222T0210Z-c94dc9R, siguiendo como QA) 140: `Entrega: 140`, VERDE a1f9ac84a (1463, 478, 126), PUERTA_OK d, [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) mergeado (f680e5e). 109: merge de dev, `Entrega: 109`, VERDE 23de3936c (1489, 482, 127), [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) abierto, pendiente de merge (condicion c: 2 preguntas abiertas). Rutina: sin herramientas para comparar (la corrida no toca tareas programadas). pruebas.sh: FALLAN 1 (resumen). |
-| qa | 2026-12-22 02:45 | (qa 20261222T0210Z-c94dc9R, por estado: 3 revisado; corrida a mano de turnos-loops) 140 y 109 `revisado` -> `aprobado`: VERDE 7471cd173 (1463, 478, 126) y 96b9f71b6 (1482, 476, 126); seed contra Duelos (64/25) y conteos a mano (7/113, 6/81, 0/72); 0007 sobre base de dev y `recompute` idempotente; contraste 11,44:1 y 5,71:1; 6 mutaciones caen; omc-verifier PASS en las dos. |
+| release | 2026-12-22 02:44 | (release 20261222T0234Z-c94dc9R, siguiendo como QA) 148: `Entrega: 148`, VERDE 5518cf1b1 (1463, 478, 129), PUERTA_OK d, [PR #158](https://github.com/bfigueroa99/r6-replay-lab/pull/158) mergeado (c434891). Antes, 02:31 (sesion 20261222T0210Z-c94dc9R): 140 por el [PR #156](https://github.com/bfigueroa99/r6-replay-lab/pull/156) (f680e5e) y 109 entregada en el [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157), pendiente de merge (condicion c). Rutina: sin herramientas para comparar. pruebas.sh: FALLAN 1 (resumen). |
+| qa | 2026-12-22 02:39 | (qa 20261222T0234Z-c94dc9R, por estado: 1 revisado) 148 `revisado` -> `aprobado`: merge de dev, VERDE a2196ab43 (1463, 478, 129); `consola.spec.js` 3 passed; 2 mutaciones caen y 1 sobrevive (tramo en camino sin test, MEDIUM); un 404 sigue contando; el test del repro 8/8 con 4 CPU al 100 %; omc-verifier PASS. Antes, 02:22 en este contexto (sesion 20261222T0210Z-c94dc9R): 140 y 109 aprobadas. |
 | revisor | 2026-12-22 02:06 | (revisor 20261222T0159Z-ciYoKui, por estado: 1 implementado) 148 `implementado` -> `revisado`: merge de dev, VERDE ac0b4560f (1456, 472, 128); revision ciega: 1 MEDIUM descartado con repro (sin el arreglo el test cae con 4 ERR_ABORTED), 4 LOW confirmados. |
 | dev | 2026-12-22 02:05 | (dev 20261222T0123Z-ciYoKui, sigue) 142 `disenado` -> `implementado`: "Mueres solo" y "vs. resto" por operador en Operadores; TDD rojo visto; revision ciega 3 LOW (2 arreglados); primer check.sh ROJO por el e2e nuevo (cabeceras en mayusculas), corregido; VERDE 94245fe03 (1465, 479, 126). |
 | arquitecto | 2026-12-22 02:09 | (arquitecto 20261222T0207Z-ciYoKui, por estado: pedidos de issues) 153 (issue #150) y 151 (issue #148) `propuesto` -> `disenado`: aviso de importar fijo abajo, siempre en un `role=status`, con Cerrar fuera del status y foco devuelto; 24 px en `td a`, `.th-orden` y `a.chip`, con un e2e que mide a 1280 y 390 px. Las dos frenadas tras la 140 (styles.css). Antes, en este mismo contexto: 152 y 154. |
