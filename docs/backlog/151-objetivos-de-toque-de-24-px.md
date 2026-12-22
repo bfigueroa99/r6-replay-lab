@@ -1,7 +1,7 @@
 # 151. Enlaces y botones de orden de 24 px o mas
 
-estado: implementado
-candado: revisor 2026-12-22T13:32Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/151-objetivos-de-toque-de-24-px
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#148 (estudio de UX R6-2, WCAG 2.5.8)
 archivos: frontend/src/styles.css, frontend/e2e/objetivos-de-toque.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1303Z-cXWXyNq
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1303Z-cXWXyNq, revisor 20261222T1331Z-ci46UgC
 
 ## PR
 
@@ -110,6 +110,28 @@ Verificar en el PC: a 390 px (herramientas del navegador), Partidas y el detalle
 Skills: no aplica (CSS del repo). `modern-web-guidance` no se leyo en este turno (P9: se siguio con el diseno y WCAG 2.5.8).
 Skills del repo: accessibility-review (WCAG 2.5.8 con su excepcion en linea), testing-strategy (medida a dos anchos con excepciones en el propio test), test-driven-development (rojo visto en el e2e y mutacion), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
+
+## Revision 2026-12-22 sobre f13ae35a
+
+(revisor 20261222T1331Z-ci46UgC, turno de la rotacion de loops, relevo de chatgpt-glock)
+
+Revision a ciegas (eje de estandares, prompt de `revision.md`, subagente general con el brief de `omc-code-reviewer`): sin hallazgos. Reviso los enlaces dentro de `td` y del stack rival en Matches, Duelos, MatchDetail, Teammates, Trends y VentajaTirada: los separadores quedan fuera del enlace, `Ronda {n}` queda en un solo item del flex y `.btn` le gana en especificidad a `td a`. `a.chip` ya era `inline-flex`; `.th-orden` convive con su `display: block; width: 100%`.
+
+Confirmado por el lider:
+
+- Criterio 1 y 2: las tres reglas de `styles.css` estan en el diff (`td a, .stacks-rivales a`, `a.chip`, `.th-orden` con `min-height` y `min-width`).
+- Criterio 3: `e2e/objetivos-de-toque.spec.js` mide `/`, `/partidas` y el detalle a 1280 y 390 px, deja fuera solo lo que esta en un `p` y afirma `EXCEPCIONES` vacia por comparacion exacta. La lista de los que quedan es vacia y esta en `## Implementacion`.
+- Criterio 4: ningun e2e existente cambio sus numeros (el diff no toca otros `e2e/`); `check.sh` completo en verde.
+- `archivos:` cubre el diff; `.stacks-rivales a` esta explicado en Implementacion. Sin numeros nuevos (no aplica `metricas.md`), sin `console.log`, identificadores sin tildes.
+
+Queda el LOW que anoto el Dev (el e2e recorre solo las tres paginas del criterio 3): no bloquea.
+
+Verificacion: `verificar.sh` VERDE f13ae35a9 en 261s (1472 tests backend, 493 vitest, 141 e2e).
+
+Veredicto: aprobar -> `revisado`.
+
+Skills del repo: verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=0 hallazgos · verificación=—
 
 ## Para el humano
 
