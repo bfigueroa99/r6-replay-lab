@@ -1,7 +1,7 @@
 # 152. Tablas con scroll desplazables con teclado
 
 estado: revisado
-candado: -
+candado: qa 2026-12-22T15:44Z
 rama: claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado
 tipo: bug
 epica: -
