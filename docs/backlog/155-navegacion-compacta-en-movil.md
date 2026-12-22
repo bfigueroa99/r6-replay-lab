@@ -1,7 +1,7 @@
 # 155. Navegacion compacta en movil
 
-estado: revisado
-candado: qa 2026-12-22T20:30Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/155-navegacion-compacta-en-movil
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-5)
 archivos: frontend/src/App.jsx, frontend/src/styles.css, frontend/src/pages/Dashboard.jsx, frontend/e2e/navegacion-movil.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1934Z-cDJa3LC, revisor 20261222T1954Z-vgn395c
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1934Z-cDJa3LC, revisor 20261222T1954Z-vgn395c, qa 20261222T2029Z-vpl079i
 
 ## PR
 
@@ -152,6 +152,48 @@ Ficha: criterio 1 cubierto (e2e de `aria-expanded`, `aria-controls`, Escape con 
 
 Skills del repo: accessibility-review (boton de divulgacion, foco tras Escape y tras elegir, orden del Tab, 33 px), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 LOW (0 arreglados, confirmado; pasada propia en dos ejes) · verificación=—
+
+## QA 2026-12-22 sobre 5f822dbc
+
+(qa 20261222T2029Z-vpl079i, contexto nuevo de la rotacion de loops) Veredicto: `aprobado`.
+
+- `check.sh`: `verificar.sh` VERDE 5f822dbc6 en 278s (1472 tests backend, 514 vitest, 166 e2e).
+- `runserver` con base vacia (`migrate`) y sembrada (`migrate` + `seed_demo --force`), cada una con su
+  `SQLITE_PATH`, `DATA_DIR` y `R6_ENV_FILE` en el scratchpad. `curl` a `/api/overview/` (la del Inicio)
+  con `until=foo`, `page=-1`, `side=`, `map=&operator=`, `/api/filters/`, `/api/matches/?page=-1` y `/`:
+  200 en las dos bases (la ficha no toca backend).
+- Chunk inicial de `vite build`: JS 203,41 -> 203,89 kB (+0,2 %), CSS 15,73 -> 16,19 kB (dev 46751ee contra la rama).
+- Chromium con Playwright (script en el scratchpad), Inicio, consola sin errores ni avisos:
+  - Corte: boton «Menú» visible y lista escondida a 320, 390 y 599 px; sin boton y con la lista a 600, 899,
+    900 y 1280 (criterio 1, «sobre 600 px no cambia»).
+  - `h1` a 390 px: 93 px sembrada, 147 px vacia (criterio 2, < 160).
+  - Tarjetas `kpis-9`: 3+3+3 a 599, 600 y 899; 5+4 a 900 y 1280 (criterio 3); 2+2+2+2+1 a 390.
+  - Teclado a 390: Tab 1 «Saltar al contenido», Tab 2 «Menú» (contorno 2px solid naranja, `:focus-visible`),
+    Enter -> `aria-expanded="true"`, Tab -> «Resumen», Escape -> `aria-expanded="false"` y foco en el boton.
+    `aria-controls="navegacion"` apunta a un elemento que existe; abierta, la `nav` se anuncia como
+    navegacion «Secciones» (cerrada esta en `display: none`, fuera del arbol, como corresponde).
+  - Contraste medido: «Menú» 12,92:1; enlaces del menu 5,9:1 (inactivos, #8b98a9 sobre #151b24) y 5,94:1
+    (activo, naranja sobre su fondo al 13 %). Boton 52x28 px, enlaces de 33 px o mas.
+  - Navegar con el menu a «Duelos» y volver con Atras con el menu abierto: se cierra. Abierto a 390, a 1280
+    la lista se ve en fila; elegir «Duelos» a 1280 y volver a 390: cerrado. A 568x320 la ultima seccion se alcanza.
+  - accessibility-review: 0 Critical, 0 Major en lo que agrega la ficha. Sigue el LOW de la revision
+    (tocar fuera no cierra), que no es criterio; va como idea T16 a `ALCANCE.md`.
+  - Previo a la ficha: a 320 px el Inicio sembrado se desplaza 12 px de costado por los paneles «Ataque vs
+    defensa» y «Últimas partidas» (`right=332`), no por la barra (`right` maximo de la `.topbar` 320).
+    Va como idea T15 a `ALCANCE.md` (WCAG 1.4.10).
+- Mutaciones (`E2E_CHROMIUM=/usr/bin/google-chrome npx playwright test e2e/navegacion-movil.spec.js`
+  tras `vite build`): sin `botonMenu.current?.focus()` -> 2 rojos (Escape, elegir con teclado); sin
+  `onClick={elegirSeccion}` -> 2 rojos (elegir con teclado, tocar la seccion actual); `kpis-9` con
+  `auto-fit` en vez de 5 columnas -> 1 rojo (filas). Restaurado: `git status` limpio y el mismo
+  `index-1_BgH0vF.js`.
+- Sin migracion, parser, `recompute`, Electron ni `.ps1`; sin numeros nuevos en la UI (`validate-data` no
+  aplica) ni pagina o panel nuevo (`design-critique` no aplica).
+- Verificacion (receta 3 de OMC, pasada propia: este contexto no lanza subagentes): criterio 1 PASS
+  (e2e y Chromium), 2 PASS (e2e y 93/147 px), 3 PASS (e2e y 5+4 medido), 4 PASS (166 e2e en verde, el
+  nuevo navega a 390). PASS.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major; 1 Minor previo a T15 y el LOW de la revision a T16; contraste 12,92 y 5,9:1), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia)
 
 ## Para el humano
 
