@@ -1,10 +1,10 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 01:59 UTC por qa, release, revisor, dev, arquitecto (sesion 20261222T0123Z-ciYoKui; motivo: por estado: 1 revisado; sigue: 3 implementado; sigue: disenado y lugar en cola; sigue: propuesto de un issue)
+actualizado: 2026-12-22 02:06 UTC por revisor, arquitecto (sesion 20261222T0159Z-ciYoKui; motivo: por estado: 1 implementado; sigue: 9 propuesto, 2 disenado de 3)
 playbook: origin/dev@0e8d064
 rutina: TURNOS_SIN_RASTRO=0 en 48 h | 0 de 1 en 7 dias; sin herramientas para comparar (este turno lo lanzo a mano la rotacion de loops de la cuenta, turnos-loops, que no toca tareas programadas)
-en vacio: TURNOS_EN_VACIO=0 de 2 en 48 h | 0 de 2 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
-issues: ISSUES=bfigueroa99/r6-replay-lab: 5 abiertos | pedidos 0 | en curso 5 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (152, de #149, disenada)
+en vacio: TURNOS_EN_VACIO=0 de 3 en 48 h | 0 de 3 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
+issues: ISSUES=bfigueroa99/r6-replay-lab: 5 abiertos | pedidos 0 | en curso 5 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (154, de #151, disenada)
 pausa: no
 
 ## Cola (items con codigo, esperando al humano o en trabajo)
@@ -14,10 +14,10 @@ pausa: no
 | claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/109-quien-te-venga?expand=1) |
 | claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle | docs/backlog/140-ventaja-tirada-marcada-en-el-detalle.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle?expand=1) |
 | claude/equipo-dev/142-operadores-con-los-que-mueres-solo | docs/backlog/142-operadores-con-los-que-mueres-solo.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/142-operadores-con-los-que-mueres-solo?expand=1) |
-| claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar | docs/backlog/148-e2e-anota-requests-cortadas-por-navegar.md | implementado | 1 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar?expand=1) |
+| claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar | docs/backlog/148-e2e-anota-requests-cortadas-por-navegar.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar?expand=1) |
 
 COLA=4 (tope 4)  TOTAL=4 (tope 6)
-RESUMEN propuesto=9 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=3 estancadas=0 pedidos_papel=5 pedidos=0
+RESUMEN propuesto=8 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=122 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=4 estancadas=0 pedidos_papel=4 pedidos=0
 
 (83 entro a dev en este turno: [PR #155](https://github.com/bfigueroa99/r6-replay-lab/pull/155), c6a94dd.)
 
@@ -25,7 +25,7 @@ RESUMEN propuesto=9 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 
 `git merge-tree --write-tree` por pares entre 109, 140, 142 y 148: sin conflictos.
 
-1. `claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar` (implementado: baja el flake del e2e de las demas).
+1. `claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar` (revisado: falta QA de otro contexto; baja el flake del e2e de las demas).
 2. `claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle` (revisado: falta QA de otro contexto). Libera la 150 y la 152.
 3. `claude/equipo-dev/109-quien-te-venga` (revisado: falta QA de otro contexto; migracion 0007). Libera la 141.
 4. `claude/equipo-dev/142-operadores-con-los-que-mueres-solo` (implementado: falta revision de otro contexto).
@@ -55,7 +55,7 @@ RESUMEN propuesto=9 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 | 151-objetivos-de-toque-de-24-px | propuesto | bug | - | 1 | frontend | - |
 | 152-tablas-con-scroll-desplazables-con-teclado | disenado | bug | - | 1 | frontend | - |
 | 153-resultado-de-importar-a-la-vista | propuesto | bug | - | 1 | frontend | - |
-| 154-estado-vacio-claro-y-cifras-con-referencia | propuesto | funcionalidad | - | 1 | frontend | - |
+| 154-estado-vacio-claro-y-cifras-con-referencia | disenado | funcionalidad | - | 1 | frontend | - |
 | 155-navegacion-compacta-en-movil | propuesto | funcionalidad | - | 1 | frontend | - |
 | 156-glosario-de-metricas | propuesto | funcionalidad | - | 1 | frontend | - |
 
@@ -67,9 +67,9 @@ FRENADAS=3 (la 141 espera a la 109; la 150 espera a la 140; la 152 espera a la 1
 |---|---|---|
 | release | 2026-12-22 01:36 | (release 20261222T0123Z-ciYoKui, siguiendo como QA) 83: ficha recortada con `## PR`, `Entrega: 83`, VERDE d448c3d05 (1456, 472, 125), PUERTA_OK d, [PR #155](https://github.com/bfigueroa99/r6-replay-lab/pull/155) mergeado (c6a94dd). El borrado de la rama no se aplico: sale en BORRAR. |
 | qa | 2026-12-22 01:33 | (qa 20261222T0123Z-ciYoKui, por estado: 1 revisado; corrida a mano de la rotacion de turnos-loops) 83 `revisado` -> `aprobado`: VERDE d75cc575d (1456, 472, 125), base vacia y sembrada, bordes en 200, Chromium: teclado, contraste 12,92:1, 2 mutaciones caen, chunk igual, omc-verifier PASS. |
-| revisor | 2026-12-22 01:46 | (revisor 20261222T0123Z-ciYoKui, sigue) 109 y 140 `implementado` -> `revisado`: merge de dev, VERDE c667d6bb1 y 233e437e5; revision ciega en estandares, intencion (y seguridad en la 109): aprobar, 5 LOW confirmados en cada una. |
+| revisor | 2026-12-22 02:06 | (revisor 20261222T0159Z-ciYoKui, por estado: 1 implementado) 148 `implementado` -> `revisado`: merge de dev, VERDE ac0b4560f (1456, 472, 128); revision ciega: 1 MEDIUM descartado con repro (sin el arreglo el test cae con 4 ERR_ABORTED), 4 LOW confirmados. |
 | dev | 2026-12-22 02:05 | (dev 20261222T0123Z-ciYoKui, sigue) 142 `disenado` -> `implementado`: "Mueres solo" y "vs. resto" por operador en Operadores; TDD rojo visto; revision ciega 3 LOW (2 arreglados); primer check.sh ROJO por el e2e nuevo (cabeceras en mayusculas), corregido; VERDE 94245fe03 (1465, 479, 126). |
-| arquitecto | 2026-12-22 02:10 | (arquitecto 20261222T0123Z-ciYoKui, sigue: propuesto de un issue) 152 (issue #149) `propuesto` -> `disenado`: `.table-wrap` enfocable, con region y nombre solo si desborda (ResizeObserver), contorno de 2 px; frenada tras la 140 (styles.css). |
+| arquitecto | 2026-12-22 02:06 | (arquitecto 20261222T0159Z-ciYoKui, sigue) 154 (issue #151) `propuesto` -> `disenado`: h1 y texto de MatchReplay en la pagina vacia, un solo "Importar replays", marca ▲/▼ con su referencia en las tarjetas de color (sin cambiar umbrales). Antes, en la sesion 20261222T0123Z-ciYoKui: 152 disenada. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-21 20:39 | (po 20261221T2020Z-crmpqE6, sigue: 5 pedidos) Tria los issues #147 a #151 del estudio de UX -> fichas 150 a 156 (prioridad 1), con comentario y `loop:en-curso`. |
 
