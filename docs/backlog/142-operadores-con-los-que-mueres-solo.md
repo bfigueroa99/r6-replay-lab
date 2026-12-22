@@ -162,8 +162,6 @@ Skills: no aplica (columnas en una tabla existente).
 Skills del repo: test-driven-development (rojo visto en Django y vitest), modern-web-guidance (guides/accessibility/accessibility.md: el chip lleva signo y numero, no solo color), ux-copy (ayudas en voseo neutro y con tildes, como las vecinas), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=3 LOW (2 arreglados) · verificación=—
 
-## Revision
-
 ## Revision 2026-12-22 sobre 601e1db
 
 (revisor 20261222T0245Z-c94dc9R; la rama con `origin/dev` c434891 fusionado, sin conflicto)
