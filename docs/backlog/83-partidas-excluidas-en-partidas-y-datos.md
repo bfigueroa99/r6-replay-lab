@@ -1,7 +1,7 @@
 # 83. Partidas excluidas a la vista en Partidas y en Datos
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-22 01:10 UTC
 rama: claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos
 tipo: funcionalidad
 epica: datos
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: tramo 2 de la ficha 79 (G2 de ALCANCE.md), partida por el arquitecto 20261105T0349Z-cCqeUqM porque el total (~630 lineas) no entra en un turno de Dev
 archivos: backend/replays/views.py (import_status), frontend/src/pages/Matches.jsx, frontend/src/pages/Datos.jsx, backend/tests/test_excluir_partida.py, frontend/e2e/partidas-excluidas.spec.js, docs/metricas.md
-turnos: arquitecto 20261105T0349Z-cCqeUqM, arquitecto 20261105T1303Z-cfek47z, dev 20261221T2020Z-crmpqE6
+turnos: arquitecto 20261105T0349Z-cCqeUqM, arquitecto 20261105T1303Z-cfek47z, dev 20261221T2020Z-crmpqE6, revisor 20261222T0031Z-c9P6Dh3
 
 **Implementar despues de que #79 se mergee**: usa su columna `Match.excluded`,
 el campo `"excluded"` de `/api/matches/`, el POST y el e2e
