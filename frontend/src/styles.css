@@ -160,6 +160,18 @@ main:focus { outline: none; }
 
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
+/* Menu de la barra en movil (ficha 155): bajo 600 px las 10 secciones ocupaban
+   tres filas antes del titulo. El boton queda en la fila de la marca y la lista
+   abierta debajo, a lo ancho; sobre 600 px el boton no existe y la lista se ve
+   siempre. */
+.menu-boton { display: none; }
+@media (max-width: 599px) {
+  .menu-boton { display: inline-flex; margin-left: auto; }
+  .nav { display: none; order: 3; width: 100%; flex-direction: column; }
+  .nav.abierta { display: flex; }
+  .topbar-right { margin-left: 0; }
+}
+
 main { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; flex: 1; }
 
 .page-head {
@@ -256,6 +268,9 @@ input:not([type='checkbox']) {
 .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+/* las 9 tarjetas del Inicio: con auto-fit caian 7+2 en 1280 px (ficha 155) */
+@media (min-width: 900px) { .kpis.kpis-9 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 600px) and (max-width: 899px) { .kpis.kpis-9 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ------------------------------------------------------------------ tarjetas */
 
@@ -661,7 +676,8 @@ body.streamer .topbar,
 body.streamer .ruleta-aside,
 body.streamer .ruleta-head p,
 body.streamer .ruleta-head h1,
-body.streamer .saltar { display: none; }
+body.streamer .saltar,
+body.streamer .menu-boton { display: none; }
 body.streamer .ruleta { grid-template-columns: 1fr; justify-items: center; }
 body.streamer .ruleta-centro { background: transparent; border-color: transparent; }
 body.streamer .ruleta-head { justify-content: flex-end; }

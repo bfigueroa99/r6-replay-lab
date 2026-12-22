@@ -81,7 +81,7 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
       ) : (
       <>
 
-      <div className="kpis" style={{ marginBottom: 18 }}>
+      <div className="kpis kpis-9" style={{ marginBottom: 18 }}>
         <Stat3 label="Rondas ganadas" value={pct(total.winrate)} sub={`${total.rounds_won} de ${total.rounds}`} value_={total.winrate} referencia={REF_PCT} />
         <Stat3 label="K/D" value={ratio(total.kd)} sub={`${total.kills} bajas · ${total.deaths} muertes`} value_={total.kd === null ? null : total.kd * 50} referencia={REF_KD} />
         <Stat3 label="Kills por ronda" value={ratio(total.kpr)} sub="referencia sólida: 0.8" value_={total.kpr === null ? null : total.kpr * 60} referencia={REF_KPR} />

@@ -159,6 +159,18 @@ export default function App() {
     }
   }, [location.pathname, location.search, navigationType, navigate])
 
+  // Menu de la barra en movil (ficha 155): bajo 600 px las secciones viven
+  // detras de un boton. Se cierra al navegar y con Escape, que devuelve el foco
+  // al boton para que el teclado no quede dentro de una lista escondida.
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const botonMenu = useRef(null)
+  useEffect(() => setMenuAbierto(false), [location.pathname])
+  const cerrarConEscape = (e) => {
+    if (e.key !== 'Escape' || !menuAbierto) return
+    setMenuAbierto(false)
+    botonMenu.current?.focus()
+  }
+
   const enCurso = importing ? progreso : auto
   const etiquetaImport = etiquetaImportacion(enCurso, importing)
 
@@ -183,7 +195,23 @@ export default function App() {
         <div className="brand">
           R6 <span>Replay Lab</span>
         </div>
-        <nav className="nav">
+        <button
+          ref={botonMenu}
+          type="button"
+          className="btn small menu-boton"
+          aria-expanded={menuAbierto}
+          aria-controls="navegacion"
+          onClick={() => setMenuAbierto((abierto) => !abierto)}
+          onKeyDown={cerrarConEscape}
+        >
+          Menú
+        </button>
+        <nav
+          id="navegacion"
+          className={menuAbierto ? 'nav abierta' : 'nav'}
+          aria-label="Secciones"
+          onKeyDown={cerrarConEscape}
+        >
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
