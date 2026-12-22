@@ -1,6 +1,6 @@
 # 156. Glosario de metricas
 
-estado: en curso 2026-12-22
+estado: implementado
 candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
