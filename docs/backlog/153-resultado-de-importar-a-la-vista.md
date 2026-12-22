@@ -1,8 +1,8 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
 area: frontend
