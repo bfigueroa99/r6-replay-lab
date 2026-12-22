@@ -1,7 +1,7 @@
 # 156. Glosario de metricas
 
-estado: implementado
-candado: revisor 2026-12-22T19:35Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/156-glosario-de-metricas
 tipo: funcionalidad
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#151 (estudio de UX R6-7, WCAG 3.1.3)
 archivos: frontend/src/glosario.js, frontend/src/glosario.test.js, frontend/src/pages/Glosario.jsx, frontend/src/App.jsx, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Ajustes.jsx, frontend/e2e/glosario.spec.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq, dev 20261222T1532Z-cHyZVjP
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T1125Z-cS1oMMZ, dev 20261222T1227Z-cV7Yoww, revisor 20261222T1245Z-cXWXyNq, dev 20261222T1532Z-cHyZVjP, revisor 20261222T1934Z-cDJa3LC
 
 ## PR
 
@@ -176,6 +176,27 @@ Verificar en el PC: Inicio y detalle de una partida: el «¿Qué es?» de las ta
 Skills: no aplica (patron del repo: el `Stat3` de la misma ficha). `modern-web-guidance` no se leyo en este arreglo: se siguio la revision.
 Skills del repo: test-driven-development (rojo visto en los dos e2e nuevos), accessibility-review (WCAG 3.1.3 y 2.5.8 en los enlaces nuevos), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=2 LOW (1 arreglado) · verificación=—
+
+## Revision 2026-12-22 sobre db500a6
+
+(revisor 20261222T1934Z-cDJa3LC, turno de la rotacion de loops; segunda pasada; la rama con `origin/dev` 50f3b1a fusionado)
+
+Veredicto: aprobar -> `revisado` (sin CRITICAL ni HIGH; los hallazgos de la revision sobre aa96de0 estan arreglados).
+
+Partida en verde: `verificar.sh` VERDE db500a6cd en 265s (1472 tests backend, 514 vitest, 158 e2e).
+
+Revision a ciegas en dos ejes (`revision.md`; diff de ~309 lineas), cada uno con un subagente que siguio el archivo de `omc-code-reviewer` (el tipo no existe en la sesion): estandares, aprobar sin hallazgos; intencion, aprobar con 1 MEDIUM y 1 LOW. Sin seguridad: solo frontend, sin POST, red ni dependencias.
+
+Confirmados por el lider:
+- [intencion] MEDIUM `frontend/src/pages/Jugador.jsx:166`: la tarjeta «Aperturas» del panel «Sus números» del perfil de un jugador usa el termino del glosario (`opening_winrate`, `opening_kills-opening_deaths`), no tiene `help` y no enlaza a `/glosario#apertura`. Arreglo: el mismo «¿Qué es?» de `Stat3` y `Mini` (`aria-label` «Qué es Aperturas») y una linea de e2e. No bloquea: el termino ya tiene camino desde el Inicio y el detalle.
+- [intencion] LOW `frontend/src/pages/Dashboard.jsx:117-123`: «Aperturas que pesan» tiene `hint` y ahora tambien el enlace, y el criterio 3 dice que lo que tiene ayuda sigue igual. Se deja: el `hint` no define «devuelta» ni «vengada», y el enlace lo pidio la revision anterior (HIGH). Sin arreglo.
+
+Descartado: los selectores globales nuevos (`a.note`, `dl dt`, `dl dd`) no tocan nada mas: no hay otro `a.note` ni otro `dl` en `frontend/src` (grep).
+
+Ficha: criterio 1 cubierto (8 definiciones contra sus filas de `metricas.md`, vitest 13/13 visto por los dos ejes); criterio 2 cubierto (`/glosario` con `dl`, enlazada desde Ajustes, e2e); criterio 3 cubierto en las `Stat3` del Inicio, «Aperturas que pesan» y las `Mini` del detalle, salvo la tarjeta del perfil (MEDIUM); criterio 4 cubierto (e2e con foco, en pantalla y consola limpia). Diff dentro de `archivos:`; sin `console.log`; identificadores sin tildes, UI con tildes.
+
+Skills del repo: omc (receta 2 en dos ejes; 1 MEDIUM y 1 LOW confirmados), accessibility-review (WCAG 3.1.3), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 MEDIUM y 1 LOW (0 arreglados, confirmados) · verificación=—
 
 ## Para el humano
 
