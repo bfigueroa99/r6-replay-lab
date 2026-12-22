@@ -907,6 +907,32 @@ test('un record de ronda abre la partida en esa ronda', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el detalle marca las rondas con ventaja tirada', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const duelos = await (await request.get('/api/duels/thrown-advantage/')).json()
+  const tabs = page.locator('#rondas .round-tab')
+  if (!duelos.recent.length) {
+    const primera = (await (await request.get('/api/matches/?limit=1')).json()).matches[0]
+    await page.goto(`/partidas/${primera.id}`)
+    await expect(tabs.first()).toBeVisible()
+    await expect(page.locator('#rondas .round-tab.tirada')).toHaveCount(0)
+  } else {
+    const tirada = duelos.recent[0]
+    const detalle = await (await request.get(`/api/matches/${tirada.match_id}/`)).json()
+    const ronda = detalle.rounds.find((r) => r.number + 1 === tirada.round)
+    await page.goto(`/partidas/${tirada.match_id}#ronda-${tirada.round}`)
+    const activa = page.locator('#rondas .round-tab.active')
+    await expect(activa).toHaveClass(/tirada/)
+    await expect(activa.locator('.marca-tirada')).toHaveText(`+${ronda.max_advantage}`)
+    await expect(activa).toHaveAttribute('title', new RegExp(`ventaja tirada: \\+${ronda.max_advantage}`))
+    const ganada = detalle.rounds.findIndex((r) => r.my_team_won === true)
+    if (ganada >= 0) await expect(tabs.nth(ganada)).not.toHaveClass(/tirada/)
+  }
+  await page.waitForLoadState('networkidle')
+
+  expect(errores).toEqual([])
+})
+
 test('el detalle de una partida se abre desde la lista', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/partidas')
