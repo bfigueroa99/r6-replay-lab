@@ -1,7 +1,7 @@
 # 140. Ventaja tirada marcada en el detalle de partida
 
-estado: implementado
-candado: revisor 2026-12-22T01:41Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F26 (salio del Fuera de alcance y de la lista de la 133, ya en dev)
 archivos: backend/replays/views.py (match_detail), backend/tests/test_ventaja_tirada_en_detalle.py (nuevo), frontend/src/ventajaTiradaDetalle.js (nuevo), frontend/src/ventajaTiradaDetalle.test.js (nuevo), frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261113T2318Z-cpCpgff, arquitecto 20261114T0104Z-choi73m, dev 20261221T2112Z-crmpqE6
+turnos: po 20261113T2318Z-cpCpgff, arquitecto 20261114T0104Z-choi73m, dev 20261221T2112Z-crmpqE6, revisor 20261222T0123Z-ciYoKui
 
 ## PR
 
@@ -206,7 +206,47 @@ Skills del repo: test-driven-development (rojo visto en Django y vitest), testin
 OMC: plan=— · revisión=2 MEDIUM y 4 LOW (4 arreglados) · verificación=—
 
 
-## Revision
+## Revision 2026-12-22 sobre 233e437
+
+(revisor 20261222T0123Z-ciYoKui; la rama con `origin/dev` fusionado, sin conflicto)
+
+Veredicto: aprobar -> `revisado`.
+
+Partida en verde: `verificar.sh` VERDE 233e437e5 en 245s (check.sh completo: lint, tests,
+build y e2e).
+
+Revision a ciegas sobre `git diff origin/dev...HEAD -- . ':(exclude)docs/backlog'` (8 archivos,
++195/-4), en dos ejes (el tipo `omc-code-reviewer` no existe en la sesion: subagentes con su
+archivo de agente). Estandares: aprobar, 3 LOW. Intencion (contra Que gana, Criterios y Fuera de
+alcance): aprobar, 3 LOW. Seguridad: no aplica (un GET que ya existia, sin `externo/`, `.rec`,
+rutas, Electron ni dependencias). Los subagentes corrieron `test_ventaja_tirada_en_detalle` (7 OK)
+y `ventajaTiradaDetalle.test.js` (6 OK).
+
+Confirmados por el lider (leidos en el codigo), todos LOW, ninguno bloquea:
+- [test] `frontend/e2e/humo.spec.js:885`: si `/api/duels/thrown-advantage/` trae `recent` vacio,
+  el test pasa sin probar la marca, y esa rama ademas puede fallar sin bug si la primera partida
+  esta excluida (Duelos no la cuenta, el detalle si). Con el seed de hoy hay 20 tiradas y la rama
+  no corre. Arreglo: `expect(duelos.recent.length).toBeGreaterThan(0)` y sin rama.
+- [test] `backend/tests/test_ventaja_tirada_en_detalle.py:67`: `test_el_detalle_coincide_con_duelos`
+  compara totales y la ventaja de las tiradas, no la de las rondas con ventaja ganadas. Arreglo:
+  comparar tambien esas contra los grupos de Duelos.
+- [formato] `frontend/src/ventajaTiradaDetalle.js:13`: el `title` dice "ventaja tirada: +N" y el
+  criterio 4 pide "Ventaja tirada: +N". Va despues de " · ", asi que se lee bien; si se cambia, hay
+  que ajustar el vitest y la regex del e2e.
+- [regla] `backend/replays/views.py:664-679`: `max_advantage` se calcula al consultar, contra la
+  regla de "metricas al importar"; sigue el precedente de `thrown_advantage` (Duelos), que lo
+  justifica, y el test de consultas constantes muestra que no agrega consultas.
+- [estilo] `ventajaTiradaDetalle.js:12`: "pestaña" con ñ en un comentario (la vecina de
+  `MatchDetail.jsx` tambien la usa).
+
+Ficha: los 5 criterios cubiertos: la misma regla que Duelos (`metrics.ventaja_maxima`) con test
+de coincidencia; 5v4 = 1, 5v3 = 2, eliminacion ganada = 0, sin bajas = `null` y consultas
+constantes, con tests; `esVentajaTirada` con vitest; pestaña con `.tirada`, la raya y el `+N`, y
+el e2e con consola limpia; fila de `metricas.md` ampliada. Fuera de alcance respetado.
+
+Skills: no aplica.
+Skills del repo: omc (receta 2: estandares e intencion a ciegas; 5 LOW confirmados), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=5 LOW (0 arreglados, confirmados) · verificación=—
 
 ## QA
 
