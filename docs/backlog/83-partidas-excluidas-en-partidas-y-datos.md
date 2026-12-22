@@ -274,8 +274,6 @@ Skills: no aplica (Panel y DataTable existentes).
 Skills del repo: test-driven-development (rojo visto en Django), ux-copy (textos del diseno; "Cargando…" con elipsis como "Cargando partidas…"), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=0 hallazgos · verificación=—
 
-## Revision
-
 ## Revision 2026-12-22 sobre 451e7bf
 
 (revisor 20261222T0031Z-c9P6Dh3; `origin/dev` 0e8d064, con la 139, fusionado sin conflicto)
