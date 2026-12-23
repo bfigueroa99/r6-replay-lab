@@ -1,7 +1,7 @@
 # 144. Compañeros por lado
 
-estado: implementado
-candado: revisor 2026-12-23T19:23Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/144-companeros-por-lado
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C10
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_companeros_por_lado.py, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1803Z-r6it10
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1803Z-r6it10, revisor 20261223T1906Z-r6it12
 
 ## PR
 
@@ -159,7 +159,30 @@ Skills: no aplica (agregado con precedente `teammate_synergy` y rating del repo)
 Skills del repo: test-driven-development (rojo antes del codigo: 17 errores por `teammate_synergy_by_side` inexistente y vitest sin `companerosPorLado.js`), modern-web-guidance (busqueda: `responsive-table`, sin cambios: `DataTable` ya trae encabezados semanticos y scroll con teclado), ux-copy (los textos del diseno; la ayuda de Ataque y Defensa explica el parentesis), verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 6b950e6a
+
+(revisor 20261223T1906Z-r6it12; los dos ejes de la receta 2 en pasada propia, a ciegas del diseno) **Veredicto: aprobar.**
+Sin hallazgos.
+
+Comprobado, no leido:
+
+- **El numero:** un recuento en Python escrito sin mirar la consulta, sobre 40 bases al azar de 5 partidas (cinco nicks que
+  cambian de equipo ronda a ronda, tu `team_index` 0 o 1, rondas sin lado o sin tu fila, partidas excluidas), con cinco
+  filtros (ninguno, cada lado, mapa, operador) y minimos 1, 4 y 9: 600 de 600 iguales en `me` y en cada fila (rondas,
+  ganadas, winrate, `low_sample`; el rating, dentro del redondeo a 2 decimales) y los mismos companeros, en el mismo
+  orden, que `teammate_synergy`.
+- **Mutaciones:** sin la condicion de equipo (6 fallos), el `*` en el borde (1), los puntos sin dividir (2).
+- **Entradas raras en `/api/teammates/`** (error-handling-as-design): `side=xx`, `side=%00`, `map=%00`, `days=abc`,
+  `until=foo`, `session=abc`, `min_rounds` vacio, `abc`, `0`, `-5` y de 20 digitos: todo 200; el minimo que devuelve la
+  respuesta es el que se aplico (1 a 10000), y es el que cita la nota de la tabla.
+- **Intencion:** los cinco criterios con su test o su e2e; nada fuera de alcance (el perfil y el CSV `teammates` no
+  cambian). El rating es el tuyo, dicho en la ayuda de la columna y en `metricas.md`, que suma su fila y la de muestra minima.
+- **Datos:** una ronda sin ganador cuenta como no ganada, igual que en Sinergia (`RoundPlayer.won` no admite nulo).
+
+`verificar.sh`: VERDE 6b950e6a3 (1568 tests backend, 550 vitest, 180 e2e), con `origin/dev` ef0fb04b ya fusionado.
+
+Skills: error-handling-as-design (de turno, skillsf99).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con la receta 2, sin subagente) · verificación=—
 
 ## QA
 
