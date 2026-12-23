@@ -1952,6 +1952,11 @@ test('Compañeros muestra el panel de teamkills', async ({ page }) => {
   await expect(panel).toBeVisible()
   // seed_demo no tiene teamkills: el verdugo siempre es rival y tus bajas siempre sobre rivales
   await expect(panel).toContainText('Ningún teamkill en las rondas filtradas.')
+  // la nota dice lo mismo que `metricas.md`: no son bajas, pero si abren la ronda son apertura
+  await expect(panel).toContainText('No suman en Bajas, K/D, HS%, KPR ni multikills.')
+  await expect(panel).toContainText('en Duelos de apertura y en el Rating')
+  await expect(panel).toContainText('Quien lo sufre suma una muerte')
+  await expect(panel).not.toContainText('Siguen contando')
 
   expect(errores).toEqual([])
 })

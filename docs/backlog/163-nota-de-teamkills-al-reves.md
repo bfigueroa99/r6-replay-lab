@@ -1,7 +1,7 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T22:06Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
 epica: -
@@ -21,12 +21,12 @@ su K/D esta inflado, o que matar a un compañero suma.
 
 ## Criterios de aceptacion
 
-- [ ] La nota dice que un teamkill no suma en Bajas, K/D, HS%, KPR ni multikills. «Siguen contando en Bajas» no
+- [x] La nota dice que un teamkill no suma en Bajas, K/D, HS%, KPR ni multikills. «Siguen contando en Bajas» no
       aparece en `frontend/src` (`git grep`).
-- [ ] La nota dice donde si cuenta, igual que `docs/metricas.md`: si fue la primera baja de la ronda, en Duelos de
+- [x] La nota dice donde si cuenta, igual que `docs/metricas.md`: si fue la primera baja de la ronda, en Duelos de
       apertura y, por esa via, en el Rating. (Corregido por el Arquitecto: decia que nunca suma en Rating.)
-- [ ] Un e2e o vitest fija el texto y falla con la nota de hoy.
-- [ ] Ningun numero cambia: el diff no toca `backend/replays`.
+- [x] Un e2e o vitest fija el texto y falla con la nota de hoy.
+- [x] Ningun numero cambia: el diff no toca `backend/replays`.
 
 ## Fuera de alcance
 
@@ -64,6 +64,25 @@ Skills del repo: ninguna (sin numero, grafico ni flujo nuevo)
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2139Z-r6it24, sobre dev 9594fa73) La nota corregida y su e2e. No toca `backend/`: ningun numero cambia.
+
+**Causa.** El texto es de la ficha 57 (6c563d1c, 2026-10-23) y era cierto; la 67 saco los teamkills de `kills` y corrigio
+`metricas.md`, pero no la nota. Ningun test la afirmaba.
+
+**Criterio -> prueba:** los cuatro, en el e2e «Compañeros muestra el panel de teamkills». Visto en rojo con la nota de hoy
+(`Expected substring: "No suman en Bajas..."`, `Received: "... Siguen contando en Bajas..."`) y en verde con la nueva.
+`git grep "Siguen contando" -- frontend/src`: sin resultados.
+
+**Desvio del diseno.** Pedia «Solo si abre la ronda, un teamkill cuenta», y tampoco es cierto: a la victima le suma una muerte
+(`analyse_round` con atk1 matando a atk2 en la segunda baja: `atk2.died` es `True`), que baja su K/D y su Rating. Queda «Si un
+teamkill abre la ronda, sí cuenta como apertura de quien lo hizo, en Duelos de apertura y en el Rating. Quien lo sufre suma una
+muerte, como en cualquier baja.», y el e2e fija tambien esa frase.
+
+Skills: tech-debt (de turno, skillsf99: deuda de documentacion, el texto que quedo atras al cambiar la regla).
+Skills del repo: systematic-debugging (causa: la 67 cambio la regla sin la nota), test-driven-development (rojo antes del texto),
+ux-copy (frases cortas, los nombres de columna tal cual se ven), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
