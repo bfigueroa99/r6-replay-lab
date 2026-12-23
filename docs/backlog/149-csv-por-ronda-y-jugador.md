@@ -1,7 +1,7 @@
 # 149. CSV de tus rondas, un jugador por fila
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T21:18Z
 rama: claude/equipo-dev/149-csv-por-ronda-y-jugador
 tipo: funcionalidad
 epica: exportar
