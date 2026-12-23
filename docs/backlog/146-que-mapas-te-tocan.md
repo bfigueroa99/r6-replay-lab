@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T20:11Z
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
