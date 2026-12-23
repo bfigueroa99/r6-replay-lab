@@ -1,47 +1,44 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-22 21:10 UTC por revisor, dev (sesion 20261222T1934Z-cDJa3LC; contextos nuevos: 20261222T1954Z-vgn395c 20261222T2029Z-vpl079i; motivo: por estado: 1 implementado)
-playbook: origin/dev@50f3b1a9
-rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara); sin herramientas para comparar (la corrida no toca tareas programadas)
-en vacio: TURNOS_EN_VACIO=0 de 6 en 48 h | 0 de 6 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
-issues: ISSUES=bfigueroa99/r6-replay-lab: 1 abiertos | pedidos 0 | en curso 1 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (#151 cerrado al llegar la 155 a dev)
+actualizado: 2026-12-23 06:50 UTC por release (sesion 20261223T0631Z-cYFigLx; motivo: pedido (la rotacion bfigueroa99/turnos-loops arrastraba el PR #157 abierto hace mas de un dia))
+playbook: origin/dev@03553b92
+rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
+en vacio: TURNOS_EN_VACIO=0 de 7 en 48 h | 0 de 7 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
+issues: ISSUES=bfigueroa99/r6-replay-lab: 1 abiertos | pedidos 0 | en curso 1 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
 pausa: no
 
 ## Cola (items con codigo, esperando al humano o en trabajo)
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/109-quien-te-venga | docs/backlog/109-quien-te-venga.md | entregado (PR pendiente de merge) | 18 | [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) |
-| claude/equipo-dev/153-resultado-de-importar-a-la-vista | docs/backlog/153-resultado-de-importar-a-la-vista.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/153-resultado-de-importar-a-la-vista?expand=1) |
-| claude/equipo-dev/143-quien-cierra-la-ronda | docs/backlog/143-quien-cierra-la-ronda.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/143-quien-cierra-la-ronda?expand=1) |
+| claude/equipo-dev/153-resultado-de-importar-a-la-vista | docs/backlog/153-resultado-de-importar-a-la-vista.md | revisado | 9 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/153-resultado-de-importar-a-la-vista?expand=1) |
+| claude/equipo-dev/143-quien-cierra-la-ronda | docs/backlog/143-quien-cierra-la-ronda.md | implementado | 9 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/143-quien-cierra-la-ronda?expand=1) |
 
-COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=6 disenado=1 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=124 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
+COLA=2/4  TOTAL=2/6
+RESUMEN propuesto=6 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=124 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` por pares entre 109, 153 y 143, y de la 109 con dev (03553b9): sin conflictos.
+`git merge-tree --write-tree` entre 153 y 143, y de cada una con dev (271293a): sin conflictos.
 
-1. `claude/equipo-dev/109-quien-te-venga` ([PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157): preguntas respondidas; migracion 0007). Libera la 141.
-2. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (revisado, falta QA de un contexto que no la implemento ni la reviso). Toca `App.jsx` y `styles.css`.
-3. `claude/equipo-dev/143-quien-cierra-la-ronda` (implementado, falta revision). Backend nuevo (`/api/duels/closing/`) y `Duelos.jsx`.
+1. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (revisado, falta QA). Toca `App.jsx` y `styles.css`.
+2. `claude/equipo-dev/143-quien-cierra-la-ronda` (implementado, falta revision). Backend nuevo (`/api/duels/closing/`) y `Duelos.jsx`.
 
 ## Alcance
 
-- Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 8 (136, 139, 140, 142, 154, 155, 156, 83).
-- Epicas en curso: escuadra: 109 en cola, 141 y 144 en papel; impacto: 143 en cola.
-- Papel: PAPEL_TIPOS=funcionalidad:8 otros:0 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
-- `ALCANCE.md`: 124 ideas libres. Ideas nuevas de este turno: T14 (camino al glosario desde el perfil y otros terminos), T15 (el Inicio desplaza de costado a 320 px), T16 (el menu del telefono no cierra al tocar fuera).
+- Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 9 (109, 136, 139, 140, 142, 154, 155, 156, 83).
+- Epicas en curso: escuadra: 109 en dev, 141 y 144 en papel; impacto: 143 en cola.
+- Papel: PAPEL_TIPOS=funcionalidad:8 otros:0 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:1 de 2 ramas de trabajo.
+- `ALCANCE.md`: 124 ideas libres. Ideas nuevas de este turno: ninguna
 - Investigacion: ultima entrada 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): pagina MatchDetail.jsx | sin entrega: ninguna
-- Ciclo: CICLO=7h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 155:1 156:7 154:8 142:1 140:5 83:4 139:804 136:907 79:773 138:153)
+- Ciclo: CICLO=7h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 109:33 155:1 156:7 154:8 142:1 140:5 83:4 139:804 136:907 79:773)
 
 ## Papel (rama backlog)
 
 | ficha | estado | tipo | epica | prioridad | area | candado |
 |---|---|---|---|---|---|---|
 | 108-rivales-que-te-abren | descartado (premisa falsa: Duelos, tabla Por rival, ya tiene la columna De apertura con le abriste-te abrió por rival, con el mismo criterio de nemesis, sin teamkills y con los filtros globales) | funcionalidad | rivales | - | - | - |
-| 109-quien-te-venga | en curso | funcionalidad | escuadra | - | - | - |
 | 141-companeros-que-pierden-vivos | disenado | funcionalidad | escuadra | - | - | - |
 | 143-quien-cierra-la-ronda | en curso | funcionalidad | impacto | - | - | - |
 | 144-companeros-por-lado | propuesto | funcionalidad | escuadra | - | - | - |
@@ -54,13 +51,11 @@ RESUMEN propuesto=6 disenado=1 en_curso=0 huerfanas=0 implementado=1 revisado=1 
 | 158-participacion-en-aperturas | propuesto | funcionalidad | operadores | - | - | - |
 | 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | - | - | - |
 
-FRENADAS=1 (la 141 espera a la 109) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
-
 ## Ultimo turno de cada rol
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-22 20:45 | (release, siguiendo a QA en los contextos nuevos vgn395c y vpl079i) 156: [PR #166](https://github.com/bfigueroa99/r6-replay-lab/pull/166) mergeado (46751ee); 155: [PR #167](https://github.com/bfigueroa99/r6-replay-lab/pull/167) mergeado (03553b9); issue #151 cerrado; el borrado de las ramas lo corta el proxy (van en BORRAR). Rutina: no aplica (rotacion). |
+| release | 2026-12-23 06:50 | (release 20261223T0631Z-cYFigLx, pedido por la rotacion: PR #157 abierto hace 27 h) 109: respuestas del humano anotadas, dev fusionado en la rama, VERDE cba79ce81 (1498, 518, 167), puerta e independencia OK; [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) mergeado (271293a). Libera la 141. Pruebas del playbook: ok (29). Rutina: no aplica (rotacion). |
 | qa | 2026-12-22 20:45 | (qa 20261222T1954Z-vgn395c y 20261222T2029Z-vpl079i, contextos nuevos de la sesion 20261222T1934Z-cDJa3LC) 156 y 155 `revisado` -> `aprobado`: Chromium en base vacia y sembrada, contraste, teclado y mutaciones (4 de 4 y 3 de 3 caen); VERDE 033a7cd6b y 5f822dbc6. Ideas T14, T15 y T16. |
 | revisor | 2026-12-22 21:00 | (revisor 20261222T1934Z-cDJa3LC, por estado: 1 implementado; y revisor 20261222T2029Z-vpl079i, contexto nuevo) 156 `implementado` -> `revisado`: dos ejes ciegos, 1 MEDIUM confirmado sin bloquear (la tarjeta «Aperturas» del perfil sin enlace, idea T14), VERDE db500a6cd (1472, 514, 158). 153 `implementado` -> `revisado` (contexto vpl079i): 1 MEDIUM (el aviso puede tapar el foco, WCAG 2.4.11), VERDE 6b34428b5 (1472, 520, 167). |
 | dev | 2026-12-22 21:00 | (dev 20261222T1934Z-cDJa3LC, sigue: disenado y lugar en cola) 155 `disenado` -> `implementado`: boton «Menú» bajo 600 px con Escape y foco, tarjetas 5+4/3x3; 8 e2e vistos en rojo; revision ciega 2 MEDIUM y 4 LOW (5 arreglados); VERDE e0fa63602 (1472, 507, 159). Contextos nuevos: 153 (vgn395c) y 143 (vpl079i) a `implementado`, VERDE 9b2b57f09 y a43992d5a. |
@@ -72,7 +67,7 @@ FRENADAS=1 (la 141 espera a la 109) | disenado que esperan a una ficha que no es
 
 (Solo lo que el humano tiene que decidir o hacer, bajo el tope de `PARA_EL_HUMANO`. Un aviso que no bloquea de una ficha ya en `dev` queda en la ficha, no aca.)
 
-- DESTRABA: ficha 109, entregado (PR pendiente de merge: 2 preguntas abiertas en ## Para el humano), 18 h sin commits | frena a: 141 | https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/109-quien-te-venga?expand=1. Ya respondiste las dos preguntas (2026-12-22, `## Para el equipo`): la 109 queda para el proximo Release.
+## Para el equipo`): la 109 queda para el proximo Release.
 - Ramas borrables (el proxy de la nube corta `git push --delete`): BORRAR: git push origin --delete claude/confident-feynman-dc9apf claude/equipo-dev/30-tests-ganador-de-ronda claude/equipo-dev/31-tests-stats-por-jugador claude/equipo-dev/32-days-enorme-da-500 claude/equipo-dev/33-fecha-con-zona-da-500 claude/equipo-dev/34-trade-kill-contado-doble claude/equipo-dev/35-tests-lado-de-los-equipos claude/equipo-dev/36-mitades-y-prorroga claude/equipo-dev/37-rivales-repetidos claude/equipo-dev/38-dos-ganadores-por-ronda claude/equipo-dev/39-inercia-entre-rondas claude/equipo-dev/40-hora-y-dia-de-la-semana claude/equipo-dev/41-ronda-segun-el-marcador claude/equipo-dev/42-como-se-cierran-tus-rondas claude/equipo-dev/43-match-point claude/equipo-dev/44-records-personales claude/equipo-dev/45-remontadas-y-derrumbes claude/equipo-dev/46-primero-de-tu-equipo-en-caer claude/equipo-dev/47-modos-desconocidos-en-datos claude/equipo-dev/48-posts-sin-json-desde-otra-pagina claude/equipo-dev/50-partidas-cerradas-y-holgadas claude/equipo-dev/51-matriz-de-duelos-de-la-partida claude/equipo-dev/52-rondas-cortas-y-largas claude/equipo-dev/53-multikills-por-tamano claude/equipo-dev/54-solo-duo-o-stack claude/equipo-dev/55-clutch-intentos-y-conversion claude/equipo-dev/56-mapas-y-operadores-que-mejoran claude/equipo-dev/57-teamkills claude/equipo-dev/58-primera-ronda-de-cada-mitad claude/equipo-dev/59-clutch-por-mapa-y-sitio claude/equipo-dev/60-racha-de-rondas claude/equipo-dev/61-clutch-por-operador claude/equipo-dev/62-cuando-matas claude/equipo-dev/63-cuando-llega-la-apertura claude/equipo-dev/64-partidas-en-el-inicio claude/equipo-dev/65-presencia-y-delta-por-operador claude/equipo-dev/66-copiar-resumen-de-partida claude/equipo-dev/67-teamkills-fuera-de-las-bajas claude/equipo-dev/68-partidas-sin-cerrar-sin-resultado claude/equipo-dev/69-clutch-cuenta-con-abandonos claude/equipo-dev/70-mapas-por-version claude/equipo-dev/71-version-del-mapa-en-la-partida claude/equipo-dev/72-apertura-marcada-en-la-timeline claude/equipo-dev/73-catalogo-y10s4-a-y11s1 claude/equipo-dev/74-version-del-mapa-en-el-resto-de-pantallas claude/equipo-dev/75-trades-de-los-dos-equipos claude/equipo-dev/76-aperturas-sin-trade claude/equipo-dev/77-selector-de-tipo-de-partida claude/equipo-dev/78-filtros-en-el-listado-de-partidas claude/equipo-dev/79-excluir-una-partida-de-los-agregados claude/equipo-dev/80-donde-quedas-fuera-de-posicion claude/equipo-dev/81-textos-de-la-ui-sin-tildes claude/equipo-dev/82-partida-sin-rondas-rompe-el-detalle claude/equipo-dev/83-partidas-excluidas-en-partidas-y-datos claude/equipo-dev/84-enlace-a-partida-inexistente-culpa-a-django claude/equipo-dev/85-filtro-sin-rondas-esconde-la-barra claude/equipo-dev/86-duelos-dice-0-rondas-con-rondas-sin-duelos claude/equipo-dev/87-readme-con-conteos-de-tests-viejos claude/equipo-dev/88-textos-del-backend-sin-tildes claude/equipo-dev/89-salida-del-spawn-por-mapa claude/equipo-dev/90-stacks-rivales-repetidos claude/equipo-dev/91-fases-de-la-ronda-en-la-partida claude/equipo-dev/92-stack-rival-en-la-partida claude/equipo-dev/93-operador-por-sitio claude/equipo-dev/94-racha-actual-de-partidas claude/equipo-dev/95-partida-anterior-y-siguiente claude/equipo-dev/96-filtros-en-la-url claude/equipo-dev/97-clutches-silenciosos claude/equipo-dev/98-lado-inicial-por-mapa claude/equipo-dev/99-copiar-resumen-de-sesion claude/equipo-dev/100-modo-de-juego-como-dimension claude/equipo-dev/101-dos-partidas-lado-a-lado claude/equipo-dev/102-pool-de-operadores-por-lado claude/equipo-dev/103-tira-de-rondas-en-partidas claude/equipo-dev/104-hilo-de-importacion-ensucia-otros-tests claude/equipo-dev/105-url-con-byte-nulo-tumba-la-spa claude/equipo-dev/106-ruta-unc-en-la-spa claude/equipo-dev/107-sitio-que-tu-equipo-repite-tras-perderlo claude/equipo-dev/110-tu-forma-contra-tu-historial claude/equipo-dev/111-copiar-las-senales-del-coach claude/equipo-dev/112-saltar-a-la-ronda-desde-los-records claude/equipo-dev/113-repetir-o-cambiar-de-operador-tras-perder claude/equipo-dev/114-que-operadores-te-abren claude/equipo-dev/115-prorroga-por-lado claude/equipo-dev/116-en-que-estado-de-vivos-mueres claude/equipo-dev/117-hotfix-graficos-punteados claude/equipo-dev/118-ver-esas-rondas-desde-el-coach claude/equipo-dev/119-mejor-y-peor-partida-de-cada-sesion claude/equipo-dev/120-puesto-en-el-lobby claude/equipo-dev/121-copiar-una-ronda-como-texto claude/equipo-dev/122-cuando-te-toco-por-ultima-vez claude/equipo-dev/123-clutches-de-tus-companeros claude/equipo-dev/124-partidas-por-version-del-juego claude/equipo-dev/125-teamkill-marcado-en-la-timeline claude/equipo-dev/126-a-que-operador-cambias-tras-perder claude/equipo-dev/127-partidas-que-van-a-prorroga claude/equipo-dev/128-repetir-o-cambiar-el-spawn-tras-perder claude/equipo-dev/129-filtro-de-operador-en-operadores claude/equipo-dev/130-saltar-a-la-siguiente-ronda-perdida claude/equipo-dev/131-rondas-que-el-equipo-gano-sin-ti claude/equipo-dev/132-rivales-que-se-repiten-en-la-misma-noche claude/equipo-dev/133-ventaja-numerica-tirada claude/equipo-dev/134-en-que-estado-de-vivos-matas claude/equipo-dev/135-partida-despues-de-perder-seguido claude/equipo-dev/136-prorroga-marcada-en-el-detalle claude/equipo-dev/137-cuantas-de-tus-muertes-son-headshot claude/equipo-dev/138-el-sitio-con-el-que-abres-la-defensa claude/equipo-dev/139-rondas-perdidas-sobreviviendo claude/equipo-dev/140-ventaja-tirada-marcada-en-el-detalle claude/equipo-dev/142-operadores-con-los-que-mueres-solo claude/equipo-dev/148-e2e-anota-requests-cortadas-por-navegar claude/equipo-dev/150-saltar-al-contenido-y-foco-visible claude/equipo-dev/151-objetivos-de-toque-de-24-px claude/equipo-dev/152-tablas-con-scroll-desplazables-con-teclado claude/equipo-dev/154-estado-vacio-claro-y-cifras-con-referencia claude/equipo-dev/155-navegacion-compacta-en-movil claude/equipo-dev/156-glosario-de-metricas
 - Release: RELEASE=dev lleva 73 commits que main no tiene (promover: https://github.com/bfigueroa99/r6-replay-lab/compare/main...dev?expand=1)
 - Verificar en el PC (97): `manage.py backup`, `migrate` (0005_roundplayer_clutch_kills), `recompute --dry-run` sin filas nuevas por `clutch_kills`; en Compañeros, Silenciosos con numeros creibles (no 100 % en todas las filas).
