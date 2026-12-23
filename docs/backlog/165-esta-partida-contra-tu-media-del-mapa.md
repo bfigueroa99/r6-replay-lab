@@ -1,7 +1,7 @@
 # 165. Esta partida contra tu media en ese mapa
 
-estado: revisado
-candado: qa 2026-12-23T23:24Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E17
 archivos: frontend/e2e/partida-sin-rondas.json, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_media_del_mapa.py, backend/tests/test_excluir_partida.py, frontend/src/compararPartidas.js, frontend/src/mediaDelMapa.js, frontend/src/mediaDelMapa.test.js, frontend/src/pages/MatchDetail.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2215Z-r6it25, revisor 20261223T2302Z-r6it29
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2215Z-r6it25, revisor 20261223T2302Z-r6it29, qa 20261223T2257Z-r6it28
 
 ## PR
 
@@ -160,6 +160,27 @@ Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagente) · verificación=—
 
 ## QA
+
+2026-12-23 sobre 8207656f (qa 20261223T2257Z-r6it28; dev 2dab3de0 fusionado sin conflictos). Los seis criterios pasan.
+
+- **Recuento desde SQLite,** sin pasar por `totals()`: base sembrada con `factories.py`, 16 partidas (distinto largo, dos versiones de
+  Bank, dos excluidas, mapa unico, media de 1, 7 y 15 rondas, una sin tu fila). `matches`, `rounds`, `winrate`, `kst_pct`, `kpr` y `rating` de
+  `map_average`: 96 comparados, 0 diferencias. Ejemplo: partida 1 (Bank), 7 rondas contra 31 de 4 partidas, winrate 57 % contra
+  52 %, «+5 pts» (el caso que `seed_demo` no da).
+- **Bordes:** `until=foo`, `map=nada` y `side=Attack` en el detalle, 200 y la misma media (no lleva filtros); lista con `page=-1` y `limit=-1`,
+  200; id inexistente, 404.
+- **En Chromium,** 1280 y 375 px, seis partidas: tabla con 31 y con 15 rondas justas; nota de poca muestra (1 ronda), de primera partida y con la
+  otra excluida; sin tu fila no hay panel. Consola limpia, pagina sin desborde, tambien con un nombre de mapa largo.
+- **Accesibilidad:** titulo H2, tabla con `th`, sin controles nuevos, el sentido va en el signo; contraste 5,71:1 o mas. 0 Critical, 0 Major.
+- **Mutacion:** el piso de 15 exclusivo (1 vitest), la resta invertida (3) y la media con las excluidas (1 de Django): todas en rojo.
+- **Chunk inicial:** 206 121 bytes, menos de 1 % sobre los 204 632 que anoto el Dev.
+
+`verificar.sh`: VERDE 8207656f6 (1651 tests backend, 605 vitest, 193 e2e).
+
+Skills: make-interfaces-feel-better (de turno, skillsf99: numeros con `tabular-nums` y alineados, sin transiciones nuevas).
+Skills del repo: validate-data (piso, denominador y sin promedio de promedios), accessibility-review, design-critique (a 1280 px la tabla de
+cuatro columnas separa mucho la cifra de su etiqueta: idea a `ALCANCE.md`), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
