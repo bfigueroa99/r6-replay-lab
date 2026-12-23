@@ -1,8 +1,8 @@
 # 144. Compañeros por lado
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/144-companeros-por-lado
 tipo: funcionalidad
 epica: escuadra
 area: fullstack
