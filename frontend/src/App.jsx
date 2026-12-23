@@ -9,7 +9,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import { Loading } from './components/ui.jsx'
 
 // El Resumen entra en el bundle inicial porque es la pantalla de partida. El
-// resto se carga al entrar: son 10 paginas y dos de ellas arrastran recharts,
+// resto se carga al entrar: son muchas paginas y dos de ellas arrastran recharts,
 // que pesa mas que todo lo demas junto.
 const Ajustes = lazy(() => import('./pages/Ajustes.jsx'))
 const Coach = lazy(() => import('./pages/Coach.jsx'))
@@ -21,6 +21,7 @@ const Jugador = lazy(() => import('./pages/Jugador.jsx'))
 const MatchDetail = lazy(() => import('./pages/MatchDetail.jsx'))
 const Matches = lazy(() => import('./pages/Matches.jsx'))
 const Operators = lazy(() => import('./pages/Operators.jsx'))
+const Rondas = lazy(() => import('./pages/Rondas.jsx'))
 const Ruleta = lazy(() => import('./pages/Ruleta.jsx'))
 const Teammates = lazy(() => import('./pages/Teammates.jsx'))
 const Trends = lazy(() => import('./pages/Trends.jsx'))
@@ -33,6 +34,7 @@ const LINKS = [
   { to: '/duelos', label: 'Duelos' },
   { to: '/tendencias', label: 'Tendencias' },
   { to: '/partidas', label: 'Partidas' },
+  { to: '/rondas', label: 'Rondas' },
   { to: '/ruleta', label: 'Ruleta' },
   { to: '/datos', label: 'Datos' },
   { to: '/ajustes', label: 'Ajustes' },
@@ -294,6 +296,7 @@ export default function App() {
           <Route path="/tendencias" element={<Trends {...context} />} />
           <Route path="/partidas" element={<Matches {...context} />} />
           <Route path="/partidas/:id" element={<MatchDetail />} />
+          <Route path="/rondas/:tipo?" element={<Rondas {...context} />} />
           <Route path="/comparar/:a" element={<Comparar />} />
           <Route path="/comparar/:a/:b" element={<Comparar />} />
           <Route path="/jugadores/:id" element={<Jugador />} />

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip } from '../components/ui.jsx'
+import { conFiltros } from '../filtrosUrl.js'
 import {
   OPCIONES_DE_RESULTADO,
   claveDeFiltros,
@@ -47,6 +48,9 @@ export default function Matches({ filters, setFilters, runImport, importing }) {
           <h1>Partidas</h1>
           <p>{subtituloDePartidas(total, filtrado)}</p>
         </div>
+        <Link className="btn small" to={conFiltros('/rondas', filters)}>
+          Buscar rondas
+        </Link>
       </div>
 
       <Filters

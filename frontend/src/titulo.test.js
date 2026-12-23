@@ -32,6 +32,12 @@ describe('tituloDePagina', () => {
     expect(tituloDePagina('/jugadores/7', LINKS)).toBe(`Jugador · ${APP}`)
   })
 
+  it('el buscador de rondas se llama igual con o sin tipo', () => {
+    const links = [...LINKS, { to: '/rondas', label: 'Rondas' }]
+    expect(tituloDePagina('/rondas', links)).toBe(`Rondas · ${APP}`)
+    expect(tituloDePagina('/rondas/apertura-perdida', links)).toBe(`Rondas · ${APP}`)
+  })
+
   it('una ruta que no existe lo dice', () => {
     expect(tituloDePagina('/no-existe', LINKS)).toBe(`Esa página no existe · ${APP}`)
     expect(tituloDePagina('/partidas/12/otra', LINKS)).toBe(`Esa página no existe · ${APP}`)

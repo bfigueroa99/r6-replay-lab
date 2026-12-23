@@ -358,6 +358,19 @@ def lost_alive(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def round_search(request: HttpRequest) -> JsonResponse:
+    return _ok(
+        agg.find_rounds(
+            kind=request.GET.get("kind"),
+            result=request.GET.get("result"),
+            limit=_int_param(request, "limit", 50, minimum=1, maximum=200),
+            offset=_int_param(request, "offset", 0, minimum=0, maximum=1_000_000),
+            **_filters(request),
+        )
+    )
+
+
+@require_GET
 def sites_by_side(request: HttpRequest) -> JsonResponse:
     # aparte de `trends` por lo mismo que `lost_alive`
     return _ok(agg.by_site_side(**_filters(request)))

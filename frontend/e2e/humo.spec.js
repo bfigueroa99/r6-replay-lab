@@ -20,6 +20,7 @@ const PAGINAS = [
   ['/duelos', 'Duelos'],
   ['/tendencias', 'Tendencias'],
   ['/partidas', 'Partidas'],
+  ['/rondas', 'Rondas'],
   ['/datos', 'Datos'],
   ['/ajustes', 'Ajustes'],
 ]
