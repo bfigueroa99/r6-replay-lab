@@ -83,6 +83,24 @@ class QuienCierraTests(TestCase):
         self.assertEqual(self._fila(data), (0, 0, None, 0, 0, None))
         self.assertEqual(data["unknown"], 3)
 
+    def test_un_intercambio_final_que_cierra_el_equipo_equivocado_suma_a_unknown(self):
+        # una trampa o un gadget mata despues de que la ronda ya estaba decidida
+        self._ronda([(ME, "rival0"), ("rival0", "mate0")])
+        self._ronda([("rival0", ME), (ME, "rival0")], won=False)
+        data = agg.closing_kills()
+        self.assertEqual(self._fila(data), (0, 0, None, 0, 0, None))
+        self.assertEqual(data["unknown"], 2)
+
+    def test_un_suicidio_al_final_no_es_caer_ultimo_ante_un_rival(self):
+        self._ronda([("rival0", "mate0"), (ME, ME)], won=False)
+        data = agg.closing_kills()
+        self.assertEqual(self._fila(data), (0, 0, None, 0, 0, None))
+        self.assertEqual(data["unknown"], 1)
+
+    def test_un_evento_que_no_es_baja_no_corre_el_cierre(self):
+        self._ronda([(ME, "rival0"), ("mate0", "", "OperatorSwap")])
+        self.assertEqual(self._fila(agg.closing_kills()), (1, 1, 100.0, 0, 0, None))
+
     def test_la_ultima_baja_es_la_de_mayor_order(self):
         self._ronda([(ME, "rival0"), ("mate0", "rival1")])
         self.assertEqual(self._fila(agg.closing_kills()), (1, 0, 0.0, 0, 0, None))
