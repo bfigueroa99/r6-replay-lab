@@ -165,6 +165,44 @@ test('Tendencias muestra las rondas perdidas sobreviviendo', async ({ page }) =>
   expect(errores).toEqual([])
 })
 
+test('Tendencias muestra el winrate por mapa y sitio', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const pedir = async (query = '') => (await page.request.get(`/api/rounds/by-site/${query}`)).json()
+  const { min_rounds: minimo, rows } = await pedir()
+  // el seed tiene los dos lados y filas a cada lado del minimo: sin eso la prueba no veria la marca
+  expect(new Set(rows.map((f) => f.side)).size).toBe(2)
+  const chicas = rows.filter((f) => f.rounds < minimo).length
+  expect(chicas).toBeGreaterThan(0)
+  expect(chicas).toBeLessThan(rows.length)
+  await page.goto('/tendencias')
+
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Por mapa y sitio', exact: true }) })
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(rows.length)
+  for (const [i, f] of rows.entries()) {
+    await expect(filas.nth(i).locator('td')).toHaveText([
+      f.map,
+      f.site,
+      f.side === 'Attack' ? 'Ataque' : 'Defensa',
+      String(f.rounds),
+      String(f.rounds_won),
+      String(f.rounds_lost),
+      `${f.winrate.toFixed(0)}%${f.rounds < minimo ? '*' : ''}`,
+    ])
+  }
+  await expect(panel.getByText(`* menos de ${minimo} rondas: el winrate puede ser varianza.`)).toBeVisible()
+
+  // los filtros de la pagina mandan tambien aca
+  const enDefensa = await pedir('?side=Defense')
+  await page.goto('/tendencias?side=Defense')
+  await expect(filas).toHaveCount(enDefensa.rows.length)
+  await expect(filas.filter({ hasText: 'Ataque' })).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('Tendencias muestra qué mapas te tocan por semana', async ({ page }) => {
   const errores = vigilarConsola(page)
   const { weeks, maps } = await (await page.request.get('/api/maps/weekly/')).json()
