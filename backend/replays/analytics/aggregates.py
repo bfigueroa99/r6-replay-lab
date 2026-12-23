@@ -347,6 +347,27 @@ def totals(qs: QuerySet[RoundPlayer], baseline: float | None = None) -> dict:
     return derive(row, baseline if baseline is not None else rating_baseline())
 
 
+#: Rondas que pide la media de un mapa para restarle una partida: el minimo de
+#: Mapa. Es de la media y no de la partida, que siempre son pocas rondas.
+MEDIA_MAPA_MIN_RONDAS = 15
+
+
+def media_del_mapa(match: Match, baseline: float | None = None) -> dict:
+    """Tus numeros en el mapa y la version de `match`, sin contar esa partida.
+
+    Con ella adentro se compararia en parte contra si misma. Suma rondas, no
+    promedia partidas. Las excluidas no entran, y una excluida se compara igual
+    contra las que cuentan. `baseline` tiene que ser el de los totales de la
+    partida: con otro 1.00 los dos ratings no se podrian restar.
+    """
+    resto = rondas_contables().filter(
+        round__match__map_slug=match.map_slug, round__match__map_id=match.map_id
+    ).exclude(round__match_id=match.id)
+    fila = totals(resto, baseline)
+    claves = ("matches", "rounds", "winrate", "kst_pct", "kpr", "rating")
+    return {**{c: fila[c] for c in claves}, "min_rounds": MEDIA_MAPA_MIN_RONDAS}
+
+
 def group_by(qs: QuerySet[RoundPlayer], *fields: str, labels: tuple[str, ...] | None = None,
              min_rounds: int = 1, order: str = "-rounds",
              baseline: float | None = None) -> list[dict]:

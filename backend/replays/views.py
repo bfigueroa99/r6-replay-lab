@@ -739,7 +739,8 @@ def match_detail(request: HttpRequest, pk: int) -> JsonResponse:
     scoreboard = _match_scoreboard(match)
     team_trades = _trades_por_equipo(rounds, match.my_team_index)
     # la partida se muestra completa aunque este excluida
-    my_totals = agg.totals(RoundPlayer.objects.filter(is_me=True, round__match=match))
+    baseline = agg.rating_baseline()
+    my_totals = agg.totals(RoundPlayer.objects.filter(is_me=True, round__match=match), baseline)
     etiquetas = agg.etiquetas_de_mapas({match.map_slug}, incluir_excluidas=True)
 
     return _ok(
@@ -771,6 +772,7 @@ def match_detail(request: HttpRequest, pk: int) -> JsonResponse:
             "phases": agg.fases_de_partida(rounds, match.my_team_index),
             "rival_stacks": agg.rival_stacks_de_partida(match.id),
             "my_totals": my_totals,
+            "map_average": agg.media_del_mapa(match, baseline),
         }
     )
 

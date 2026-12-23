@@ -1195,6 +1195,48 @@ test('el detalle de una partida se abre desde la lista', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('el detalle compara la partida con tu media en el mapa', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  // la mas nueva de seed_demo; el id sale de la API, que no lo promete fijo
+  const { matches } = await (await request.get('/api/matches/?limit=1')).json()
+  const ruta = `/api/matches/${matches[0].id}/`
+  const datos = await (await request.get(ruta)).json()
+  const { my_totals: mios, map_average: media, match } = datos
+  // sin muestra o sin diferencia el resto de la prueba no veria nada
+  expect(media.rounds).toBeGreaterThanOrEqual(media.min_rounds)
+  expect(mios.kpr).not.toBe(media.kpr)
+
+  await page.goto(`/partidas/${matches[0].id}`)
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: `Contra tu media en ${match.map}`, exact: true }) })
+  const conSigno = (n, d) => `${n > 0 ? '+' : ''}${n.toFixed(d)}`
+  const entero = (v) => Number(v.toFixed(0))
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(4)
+  for (const [i, [etiqueta, clave]] of [['Rondas ganadas', 'winrate'], ['KST', 'kst_pct']].entries()) {
+    const [a, b] = [entero(mios[clave]), entero(media[clave])]
+    await expect(filas.nth(i).locator('td')).toHaveText([etiqueta, `${a}%`, `${b}%`, `${conSigno(a - b, 0)} pts`])
+  }
+  for (const [i, [etiqueta, clave]] of [['KPR', 'kpr'], ['Rating', 'rating']].entries()) {
+    const [a, b] = [mios[clave], media[clave]]
+    await expect(filas.nth(i + 2).locator('td')).toHaveText([etiqueta, a.toFixed(2), b.toFixed(2), conSigno(a - b, 2)])
+  }
+  await expect(panel).toContainText(
+    `Tu media son ${media.rounds} rondas de ${media.matches} partidas en ${match.map}, sin contar esta.`,
+  )
+
+  // con poca muestra no hay tabla: la nota dice cuantas rondas hay
+  await page.route(`**${ruta}`, (r) =>
+    r.fulfill({ json: { ...datos, map_average: { ...media, rounds: 7, matches: 1 } } }),
+  )
+  await page.reload()
+  await expect(panel).toContainText(`Solo tienes 7 rondas más en ${match.map}: hacen falta 15 para comparar.`)
+  await expect(panel.locator('table')).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('el detalle de una partida muestra la matriz de duelos', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/partidas')

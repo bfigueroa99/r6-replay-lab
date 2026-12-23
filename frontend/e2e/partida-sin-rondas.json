@@ -115,5 +115,14 @@
     "winrate_after_opening_kill": null,
     "winrate_after_opening_death": null,
     "rating": null
+  },
+  "map_average": {
+    "matches": 0,
+    "rounds": 0,
+    "winrate": null,
+    "kst_pct": null,
+    "kpr": null,
+    "rating": null,
+    "min_rounds": 15
   }
 }
