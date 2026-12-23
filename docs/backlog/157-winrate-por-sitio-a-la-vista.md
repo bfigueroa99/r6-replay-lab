@@ -1,7 +1,7 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T17:56Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/157-winrate-por-sitio-a-la-vista
 tipo: funcionalidad
 epica: paridad-referencia
@@ -110,6 +110,45 @@ Skills del repo: statistical-analysis (denominador = todas las rondas del grupo,
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T1717Z-r6it05, sobre dev aa18821) El diseno completo: `by_site_side` y `MAPA_SITIO_MIN_RONDAS` debajo
+de `by_site` (que no se toca), `/api/rounds/by-site/`, `mapaYSitio.js`, `MapaYSitio.jsx`, el panel antes de
+*Rondas perdidas sobreviviendo*, el e2e y las dos filas de `metricas.md`. Sin migracion ni `recompute`.
+
+**Criterio -> test** (`test_mapa_y_sitio.py` salvo aviso):
+- Tabla por mapa, sitio y lado: `test_una_fila_por_mapa_sitio_y_lado`,
+  `test_dos_versiones_del_mismo_mapa_no_se_mezclan`, `test_a_igual_rondas_ordena_por_mapa_sitio_y_lado`; e2e
+  «Tendencias muestra el winrate por mapa y sitio» (todas las celdas contra la API).
+- Numero de `by_site` y filtros: `test_los_dos_lados_suman_la_fila_del_csv`, `test_los_filtros_globales_aplican`,
+  `test_consultas_constantes` (1), `test_api_rounds_by_site`; excluidas: `rounds-by-site` en `test_excluir_partida.py`.
+- Sin sitio y sin ganador: `test_sin_sitio_o_sin_lado_no_sale`,
+  `test_una_ronda_sin_ganador_cuenta_en_rondas_y_no_en_perdidas`.
+- Muestra minima y vacio: `test_muestra_chica_en_el_borde` (14 y 15), `test_sin_rondas_da_lista_vacia`, vitest y e2e.
+
+**Desvios:** (1) sin `orden` en las filas: la tabla abre por Rondas descendente y el orden es estable, asi que los
+empates quedan como los manda la API y la flecha se ve. (2) El texto vacio va en el componente (una frase fija), sin
+`textoSinSitios`; en su lugar el helper trae `hayMuestraChica`. (3) La celda chica se atenua con `var(--muted)`: la
+clase `dim` solo tiene regla para `td`, en un `span` no hace nada.
+
+**TDD:** en rojo antes del codigo: `by_site_side` inexistente (10 errores), 404 en `/api/rounds/by-site/`, la ruta sin
+clasificar, y vitest sin `mapaYSitio.js`. Cinco mutaciones: cuatro caian; la del orden sobrevivia (el `GROUP BY` ya
+devolvia ese orden) y el test ahora usa un slug que no sigue al nombre: cae.
+
+**Comprobado aparte:** `seed_demo`: 14 filas que suman las 203 rondas, 5 con `*`; primera, Club House, B Church, B
+Arsenal Room, Ataque, 23 / 23 / 0. CSV con «Ataque» y «Defensa». A 375 px la tabla se desplaza en su caja; la pagina
+desborda 468 px igual con el panel y sin el (idea T13, de antes).
+
+`verificar.sh`: VERDE f00ae37f6 (1541 tests backend, 532 vitest, 170 e2e).
+
+Skill de turno (skillsf99): data-visualization: tabla y no barras (se busca un sitio y hay 14 filas o mas), orden por
+muestra, el color queda solo para el lado y la muestra chica se marca con `*` ademas del gris.
+Skills: no aplica (agregado, endpoint y panel con precedente `lost_alive` / `PerdidasVivo`).
+Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados y caja desplazable), ux-copy (nota y vacio con las palabras de los paneles vecinos), sql-queries (una consulta agrupada, `assertNumQueries(1)`), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+## Revision
+
+## QA
 
 ## Para el humano
 
