@@ -1,15 +1,15 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
-estado: propuesto
-candado: arquitecto 2026-12-23T22:50Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas
 area: frontend
 prioridad: 2
 fuente: ALCANCE.md F32, segundo tramo de la ficha 159; «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
-archivos: -
-turnos: po 20261223T2127Z-r6it22
+archivos: frontend/src/recorridoRondas.js, frontend/src/recorridoRondas.test.js, frontend/src/components/BarraRecorrido.jsx, frontend/src/pages/MatchDetail.jsx, frontend/src/pages/Rondas.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/recorrer-rondas.spec.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2249Z-r6it27
 
 ## PR
 
@@ -46,6 +46,78 @@ revisar tus 27 aperturas perdidas de corrido. Hoy cada una pide volver atras, bu
 - La ficha 159 acepto perder el resultado y la pagina al volver con Atras; este tramo lo cierra para quien vuelve con el enlace.
 
 ## Diseno
+
+(arquitecto 20261223T2249Z-r6it27, sobre dev 1b33c231) Implementar despues de que #165 se mergee (las dos tocan `MatchDetail.jsx`). Filtros
+duros: pasa; no toca el backend. Probado con un spike completo sobre `seed_demo`: teclado, bordes, 50 -> 51, recarga y vuelta en verde, y de
+los 191 e2e solo caen los dos de `buscador-rondas.spec.js` que fijan el `href` viejo. Los estilos se
+sumaron despues de esa corrida y se miraron con capturas a seis anchos.
+
+**Donde viaja la busqueda: en la query del detalle.** `/partidas/27?rondas=apertura-perdida&lugar=2&resultado=perdida&side=Defense#ronda-4`. App
+solo reescribe la query de las paginas con barra de filtros (`usaFiltros`), y `/partidas/<id>` no lo es: la deja intacta. `rondas` es la
+clave del tipo, o `todas`; `lugar` empieza en 1; `resultado` va solo si se eligio; los filtros, con `queryDeFiltros`. Sin `rondas` valido o sin
+`lugar` valido no hay barra y la pagina es la de hoy.
+
+**`frontend/src/recorridoRondas.js`**, sin React:
+- `enlaceDeRecorrido(ronda, busqueda, lugar)`; `busqueda` es `{tipo, resultado, filtros}`.
+- `busquedaDeUrl(search)`: `{tipo, resultado, filtros, lugar}` o `null`. Los filtros pasan por `filtrosDeUrl`, que ya valida.
+- `paramsDelTramo(busqueda)`: un solo pedido a `/rounds/`, 15 rondas a cada lado del lugar (`MARGEN = 15`): `limit` 31, `offset` `max(0, lugar - 16)`.
+- `ubicar(data, matchId, hash, busqueda)`: busca la ronda **por partida y numero** dentro del tramo, no por el lugar de la URL. Da `{lugar, total,
+  ronda, anterior, siguiente}` (enlaces o `null`) o `null` si no esta. Por eso excluir o importar una partida entre medio (menos de 15 rondas) corre
+  el numero y no rompe el recorrido. El lugar sale de `data.offset`, no del pedido: con la respuesta anterior en pantalla sigue siendo cierto.
+- `vueltaALaLista(busqueda, lugar, porPagina)`: `{to, state}`; `state` lleva `resultado`, el `offset` de la pagina que contiene el lugar **actual** y
+  `filtrosExactos: true`.
+
+**`frontend/src/components/BarraRecorrido.jsx`**: `<nav aria-label="Rondas encontradas">` con el texto y los enlaces «Ronda anterior», «Ronda
+siguiente» y «Volver a la lista». Es un componente aparte que devuelve `null` sin busqueda, para no pedir nada en el resto de los casos.
+- Texto: «Perdiste la apertura · 3 de 27: R6» («Todas tus rondas» sin tipo). La ronda sale del ancla de la URL, no de la pestaña elegida: moverse a mano no
+  la cambia. Los enlaces llevan `aria-describedby` hacia ese texto, asi el lector dice donde quedaste.
+- En la primera y en la ultima el enlace que sobra no se dibuja. Mientras carga, solo el nombre del tipo. Si no esta: «Esta ronda ya no está
+  en la lista.» y «Volver a la lista». Si `/rounds/` falla: «No se pudo cargar la lista.» y el mismo enlace; el detalle sigue entero.
+- *Foco.* `DetallePartida` lleva `key={id}`: al pasar a otra partida el enlace enfocado se desmonta y el foco cae al `body`. Cada enlace manda
+  `state={{ paso: 'siguiente' }}` (o `anterior`) y un efecto, cuando la ronda ya esta ubicada, enfoca el enlace de ese paso con `preventScroll`, o el
+  texto (`tabIndex={-1}`) si era el borde. No corre si `useNavigationType()` es `POP`: recargar o Atras no mueven el foco.
+
+**Cambios en lo que existe:**
+- `MatchDetail.jsx`: la barra es lo primero **dentro** del panel `#rondas`, antes de «Siguiente ronda perdida»: el ancla desplaza hasta ese panel, y en la
+  cabecera quedaria fuera de la vista en cada paso.
+- `styles.css`: `.recorrido` (flex con `wrap`, 8 px entre botones de 32 px de alto, cifras tabulares) y `#rondas { scroll-margin-top: 96px }`. Hoy la
+  barra de arriba, que es fija, tapa el titulo del panel y taparia la barra nueva; con 96 px se ve entera a 1920, 1280, 1024, 700, 375 y 320.
+- `Rondas.jsx`: cada fila lleva su `enlace` (`data.offset + orden + 1`). Al montarse con `PUSH` y `state` de la vuelta, arranca con ese `resultado` y esa
+  pagina. **La clave de la pagina inicial se arma con `filtrosDeUrl(search)` y no con `filters`**: tras recargar el detalle, App todavia no leyo la URL en
+  el primer render, y con `filters` la clave cambia enseguida y vuelve a la pagina 1.
+- `buscadorRondas.js`: `claveDeBusqueda` usa `queryDeFiltros` en vez de `qs`. `qs` depende del orden en que se eligieron los filtros, y la misma busqueda daria
+  dos claves.
+- `App.jsx`: la condicion del efecto que sincroniza la URL suma `|| location.state?.filtrosExactos` (y `location.state` a sus dependencias). Sin eso, volver
+  a una lista sin filtros hereda los que hayas puesto en otra pagina.
+
+**Tests:**
+- `recorridoRondas.test.js`: ida y vuelta de `enlaceDeRecorrido` y `busquedaDeUrl` (con filtros, sin tipo, sitio con coma y tilde); `null` con tipo inventado y
+  con lugar 0, `abc` o vacio; el offset nunca es negativo; `ubicar` en el medio, en los dos bordes, corrido dos lugares y ausente;
+  `vueltaALaLista` con lugar 50 (offset 0) y 51 (offset 50).
+- `buscadorRondas.test.js`: `claveDeBusqueda` da lo mismo con los filtros en otro orden.
+- `e2e/recorrer-rondas.spec.js`, consola limpia en todos:
+  1. `recorre con Enter y el foco sigue en el enlace`: `/rondas/apertura-perdida`, segunda fila, tres Enter; «5 de 27», la pestaña activa y el foco en «Ronda
+     siguiente» (hay pasos dentro de una partida y a otra). Flecha derecha: cambia la pestaña y no la barra. Recargar la conserva.
+  2. `en la primera y en la ultima el foco va al texto`.
+  3. `pasa de la 50 a la 51 y vuelve a la segunda pagina`: `?side=Attack` con Ganadas; recargar en la 51 y volver: «51–», el lado y el resultado puestos.
+  4. `volver sin filtros no hereda los de otra pagina`.
+  5. `una partida excluida entre medio no deja la pagina en error`: excluye por la API una partida mas nueva y sigue el recorrido; despues, la propia.
+     Devuelve las dos en `afterEach`, como `partidas-excluidas.spec.js`.
+  6. `sin busqueda valida el detalle es el de siempre`: sin query y con `?rondas=nada`.
+- `buscador-rondas.spec.js`: cambian dos `href` esperados (la query nueva). Es el contrato que cambia, no un test que se afloja.
+
+**`docs/metricas.md`**, fila **Buscador de rondas**: una frase: el «3 de 27» del detalle es el lugar en esa misma lista, con los mismos filtros.
+
+**Orden:** helper y vitest -> `Rondas.jsx` y clave -> barra -> `App.jsx` -> estilos -> e2e.
+
+**Puede romperse:** los enlaces de records, Tendencias y Duelos usan `enlaceDeRonda` y no cambian. La 169 (propuesta) tambien toca la paginacion de
+`Rondas.jsx`: la que llegue segunda se adapta. Bundle inicial: solo cambia una condicion de `App.jsx`.
+
+**Verificacion manual:** «Perdiste la apertura», abrir la primera y llegar a la ultima solo con Enter.
+
+Skills: make-interfaces-feel-better (de turno, skillsf99: 32 px de alto, cifras tabulares y el ancla que quedaba bajo la barra fija)
+Skills del repo: testing-strategy (textos y lugares en vitest; foco, historia y paginas en e2e; nada en Django)
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
