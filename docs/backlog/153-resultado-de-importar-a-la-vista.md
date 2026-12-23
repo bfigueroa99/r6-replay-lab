@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: revisado
-candado: qa 2026-12-23T18:26Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#150 (estudio de UX R6-4, WCAG 4.1.3)
 archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js, frontend/e2e/aviso-de-importar.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i, qa 20261223T1646Z-r6it01, dev 20261223T1746Z-r6it07, revisor 20261223T1803Z-r6it10
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i, qa 20261223T1646Z-r6it01, dev 20261223T1746Z-r6it07, revisor 20261223T1803Z-r6it10, qa 20261223T1814Z-r6it11
 
 ## PR
 
@@ -271,6 +271,39 @@ Skill de turno (skillsf99): react-patterns, sobre el diff: el `ResizeObserver` s
 su punto de botones alcanzables con teclado llevo a probar Espacio y Enter (T21).
 Skills del repo: verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=2 LOW (0 arreglados; pasada propia) · verificación=—
+
+## QA 2026-12-23 sobre 48024662
+
+(qa 20261223T1814Z-r6it11; dev aa188215 ya fusionado) Veredicto: aprobado.
+
+`verificar.sh`: VERDE 480246622 en 506s (1530 tests backend, 534 vitest, 177 e2e).
+
+Ejercitado en Chromium (script en el scratchpad) con `runserver` sobre `seed_demo` y sobre una base vacia con una carpeta de
+replays con un `.rec` de bytes al azar. Los dos hallazgos de la QA anterior:
+- **Foco tapado (2.4.11): arreglado.** `/`, `/partidas`, `/tendencias`, `/duelos` y `/datos`, a 1280x800 y 390x700, aviso corto
+  y con la ruta larga, Tab y Shift+Tab: 40 recorridos, 0 elementos tapados enteros.
+- **«Cerrar» fuera de la pantalla: arreglado.** En los 20 casos queda dentro de la tarjeta y de la ventana (56x28 px); se cierra
+  con el mouse, el foco vuelve a «Importar replays» y el relleno del `body` vuelve a 0.
+
+**Criterios:**
+1. Status fijo y en el DOM desde el inicio, vacio: pasa (1280: 360,730 560x54; 390: 16,616 358x68).
+2. Progreso: pasa (`mientras importa, el boton dice el avance, conserva el foco y no manda otro POST`).
+3. Conteo: pasa. Con el `.rec` roto, sin simular: «No había partidas nuevas para importar. 1 con error: el detalle está en
+   Datos.»; con el POST caido, «Error al importar: Failed to fetch».
+4. Pagina desplazada abajo: pasa; el aviso se ve y el foco sigue en el boton en los 20 casos.
+5. Cerrar: pasa con mouse y con Espacio; el aviso sigue al navegar; dos importaciones seguidas con el mismo resultado vacian
+   y rellenan el status, asi que se vuelve a anunciar. Consola limpia.
+
+Accesibilidad: status y boton «Cerrar el aviso» en el arbol; contraste 14,2:1 y 12,9:1; anillo de foco de 2 px con Tab. API:
+`GET /api/import/` 405, `POST` sin JSON 415, `matches/?page=-1` y `overview/?until=foo` 200.
+
+Mutacion: sin `scroll-padding-bottom` caen 4 de `aviso-de-importar.spec.js`; sin `min-width` ni `overflow-wrap`, 2; sin la rama
+de `job.error`, 1 de vitest. Chunk inicial: 204,48 kB contra 203,89 kB de dev (+0,3 %). Sin migracion, parser ni metricas nuevas.
+
+No se probo con un lector de pantalla de verdad (NVDA o Narrador): queda en «Verificar en el PC».
+
+Skills del repo: accessibility-review (0 Critical, 0 Major), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=PASS (receta 3, pasada propia: criterios 1 a 5 VERIFIED)
 
 ## Para el humano
 
