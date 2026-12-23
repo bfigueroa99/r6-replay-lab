@@ -1,6 +1,6 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
-estado: en curso 2026-12-23
+estado: en curso
 candado: -
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
