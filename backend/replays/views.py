@@ -479,6 +479,7 @@ def duels(request: HttpRequest) -> JsonResponse:
             "rivals": agg.repeated_rivals(min_matches=min_matches, **filters),
             "rival_stacks": agg.rival_stacks(min_matches=min_matches, **filters),
             "headshot_deaths": agg.headshot_deaths(**filters),
+            "headshot_operators": agg.headshot_deaths_by_operator(min_deaths=min_duels, **filters),
         }
     )
 

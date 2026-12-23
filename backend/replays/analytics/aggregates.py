@@ -3870,6 +3870,51 @@ def headshot_deaths(**filters) -> dict:
     return salida
 
 
+def headshot_deaths_by_operator(min_deaths: int = 3, **filters) -> dict:
+    """Las muertes de `headshot_deaths()["me"]`, partidas por el operador del rival que te mato.
+
+    `base` es tu total con los mismos filtros y contra el sale `diff`: contra
+    el promedio de los operadores, uno de 3 muertes pesaria lo mismo que uno de
+    40. `min_deaths` mira las muertes con dato, que son el denominador, y solo
+    decide que filas salen: la base no cambia con la muestra elegida.
+    """
+    base = _celda_headshot()
+    salida = {"min_deaths": min_deaths, "base": base, "operators": []}
+    me_ids = _me_ids()
+    if not me_ids:
+        return salida
+    contra_mi, _ = _duelos(base_queryset(**filters), me_ids)
+    # solo el operador en el GROUP BY: las otras anotaciones de `_solo_rivales` partirian el conteo
+    grupos = contra_mi.values("op_rival").annotate(
+        deaths=Count("id"),
+        with_data=Count("id", filter=Q(headshot__isnull=False)),
+        headshots=Count("id", filter=Q(headshot=True)),
+    )
+    filas = []
+    for grupo in grupos:
+        for clave in ("deaths", "with_data", "headshots"):
+            base[clave] += grupo[clave]
+        # sin operador la muerte es tuya igual: suma a la base y no tiene fila
+        if grupo["op_rival"] and grupo["with_data"] >= min_deaths:
+            filas.append(grupo)
+    base["pct"] = _pct(base["headshots"], base["with_data"])
+    for fila in sorted(filas, key=lambda f: (-f["with_data"], -f["deaths"], f["op_rival"])):
+        tasa = _pct(fila["headshots"], fila["with_data"])
+        salida["operators"].append(
+            {
+                "operator": fila["op_rival"],
+                "deaths": fila["deaths"],
+                "with_data": fila["with_data"],
+                "headshots": fila["headshots"],
+                "pct": tasa,
+                "diff": (
+                    None if tasa is None or base["pct"] is None else round(tasa - base["pct"], 1)
+                ),
+            }
+        )
+    return salida
+
+
 def nemesis(min_duels: int = 3, **filters) -> list[dict]:
     """Duelos contra cada rival: quien te gana, a quien le ganas.
 
