@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: implementado
-candado: revisor 2026-12-23T19:30Z
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapas_por_semana.py, backend/tests/test_excluir_partida.py, frontend/src/mapasPorSemana.js, frontend/src/mapasPorSemana.test.js, frontend/src/components/MapasPorSemana.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11, revisor 20261223T1929Z-r6it14
 
 ## PR
 
@@ -187,6 +187,41 @@ Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidan
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+### Revision 2026-12-23 sobre 5513c15cd
+
+(revisor 20261223T1929Z-r6it14, a ciegas del diseno; pasada propia con `revision.md`, sin subagente)
+
+- [bug] [MEDIUM] frontend/src/components/MapasPorSemana.jsx:65
+  Que pasa: con un filtro de mapa, tipo o modo, la nota dice «Hay semanas en que no jugaste: no tienen columna.» aunque
+  hayas jugado todas: las semanas salen de las partidas filtradas, y las que faltan son semanas sin partidas *con esos
+  filtros*.
+  Como reproducirlo: `seed_demo` mas 12 semanas seguidas con partidas de Villa (desde 2026-05-04) y Oregon solo en la
+  1, la 6 y la 12. `/tendencias` no muestra la nota; `/tendencias?map=oregon` muestra las columnas 04-05, 08-06 y 20-07 y
+  la nota, y en esas semanas intermedias hay partidas. Visto en Chromium.
+  Arreglo sugerido: una frase cierta con y sin filtros, p. ej. «Hay semanas sin partidas con estos filtros: no tienen
+  columna.»; lo mismo en el hint del panel («en las últimas 8 semanas en que jugaste») y en la frase de la nota de la
+  fila de `metricas.md`. Que un test lo mire con un filtro de mapa puesto: hoy la nota solo se prueba ausente en el e2e.
+
+Veredicto: corregir, por ese hallazgo. No es HIGH (los numeros estan bien), pero es una afirmacion falsa sobre el
+historial en el uso normal del filtro, y el arreglo son textos.
+
+**Lo demas, sin hallazgos:**
+- Criterios 1 a 3: cubiertos por sus tests. Recuento propio en Python sobre `seed_demo` mas esas 12 semanas (con excluidas
+  y sin resultado): igual a la API sin filtro, con `map=oregon` y con `map=villa`, en semanas, celdas, con resultado y
+  ganadas. Criterio 4: tabla, winrate, texto sin partidas, e2e y fila de `metricas.md`; falla solo la nota de arriba.
+- Mutaciones del agregado: 7 de 8 caian. Sobrevivia `played_at__gt` por `__gte` (una partida del lunes a las 00:00 de la
+  semana mas vieja): agregado `test_un_lunes_a_las_cero_horas_entra_en_la_semana_mas_vieja`, que la hace caer.
+- Consultas (django-patterns): 3 fijas, sin N+1; la de los conteos entra por el indice de `played_at` y la de etiquetas
+  por el de `map_slug`. Sin indice nuevo que haga falta.
+- En Chromium: `?session=0`, `?until=foo` y filtrar con la tabla ordenada por una semana que desaparece: sin error y con la
+  consola limpia.
+
+`verificar.sh`: VERDE 5513c15cd (1571 tests backend, 553 vitest, 180 e2e), con `origin/dev` ef0fb04b dentro.
+
+Skills: no aplica.
+Skills del repo: verification-before-completion (verde y repro a la vista en este turno). Skill de turno: django-patterns.
+OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia) · verificación=—
 
 ## QA
 
