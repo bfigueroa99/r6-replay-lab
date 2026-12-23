@@ -225,6 +225,11 @@ subagentes)
   Solo temporadas anteriores a Y9S1: `pydissect/events.py` no emite abandonos desde ahi. Se informa en la
   nota, no falsea el porcentaje.
   Arreglo sugerido: ignorar el `PlayerLeave` de quien ya tiene muerte en la ronda, o dejarlo asi.
+- [bug] [LOW] frontend/src/components/CierreDeRonda.jsx:12 y :18
+  Que pasa: «Descargar CSV» baja solo el porcentaje, sin el conteo ni las rondas que la pantalla muestra.
+  Por que es cierto: `celdaCsv` (`ui.jsx`) usa `col.csv` o `row[col.key]`, y las dos columnas tienen
+  `key` `closed_pct` / `last_to_fall_pct` y ningun `csv`: «49 de 49 (100%)» sale como `100.0`.
+  Arreglo sugerido: `csv: (row) => textoCelda(...)` en las dos columnas, o columnas aparte de conteo y rondas.
 
 Criterios: (1) y (2) `test_cierras_una_ganada_...`, `test_caes_ultimo_...`, `test_las_ganadas_por_objetivo_...`,
 `test_parte_por_lado_...`; (3) `test_una_ultima_baja_que_es_teamkill_...`, `test_una_muerte_sin_autor_...`;
@@ -243,10 +248,10 @@ Veredicto: aprobar. Ningun CRITICAL ni HIGH; el MEDIUM es de texto y no bloquea.
 Skill de turno: cazar-bugs (clases de borde del feed, control positivo y cuadre por dos caminos; los
 hallazgos quedan aca y no como `xfail`: el playbook no deja empujar tests que fallan).
 Skills del repo: verification-before-completion (verde a la vista en este turno).
-OMC: plan=— · revisión=2 hallazgos (0 arreglados), pasada propia · verificación=—
+OMC: plan=— · revisión=3 hallazgos (0 arreglados), pasada propia · verificación=—
 
 ## QA
 
 ## Para el humano
 
-- Hallazgos de la revision que no bloquean: la nota de «no entran» no nombra el intercambio final (MEDIUM, texto) y un abandono de quien ya cayo saca la ronda de la cuenta (LOW, solo antes de Y9S1).
+- Hallazgos de la revision que no bloquean: la nota de «no entran» no nombra el intercambio final (MEDIUM, texto) y un abandono de quien ya cayo saca la ronda de la cuenta (LOW, solo antes de Y9S1); el CSV del panel baja el % sin las rondas (LOW).
