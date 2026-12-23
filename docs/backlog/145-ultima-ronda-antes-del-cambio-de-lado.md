@@ -1,8 +1,8 @@
 # 145. La ultima ronda antes del cambio de lado
 
-estado: disenado
+estado: en curso 2026-12-23
 candado: -
-rama: -
+rama: claude/equipo-dev/145-ultima-ronda-antes-del-cambio-de-lado
 tipo: funcionalidad
 epica: lado-y-marcador
 area: fullstack

@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T19:12Z
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas

@@ -1,7 +1,7 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T19:12Z
 rama: -
 tipo: bug
 epica: -
