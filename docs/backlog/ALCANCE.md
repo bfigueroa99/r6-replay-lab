@@ -122,6 +122,7 @@ Revisor, release y dev 2026-12-23 (sesion 20261223T2027Z-r6it18) contra `dev` c0
 Po 2026-12-23 (sesion 20261223T2123Z-r6it21) contra `dev` c0a4d7e: T20 -> ficha 163, E26 -> ficha 164, E17 -> ficha 165; nuevas E26, E27, E28, T29 y T30.
 Revisor, arquitecto y po 2026-12-23 (sesion 20261223T2121Z-r6it20) contra `dev` c0a4d7e: C9 -> ficha 167, y ficha 166 (bug, sin idea); nuevas C23, F34, T32 y T33.
 QA, release, dev y po 2026-12-23 (sesion 20261223T2127Z-r6it22) contra `dev` 9594fa73: F1 (159, PR #178) en dev; E26 (164) implementada en su rama; F32 -> ficha 168, T28 -> ficha 169, H17 -> ficha 170; nuevas E29, F35, H17 y T36.
+QA, release, revisor y dev 2026-12-23 (sesion 20261223T2137Z-r6it23) contra `dev` 1b33c23: H2 (149, PR #180) en dev; B15 (160) implementada en su rama.
 
 ## Epicas
 
@@ -374,7 +375,7 @@ solo el conteo de vivos.
 | id | idea | que gana quien usa la app | datos | tam | estado |
 |---|---|---|---|---|---|
 | H1 | Informe imprimible de una partida | Una pagina limpia para imprimir o guardar como PDF desde el navegador y mandarsela a quien te entrena | detalle de partida; solo CSS de impresion, sin dependencias | S | idea |
-| H2 | CSV por ronda y jugador | Cada fila de `RoundPlayer` exportable para analizar por fuera | tabla nueva en `export.py`; sin `assists` ni `score` | S | ficha 149 |
+| H2 | CSV por ronda y jugador | Cada fila de `RoundPlayer` exportable para analizar por fuera | tabla nueva en `export.py`; sin `assists` ni `score` | S | en dev (149, PR #180) |
 | H4 | Copiar el resumen de una partida como texto | Un boton en el detalle de partida que copia al portapapeles un resumen en texto plano (mapa, marcador, tu linea de stats, rondas ganadas por lado, la ronda de tu mejor multikill) para pegarlo en un chat del equipo; sin subir nada: es el portapapeles del navegador | `/api/matches/<id>/` (ya trae todo); `navigator.clipboard.writeText` en `MatchDetail.jsx`, logica de armado en una funcion pura con vitest | S | en dev (PR #63) |
 | H6 | Copiar las señales del Coach como texto | Un boton en el Coach que copia al portapapeles las señales que se ven (titulo, numero, muestra y consejo) en texto plano, para pegarlas en el chat del equipo o mandarselas a quien te entrena; con los filtros activos en la primera linea. Sin subir nada | `build_insights` (`replays/analytics/coach.py:42`) ya devuelve todo; armado del texto en una funcion pura con vitest, `navigator.clipboard.writeText` como H4 | S | en dev (ficha 111) |
 | H7 | Copiar el resumen de una sesion | En Sesiones, un boton que copia al portapapeles el resumen de la sesion (partidas, ganadas, winrate de rondas, K/D y rating de la sesion contra tu media, mejor y peor partida) en texto plano: el cierre de la noche para el chat del grupo. Reusa la funcion de armado de la ficha 66 | el payload de sesiones que ya devuelve la API (`_sessions_raw`, `aggregates.py`); funcion pura con vitest y `navigator.clipboard.writeText` como H4 | S | en dev (99) |

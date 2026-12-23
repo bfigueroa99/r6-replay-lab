@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 22:30 UTC por qa, release, dev y revisor (sesion 20261223T2139Z-r6it24; motivo: por estado: 3 revisado)
+actualizado: 2026-12-23 22:48 UTC por qa, release, revisor y dev (sesion 20261223T2137Z-r6it23; motivo: por estado: 3 revisado)
 playbook: origin/dev@1b33c231
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 12 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,25 +11,29 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/163-nota-de-teamkills-al-reves | docs/backlog/163-nota-de-teamkills-al-reves.md | implementado (candado revisor 2026-12-23T22:22Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/163-nota-de-teamkills-al-reves?expand=1) |
-| claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida | docs/backlog/164-tendencia-sin-el-ruido-de-cada-partida.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida?expand=1) |
+| claude/equipo-dev/160-primera-baja-del-equipo-por-mapa | docs/backlog/160-primera-baja-del-equipo-por-mapa.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/160-primera-baja-del-equipo-por-mapa?expand=1) |
+| claude/equipo-dev/163-nota-de-teamkills-al-reves | docs/backlog/163-nota-de-teamkills-al-reves.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/163-nota-de-teamkills-al-reves?expand=1) |
+| claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida | docs/backlog/164-tendencia-sin-el-ruido-de-cada-partida.md | entregado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida?expand=1) |
+| claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa | docs/backlog/165-esta-partida-contra-tu-media-del-mapa.md | en curso 2026-12-23 (candado dev 2026-12-23T22:34Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa?expand=1) |
 
-COLA=2/4  TOTAL=2/6
-RESUMEN propuesto=6 disenado=2 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=2 total=2 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=138 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
+COLA=4/4  TOTAL=4/6
+RESUMEN propuesto=6 disenado=0 en_curso=1 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=138 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` de cada una con dev y entre si: ninguna choca.
 
-1. `claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida`: revisada, VERDE 1592e523f; le falta la QA.
-2. `claude/equipo-dev/163-nota-de-teamkills-al-reves`: implementada, VERDE 7809ea404; en revision.
+1. `claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida`: entregada; la lleva a dev el turno que la aprobo.
+2. `claude/equipo-dev/163-nota-de-teamkills-al-reves`: revisada, VERDE d167f532e; le falta la QA.
+3. `claude/equipo-dev/160-primera-baja-del-equipo-por-mapa`: implementada, VERDE 5b00abff1; le faltan revision y QA.
+4. `claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa`: en curso, la tiene un Dev.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 19 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159).
-- Epicas en curso: revision-de-rondas: 159 en dev, 168 en papel; progreso: 146 en dev, 164 en cola, 165 en papel; operadores: 158 en dev; exportar: 149 en dev, 170 en papel; escuadra: 109, 141 y 144 en dev, 167 en papel; lado-y-marcador: 145 en dev, 160 en papel; datos: 161 en papel.
-- Papel: PAPEL_TIPOS=funcionalidad:6 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:1 de 2 ramas de trabajo.
-- `ALCANCE.md`: 138 ideas libres. Ideas nuevas de este turno, de deuda: T34 (el aviso de muestra chica en un solo componente), T35 (Operadores entero a 1280 px), T37 (los puntos de cada partida se ven).
+- Epicas en curso: revision-de-rondas: 159 en dev, 168 en papel; progreso: 146 en dev, 164 y 165 en cola; operadores: 158 en dev; exportar: 149 en dev, 170 en papel; escuadra: 109, 141 y 144 en dev, 167 en papel; lado-y-marcador: 145 en dev, 160 en cola; datos: 161 en papel.
+- Papel: PAPEL_TIPOS=funcionalidad:4 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 4 ramas de trabajo.
+- `ALCANCE.md`: 138 ideas libres. Ideas nuevas de este turno: ninguna.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 149:1 158:1 159:2 146:1 144:1 145:1 157:1 141:1 147:0 143:20)
@@ -40,11 +44,11 @@ RESUMEN propuesto=6 disenado=2 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 |---|---|---|---|---|---|---|
 | 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | 2 | backend | - |
 | 108-rivales-que-te-abren | descartado (premisa falsa: Duelos, tabla Por rival, ya tiene la columna De apertura con le abriste-te abrió por rival, con el mismo criterio de nemesis, sin teamkills y con los filtros globales) | funcionalidad | rivales | 3 | fullstack | - |
-| 160-primera-baja-del-equipo-por-mapa | disenado | funcionalidad | lado-y-marcador | 3 | fullstack | - |
+| 160-primera-baja-del-equipo-por-mapa | en curso | funcionalidad | lado-y-marcador | 3 | fullstack | - |
 | 161-partidas-con-rondas-que-faltan | propuesto | funcionalidad | datos | 3 | fullstack | - |
 | 163-nota-de-teamkills-al-reves | en curso | bug | - | 2 | frontend | - |
 | 164-tendencia-sin-el-ruido-de-cada-partida | en curso | funcionalidad | progreso | 2 | fullstack | - |
-| 165-esta-partida-contra-tu-media-del-mapa | disenado | funcionalidad | progreso | 3 | fullstack | - |
+| 165-esta-partida-contra-tu-media-del-mapa | en curso | funcionalidad | progreso | 3 | fullstack | - |
 | 166-resumen-de-ronda-sin-abandonos | propuesto | bug | - | 2 | backend | - |
 | 167-a-cuantos-companeros-vengas | propuesto | funcionalidad | escuadra | 3 | fullstack | - |
 | 168-recorrer-las-rondas-encontradas | propuesto | funcionalidad | revision-de-rondas | 2 | frontend | - |
@@ -55,10 +59,10 @@ RESUMEN propuesto=6 disenado=2 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-23 22:30 | (sesion 20261223T2139Z-r6it24) 158 `aprobado` -> `entregado` -> en dev, [PR #179](https://github.com/bfigueroa99/r6-replay-lab/pull/179) (9594fa73), VERDE 0aa0c7e00 (1620, 584, 190). Pruebas del playbook ok (29). En paralelo o antes, (release 20261223T2127Z-r6it22) 159 `aprobado` -> `entregado` -> en dev, [PR #178](https://github.com/bfigueroa99/r6-replay-lab/pull/178) (453b763a), VERDE 736b92da9 (1619, 574, 189). Pruebas del playbook ok (29). |
-| qa | 2026-12-23 22:30 | (sesion 20261223T2139Z-r6it24) 158 `revisado` -> `aprobado`: 10 filas contra SQL directo sin diferencias, tres bases, teclado, contraste y cinco anchos, cinco mutaciones en rojo. VERDE 62e7aa986 (1597, 573, 183). En paralelo o antes, (qa 20261223T2127Z-r6it22) 159 `revisado` -> `aprobado`: 81 combinaciones de tipo y resultado contra SQL directo sin diferencias, teclado, contraste y cinco anchos, cuatro mutaciones en rojo. |
-| revisor | 2026-12-23 22:30 | (sesion 20261223T2139Z-r6it24) 164 `implementado` -> `revisado`, 1 LOW (contraste de los puntos, a T37). La ventana, recalculada por SQL en cada fila: sin diferencias. VERDE 1592e523f (1643, 597, 192). En paralelo o antes, (revisor 20261223T2121Z-r6it20) 158 `implementado` -> `revisado`, 1 LOW (la celda y la nota pueden diferir en 1 punto por doble redondeo, a T33). VERDE 248631a7c (1597, 573, 183). |
-| dev | 2026-12-23 22:30 | (sesion 20261223T2139Z-r6it24) 163 `disenado` -> `implementado`: la nota de Teamkills ya no dice que cuentan como bajas, y dice que quien lo sufre suma una muerte. VERDE 7809ea404 (1620, 584, 190). En paralelo o antes, (dev 20261223T2127Z-r6it22) 164 `disenado` -> `implementado`: linea de tus ultimas 10 partidas en Inicio y Tendencias, con cada partida como punto. VERDE 0a1d2d9b5 (1629, 592, 191). |
+| release | 2026-12-23 22:48 | (sesion 20261223T2137Z-r6it23) 149 `aprobado` -> `entregado` -> en dev, [PR #180](https://github.com/bfigueroa99/r6-replay-lab/pull/180) (1b33c231), VERDE 8f5aa492e (1634, 589, 191). Pruebas del playbook ok (29). En paralelo o antes, (release 20261223T2139Z-r6it24) 158 `aprobado` -> `entregado` -> en dev, [PR #179](https://github.com/bfigueroa99/r6-replay-lab/pull/179) (9594fa73), VERDE 0aa0c7e00 (1620, 584, 190). Pruebas del playbook ok (29). |
+| qa | 2026-12-23 22:48 | (sesion 20261223T2137Z-r6it23) 149 `revisado` -> `aprobado`: tres bases, seis combinaciones de filtros iguales al Resumen, diez consultas borde, teclado y contraste a 1280 y 375 px, tres mutaciones en rojo. En paralelo o antes, (qa 20261223T2139Z-r6it24) 158 `revisado` -> `aprobado`: 10 filas contra SQL directo sin diferencias, tres bases, teclado, contraste y cinco anchos, cinco mutaciones en rojo. VERDE 62e7aa986 (1597, 573, 183). |
+| revisor | 2026-12-23 22:48 | (sesion 20261223T2137Z-r6it23) 163 `implementado` -> `revisado`, sin hallazgos: la nota contra `analyse_round` en tres rondas armadas. VERDE d167f532e (1634, 589, 191). En paralelo o antes, (revisor 20261223T2139Z-r6it24) 164 `implementado` -> `revisado`, 1 LOW (contraste de los puntos, a T37). La ventana, recalculada por SQL en cada fila: sin diferencias. VERDE 1592e523f (1643, 597, 192). |
+| dev | 2026-12-23 22:48 | (sesion 20261223T2137Z-r6it23) 160 `disenado` -> `implementado`: en Tendencias, tu winrate de ronda segun que equipo saca la primera baja, por mapa y lado. VERDE 5b00abff1 (1649, 597, 193). En paralelo o antes, (dev 20261223T2139Z-r6it24) 163 `disenado` -> `implementado`: la nota de Teamkills ya no dice que cuentan como bajas, y dice que quien lo sufre suma una muerte. VERDE 7809ea404 (1620, 584, 190). |
 | arquitecto | 2026-12-23 21:38 | (sesion 20261223T2121Z-r6it20) 160 `propuesto` -> `disenado`, con un spike sobre `seed_demo` (3 consultas); espera a la 149 y la 159. En paralelo o antes, (arquitecto 20261223T2112Z-r6it19) 163, 164 y 165 `propuesto` -> `disenado`. La 163 corrige su criterio: un teamkill que abre la ronda si suma en el Rating. La 164 sale de un spike con capturas: partida suelta en puntos, ventana en linea, y el Rating cambia de color porque naranja y ambar no se distinguen. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 22:15 | (sesion 20261223T2127Z-r6it22) propone 168 (recorrer las rondas encontradas), 169 (foco y 100 % obvio del buscador) y 170 (el CSV de Rondas y Partidas trae todo); ideas E29, F35 y T36. En paralelo o antes, (po 20261223T2121Z-r6it20) propone 166 (bug: el resumen de la ronda no ve a quien se fue y llama duelo a un teamkill) y 167 (a cuantos compañeros vengas); ideas C23, F34, T32 y T33. |
@@ -77,6 +81,7 @@ RESUMEN propuesto=6 disenado=2 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 - Verificar en el PC (143, ya en dev): en Duelos, «Quién cierra la ronda»: Ganadas + Perdidas del Total + las que no entran = rondas por eliminación de Tendencias con los mismos filtros.
 - Verificar en el PC (109, ya en dev): `manage.py backup`, `migrate` (0007_roundplayer_avenged_me), `recompute --dry-run`, `recompute`; en Compañeros, Quién te venga con tasas creibles.
 - Verificar en el PC (153, ya en dev): con NVDA o Narrador, apretar «Importar replays»: el resultado se anuncia sin mover el foco.
+- Verificar en el PC (149, ya en dev): en la app de escritorio, «Descargar tus rondas (CSV)» de Datos abre el dialogo de guardar; en Excel en español, Datos > Desde texto/CSV, `death_elapsed` tiene que quedar bajo 200 (41,5 y no 415).
 
 ## Para el equipo
 
