@@ -10,6 +10,7 @@ import Filters from '../components/Filters.jsx'
 import { estadoDeForma, filasDeForma } from '../formaHistorial.js'
 import { hayFiltros } from '../tipoPartida.js'
 import { textoRachaActual } from '../rachas.js'
+import { filasDeSerie, notaTendencia } from '../tendenciaPorPartida.js'
 import {
   Bar,
   DataTable,
@@ -31,6 +32,11 @@ const REF_SIN_TRADE = REFERENCIAS_INICIO.sinTrade
 // recharts son casi 400 kB y esta pantalla se ve completa sin el grafico: se
 // carga aparte para que el Resumen pinte antes.
 const EvolucionChart = lazy(() => import('../components/EvolucionChart.jsx'))
+
+const METRICAS_EVOLUCION = [
+  { key: 'winrate', name: 'Rondas ganadas %', color: '#ff8a3d', eje: 'izq', digitos: 0 },
+  { key: 'kpr', name: 'KPR', color: '#4aa8ff', eje: 'der', digitos: 2, dash: '4 3' },
+]
 
 export default function Dashboard({ filters, setFilters, runImport, importing }) {
   const overview = useApi('/overview/', filters)
@@ -55,11 +61,7 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
   const racha = textoRachaActual(overview.data.matches_summary?.current_streak)
   const records = filasDeRecords(overview.data.records)
   const topInsights = (coach.data?.insights || []).filter((i) => i.severity !== 'positivo').slice(0, 3)
-  const series = (trends.data?.by_match || []).map((row, i) => ({
-    ...row,
-    n: i + 1,
-    label: `${row.map} ${row.played_at.slice(5, 10)}`,
-  }))
+  const series = filasDeSerie(trends.data?.by_match)
 
   return (
     <>
@@ -251,8 +253,9 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
       {series.length > 2 ? (
         <Panel title="Evolución por partida" hint="Rondas ganadas y kills por ronda, en orden cronológico.">
           <Suspense fallback={<Loading>Cargando gráfico...</Loading>}>
-            <EvolucionChart series={series} />
+            <EvolucionChart series={series} metricas={METRICAS_EVOLUCION} />
           </Suspense>
+          <p className="note">{notaTendencia(series, trends.data.match_window)}</p>
         </Panel>
       ) : null}
 
