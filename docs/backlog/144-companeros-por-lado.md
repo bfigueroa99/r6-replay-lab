@@ -131,6 +131,34 @@ OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
+(dev 20261223T1803Z-r6it10, sobre dev 7570ee1, que ya trae la 141) El diseno completo: `teammate_synergy_by_side` debajo de
+`teammate_synergy`, la clave `synergy_by_side` en `/api/teammates/`, `companerosPorLado.js`, la tabla «Por lado» dentro del
+panel Sinergia y las dos filas de `metricas.md`. Sin migracion, `recompute`, ni cambios en el CSV `teammates`.
+
+**Criterio -> test** (`test_companeros_por_lado.py`, 13):
+- Agregado por lado: `test_parte_por_tu_lado`, `test_el_rating_es_el_tuyo_en_esas_rondas`, `test_un_rival_no_cuenta`,
+  `test_dos_companeros_en_la_misma_ronda_no_duplican`.
+- Suma de lados: `test_los_lados_suman_el_total_menos_las_rondas_sin_lado`, `test_el_total_es_el_de_sinergia`.
+- Filtro de lado: `test_filtro_de_lado_deja_el_otro_en_cero` (API) y el e2e con `?side=Attack` (celdas en `—`).
+- Panel y muestra chica: `test_muestra_chica_por_lado_en_el_borde`, `companerosPorLado.test.js` (7) y el e2e
+  «Compañeros muestra la sinergia por lado» (3 filas, la de Nico, la linea tuya, el `*` con 50+ y consola limpia).
+
+**Desvios del diseno:**
+- Los puntos del rating se suman y se dividen al final, en vez de `Avg` por grupo: da el mismo numero.
+- Se agrego `test_tu_referencia_cuenta_tambien_las_rondas_sin_el`: fija que `me` no es solo lo jugado con habituales.
+- El minimo de la nota al pie sale de la respuesta y no del selector, para que no cambie antes que la tabla.
+
+**Comprobado aparte:** recuento propio en Python, ronda por ronda, contra el agregado: igual en `seed_demo` y en la misma base
+revuelta (compañeros pasados a rival, una partida excluida), sin filtro, con Defensa y con un operador. Ocho mutaciones, las
+ocho en rojo: sin `team_index`, los dos `filter` separados, el `*` en 0 y en el borde, el corte por total, los puntos sin
+dividir, el orden y las rondas sin lado. A 390 px la pagina no desborda y cada tabla es una region con nombre propio.
+
+VERIFICAR_AQUI
+
+Skills: no aplica (agregado con precedente `teammate_synergy` y rating del repo).
+Skills del repo: test-driven-development (rojo antes del codigo: 17 errores por `teammate_synergy_by_side` inexistente y vitest sin `companerosPorLado.js`), modern-web-guidance (busqueda: `responsive-table`, sin cambios: `DataTable` ya trae encabezados semanticos y scroll con teclado), ux-copy (los textos del diseno; la ayuda de Ataque y Defensa explica el parentesis), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
 ## Revision
 
 ## QA

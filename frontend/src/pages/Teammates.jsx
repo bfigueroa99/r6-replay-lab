@@ -22,6 +22,7 @@ import { MUESTRA_PARTIDAS } from '../margen.js'
 import { filasConPocaMuestra } from '../muestra.js'
 import { celdaSilenciosos, notaSilenciosos } from '../clutchSilencioso.js'
 import { filasClutchCompaneros } from '../clutchCompaneros.js'
+import { filasPorLadoDeCompanero, textoCeldaLado, textoTuLado } from '../companerosPorLado.js'
 import { filasPorLadoSinTi, filasSostienen } from '../ganadasSinTi.js'
 import { filasQuienTeVenga } from '../quienTeVenga.js'
 import { filasVivoEnPerdidas, textoTuyo } from '../vivoEnPerdidas.js'
@@ -32,6 +33,33 @@ const SAMPLES = [
   { value: 25, label: '25+ rondas' },
   { value: 50, label: '50+ rondas' },
 ]
+
+const COLUMNAS_POR_LADO = [
+  ['attack', 'Ataque', 'Rating en ataque'],
+  ['defense', 'Defensa', 'Rating en defensa'],
+].flatMap(([lado, titulo, rating]) => {
+  const texto = (row) => textoCeldaLado(row[`${lado}_winrate`], row[`${lado}_rounds`])
+  return [
+    {
+      key: `${lado}_winrate`,
+      label: titulo,
+      help: 'Rondas ganadas con esa persona de ese lado; entre paréntesis, cuántas jugaron.',
+      csv: texto,
+      render: (row) => (
+        <>
+          {texto(row)}
+          {row[`${lado}_low`] ? <span className="dim muestra-chica">*</span> : null}
+        </>
+      ),
+    },
+    {
+      key: `${lado}_rating`,
+      label: rating,
+      digits: 2,
+      help: 'Tu rating en las rondas con esa persona de ese lado; 1.00 es tu ronda típica.',
+    },
+  ]
+})
 
 export default function Teammates({ filters, setFilters, runImport, importing }) {
   const [minRounds, setMinRounds] = useState(10)
@@ -53,6 +81,8 @@ export default function Teammates({ filters, setFilters, runImport, importing })
     ...row,
     delta: baseline === null || row.winrate === null ? null : row.winrate - baseline,
   }))
+  const porLado = filasPorLadoDeCompanero(data?.synergy_by_side)
+  const tuLado = textoTuLado(data?.synergy_by_side?.me)
   const vengan = filasQuienTeVenga(data?.synergy)
   const clutches = data?.clutches || []
   // DataTable ordena y exporta por clave plana: los lados se aplanan aca
@@ -148,6 +178,30 @@ export default function Teammates({ filters, setFilters, runImport, importing })
           csvName="companeros"
           empty={`Nadie llega a ${minRounds} rondas contigo con estos filtros.`}
         />
+        {porLado.length ? (
+          <>
+            <h3 style={{ margin: '16px 0 8px' }}>Por lado</h3>
+            {tuLado ? <p className="note">{tuLado}</p> : null}
+            <DataTable
+              columns={[
+                {
+                  key: 'username',
+                  label: 'Compañero',
+                  left: true,
+                  render: (row) => <Link to={`/jugadores/${row.player_id}`}>{row.username}</Link>,
+                },
+                ...COLUMNAS_POR_LADO,
+              ]}
+              rows={porLado}
+              initialSort={{ key: 'rounds', dir: 'desc' }}
+              rowKey={(row) => row.player_id}
+              csvName="companeros-por-lado"
+            />
+            {porLado.some((row) => row.attack_low || row.defense_low) ? (
+              <p className="note">* menos de {data.synergy_by_side.min_rounds} rondas de ese lado: puede ser varianza.</p>
+            ) : null}
+          </>
+        ) : null}
       </Panel>
 
       <Panel
