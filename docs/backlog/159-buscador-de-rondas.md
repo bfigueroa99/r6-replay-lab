@@ -1,14 +1,14 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: con hallazgos
-candado: dev 2026-12-23T20:19Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
 area: fullstack
 prioridad: 2
 fuente: ALCANCE.md F1 (primer tramo); `replica/features.csv`, «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
-archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/styles.css, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/api.js, frontend/src/styles.css, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
 turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12, revisor 20261223T1957Z-r6it15, dev 20261223T2018Z-r6it17
 
 ## PR
@@ -181,6 +181,39 @@ Skills del repo: test-driven-development (rojo antes del codigo: 22 tests por `f
 archivos de vitest), modern-web-guidance (`forms`: etiqueta visible por select; `accessibility`: sin region viva para
 «cargando»), ux-copy (nota vacia y ayuda del panel con los terminos de la app), verification-before-completion (salidas
 de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+### Hallazgo del foco corregido
+
+(dev 20261223T2018Z-r6it17, sobre dev d2b5174e fusionado sin conflictos)
+
+**Causa.** `useApi` prendia `loading` en un efecto, o sea despues del primer render con los parametros nuevos. En ese
+render la pagina recibia la respuesta anterior como definitiva: con 0 rondas y sin filtros, la guarda del `EmptyState`
+la leia como base vacia y desmontaba la barra.
+
+**Arreglo.** El sugerido por la revision, en `api.js`: el hook recuerda que peticion (`path` y query) quedo atendida y
+devuelve `loading` en cierto mientras no sea la que se pide. `Rondas.jsx` no cambia: su guarda `!loading` ya alcanza.
+
+**Otro efecto de la misma causa,** visto con las respuestas demoradas a mano y un `MutationObserver` sobre la cabecera: la
+cuenta anterior se pintaba un render bajo el tipo nuevo («Perdiste la apertura» con «203 rondas · ganaste el 57%»; «3 bajas
+o más» con «12 rondas»), y es una region `role="status"`. Con el arreglo pasa siempre por vacia. En la misma sonda: cambiar
+dos veces de tipo con la primera respuesta llegando tarde, volver al tipo anterior antes de que conteste el otro, «Limpiar»
+desde 0 rondas y doble clic en «Siguientes» (101–150) terminan en lo que dice el control.
+
+**Tests** (`buscador-rondas.spec.js`): «quitar en «Tipo de ronda» lo que dejaba 0 rondas no suelta el foco» (el de la
+revision) y el mismo caso con «Periodo». Los dos caen en `toBeFocused` con el `api.js` anterior y pasan con este.
+
+**Fuera de esta ficha:** el mismo paso (`?days=7` y «Todo el historial») tambien suelta el foco en Coach, Operadores,
+Compañeros, Duelos y Tendencias. No es esta causa y el arreglo del hook no las corrige: `SinRondasFiltradas` y la
+pagina con datos son arboles distintos, y la barra se vuelve a montar al pasar de uno a otro. Va con Partidas a una
+idea de `ALCANCE.md`.
+
+`verificar.sh`: VERDE aafda4c36 (1603 tests backend, 564 vitest, 188 e2e).
+
+Skills: click-path-audit (de turno, skillsf99: cada control de la pagina seguido hasta su estado final; de ahi sale la
+cuenta vieja bajo el tipo nuevo).
+Skills del repo: systematic-debugging (causa antes del arreglo; separo las otras cinco paginas, que tienen otra),
+test-driven-development (rojo antes del codigo), verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
