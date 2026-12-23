@@ -2653,6 +2653,43 @@ test('Partidas filtra por resultado y por mapa', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('la tendencia junta diez partidas en Inicio y en Tendencias', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { by_match: serie, match_window: ventana } = await (await page.request.get('/api/trends/?limit=60')).json()
+  const juntas = serie.at(-1).trend.rounds
+  const border = (await (await page.request.get('/api/trends/?map=border')).json()).by_match.length
+  expect(ventana - border).toBe(1)
+
+  for (const [ruta, titulo, metricas] of [['/', 'Evolución por partida', 2], ['/tendencias', 'Por partida', 3]]) {
+    const panel = page.locator('.panel', { has: page.getByText(titulo, { exact: true }) })
+    await page.goto(ruta)
+    await expect(panel).toContainText(`Línea: tus últimas ${ventana} partidas juntas (${juntas} rondas en la última)`)
+    // por metrica, la linea de la ventana y los puntos sueltos, que no llevan trazo
+    await expect(panel.locator('path.recharts-line-curve[stroke-width="2"]')).toHaveCount(metricas)
+    await expect(panel.locator('path.recharts-line-curve[stroke-width="0"]')).toHaveCount(metricas)
+    // en Tendencias el KST va con cuadrados: no depende del color
+    await expect(panel.locator('.recharts-line-dots rect')).toHaveCount(ruta === '/' ? 0 : serie.length)
+
+    await panel.locator('.recharts-surface').first().hover()
+    const tooltip = panel.locator('.recharts-tooltip-wrapper')
+    await expect(tooltip).toContainText(/· \d\d-\d\d \d\d:\d\d · \d+ rondas?/)
+    await expect(tooltip).toContainText(/Rondas ganadas % : \d+ \(esta partida \d+\)/)
+
+    // en la primera partida todavia no hay diez, y su valor se lee igual
+    const caja = await panel.locator('.recharts-cartesian-grid').boundingBox()
+    await page.mouse.move(caja.x + 2, caja.y + caja.height / 2)
+    await expect(tooltip).toContainText(/Rondas ganadas % : — \(esta partida \d+\)/)
+
+    // Border tiene 9 partidas: el grafico de siempre y cuanto falta
+    await page.goto(`${ruta}?map=border`)
+    await expect(panel).toContainText(`Falta 1 partida para ver tu tendencia de ${ventana}.`)
+    await expect(panel.locator('path.recharts-line-curve')).toHaveCount(metricas)
+    await page.waitForLoadState('networkidle')
+  }
+
+  expect(errores).toEqual([])
+})
+
 test('una partida o un jugador que no existe lo dice sin culpar a Django', async ({ page }) => {
   const errores = vigilarConsola(page)
   const casos = [

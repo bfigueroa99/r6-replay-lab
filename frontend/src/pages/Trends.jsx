@@ -15,6 +15,7 @@ import {
 
 import { useApi } from '../api.js'
 import Delta from '../components/Delta.jsx'
+import EvolucionChart from '../components/EvolucionChart.jsx'
 import Filters from '../components/Filters.jsx'
 import MapaYSitio from '../components/MapaYSitio.jsx'
 import MapasPorSemana from '../components/MapasPorSemana.jsx'
@@ -29,6 +30,7 @@ import { filasUltimaDeMitad } from '../ultimaDeMitad.js'
 import { fechaCorta } from '../ultimaVez.js'
 import { celdaPartidaDeSesion, textoResumenSesion } from '../resumenSesion.js'
 import { avisoPuesto, statsDePuesto } from '../puestoLobby.js'
+import { filasDeSerie, notaTendencia } from '../tendenciaPorPartida.js'
 import { filasDeCierre, hayCierres } from '../cierres.js'
 import { filasDeCambio, filasDePartidas } from '../remontadas.js'
 import { MUESTRA_PARTIDAS, filasDeMargen, hayMargen } from '../margen.js'
@@ -46,6 +48,14 @@ const TOOLTIP = {
   contentStyle: { background: '#171e29', border: '1px solid #263041', borderRadius: 8 },
   labelStyle: { color: '#8b98a9' },
 }
+
+// el KST lleva puntos cuadrados: su verde y el naranja del winrate casi no se
+// separan con daltonismo rojo-verde
+const METRICAS_POR_PARTIDA = [
+  { key: 'winrate', name: 'Rondas ganadas %', color: '#ff8a3d', eje: 'izq', digitos: 0 },
+  { key: 'kst_pct', name: 'KST %', color: '#3fb950', eje: 'izq', digitos: 0, punto: 'cuadrado' },
+  { key: 'rating', name: 'Rating', color: '#4aa8ff', eje: 'der', digitos: 2, dash: '4 3' },
+]
 
 const VENTANAS = [
   { by: 'matches', n: 5, label: '5 partidas' },
@@ -295,11 +305,7 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
   }
 
   const byDay = data.by_day.map((row) => ({ ...row, dia: row.day.slice(5) }))
-  const byMatch = data.by_match.map((row, i) => ({
-    ...row,
-    n: i + 1,
-    label: `${row.map} · ${row.played_at.slice(5, 16).replace('T', ' ')}`,
-  }))
+  const byMatch = filasDeSerie(data.by_match)
   const byRound = data.by_round_number.map((row) => ({
     ...row,
     ronda: `R${row.round_number + 1}`,
@@ -460,25 +466,8 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
       </Panel>
 
       <Panel title="Por partida" hint="Orden cronológico, de la más vieja a la más reciente.">
-        <div style={{ height: 240 }}>
-          <ResponsiveContainer>
-            <LineChart data={byMatch} margin={{ top: 6, right: 12, bottom: 0, left: -18 }}>
-              <CartesianGrid stroke="#263041" strokeDasharray="3 3" />
-              <XAxis dataKey="n" {...AXIS} />
-              <YAxis yAxisId="pct" domain={[0, 100]} {...AXIS} />
-              <YAxis yAxisId="rating" orientation="right" domain={[0, 'auto']} {...AXIS} />
-              <Tooltip
-                {...TOOLTIP}
-                labelFormatter={(n) => byMatch[n - 1]?.label || ''}
-                formatter={(v, n) => [fmt(v, n === 'Rating' ? 2 : 0), n]}
-              />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Line yAxisId="pct" type="monotone" dataKey="winrate" name="Rondas ganadas %" stroke="#ff8a3d" strokeWidth={2} dot={false} />
-              <Line yAxisId="pct" type="monotone" dataKey="kst_pct" name="KST %" stroke="#3fb950" strokeWidth={2} dot={false} />
-              <Line yAxisId="rating" type="monotone" dataKey="rating" name="Rating" stroke="#d29922" strokeWidth={2} strokeDasharray="4 3" dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <EvolucionChart series={byMatch} metricas={METRICAS_POR_PARTIDA} />
+        <p className="note">{notaTendencia(byMatch, data.match_window)}</p>
       </Panel>
 
       <MapasPorSemana filters={filters} />
