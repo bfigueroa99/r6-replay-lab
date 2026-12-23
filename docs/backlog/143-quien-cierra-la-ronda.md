@@ -1,7 +1,7 @@
 # 143. Quien cierra la ronda
 
-estado: implementado
-candado: revisor 2026-12-23T16:52Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/143-quien-cierra-la-ronda
 tipo: funcionalidad
 epica: impacto
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md K7
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_quien_cierra.py, frontend/src/cierreDeRonda.js, frontend/src/cierreDeRonda.test.js, frontend/src/components/CierreDeRonda.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md, backend/tests/test_excluir_partida.py
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261222T2029Z-vpl079i
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261222T2029Z-vpl079i, revisor 20261223T1652Z-r6it02
 
 ## PR
 
@@ -204,10 +204,49 @@ Skills: no aplica (lectura del feed con precedentes `kill_state` y `_PRIMER_EVEN
 Skills del repo: statistical-analysis (denominador = rondas atribuibles, `unknown` aparte, `n` a la vista, `MUESTRA_CORTE`), testing-strategy (regla y API en `TestCase`, helper en vitest, panel en e2e), test-driven-development (rojo visto en Django y vitest), verification-before-completion (verde a la vista en este turno). `modern-web-guidance` y `ux-copy` no se leyeron: el panel repite el patron de `VentajaTirada` y los textos son los del diseno.
 OMC: plan=— · revisión=sin hallazgos (pasada propia) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 1e9087ae
+
+(revisor 20261223T1652Z-r6it02; la rama con `origin/dev` 2a90e198 fusionado. Primero a ciegas sobre el
+diff sin `docs/backlog`, despues contra la ficha. Pasada propia en los dos ejes: este turno no lanza
+subagentes)
+
+- [bug] [MEDIUM] frontend/src/components/CierreDeRonda.jsx:57 y docs/metricas.md (fila Quién cierra la ronda)
+  Que pasa: la nota de las rondas que no entran da cuatro causas (teamkill, muerte sin autor, abandono,
+  sin feed) y falta una quinta que el codigo si manda a `unknown`: la ultima baja es entre rivales, pero
+  la hizo el equipo que ya habia perdido (un intercambio final, una trampa).
+  Como reproducirlo: ganada con el feed `[(yo, rival0), (rival0, mate0)]` -> `unknown` 1. Con `seed_demo`
+  las 101 rondas de la nota son de esa causa (66 ganadas con ultima baja rival, 35 perdidas con ultima
+  baja tuya) y ninguna de las cuatro que nombra.
+  Arreglo sugerido: sumar «o una baja del equipo que perdió la ronda, después de decidida» a la nota y a
+  la fila de `metricas.md`. Los numeros no cambian.
+- [bug] [LOW] backend/replays/analytics/aggregates.py (`_ULTIMA_BAJA`)
+  Que pasa: el abandono de alguien que ya habia caido no es una baja, pero saca la ronda de la cuenta.
+  Como reproducirlo: ganada con `[(yo, rival0), (rival0, "", PlayerLeave)]` -> `unknown` 1, `won_rounds` 0.
+  Solo temporadas anteriores a Y9S1: `pydissect/events.py` no emite abandonos desde ahi. Se informa en la
+  nota, no falsea el porcentaje.
+  Arreglo sugerido: ignorar el `PlayerLeave` de quien ya tiene muerte en la ronda, o dejarlo asi.
+
+Criterios: (1) y (2) `test_cierras_una_ganada_...`, `test_caes_ultimo_...`, `test_las_ganadas_por_objetivo_...`,
+`test_parte_por_lado_...`; (3) `test_una_ultima_baja_que_es_teamkill_...`, `test_una_muerte_sin_autor_...`;
+(4) `test_filtro_de_lado_...`; (5) e2e «Duelos muestra quién cierra la ronda» y las dos filas de `metricas.md`.
+Fuera de `archivos:` no queda nada sin explicar (`test_excluir_partida.py` esta en el desvio).
+
+Cuadre sobre `seed_demo`: 49 + 52 + 101 = 202 = 115 + 87 de *Como se cierran tus rondas*; tambien cuadra
+con lado Ataque (49 + 66 = 115), operador Ash (17 + 22 = 39) y mapa Border (20 + 12 + 31 = 63). 20 ms sin filtros.
+Mutaciones: 9 de 9 caen (orden, cada tipo de evento, equipo de autor y de victima, victima, universo).
+Tests que suma la revision (3, en verde): intercambio final, suicidio al final y un evento que no es baja.
+Aguantaron: partida excluida, `OperatorSwap` despues del ultimo `Kill`, suicidio, fila sin lado.
+Puerta: `verificar.sh` VERDE 1e9087ae0 en 488s (1513 tests backend, 525 vitest, 168 e2e), salida 0.
+
+Veredicto: aprobar. Ningun CRITICAL ni HIGH; el MEDIUM es de texto y no bloquea.
+
+Skill de turno: cazar-bugs (clases de borde del feed, control positivo y cuadre por dos caminos; los
+hallazgos quedan aca y no como `xfail`: el playbook no deja empujar tests que fallan).
+Skills del repo: verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=2 hallazgos (0 arreglados), pasada propia · verificación=—
 
 ## QA
 
 ## Para el humano
 
-(nada)
+- Hallazgos de la revision que no bloquean: la nota de «no entran» no nombra el intercambio final (MEDIUM, texto) y un abandono de quien ya cayo saca la ronda de la cuenta (LOW, solo antes de Y9S1).
