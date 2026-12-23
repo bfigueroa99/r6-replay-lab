@@ -1,7 +1,7 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T21:56Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida
 tipo: funcionalidad
 epica: progreso
@@ -122,6 +122,35 @@ validada con su script: el Dev la vuelve a correr si cambia un color), testing-s
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2127Z-r6it22, sobre dev 9594fa73 fusionado, con la 158 y la 159) El diseno completo, sin migracion, `recompute` ni
+dependencias.
+
+**Criterio -> test** (`TendenciaPorPartidaTests`, 9, salvo aviso):
+- Junta las rondas: `test_junta_las_rondas_y_no_promedia_las_partidas` (4 y 12 rondas; las cinco cifras iguales a `totals()`).
+- `null` y partidas anteriores al `limit`: `test_sin_diez_partidas_no_hay_tendencia`, `test_la_ventana_usa_partidas_anteriores_al_limite`.
+- Filtros, excluidas y consultas: `test_los_filtros_aplican_a_la_ventana`, `test_excluida_no_entra_en_ninguna_ventana`,
+  `test_consultas_constantes` (3 con 10 y con 30).
+- Linea, puntos, tooltip y nota: `tendenciaPorPartida.test.js` (8) y el e2e `la tendencia junta diez partidas en Inicio y en
+  Tendencias`, que tambien mira Border (9 partidas) y el tooltip de la primera partida, con la consola limpia.
+- Coach y CSV sin cambios: `test_sin_ventana_la_fila_no_cambia`. El orden a igual fecha: `test_a_igual_fecha_ordena_por_id`.
+
+**Desvios del diseno:**
+- **Sin `_juntar_partidas`**: `_fold` ya suma filas crudas por partida y pondera `rating_points` por sus rondas. Es la misma regla.
+- **El tooltip sale de los puntos y no de la linea** (`tooltipType` al reves de lo escrito): recharts no llama al `formatter` con un
+  valor nulo, y las nueve primeras partidas quedaban como «Rondas ganadas % :» en blanco. Lo fija el e2e.
+- `filasDeSerie` (agregado) arma el numero y la etiqueta para las dos paginas, que lo hacian cada una a su modo.
+
+**Comprobado aparte:** con `side=Attack` y con `operator=Ash`, la ultima ventana (34 y 23 rondas) y `/api/overview/` desde la decima
+partida dan las mismas cinco cifras. Tres mutaciones en rojo: sin partidas de mas, ventana corta y orden sin desempate. Capturas
+a 1280 y 375 px, con 26, 12 y pocas rondas. Chunk inicial sin recharts, como antes.
+
+`verificar.sh`: VERDE 0a1d2d9b5 (1629 tests backend, 592 vitest, 191 e2e).
+
+Skills: tech-debt (de turno, skillsf99: un grafico y dos copias de la etiqueta en vez de tres; `_fold` en vez de otra suma).
+Skills del repo: test-driven-development (rojo antes del codigo: 7 de 9 en Django, el archivo de vitest), modern-web-guidance
+(`accessibility`, graficos: la nota en texto junto al grafico; la tabla alternativa que pide es una idea aparte), ux-copy (nota y tooltip, singular incluido), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
