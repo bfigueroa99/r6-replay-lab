@@ -285,3 +285,90 @@ class PrimeraRondaTests(TestCase):
         self.assertEqual(aperturas["match_start"]["winrate"], 100.0)
         self.assertEqual(aperturas["side_switch"]["winrate"], 0.0)
         self.assertEqual(aperturas["rest"]["winrate"], 100.0)
+
+
+def _por_cierre(filas: list[dict]) -> dict[tuple[str, str], dict]:
+    return {(fila["side"], fila["closer"]): fila for fila in filas}
+
+
+def _numeros(fila: dict) -> tuple:
+    return fila["rounds"], fila["decided"], fila["won"], fila["winrate"]
+
+
+class UltimaDeMitadTests(TestCase):
+    def test_ocho_rondas_con_cambio_en_la_cinco_la_ultima_es_la_cuatro(self):
+        # solo la R4 se pierde: si la ultima fuera otra, los winrates no cerrarian
+        match = make_match()
+        for numero, lado in enumerate(["Attack"] * 4 + ["Defense"] * 4, start=1):
+            make_round_player(make_round(match, numero, side=lado, won=numero != 4))
+        filas = agg.by_half_closer()
+        self.assertEqual(
+            [(f["side"], f["closer"]) for f in filas],
+            [("Attack", "last"), ("Attack", "rest"), ("Defense", "last"), ("Defense", "rest")],
+        )
+        self.assertEqual(
+            [_numeros(f) for f in filas],
+            [(1, 1, 0, 0.0), (3, 3, 3, 100.0), (0, 0, 0, None), (4, 4, 4, 100.0)],
+        )
+
+    def test_sin_cambio_de_lado_todo_es_resto(self):
+        _partida(["Attack"] * 5)
+        filas = _por_cierre(agg.by_half_closer())
+        self.assertEqual(filas["Attack", "last"]["rounds"], 0)
+        self.assertEqual(filas["Attack", "rest"]["rounds"], 5)
+
+    def test_si_falta_la_ronda_anterior_al_cambio_no_hay_ultima(self):
+        match = _partida(["Attack"] * 3 + ["Defense"] * 3)
+        match.rounds.get(number=3).delete()
+        filas = _por_cierre(agg.by_half_closer())
+        self.assertEqual(filas["Attack", "last"]["rounds"], 0)
+        self.assertEqual(filas["Attack", "rest"]["rounds"], 2)
+        self.assertEqual(filas["Defense", "rest"]["rounds"], 3)
+
+    def test_la_prorroga_no_entra(self):
+        _partida(["Attack"] * 3 + ["Defense"] * 3, prorroga=2)
+        self.assertEqual([f["rounds"] for f in agg.by_half_closer()], [1, 2, 0, 3])
+
+    def test_un_cambio_de_lado_en_prorroga_no_hace_ultima(self):
+        # la R4 de prorroga cambia de lado: la R3 cierra el tiempo normal, no una mitad
+        _partida(["Defense"] * 3, prorroga=1)
+        self.assertEqual([f["rounds"] for f in agg.by_half_closer()], [0, 0, 0, 3])
+
+    def test_una_ronda_sin_ganador_no_entra_al_winrate(self):
+        match = _partida(["Attack"] * 3 + ["Defense"] * 3)
+        ultima = match.rounds.get(number=3)
+        ultima.my_team_won = None
+        ultima.save()
+        filas = _por_cierre(agg.by_half_closer())
+        self.assertEqual(_numeros(filas["Attack", "last"]), (1, 0, 0, None))
+
+    def test_arrancar_en_defensa_pone_la_ultima_en_defensa(self):
+        _partida(["Defense"] * 3 + ["Attack"] * 3)
+        self.assertEqual([f["rounds"] for f in agg.by_half_closer()], [0, 3, 1, 2])
+
+    def test_el_filtro_de_lado_no_cambia_cual_es_la_ultima(self):
+        _partida(["Attack"] * 3 + ["Defense"] * 3)
+        self.assertEqual(agg.by_half_closer(side="Attack"), agg.by_half_closer()[:2])
+        self.assertEqual(agg.by_half_closer(side="Defense"), agg.by_half_closer()[2:])
+
+    def test_el_filtro_de_mapa_aplica(self):
+        _partida(["Attack"] * 3 + ["Defense"] * 3, index=0, map_name="Club House")
+        _partida(["Defense"] * 2 + ["Attack"] * 2, index=1, map_name="Oregon")
+        self.assertEqual([f["rounds"] for f in agg.by_half_closer(map="oregon")], [0, 2, 1, 1])
+
+    def test_base_vacia_da_cuatro_filas_en_cero(self):
+        self.assertEqual([_numeros(f) for f in agg.by_half_closer()], [(0, 0, 0, None)] * 4)
+
+    def test_consultas_constantes(self):
+        for index in range(3):
+            _partida(["Attack"] * 3 + ["Defense"] * 3, index=index)
+        with self.assertNumQueries(1):
+            filas = agg.by_half_closer()
+        self.assertEqual([f["rounds"] for f in filas], [3, 6, 0, 9])
+
+    def test_trends_trae_by_half_closer(self):
+        _partida(["Attack"] * 3 + ["Defense"] * 3)
+        respuesta = self.client.get("/api/trends/?side=Attack")
+        self.assertEqual(respuesta.status_code, 200)
+        filas = respuesta.json()["by_half_closer"]
+        self.assertEqual([(f["closer"], f["rounds"]) for f in filas], [("last", 1), ("rest", 2)])

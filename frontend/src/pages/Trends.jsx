@@ -24,6 +24,7 @@ import { PARTIDAS_CORTE, conPocasPartidas, filasProrrogaPorLado } from '../prorr
 import { conPocasPartidas as pocasTrasDerrotas, filasTrasDerrotas } from '../trasDerrotas.js'
 import { vistaSinRondas } from '../tipoPartida.js'
 import { ETIQUETAS_LADO, enlaceDeRonda, filasPorLado, hayPerdidas } from '../perdidasVivo.js'
+import { filasUltimaDeMitad } from '../ultimaDeMitad.js'
 import { fechaCorta } from '../ultimaVez.js'
 import { celdaPartidaDeSesion, textoResumenSesion } from '../resumenSesion.js'
 import { avisoPuesto, statsDePuesto } from '../puestoLobby.js'
@@ -313,6 +314,7 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
     orden,
     tramo: APERTURAS[row.opener] || row.opener,
   }))
+  const porCierreDeMitad = filasUltimaDeMitad(data.by_half_closer)
   const porLadoInicial = (data.by_start_side ?? []).map((row, orden) => ({
     ...row,
     orden,
@@ -815,6 +817,29 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
               ) : null}
             </>
           ) : null}
+          <h3 style={{ margin: '16px 0 8px' }}>Última ronda antes del cambio de lado</h3>
+          {porCierreDeMitad.length ? (
+            <>
+              <DataTable
+                columns={[
+                  { key: 'tramo', label: 'Tramo', sortable: false, left: true },
+                  { key: 'rounds', label: 'Rondas', sortable: false },
+                  { key: 'winrate', label: 'Ganadas', digits: 0, suffix: '%', sortable: false, help: 'Sobre las rondas con ganador.' },
+                ]}
+                rows={porCierreDeMitad}
+                initialSort={{ key: 'orden', dir: 'asc' }}
+                rowKey={(row) => row.clave}
+                csvName="ultima-ronda-antes-del-cambio"
+              />
+              {filasConPocaMuestra(porCierreDeMitad).length ? (
+                <p className="note">
+                  Ojo: alguna fila tiene menos de {MUESTRA_CORTE} rondas; la diferencia puede ser varianza.
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="note">Ninguna última ronda antes del cambio de lado con estos filtros.</p>
+          )}
           <h3 style={{ margin: '16px 0 8px' }}>Según el lado con que arrancas</h3>
           <DataTable
             columns={[

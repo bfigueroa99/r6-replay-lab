@@ -1511,6 +1511,22 @@ def _lado_inicial(match_ref: str) -> Subquery:
     )
 
 
+def _rondas_con_lado_inicial(**filters) -> QuerySet[RoundPlayer]:
+    """Tus rondas sin prorroga y con lado, anotadas con el `lado_inicial` de su partida.
+
+    Es el universo de las tablas de mitades: las tres tienen que mirar las
+    mismas rondas para que sus filas se puedan comparar.
+    """
+    return (
+        base_queryset(**filters)
+        .filter(round__overtime_number=0)
+        .annotate(lado_inicial=_lado_inicial("round__match_id"))
+        .exclude(lado_inicial__isnull=True)
+        .exclude(lado_inicial="")
+        .exclude(round__my_side="")
+    )
+
+
 #: Orden fijo de las filas de `by_half`.
 MITADES = ("first", "second", "overtime")
 
@@ -1518,13 +1534,7 @@ MITADES = ("first", "second", "overtime")
 def by_half(**filters) -> list[dict]:
     """Primera mitad, segunda mitad y prorroga, sin suponer rondas por modo."""
     qs = base_queryset(**filters)
-    con_lado = (
-        qs.filter(round__overtime_number=0)
-        .annotate(lado_inicial=_lado_inicial("round__match_id"))
-        .exclude(lado_inicial__isnull=True)
-        .exclude(lado_inicial="")
-        .exclude(round__my_side="")
-    )
+    con_lado = _rondas_con_lado_inicial(**filters)
     tramos = {
         "first": con_lado.filter(round__my_side=F("lado_inicial")),
         "second": con_lado.exclude(round__my_side=F("lado_inicial")),
@@ -1620,18 +1630,10 @@ def _primera_tras_el_cambio(match_ref: str, lado_ref: str) -> Subquery:
 
 def by_half_opener(**filters) -> list[dict]:
     """Ronda 1, primera ronda despues del cambio de lado y el resto, sin prorroga."""
-    qs = base_queryset(**filters)
-    # Dos annotate seguidos: la segunda subquery referencia `lado_inicial`.
-    con_lado = (
-        qs.filter(round__overtime_number=0)
-        .annotate(lado_inicial=_lado_inicial("round__match_id"))
-        .exclude(lado_inicial__isnull=True)
-        .exclude(lado_inicial="")
-        .exclude(round__my_side="")
-        .annotate(
-            primera=_primera_ronda("round__match_id"),
-            cambio=_primera_tras_el_cambio("round__match_id", "lado_inicial"),
-        )
+    # Un annotate aparte: `cambio` referencia el `lado_inicial` ya anotado.
+    con_lado = _rondas_con_lado_inicial(**filters).annotate(
+        primera=_primera_ronda("round__match_id"),
+        cambio=_primera_tras_el_cambio("round__match_id", "lado_inicial"),
     )
     tramos = {
         "match_start": con_lado.filter(round__number=F("primera")),
@@ -1643,6 +1645,42 @@ def by_half_opener(**filters) -> list[dict]:
         ),
     }
     return _filas_por_tramo("opener", {t: tramos[t] for t in APERTURAS_DE_MITAD})
+
+
+def by_half_closer(**filters) -> list[dict]:
+    """Por lado, la ronda que cierra la primera mitad contra el resto de ese lado.
+
+    Tiene que ser justo la anterior al cambio: si falta su `.rec`, la mas alta
+    que quedo no es la que cerro la mitad. A diferencia de `by_half_opener`, el
+    winrate va sobre las rondas con ganador: con una ultima por partida, contar
+    una sin ganador como perdida mueve mucho una muestra chica.
+    """
+    cuentas = {
+        (f["round__my_side"], f["ultima"]): f
+        for f in _rondas_con_lado_inicial(**filters)
+        .annotate(cambio=_primera_tras_el_cambio("round__match_id", "lado_inicial"))
+        # con `cambio` nulo (nunca cambio de lado) el When no se cumple: va al resto
+        .annotate(ultima=Case(When(round__number=F("cambio") - 1, then=Value(1)),
+                              default=Value(0)))
+        .values("round__my_side", "ultima")
+        .annotate(
+            rounds=Count("id"),
+            decided=Count("id", filter=Q(round__my_team_won__isnull=False)),
+            wins=Count("id", filter=Q(round__my_team_won=True)),
+        )
+        .order_by()
+    }
+    # con ?side= las filas del otro lado saldrian siempre en cero: no se devuelven
+    lados = (filters["side"],) if filters.get("side") in PRORROGA_LADOS else PRORROGA_LADOS
+    filas = []
+    for lado in lados:
+        for nombre, ultima in (("last", 1), ("rest", 0)):
+            c = cuentas.get((lado, ultima), {"rounds": 0, "decided": 0, "wins": 0})
+            filas.append({
+                "side": lado, "closer": nombre, "rounds": c["rounds"], "decided": c["decided"],
+                "won": c["wins"], "winrate": _pct(c["wins"], c["decided"]),
+            })
+    return filas
 
 
 def _filas_por_tramo(campo: str, tramos: dict[str | int, QuerySet[RoundPlayer]]) -> list[dict]:
