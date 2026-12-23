@@ -16,7 +16,7 @@ pausa: no
 | claude/equipo-dev/146-que-mapas-te-tocan | docs/backlog/146-que-mapas-te-tocan.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/146-que-mapas-te-tocan?expand=1) |
 
 COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=4 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=131 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=4 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=132 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
@@ -31,7 +31,7 @@ RESUMEN propuesto=4 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 13 (83, 109, 136, 139, 140, 141, 142, 143, 147, 154, 155, 156, 157).
 - Epicas en curso: escuadra: 109 y 141 en dev, 144 en cola; lado-y-marcador: 145 en cola, 160 en papel; progreso: 146 en cola; revision-de-rondas: 159 en papel (disenada); paridad-referencia: 157 en dev; datos: 161 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:5 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
-- `ALCANCE.md`: 131 ideas libres. Ideas nuevas de este turno: R9 (cada sitio contra tu resto del mismo lado) y T24 («Por mapa y sitio» legible a 375 px); de r6it11, T23.
+- `ALCANCE.md`: 132 ideas libres. Ideas nuevas de este turno: R9 (cada sitio contra tu resto del mismo lado) y T24 («Por mapa y sitio» legible a 375 px); de r6it11, T23.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=3h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 157:1 141:1 147:0 143:20 109:33 155:1 156:7 154:8 142:1 140:5)
