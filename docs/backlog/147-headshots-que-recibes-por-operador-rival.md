@@ -1,8 +1,8 @@
 # 147. Headshots que recibes por operador rival
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/147-headshots-que-recibes-por-operador-rival
 tipo: funcionalidad
 epica: rivales
 area: fullstack
