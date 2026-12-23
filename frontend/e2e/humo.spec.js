@@ -82,6 +82,39 @@ test('Tendencias muestra la tabla por mitad', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Tendencias muestra la última ronda antes del cambio de lado', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // seed_demo alterna el lado cada ronda y arranca en ataque: la ultima antes del cambio es la primera ronda
+  const { by_half_closer: datos } = await (await page.request.get('/api/trends/')).json()
+  expect(datos.map((f) => [f.side, f.closer, f.rounds])).toEqual([
+    ['Attack', 'last', 29],
+    ['Attack', 'rest', 87],
+    ['Defense', 'last', 0],
+    ['Defense', 'rest', 87],
+  ])
+  await page.goto('/tendencias')
+
+  const panel = page.locator('section.panel', { hasText: 'Por mitad de la partida' })
+  await expect(panel.getByRole('heading', { name: 'Última ronda antes del cambio de lado', exact: true })).toBeVisible()
+  const etiquetas = ['Ataque: última antes del cambio', 'Ataque: resto', 'Defensa: última antes del cambio', 'Defensa: resto']
+  for (const [i, etiqueta] of etiquetas.entries()) {
+    const fila = panel.locator('tbody tr', { has: page.getByRole('cell', { name: etiqueta, exact: true }) })
+    const { rounds, winrate } = datos[i]
+    await expect(fila.locator('td')).toHaveText([
+      etiqueta,
+      String(rounds),
+      winrate === null ? '—' : `${winrate.toFixed(0)}%`,
+    ])
+  }
+
+  // con Defensa hay cambio de lado pero ninguna ultima: la nota y no una tabla de un solo grupo
+  await page.goto('/tendencias?side=Defense')
+  await expect(panel.getByText('Ninguna última ronda antes del cambio de lado con estos filtros.')).toBeVisible()
+  await expect(panel.getByRole('cell', { name: 'Defensa: resto', exact: true })).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('Tendencias muestra la prórroga por lado', async ({ page }) => {
   const errores = vigilarConsola(page)
   // seed_demo no tiene prorrogas: la API da las dos filas en cero y la UI una nota, no ceros
