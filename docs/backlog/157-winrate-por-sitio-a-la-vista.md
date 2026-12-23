@@ -1,7 +1,7 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
-estado: implementado
-candado: revisor 2026-12-23T18:14Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/157-winrate-por-sitio-a-la-vista
 tipo: funcionalidad
 epica: paridad-referencia
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md R7 (Investigador 20261221T2046Z-crmpqE6, aurelix.app/features); `aggregates.by_site` ya existe y solo lo usan el Coach y el CSV desde que se retiro la pagina de mapas (096fd52)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_excluir_partida.py, frontend/src/mapaYSitio.js, frontend/src/mapaYSitio.test.js, frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1646Z-r6it01, dev 20261223T1717Z-r6it05
+turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1646Z-r6it01, dev 20261223T1717Z-r6it05, revisor 20261223T1814Z-r6it11
 
 ## PR
 
@@ -146,7 +146,42 @@ Skills: no aplica (agregado, endpoint y panel con precedente `lost_alive` / `Per
 Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados y caja desplazable), ux-copy (nota y vacio con las palabras de los paneles vecinos), sql-queries (una consulta agrupada, `assertNumQueries(1)`), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 29bcf66a
+
+(revisor 20261223T1814Z-r6it11; dev sin moverse: sin merge) El diff se leyo antes que la ficha, con `revision.md`,
+en pasada propia y sin subagentes. Sin disparadores del eje de seguridad (GET de lectura, sin archivos ni red).
+
+- [bug] [LOW] backend/replays/analytics/aggregates.py:696 y frontend/src/mapaYSitio.js:10
+  Que pasa: `.values(*_MAPA, ...)` agrupa tambien por `map_name`; si una misma version (`slug`, `map_id`) tiene dos
+  nombres guardados, el sitio sale partido en dos filas con la misma etiqueta y la misma `clave` (key repetida en React).
+  Como reproducirlo: dos partidas con `map_id=2697268122` y `map_slug="bartlettu"`, una "Bartlett U." (8 rondas) y otra
+  "Bartlett University" (9): dos filas "Bartlett U." de 8 y 9, las dos con `*`, en vez de una de 17 sin marca. Alcance
+  chico: el slug sale del nombre, asi que hace falta un cambio solo de mayusculas o de punto en `overrides.json`
+  editado a mano y sin `retag` (Datos ya reetiqueta al guardar). `by_map` y `by_site` (el CSV) hacen lo mismo.
+  Arreglo sugerido: agrupar por `(slug, map_id)` sin el nombre y etiquetar con `_etiquetar_corte`, en las tres a la
+  vez para que el panel siga igual al CSV. No frena.
+
+Criterios:
+- Tabla, columnas y orden: `test_una_fila_por_mapa_sitio_y_lado`, `test_dos_versiones_del_mismo_mapa_no_se_mezclan`,
+  `test_a_igual_rondas_ordena_por_mapa_sitio_y_lado` y el e2e, que compara todas las celdas con la API.
+- Numero y filtros: `test_los_dos_lados_suman_la_fila_del_csv` y `test_los_filtros_globales_aplican`; los demas filtros
+  entran por `base_queryset`, y las excluidas por `rounds-by-site` en `test_excluir_partida.py`.
+- Sin sitio y sin ganador: sus dos tests; la regla es la de `by_site` y quedo en `metricas.md`.
+- Muestra y vacio: `test_muestra_chica_en_el_borde`; el texto vacio no es `textoSinFilas` (habla de operadores),
+  explicado en Diseno. `metricas.md` y e2e: estan.
+- `archivos:` coincide con el diff. Sin tildes en identificadores, con tildes en la UI, sin `print` ni `console.log`.
+
+Seis mutaciones de `by_site_side` (perdidas por `won`, `<=` en el minimo, winrate sobre decididas, sin cada uno de los
+dos `exclude`, sin `base_queryset`): las seis caen.
+
+`verificar.sh`: VERDE 85a8debeb (1541 tests backend, 532 vitest, 170 e2e); despues solo cambio esta ficha.
+
+Skill de turno (skillsf99): react-patterns: hooks sin condicion, filas derivadas en el render y sin estado copiado,
+respuesta vieja descartada por `useApi`; mirar la estabilidad de las keys dio el LOW de arriba.
+Skills: no aplica.
+OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia, sin subagente) · verificación=—
+
+Veredicto: aprobar
 
 ## QA
 
