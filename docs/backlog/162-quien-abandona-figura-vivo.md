@@ -1,7 +1,7 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
-estado: implementado
-candado: revisor 2026-12-23T20:27Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/162-quien-abandona-figura-vivo
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: backend
 prioridad: 2
 fuente: revision de la 141 (revisor 20261223T1706Z-r6it04): `docs/metricas.md`, fila **Rondas perdidas sobreviviendo** (ficha 139, en dev)
 archivos: docs/metricas.md
-turnos: po 20261223T1706Z-r6it04, arquitecto 20261223T1800Z-r6it09, dev 20261223T1957Z-r6it15
+turnos: po 20261223T1706Z-r6it04, arquitecto 20261223T1800Z-r6it09, dev 20261223T1957Z-r6it15, revisor 20261223T2027Z-r6it18
 
 ## PR
 
@@ -91,7 +91,30 @@ Skills: no aplica (solo texto).
 Skills del repo: systematic-debugging (la causa de arriba, leida en el codigo antes de tocar el texto).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 57d8cbb0
+
+(revisor 20261223T2027Z-r6it18, dev d2b5174e ya incluido) Revision a ciegas del diff (tres filas de `docs/metricas.md`,
+sin codigo) y despues la ficha. **0 hallazgos. Veredicto: aprobar.**
+
+- **Lo que dice la fila es lo que hace el codigo.** `survived` nace como no caido y solo pasa a falso con un `Kill` que
+  lo tiene de victima o un `Death` suyo (`analyse_round`; `player_round_stats` marca `died` igual). `clutch_vs` y
+  `one_vx` si sacan al que se fue: en un 2v2, si a1 se va, a2 queda como
+  ultimo vivo con un intento 1v2 (`clutch_vs` = 2, sonda). Desde `Y9S1` `events.py` no lee el mensaje, asi que el abandono no llega.
+- **Criterio 1 y 2:** la fila corregida, **KST** y *Quién la sostiene* lo dicen o remiten; `grep "no vivo"` da 0. Las
+  otras menciones de `PlayerLeave` (Estado al morir y al matar, Ventaja tirada, Quién te venga, 1vX, Clutch) hablan de la
+  cuenta de vivos del feed, donde si sale: son correctas. **Sobrevives** («rondas donde no moriste») no contradice.
+- **Criterio 3:** mutacion propia, `PLAYER_LEAVE` sumado al `elif` de `DEATH` en `player_round_stats`: cae
+  `test_quien_se_fue_sin_caer_figura_vivo` («False is not True»), 1 de 80; deshecha, 80 en verde.
+- **Criterio 4:** el diff no toca codigo ni migraciones. Respeta la respuesta de Benjamin del 2026-12-23.
+
+`verificar.sh`: VERDE 57d8cbb00 (1580 tests backend, 553 vitest, 181 e2e).
+
+Fuera de esta ficha, ya en dev: al seguir el enlace «Ronda N» del panel que describe la fila, excluir la partida devuelve
+la ronda elegida a la del ancla. Va a `ALCANCE.md` como idea, no frena la 162.
+
+Skills: click-path-audit (de turno: el enlace «Ronda N» del panel hasta el detalle; de ahi sale lo de arriba).
+Skills del repo: verification-before-completion (cada afirmacion con su salida de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## QA
 
