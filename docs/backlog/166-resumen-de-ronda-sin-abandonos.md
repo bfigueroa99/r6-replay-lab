@@ -1,7 +1,7 @@
 # 166. El resumen de la ronda no ve a quien se fue
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T23:19Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/166-resumen-de-ronda-sin-abandonos
 tipo: bug
 epica: -
@@ -103,6 +103,41 @@ Skills del repo: statistical-analysis (el tiempo se mide desde la salida y, si e
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2230Z-r6it26, sobre dev 2dab3de0, con la 163 y la 164) El diseno completo, sin migracion, `recompute` ni dependencias.
+
+**Causa** (fases 1 a 3 de systematic-debugging): la de las notas, reproducida con los tests antes de tocar el codigo: `_bajas` tira el
+`PlayerLeave`, `_apertura` no mira si el autor es companero y `TRADE_WINDOW = 3.0` estaba fijo.
+
+**Criterio -> test** (`tests.test_narrative`, 35; los 18 de antes sin tocar):
+- Inferioridad desde que se va: `AbandonosTests.test_un_companero_que_se_va_deja_en_inferioridad` (90 s de 120),
+  `test_da_lo_mismo_que_si_hubiera_muerto`, `test_irse_en_preparacion_cuenta_desde_el_inicio` (reloj 30 y 0: 100 s) y, por la API,
+  `ApiTests.test_el_abandono_llega_al_detalle`.
+- Rival que se va y doble descuento: `test_un_rival_que_se_va_no_te_deja_abajo`, `test_caer_y_despues_irse_descuenta_una_vez`.
+- Teamkill que abre, con la frase entera: `TeamkillQueAbreTests` (tuyo, sufrido, entre companeros, del rival; un suicidio y un autor que
+  no esta en la ronda no lo son).
+- Trade: `test_el_trade_dice_quien_con_una_ventana_mas_larga`, `test_no_depende_de_la_ventana_de_hoy`.
+- Lo de hoy no cambia: los 18 tests viejos y las 203 rondas de `seed_demo`, con el texto identico al del modulo anterior.
+
+**Rojo antes del codigo:** 12 fallas en 11 tests, cada una con la frase vieja (p. ej. `None != 'De los 120s de acción, 90s...'`).
+
+**Agregado al diseno:** cuatro tests: `test_un_reloj_en_cero_al_final_no_pasa_del_cierre` (sin el, quitar el tope de `clock_end` no
+rompia nada), `test_irse_no_es_la_primera_baja`, `test_un_autor_que_no_esta_en_la_ronda_no_es_teamkill` y
+`test_vengada_sin_la_baja_en_el_feed_no_inventa_quien`.
+
+**Mutaciones,** cinco, todas en rojo y deshechas: sin la regla de la preparacion, sin el descuento unico, suicidio como teamkill, la ventana
+de 3 s de vuelta y sin el tope de `clock_end`. **Base al azar** (219 rondas con abandonos, teamkills y `Death`): cambian 88 y las 88 tienen
+abandono, teamkill que abre o un jugador que cae dos veces en el feed.
+
+**Limite:** desde Y9S1 el `.rec` no trae el abandono (`pydissect/events.py`), asi que lo del abandono vale para replays anteriores;
+`metricas.md` lo dice.
+
+`verificar.sh`: VERDE 94f909614 (1660 tests backend, 597 vitest, 192 e2e). Despues solo cambio esta ficha.
+
+Skills: no aplica (el diseno resuelve todo).
+Skills del repo: systematic-debugging (causa, arriba), test-driven-development (rojo, arriba), ux-copy (frases del diseno: dicen quien a
+quien, sin veredicto), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
