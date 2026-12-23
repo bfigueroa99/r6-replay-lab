@@ -1,14 +1,14 @@
 # 158. Cuantas veces te metes en el primer duelo
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T20:58Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/158-participacion-en-aperturas
 tipo: funcionalidad
 epica: operadores
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md O4 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
-archivos: frontend/src/participacionAperturas.js, frontend/src/participacionAperturas.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, backend/tests/test_aggregates.py, docs/metricas.md
+archivos: frontend/src/participacionAperturas.js, frontend/src/participacionAperturas.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, backend/tests/test_aggregates.py, docs/metricas.md, frontend/src/styles.css
 turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1906Z-r6it12, dev 20261223T2027Z-r6it18
 
 ## PR
@@ -90,6 +90,39 @@ Skills del repo: statistical-analysis (denominador = rondas jugadas, total ponde
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2027Z-r6it18, sobre dev eec15565) El diseno completo, sin tocar `aggregates.py`, migracion ni `recompute`.
+
+**Criterio -> prueba:**
+- Rondas, aperturas, participacion y ganadas por lado y operador, con los filtros: `test_participacion_en_aperturas_por_
+  operador` (4 rondas: 50 % y 1 de 2) y `participacionAperturas.test.js` (10).
+- Columna «En la apertura» a la izquierda de «Aperturas», nota con el total del lado y `*` bajo 12 rondas: e2e «Operadores
+  muestra cuánto entras en la apertura» (cada celda de Ataque y la nota contra la API; con `?session=0`, los asteriscos).
+- Rondas sin apertura en el denominador: el mismo test de Django, con un operador de 4 rondas y ninguna apertura (0 %).
+  El teamkill no se redefine: la columna lee `opening_kill` y `opening_death`.
+- Filas **Participación en aperturas** en `metricas.md`: definicion y muestra minima.
+
+**Vistos en rojo.** Vitest sin el modulo; el e2e con la pagina anterior (falta la columna). El test de Django nace en
+verde, como avisa el diseno, asi que se probo con mutaciones: dividir por `duels` cae (100 en vez de 50). Con el fixture
+del criterio, devolver `opening_winrate` pasaba igual (los dos dan 50): por eso se agrego el operador sin aperturas (0 % y
+nulo), que los separa.
+
+**Desvios del diseno:**
+- `styles.css` (fuera de `archivos:`): la columna nueva llevaba la tabla a 1393 px y dejaba cortada «vs. resto» tambien a
+  1440 y 1920 px (la caja mide 1326). Las cabeceras de estas tablas pueden partirse (`.cabeceras-partibles`): entra entera a
+  1440 px, lo fija el e2e. A 1280 px se desplaza, como el diseno preveia.
+- Un solo duelo va en singular («y lo ganaste» o «y lo perdiste»): «1 de esos 1» no se entiende.
+- El `*` lleva `title` («Menos de 12 rondas»), como los de Compañeros.
+
+Comprobado en Chromium sobre `seed_demo`: Ash «10% (4)», Zofia «36% (14)»; Ataque 22 de 116, Defensa 20 de 87. Con el mapa
+Border, ordenar por la columna en los dos sentidos y bajar el CSV («0% (0)») dan lo que se ve; consola limpia.
+
+`verificar.sh`: VERDE 310a64137 (1597 tests backend, 573 vitest, 183 e2e).
+
+Skills: click-path-audit (de turno, skillsf99: ordenar, filtrar por sesion y descargar, seguidos hasta su resultado).
+Skills del repo: test-driven-development (rojo antes del codigo), modern-web-guidance (`accessibility`: el aviso no vive solo
+en `title`, va tambien en la nota), ux-copy (nota y ayudas en los terminos de la app), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
