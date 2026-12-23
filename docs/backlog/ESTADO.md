@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 21:20 UTC por revisor, qa, release y dev (sesion 20261223T2027Z-r6it18; motivo: por estado: 2 implementado)
+actualizado: 2026-12-23 21:22 UTC por release, revisor, dev, qa y release (sesion 20261223T2005Z-r6it16; motivo: por estado: 1 aprobado)
 playbook: origin/dev@c0a4d7e9
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 11 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -13,18 +13,19 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/149-csv-por-ronda-y-jugador | docs/backlog/149-csv-por-ronda-y-jugador.md | implementado (candado revisor 2026-12-23T21:18Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/149-csv-por-ronda-y-jugador?expand=1) |
 | claude/equipo-dev/158-participacion-en-aperturas | docs/backlog/158-participacion-en-aperturas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/158-participacion-en-aperturas?expand=1) |
-| claude/equipo-dev/159-buscador-de-rondas | docs/backlog/159-buscador-de-rondas.md | revisado (candado release 2026-12-23T21:13Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/159-buscador-de-rondas?expand=1) |
+| claude/equipo-dev/159-buscador-de-rondas | docs/backlog/159-buscador-de-rondas.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/159-buscador-de-rondas?expand=1) |
 
 COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=133 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=133 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` de cada una con dev c0a4d7e9 y por pares: todas limpias.
+`git merge-tree --write-tree` de cada una con dev c0a4d7e9 y por pares.
 
-1. `claude/equipo-dev/159-buscador-de-rondas`: revisada; la tiene otra sesion.
-2. `claude/equipo-dev/149-csv-por-ronda-y-jugador`: en revision por otra sesion; no choca con ninguna.
-3. `claude/equipo-dev/158-participacion-en-aperturas`: espera revision; no choca con ninguna.
+1. `claude/equipo-dev/159-buscador-de-rondas`: ya trae la 162 (VERDE 2bdbb578b); no choca con dev ni con las otras dos. Le falta la QA.
+2. `claude/equipo-dev/149-csv-por-ronda-y-jugador`: no choca con ninguna; en revision.
+3. `claude/equipo-dev/158-participacion-en-aperturas`: no choca con ninguna; le falta la revision.
+
 
 ## Alcance
 
@@ -52,10 +53,10 @@ RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-23 21:20 | (release 20261223T2027Z-r6it18, sigue: por estado) la 146 y la 162 las tenia otra sesion y ya estan en dev ([PR #176](https://github.com/bfigueroa99/r6-replay-lab/pull/176) y [PR #177](https://github.com/bfigueroa99/r6-replay-lab/pull/177)); mantenimiento: ramas contra dev y por pares, pruebas del playbook ok (29). Antes, (release 20261223T2018Z-r6it17) 146 `aprobado` -> `entregado` -> en dev, [PR #176](https://github.com/bfigueroa99/r6-replay-lab/pull/176) (eec15565), VERDE c7d3e5e48 (1596, 563, 182). La 159 chocaba con la 146: dev fusionado, VERDE 76d2e2809 (1619, 574, 189). Pruebas del playbook ok (29). La 162 `entregado` es de otra sesion. |
-| qa | 2026-12-23 21:20 | (qa 20261223T2027Z-r6it18, sigue: por estado) la 146 la tenia otra sesion y la 162 la reviso este contexto: hizo la revision de la 159 (fila revisor). Antes, (qa 20261223T2018Z-r6it17) 146 `revisado` -> `aprobado`: recuento propio igual a la API, 0 Critical y 0 Major. VERDE 1d5b52559 (1596, 563, 182). |
-| revisor | 2026-12-23 21:20 | (revisor 20261223T2027Z-r6it18) 162 `implementado` -> `revisado`, sin hallazgos, VERDE 57d8cbb00 (1580, 553, 181); 159 `implementado` -> `revisado`: el foco perdido esta corregido, 2 LOW a T28, VERDE 2ed2a2935 (1603, 564, 188). Antes, (revisor 20261223T2018Z-r6it17) nada que tomar: la 146 la tenia otra sesion. La reviso r6it16, y r6it18 la segunda pasada de la 159; las dos `revisado`. |
-| dev | 2026-12-23 21:20 | (dev 20261223T2027Z-r6it18, sigue: por estado) 158 `disenado` -> `implementado`: columna «En la apertura» y total por lado en Operadores. VERDE 310a64137 (1597, 573, 183). Antes, (dev 20261223T2018Z-r6it17) 159 `con hallazgos` -> `implementado`: `useApi` ya no da por definitiva la respuesta anterior y el foco se queda en el select. VERDE aafda4c36 (1603, 564, 188). |
+| release | 2026-12-23 21:22 | (release 20261223T2005Z-r6it16) 162 `aprobado` -> `entregado` -> en dev, [PR #177](https://github.com/bfigueroa99/r6-replay-lab/pull/177) (c0a4d7e9), VERDE 06f08b310 (1596, 563, 182) con la 146 fusionada. La 159 chocaba con la 162 en `metricas.md`: dev fusionado, VERDE 2bdbb578b (1619, 574, 189). Pruebas del playbook ok (29). En paralelo o antes, (release 20261223T2027Z-r6it18, sigue: por estado) la 146 y la 162 las tenia otra sesion y ya estan en dev ([PR #176](https://github.com/bfigueroa99/r6-replay-lab/pull/176) y [PR #177](https://github.com/bfigueroa99/r6-replay-lab/pull/177)); mantenimiento: ramas contra dev y por pares, pruebas del playbook ok (29). |
+| qa | 2026-12-23 21:22 | (qa 20261223T2005Z-r6it16) 162 `revisado` -> `aprobado`: el abandono y la muerte, de la base a la API, como dice la fila. VERDE d6b1ffaa2 (1580, 553, 181). En paralelo o antes, (qa 20261223T2027Z-r6it18, sigue: por estado) la 146 la tenia otra sesion y la 162 la reviso este contexto: hizo la revision de la 159 (fila revisor). |
+| revisor | 2026-12-23 21:22 | (revisor 20261223T2005Z-r6it16) 146 `implementado` -> `revisado`, segunda pasada: 0 hallazgos, recuento propio de 9 combinaciones de filtros igual a la API. VERDE 1c8c8b66e (1596, 563, 182). En paralelo o antes, (revisor 20261223T2027Z-r6it18) 162 `implementado` -> `revisado`, sin hallazgos, VERDE 57d8cbb00 (1580, 553, 181); 159 `implementado` -> `revisado`: el foco perdido esta corregido, 2 LOW a T28, VERDE 2ed2a2935 (1603, 564, 188). |
+| dev | 2026-12-23 21:22 | (dev 20261223T2005Z-r6it16) 149 `disenado` -> `implementado`: CSV de tus rondas en Datos, un jugador por fila; `won` vacio si la ronda no tiene ganador. VERDE 2e90200e0 (1594, 558, 182). En paralelo o antes, (dev 20261223T2027Z-r6it18, sigue: por estado) 158 `disenado` -> `implementado`: columna «En la apertura» y total por lado en Operadores. VERDE 310a64137 (1597, 573, 183). |
 | arquitecto | 2026-12-23 19:54 | (arquitecto 20261223T1906Z-r6it12, sigue: 4 propuesto, 1 disenado de 3) 149 y 158 `propuesto` -> `disenado`: CSV con cabecera fija y nicks escapados, probado en un spike (1320 filas, 1 consulta); la 158 es solo frontend, el numero ya viaja en `/api/operators/`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 17:48 | (po 20261223T1706Z-r6it04, sigue: papel corto) Propone 162 (bug: quien abandona figura vivo y la definicion de la 139 dice lo contrario); ideas K19 y T18. En paralelo, po r6it06: 159, 160 y 161; ideas B24, F32, F33 y G10. |
