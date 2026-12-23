@@ -59,6 +59,11 @@ class MapasPorSemanaTests(TestCase):
             self._semanas(agg.maps_by_week()), [("2025-12-29", 1), ("2026-01-05", 1)]
         )
 
+    def test_un_lunes_a_las_cero_horas_entra_en_la_semana_mas_vieja(self):
+        # justo en el corte de la ventana
+        self._partida(datetime(2026, 9, 7, 0, 0))
+        self.assertEqual(self._semanas(agg.maps_by_week()), [("2026-09-07", 1)])
+
     def test_solo_las_ocho_semanas_mas_recientes_con_partidas(self):
         # diez semanas jugadas, con un hueco entre la quinta y la sexta
         jugadas = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]
