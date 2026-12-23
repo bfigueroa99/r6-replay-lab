@@ -1,8 +1,8 @@
 # 141. Compañeros que pierden vivos
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
 area: fullstack
