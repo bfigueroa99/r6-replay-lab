@@ -1,8 +1,8 @@
 # 170. El CSV de Rondas y Partidas trae todo lo encontrado, no solo la pagina
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas
 tipo: funcionalidad
 epica: exportar
 area: fullstack
