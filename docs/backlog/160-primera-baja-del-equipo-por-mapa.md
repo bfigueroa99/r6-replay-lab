@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
-estado: revisado
-candado: qa 2026-12-23T23:32Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B15
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_primera_baja.py, backend/tests/test_excluir_partida.py, frontend/src/primeraBaja.js, frontend/src/primeraBaja.test.js, frontend/src/components/PrimeraBaja.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/primera-baja.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2121Z-r6it20, dev 20261223T2137Z-r6it23, revisor 20261223T2302Z-r6it29
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2121Z-r6it20, dev 20261223T2137Z-r6it23, revisor 20261223T2302Z-r6it29, qa 20261223T2331Z-r6it30
 
 ## PR
 
@@ -22,15 +22,15 @@ winrate segun quien la saco.
 
 ## Criterios de aceptacion
 
-- [ ] Un agregado devuelve, por version de mapa y lado, y en total por lado: `rounds`, y para «abre tu equipo» y
+- [x] Un agregado devuelve, por version de mapa y lado, y en total por lado: `rounds`, y para «abre tu equipo» y
       «abre el rival», sus rondas, las ganadas y el winrate. La apertura es la primera baja de la ronda, la misma de
       *Duelos de apertura*. Test con una ronda que abres tu, una que abre un compañero y una que abre un rival.
-- [ ] Solo cuenta una primera baja entre rivales (la regla de *Operadores que te abren*): un teamkill, una muerte sin
+- [x] Solo cuenta una primera baja entre rivales (la regla de *Operadores que te abren*): un teamkill, una muerte sin
       autor o una ronda sin bajas no van a ningun grupo y se informan aparte. Test.
-- [ ] Una ronda sin ganador no entra al winrate. Test.
-- [ ] Los filtros globales aplican sobre tu fila de la ronda (test de lado y de mapa); una partida excluida no cuenta;
+- [x] Una ronda sin ganador no entra al winrate. Test.
+- [x] Los filtros globales aplican sobre tu fila de la ronda (test de lado y de mapa); una partida excluida no cuenta;
       cantidad de consultas constante.
-- [ ] Se ve en Tendencias, junto a «Cuándo llega la apertura»: tabla con el `n` de cada winrate a la vista y aviso de
+- [x] Se ve en Tendencias, junto a «Cuándo llega la apertura»: tabla con el `n` de cada winrate a la vista y aviso de
       muestra chica; e2e con `seed_demo` y consola limpia. Fila nueva en `docs/metricas.md`.
 
 ## Fuera de alcance
@@ -189,7 +189,37 @@ Skills: data-visualization (de turno, skillsf99).
 Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-23 sobre fcbfd465
+
+(qa 20261223T2331Z-r6it30) dev 2dab3de0 fusionado sin conflictos. Los cinco criterios pasan.
+
+- **Base sembrada con `factories.py`** (script temporal; conteos fijados a mano antes de mirar la API). `GET /api/rounds/first-kill/`:
+
+  | fila | abre tu equipo | abre el rival |
+  |---|---|---|
+  | Bank (id 10), ataque | 11 de 15 = 73,3 %, sin `*` | 4 de 14 = 28,6 %, con `*` |
+  | Bank (id 11), defensa, tu equipo con indice 1 | 1 de 2 = 50 % | 0 de 1 = 0 % |
+  | Oregon, ataque (un abandono antes de la primera baja) | 1 de 1 = 100 % | 0 rondas: «—», sin `*` |
+  | Ataque, total | 12 de 16 = 75 % (el promedio de los mapas daria 86,7) | 4 de 14 = 28,6 % |
+
+  Aparte: 1 sin ganador, 2 sin bajas (una, la de un jugador solo) y 3 de otros (teamkill, `Death`, un nick repetido sin fila en la ronda).
+  33 en la tabla + 6 aparte = las 39 rondas con lado sembradas. La partida excluida no suma.
+- **Bordes,** con esa base y con una vacia: `until=foo`, `page=-1`, `side=&map=`, `side=zzz`, `map=nada`, `map=bank`, `side=Defense`,
+  `session=999`, `session=abc`, `days` enorme, `since` futuro, `operator=%00`, `site=x`, `gamemode`, `ranked_only`: 32 respuestas 200, los
+  filtros recortan tambien `apart`. Seis rutas vecinas, 200 en las dos bases. Ningun traceback en el log.
+- **Mutaciones:** tu equipo fijo en 0, sin el corte de teamkill y sin separar `map_id`: cada una hace caer el test que la nombra.
+- **Chromium,** 1280 y 375 px: las dos tablas dicen lo mismo que la API, consola limpia.
+- **Peso:** chunk inicial 205,8 -> 206,0 kB (+0,1 %); el de Tendencias, 42,3 -> 45,1 kB, se baja solo al abrir la pagina.
+
+`verificar.sh`: VERDE fcbfd4657 (1658 tests backend, 605 vitest, 194 e2e).
+
+Skills: cazar-bugs (de turno, skillsf99: su tabla de clases de entrada armo la base de arriba: bordes, datos por otra puerta,
+consistencia; ningun bug, sin tests nuevos porque los de la ficha ya fijan esas reglas).
+Skills del repo: accessibility-review (0 Critical, 0 Major: contraste minimo 5,71:1; todo se alcanza con Tab, con foco de 2 px; a 375 px
+cada tabla es una region con nombre; Minor, los dos «Descargar CSV» se llaman igual, como en toda pagina con varias tablas),
+design-critique (el `n` queda al lado de cada tasa y el gris separa lo chico; nada que anotar), validate-data (valores de la tabla,
+sin promedio de promedios ni division por cero), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
