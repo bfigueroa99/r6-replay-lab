@@ -178,7 +178,9 @@ quitar el `order_by()` y la otra (agrupar por `map_name`) a que su test mire tam
 hueco): igual en 8 mapas por 8 semanas. Con 8 columnas la tabla entra sin scroll a 1280; a 390 se desplaza dentro de su caja,
 enfocable con teclado. Vitest tambien en verde con `TZ` de Santiago y de Madrid.
 
-`verificar.sh`: VERDE 5bf4acedf (1559 tests backend, 549 vitest, 179 e2e); despues solo cambio esta ficha.
+`verificar.sh`: VERDE 5bf4acedf (1559 tests backend, 549 vitest, 179 e2e), y VERDE 5d27a08c1 (1570, 553, 180) con `origin/dev`
+ef0fb04b fusionado, que trae la 157: conflicto de contexto en cinco archivos, resuelto dejando los dos bloques. Despues solo
+cambio esta ficha.
 
 Skills: no aplica (agregado, endpoint y panel con precedente).
 Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados y caja desplazable), ux-copy (sin cambios: los textos del diseno usan las palabras de los paneles vecinos), verification-before-completion (verde a la vista en este turno).
