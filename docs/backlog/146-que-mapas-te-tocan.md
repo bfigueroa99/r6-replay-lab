@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: revisado
-candado: qa 2026-12-23T20:34Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -22,16 +22,16 @@ Ninguna pantalla muestra hoy la frecuencia de un mapa en el tiempo.
 
 ## Criterios de aceptacion
 
-- [ ] Un agregado devuelve las ultimas 8 semanas ISO con partidas (desde la
+- [x] Un agregado devuelve las ultimas 8 semanas ISO con partidas (desde la
       ultima partida filtrada hacia atras, no desde hoy) y, por mapa (por
       version, como Mapas), `matches` por semana y `matches`, `wins` y
       `winrate` de partida en esas 8 semanas. Test con partidas en tres
       semanas y dos mapas.
-- [ ] Las partidas sin resultado cuentan en `matches` y no en el winrate
+- [x] Las partidas sin resultado cuentan en `matches` y no en el winrate
       (como `match_result`). Test.
-- [ ] Los filtros globales aplican (tipo, modo, fechas, sesion; lado,
+- [x] Los filtros globales aplican (tipo, modo, fechas, sesion; lado,
       operador y sitio se ignoran como en `match_queryset`). Test de tipo.
-- [ ] Panel en Tendencias: tabla mapa x semana con el conteo por celda (o
+- [x] Panel en Tendencias: tabla mapa x semana con el conteo por celda (o
       grafico de barras apiladas, lo decide el diseno con `dataviz`) y el
       winrate al lado; sin partidas, un texto y no un error; e2e con
       `seed_demo` y la consola limpia. Fila nueva en `docs/metricas.md`.
@@ -264,6 +264,37 @@ Skills del repo: verification-before-completion (verde y recuento a la vista en 
 OMC: plan=— · revisión=0 hallazgos (pasada propia) · verificación=—
 
 ## QA
+
+### QA 2026-12-23 sobre 1d5b5255
+
+(qa 20261223T2018Z-r6it17; pasada propia, sin subagente)
+
+`verificar.sh`: VERDE 1d5b52559 (1596 tests backend, 563 vitest, 182 e2e), con `origin/dev` d2b5174e dentro.
+
+**Bases:** una vacia y otra con `seed_demo` mas 77 partidas de `tests/factories.py` en 10 semanas con tres huecos (excluidas,
+sin resultado, sin rondas, de una ronda, dos versiones de Consulate, dos tipos), con `runserver`.
+
+- **8 semanas, por version:** recuento propio con `sqlite3` y fechas ISO de Python, sin el ORM, igual a la API en semanas,
+  celdas, con resultado, ganadas y winrate: sin filtro, `match_type=Ranked`, `map=villa` y `map=consulate` con Unranked. A
+  mano: Oregon 2+3+2+1+1+1+0+2 = 12, 8 con resultado, 4 ganadas, 50 %; Bank 1 de 4, 25 %.
+- **Sin resultado:** Villa tiene 5 partidas y 1 con resultado: 100 % con `*`, no 20 %.
+- **Filtros:** 19 consultas en cada base (`until=foo`, `since=2026-13-40`, `session=999` y `abc`, `map=%00`,
+  `days=99999999999` y `-1`, `page=-1`, fechas extremas): todo 200, ningun 500 en el log. Lado, operador y sitio no cambian
+  nada; `Ranked` baja de 45 a 26. `trends`, `matches`, `rounds/by-site` y `overview`, 200.
+- **Panel:** en Chromium a 1280, 640, 375 y 320 px, consola limpia. Con la base vacia de partidas en la respuesta dice «No hay
+  partidas con estos filtros.»; con un 500 falla solo este panel y los otros 22 siguen. Ordenar por una semana y filtrar
+  despues no rompe la tabla. El CSV trae las fechas como titulos y los ceros.
+- **Mutaciones:** winrate sobre el total, sin `excluded=False` y semanas en orden inverso: las tres con tests en rojo.
+- **Bundle:** el chunk inicial no crece (204,48 kB); Tendencias, 41,17 -> 43,27 kB (+5 %), y es perezoso.
+
+Accesibilidad: 0 Critical, 0 Major. Contraste minimo 5,71:1 (el cero atenuado); encabezados con Enter y Espacio, `aria-sort`,
+foco visible; la caja con scroll es una region con nombre y foco; botones de 29 px o mas. La pagina se desplaza de costado
+en el telefono (843 px) con y sin este panel: es la idea T13. Critica de diseño: a 375 px solo se ve la columna Mapa, y al
+desplazar se pierde de que mapa es cada fila; pasa en toda tabla ancha y va como idea a `ALCANCE.md`.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (1 idea), validate-data (listo: 4 consultas
+iguales, 2 filas a mano, tasa con su `n` a la vista), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia)
 
 ## Para el humano
 
