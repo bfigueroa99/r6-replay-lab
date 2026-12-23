@@ -50,3 +50,4 @@ lo cuentan fuera de la ronda, asi que la app usa dos reglas. Desde Y9S1 el `.rec
 
 - ¿Quien abandona la partida sin caer debe contar como vivo (como hoy) o como caido? Cambiarlo mueve KST y las tablas
   de supervivencia de partidas anteriores a Y9S1 y pide `recompute`. La ficha avanza igual: solo corrige el texto.
+  - Respondido 2026-12-23 (Benjamin): se deja como vivo. Sin pregunta abierta.
