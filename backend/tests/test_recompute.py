@@ -158,12 +158,15 @@ class ComandoTests(TestCase):
         # como lo deja el import de hoy: el rival arranca solo frente a dos y tras
         # mi muerte quedan 1v1, con clutch_vs ya calculado
         # y el 1vX: muero yo, queda 1v1 y el amigo mata al rival
-        make_round_player(rnd, username="amigo", is_me=False, team_index=0, kills=1, died=False,
-                          clutch_vs=1, clutch_kills=1, one_vx=1)
+        amigo = make_round_player(rnd, username="amigo", is_me=False, team_index=0, kills=1,
+                                  died=False, clutch_vs=1, clutch_kills=1, one_vx=1)
         make_round_player(rnd, username="rival", is_me=False, team_index=1, kills=1, died=True,
                           clutch_vs=2, clutch_kills=1)
         make_event(rnd, 0, "rival", ME, clock=100.0)
         make_event(rnd, 1, "amigo", "rival", clock=94.0)
+        # y quien te venga (ficha 109): vivo cuando cai, su baja llega fuera de la ventana
+        amigo.alive_not_avenged_me = True
+        amigo.save(update_fields=["alive_not_avenged_me"])
 
     def _correr(self, *args) -> str:
         out = StringIO()

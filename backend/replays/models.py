@@ -185,6 +185,10 @@ class RoundPlayer(models.Model):
     death_elapsed = models.FloatField(null=True, blank=True)
     survived = models.BooleanField(default=False)
     kst = models.BooleanField(default=False)  # kill, survive o trade
+    # en la fila del companero y no en la tuya: Companeros agrega por companero
+    # con un Count(filter) sobre las filas que ya recorre `teammate_synergy`
+    avenged_me = models.BooleanField(default=False)
+    alive_not_avenged_me = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["round", "team_index", "-kills"]

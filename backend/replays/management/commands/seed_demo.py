@@ -261,15 +261,27 @@ class Command(BaseCommand):
             kst=bool(bajas or not murio or tradeado),
         )
 
+        # quien te venga se llena sin eventos, como `was_traded`: vivo cuando caiste
+        # es no haber muerto o morir despues; si te vengaron, fue el primer vivo.
+        # Toda ronda tradeada (indice % 12 en {4, 8}) tiene alguno vivo
+        vengador_pendiente = tradeado
         for i, companero in enumerate(companeros[: 2 if indice % 2 else 3]):
+            murio_el = (indice + i) % 3 != 0
+            su_muerte = 60.0 + i * 15 if murio_el else None
+            vivo = murio and (not murio_el or su_muerte > muerte)
+            vengo = vivo and vengador_pendiente
+            if vengo:
+                vengador_pendiente = False
             RoundPlayer.objects.create(
                 round=rnd, player=companero, username=companero.username, team_index=0,
                 side=lado, is_me=False, won=gane,
                 operator=OPERADORES[lado][(indice + i) % 3],
-                kills=(indice + i) % 2, died=(indice + i) % 3 != 0,
-                survived=(indice + i) % 3 == 0,
-                death_elapsed=60.0 + i * 15 if (indice + i) % 3 != 0 else None,
+                kills=(indice + i) % 2, died=murio_el,
+                survived=not murio_el,
+                death_elapsed=su_muerte,
                 kst=True,
+                avenged_me=vengo,
+                alive_not_avenged_me=vivo and not vengo,
             )
 
         lado_rival = "Defense" if lado == "Attack" else "Attack"
