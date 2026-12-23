@@ -1,8 +1,8 @@
 # 165. Esta partida contra tu media en ese mapa
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa
 tipo: funcionalidad
 epica: progreso
 area: fullstack
