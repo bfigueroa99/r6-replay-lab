@@ -1,7 +1,7 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T22:31Z
 rama: claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md E26 (revision de los graficos con la skill create-viz)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_aggregates.py, frontend/src/tendenciaPorPartida.js, frontend/src/tendenciaPorPartida.test.js, frontend/src/components/EvolucionChart.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/accesibilidad.spec.js, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2127Z-r6it22, revisor 20261223T2139Z-r6it24
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2127Z-r6it22, revisor 20261223T2139Z-r6it24, qa 20261223T2230Z-r6it26
 
 ## PR
 
