@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { post, useApi } from '../api.js'
 import { Aviso, DataTable, ErrorBox, Loading, Panel, SideChip } from '../components/ui.jsx'
+import { enlaceRondas, textoFiltros } from '../exportarRondas.js'
 
 const fecha = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().slice(0, 2).join('-') : '—')
 
@@ -46,7 +47,7 @@ const COLUMNAS_VERSIONES = [
   { key: 'last', label: 'Última', render: (row) => fechaCorta(row.last), csv: (row) => fechaCorta(row.last) },
 ]
 
-export default function Datos() {
+export default function Datos({ filters }) {
   const unknown = useApi('/unknown/')
   const status = useApi('/import/status/')
   const [labels, setLabels] = useState(VACIAS)
@@ -102,6 +103,7 @@ export default function Datos() {
   }
 
   const log = status.data?.log || []
+  const filtrosPuestos = textoFiltros(filters)
 
   return (
     <>
@@ -308,6 +310,27 @@ export default function Datos() {
           csvName="partidas-por-version"
           empty="Todavía no hay partidas importadas."
         />
+      </Panel>
+
+      <Panel
+        title="Tus rondas en CSV"
+        hint="Una fila por jugador y ronda: los diez de cada ronda que jugaste, con tu fila marcada. Es CSV con comas, para pandas o un script; en Excel en español, ábrelo con Datos > Desde texto/CSV."
+      >
+        {filtrosPuestos ? (
+          <p className="note" style={{ marginTop: 0 }}>
+            {filtrosPuestos}
+          </p>
+        ) : null}
+        <div className="ajustes-botones">
+          <a className="btn small" href={enlaceRondas(filters)} download>
+            Descargar tus rondas (CSV)
+          </a>
+          {filtrosPuestos ? (
+            <a className="btn small" href={enlaceRondas()} download>
+              Descargar todas, sin filtros
+            </a>
+          ) : null}
+        </div>
       </Panel>
 
       <Panel

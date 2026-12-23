@@ -291,6 +291,12 @@ Acepta los mismos filtros que el resto de la API (`side`, `map`, `operator`,
 `site`, `match_type`, `since`, `until`, `days`, `session`, `ranked_only`) y
 `sep=;` si lo quieres con punto y coma.
 
+`table=round_players` no es un agregado: baja una fila por jugador de cada ronda
+tuya (los diez, con tu fila en `is_me`), para calcular lo que la app no calcula.
+Tambien se baja desde la pagina **Datos**, con los filtros que tengas puestos. Un
+nick que Excel ejecutaria como formula lleva el mismo apostrofo; para cruzar
+jugadores usa `player_id`.
+
 `since` y `until` aceptan fecha sola (`2026-09-08`) o fecha y hora. Una fecha
 sola en `until` significa **el dia completo**: `since=2026-09-08&until=2026-09-08`
 es esa noche y nada mas.
