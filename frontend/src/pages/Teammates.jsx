@@ -429,7 +429,7 @@ export default function Teammates({ filters, setFilters, runImport, importing })
 
       <Panel
         title="Teamkills"
-        hint="Bajas del feed con autor y víctima en tu equipo esa ronda. Siguen contando en Bajas, KPR, Rating y multikills: acá solo se hacen visibles."
+        hint="Bajas del feed con autor y víctima en tu equipo esa ronda. No suman en Bajas, K/D, HS%, KPR ni multikills. Si un teamkill abre la ronda, sí cuenta como apertura de quien lo hizo, en Duelos de apertura y en el Rating. Quien lo sufre suma una muerte, como en cualquier baja."
       >
         {sinTeamkills ? (
           <p className="dim">Ningún teamkill en las rondas filtradas.</p>
