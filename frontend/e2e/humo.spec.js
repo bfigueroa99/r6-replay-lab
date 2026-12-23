@@ -354,6 +354,54 @@ test('Operadores muestra con quien mueres solo', async ({ page, request }) => {
   expect(errores).toEqual([])
 })
 
+test('Operadores muestra cuánto entras en la apertura', async ({ page, request }) => {
+  const errores = vigilarConsola(page)
+  const filas = (await (await request.get('/api/operators/?min_rounds=1')).json()).operators
+  const ataque = filas.filter((f) => f.side === 'Attack')
+  const suma = (clave) => ataque.reduce((n, f) => n + f[clave], 0)
+  expect(suma('opening_kills')).toBeGreaterThan(0)
+  await page.goto('/operadores')
+
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Ataque', exact: true }) })
+  await expect(panel.locator('th', { hasText: 'En la apertura' })).toBeVisible()
+  const textos = (await panel.locator('thead th').allTextContents()).map((t) => t.trim())
+  const col = (nombre) => {
+    const i = textos.findIndex((t) => t.startsWith(nombre))
+    expect(i, nombre).toBeGreaterThan(0)
+    return i
+  }
+  expect(col('Aperturas')).toBe(col('En la apertura') + 1)
+  for (const f of ataque) {
+    const celdas = panel.locator('tr', { has: page.getByRole('cell', { name: f.operator, exact: true }) }).locator('td')
+    // seed: los tres operadores de ataque pasan de 12 rondas, ninguno lleva el asterisco
+    await expect(celdas.nth(col('En la apertura'))).toHaveText(`${Math.round(f.opening_duel_rate)}% (${f.opening_duels})`)
+  }
+
+  const duelos = suma('opening_duels')
+  const rondas = suma('rounds')
+  await expect(panel.locator('p.note').first()).toHaveText(
+    `Estuviste en el primer duelo en ${duelos} de tus ${rondas} rondas (${Math.round((duelos / rondas) * 100)}%) y ganaste ${suma('opening_kills')} de esos ${duelos}.`,
+  )
+  await expect(panel.getByText('* menos de 12 rondas')).toHaveCount(0)
+
+  // la columna nueva no puede dejar cortada la ultima en una pantalla grande
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const tabla = panel.locator('.table-wrap')
+  expect(await tabla.evaluate((caja) => caja.scrollWidth - caja.clientWidth)).toBe(0)
+
+  // en una sola sesion ningun operador llega a 12 rondas: se avisa y no se ocultan
+  await page.waitForLoadState('networkidle')
+  await page.goto('/operadores?session=0')
+  const chicas = (await (await request.get('/api/operators/?min_rounds=1&session=0')).json()).operators.filter(
+    (f) => f.side === 'Attack' && f.rounds < 12,
+  )
+  expect(chicas.length).toBeGreaterThan(0)
+  await expect(panel.locator('.muestra-chica')).toHaveCount(chicas.length)
+  await expect(panel.getByText('* menos de 12 rondas con ese operador: puede ser varianza.')).toBeVisible()
+
+  expect(errores).toEqual([])
+})
+
 test('Operadores muestra tu pool por lado', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/operadores')

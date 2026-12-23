@@ -327,6 +327,9 @@ th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 th.left, td.left { text-align: left; }
 td.wrap { white-space: normal; }
+/* Operadores: con 17 columnas la ultima quedaba cortada tambien en pantallas grandes;
+   la cabecera pasa a dos lineas solo si no entra en una (ficha 158) */
+.cabeceras-partibles th { white-space: normal; vertical-align: bottom; }
 th {
   font-size: 11px;
   text-transform: uppercase;
