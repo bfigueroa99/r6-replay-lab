@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: con hallazgos
-candado: dev 2026-12-23T17:48Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -206,7 +206,8 @@ dos filas de `metricas.md`. Sin migracion ni `recompute`.
 
 **Desvios:** la nota con una sola perdida dice "Terminaste vivo en 1 de 1 ronda
 perdida (100%)."; se agrego un test del orden de las filas. En `metricas.md` se
-dice ademas que quien se fue (`PLAYER_LEAVE`) figura no vivo.
+dice ademas que quien se fue (`PLAYER_LEAVE`) figura no vivo (era al reves:
+corregido en *Arreglo del hallazgo 1*).
 
 **Comprobado aparte:** en `seed_demo`, 12 de 87 tuyas; Chamo y Seba 29 de 87,
 Nico 14 de 42, como decia el diseno. Un recuento fila por fila en Python da lo
@@ -220,6 +221,35 @@ menos un test en rojo.
 Skills: no aplica (el diseno ya lo resolvio con un precedente del repo).
 Skills del repo: test-driven-development (rojo visto antes del codigo: `manage.py test tests.test_vivo_en_perdidas` con 12 errores por `alive_in_losses` inexistente, y vitest sin `vivoEnPerdidas.js`), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados semanticos y scroll), ux-copy (nota y vacios con los terminos de los paneles vecinos), sql-queries (sin cambios: sigue a `won_without_me`; `assertNumQueries(2)`), verification-before-completion (salida de `verificar.sh`).
 Skill de turno (skillsf99): cazar-bugs, para mirar el diff: bordes (vacio, una ronda, 9 y 10), rival y companero, consistencia por dos caminos; sin defectos.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+### Arreglo del hallazgo 1 (2026-12-23, dev 20261223T1748Z-r6it08)
+
+Causa: `stats.player_round_stats` marca `died` solo con un `Kill` que tiene al
+jugador de victima o un `Death` suyo, y `analyse_round` deriva `survived` de
+ahi; el `PLAYER_LEAVE` solo lo miran el clutch y el 1vX. La frase se copio de
+la fila de la 139 sin comprobarla.
+
+- `metricas.md`: la fila dice que quien se fue sin caer figura vivo, a que
+  columnas suma, que el 1vX y el clutch hacen lo contrario, y que desde Y9S1
+  el `.rec` no trae el abandono (`events.py` corta antes de leer el mensaje).
+- Test `test_quien_se_fue_sin_caer_figura_vivo`: pasa por el parser y por
+  `analyse_round`, con un `Death` en la misma ronda como contraste. Pasa con el
+  codigo de hoy, porque el error era del texto; si el parser contara el
+  abandono como muerte, falla (mutacion probada y deshecha).
+- Agregado por este turno: la ayuda del panel tambien lo dice («no dice si se
+  guardó, si peleó o si se fue de la partida»), en menos palabras que antes.
+- Ningun numero cambia: sin tocar el parser, la consulta ni la API.
+- Fuera de esta rama: la misma frase en *Rondas perdidas sobreviviendo* es la
+  ficha 162. Su tercer criterio (un test con las dos reglas) queda casi
+  cubierto por el de aca: el suyo puede apoyarse en este.
+
+`verificar.sh`: VERDE 69b9ce496 (1526 tests backend, 530 vitest, 169 e2e), con
+`origin/dev` d4be7f91 fusionado; dev avanzo despues a aa188215, sin conflicto.
+
+Skills: no aplica (la causa estaba en el repo).
+Skills del repo: verification-before-completion (salida de `verificar.sh` de este turno).
+Skill de turno (skillsf99): ux-copy, sobre la ayuda del panel: claro y conciso (la comparacion entera en una frase), mismos terminos que las columnas. Titulo, columnas y vacios quedan igual.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision 2026-12-23 sobre 5310d2e5
