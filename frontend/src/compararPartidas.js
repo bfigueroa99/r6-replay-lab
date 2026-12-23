@@ -75,7 +75,8 @@ function filaTexto(clave, etiqueta, a, b) {
   return { clave, etiqueta, a, b, diferencia: '', mejor: null }
 }
 
-function filaNumerica(clave, etiqueta, va, vb, formato, decimales, unidad = '') {
+/** Dos cifras y su resta con signo. La reusa el detalle contra tu media (ficha 165). */
+export function filaNumerica(clave, etiqueta, va, vb, formato, decimales, unidad = '') {
   if (!esNumero(va) || !esNumero(vb)) {
     return {
       clave,
