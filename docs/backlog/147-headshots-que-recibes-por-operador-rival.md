@@ -1,7 +1,7 @@
 # 147. Headshots que recibes por operador rival
 
-estado: implementado
-candado: revisor 2026-12-23T17:12Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/147-headshots-que-recibes-por-operador-rival
 tipo: funcionalidad
 epica: rivales
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md D20 (Fuera de alcance de la ficha 137: "Partirlo por operador rival (otro tramo)")
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_headshot_por_operador.py, frontend/src/muertesHeadshot.js, frontend/src/muertesHeadshot.test.js, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1646Z-r6it01
+turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1646Z-r6it01, revisor 20261223T1652Z-r6it02
 
 ## PR
 
@@ -213,7 +213,37 @@ Skills: no aplica (agregado con precedentes `duels_by_operator` y `headshot_deat
 Skills del repo: test-driven-development (rojo visto en backend y vitest), modern-web-guidance (`responsive-table` consultada; sin cambios: la tabla usa el `DataTable` del repo, que ya trae cabeceras semanticas y caja desplazable), ux-copy (la nota de vacio y la de muestra repiten las palabras del panel), verification-before-completion (verde a la vista en este turno); sql-queries no aplica (sigue el patron de `duels_by_operator`, con `assertNumQueries(2)`).
 OMC: plan=— · revisión=0 hallazgos (pasada propia) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 8e6543ff
+
+(revisor 20261223T1652Z-r6it02; `origin/dev` 2a90e198 ya estaba en la rama. Primero a ciegas sobre el
+diff sin `docs/backlog`, despues contra la ficha. Pasada propia en los dos ejes: este turno no lanza
+subagentes)
+
+- [estilo] [LOW] frontend/src/pages/Duelos.jsx:333
+  Que pasa: la pagina queda con dos encabezados iguales, «Por operador rival»: el panel de duelos
+  (linea 165) y este subtitulo.
+  Por que es cierto: los dos textos son identicos; quien navega por encabezados no distingue cual es cual,
+  y un e2e que busque ese nombre en toda la pagina encuentra dos.
+  Arreglo sugerido: «Tus muertes por operador rival» en el subtitulo.
+
+Criterios: (1) `test_cuenta_por_operador_rival_...`; (2) `test_la_base_es_tu_total_...` y
+`test_la_diferencia_es_contra_...`; (3) `test_muestra_minima_en_el_borde`; (4) `test_filtro_de_lado_...`;
+(5) e2e «Duelos muestra los headshots que recibes por operador rival» y las dos filas de `metricas.md`.
+El diff no sale de `archivos:`.
+
+Recuento aparte sobre `seed_demo` (feed recorrido en Python, sin `_duelos`): las filas coinciden sin filtros,
+con lado Ataque, mapa Bank y operador Ash; la base es el Total de *Tú* de la 137 en los cuatro (173, 98,
+58 y 39 muertes) y la suma de las filas da la base. 11 ms sin filtros.
+Mutaciones: 7 de 8 caian; la del orden (muertes antes que muertes con dato) sobrevivia y la tapa un test nuevo.
+Tests que suma la revision (4, en verde): todo sin dato, un rival que en otra ronda fue compañero,
+`min_duels` invalido en la API y el orden.
+Puerta: `verificar.sh` VERDE 8e6543ff4 en 496s (1515 tests backend, 521 vitest, 168 e2e), salida 0.
+
+Veredicto: aprobar. Ningun CRITICAL, HIGH ni MEDIUM.
+
+Skill de turno: cazar-bugs (clases de borde y recuento por otro camino).
+Skills del repo: verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados), pasada propia · verificación=—
 
 ## QA
 
