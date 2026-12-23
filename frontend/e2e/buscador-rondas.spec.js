@@ -95,3 +95,25 @@ test('un tipo inventado muestra todas y uno sin rondas lo dice', async ({ page }
 
   expect(errores).toEqual([])
 })
+
+// La respuesta anterior sigue en pantalla hasta que llega la nueva: si eran 0 rondas y ya no
+// queda filtro, la pagina la leia como base vacia, desmontaba la barra por un render y quien
+// elige con el teclado perdia el lugar (WCAG 2.4.3).
+for (const [ruta, selector] of [
+  ['/rondas/tres-bajas', 'Tipo de ronda'],
+  // las partidas de seed_demo son de agosto de 2026: en los ultimos 7 dias no hay ninguna
+  ['/rondas?days=7', 'Periodo'],
+]) {
+  test(`quitar en «${selector}» lo que dejaba 0 rondas no suelta el foco`, async ({ page }) => {
+    const errores = vigilarConsola(page)
+    await page.goto(ruta)
+    await expect(page.getByText('0 rondas.', { exact: true })).toBeVisible()
+    const select = page.getByLabel(selector)
+    await select.focus()
+    await select.selectOption('')
+    await expect(page.locator('tbody tr')).toHaveCount(50)
+    await expect(select).toBeFocused()
+
+    expect(errores).toEqual([])
+  })
+}

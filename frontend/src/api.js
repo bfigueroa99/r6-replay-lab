@@ -55,8 +55,11 @@ export function useApi(path, params, deps = []) {
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
   const [nonce, setNonce] = useState(0)
+  // a que peticion responde lo que hay en `data` o en `error`
+  const [atendida, setAtendida] = useState(null)
 
   const serialized = qs(params)
+  const pedida = `${path}${serialized}`
 
   useEffect(() => {
     // una bandera por request y no una compartida: con una sola, al cambiar
@@ -81,7 +84,11 @@ export function useApi(path, params, deps = []) {
           setStatus(err.status ?? null)
         }
       })
-      .finally(() => vigente && setLoading(false))
+      .finally(() => {
+        if (!vigente) return
+        setAtendida(pedida)
+        setLoading(false)
+      })
     return () => {
       vigente = false
     }
@@ -89,5 +96,8 @@ export function useApi(path, params, deps = []) {
   }, [path, serialized, nonce, ...deps])
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
-  return { data, error, status, loading, reload }
+  // el efecto prende `loading` recien despues del primer render con los
+  // parametros nuevos: en ese render la pagina veria la respuesta anterior como
+  // definitiva y, con 0 rondas y sin filtros, desmontaria la barra y soltaria el foco
+  return { data, error, status, loading: loading || atendida !== pedida, reload }
 }
