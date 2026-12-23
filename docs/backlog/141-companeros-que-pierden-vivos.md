@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: implementado
-candado: revisor 2026-12-23T18:00Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C20 (el reverso de la 131, `won_without_me`, que ya cuenta quien seguia vivo en las rondas que el equipo gano sin ti)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_vivo_en_perdidas.py, frontend/src/vivoEnPerdidas.js, frontend/src/vivoEnPerdidas.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04, qa 20261223T1717Z-r6it05, dev 20261223T1748Z-r6it08
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04, qa 20261223T1717Z-r6it05, dev 20261223T1748Z-r6it08, revisor 20261223T1800Z-r6it09
 
 ## PR
 
@@ -346,6 +346,44 @@ contigo haya que restarla de cabeza, y que en el telefono los dos % queden fuera
 la vista, va como idea C22 a `ALCANCE.md`.
 Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (una idea, C22), validate-data (numeros bien, definicion mal: hallazgo 1; 29/87, 3/7, 12/87 y 6/42 recalculados), verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=— · verificación=FAIL (pasada propia con la receta 3, sin subagente: 4 criterios VERIFIED, el quinto cae por la frase de `metricas.md`)
+
+## Revision 2026-12-23 sobre 547a6e94
+
+(revisor 20261223T1800Z-r6it09) Segunda pasada, tras el arreglo del hallazgo 1.
+Primero el diff entero con `revision.md`, pasada propia sin subagente; la ficha
+se leyo despues.
+
+Sin hallazgos.
+
+- **Hallazgo 1, cerrado:** la fila de `metricas.md` coincide con el codigo.
+  `stats.player_round_stats` y `analyse_round` solo marcan la muerte con `Kill` o
+  `Death`; el 1vX y los intentos de clutch si restan a quien se fue; `events.py`
+  corta en Y9S1 antes de leer el mensaje de abandono. La linea «`PLAYER_LEAVE`
+  figura no vivo» de la Revision anterior es falsa y queda reemplazada por esta.
+- **El test nuevo prueba lo que dice:** con `PLAYER_LEAVE` contado como muerte en
+  `stats.py`, `test_quien_se_fue_sin_caer_figura_vivo` cae.
+- **Otras tres mutaciones, todas en rojo:** habituales sin `rondas_contables()`
+  (la guardia de `test_excluir_partida.py`), `perdidas` sin `base_queryset`
+  (3 tests) y la fila propia sin `team_index` (el de rival).
+- **Recuento aparte en Python** contra `alive_in_losses`: `seed_demo` (12 de 87) y
+  la misma base revuelta (una partida excluida, supervivencias al azar, companeros
+  pasados a rival: 28 de 84, 6 habituales). Iguales sin filtro y con Defensa. Con
+  Ataque, un mapa y un operador tambien, pero ahi el seed no tiene perdidas: solo
+  prueban el cero.
+- **Criterios:** los cinco tienen test. El diff no sale de `archivos:`; UI con
+  tildes, codigo sin tildes; sin `print` ni `console.log`; filas de `metricas.md`
+  presentes.
+
+`verificar.sh`: VERDE 547a6e94a (1543 tests backend, 533 vitest, 170 e2e), con
+`origin/dev` fusionado sin conflicto (entro la 147).
+
+Skill de turno (skillsf99): react-patterns, sobre el panel: las filas y la nota se
+derivan en el render, sin estado ni efecto; la clave de fila es el id del jugador;
+sin memo de mas; enlaces y encabezados semanticos. Sin cambios.
+Skills del repo: verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+Veredicto: aprobar
 
 ## Para el humano
 
