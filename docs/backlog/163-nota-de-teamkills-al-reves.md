@@ -1,7 +1,7 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T22:22Z
 rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
 epica: -
