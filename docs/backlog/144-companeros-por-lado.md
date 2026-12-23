@@ -1,7 +1,7 @@
 # 144. Compañeros por lado
 
-estado: revisado
-candado: qa 2026-12-23T19:51Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/144-companeros-por-lado
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C10
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_companeros_por_lado.py, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1803Z-r6it10, revisor 20261223T1906Z-r6it12
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1803Z-r6it10, revisor 20261223T1906Z-r6it12, qa 20261223T1929Z-r6it14
 
 ## PR
 
@@ -184,7 +184,30 @@ Comprobado, no leido:
 Skills: error-handling-as-design (de turno, skillsf99).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con la receta 2, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-23 sobre f5a21387d
+
+(qa 20261223T1929Z-r6it14; pasada propia, sin subagentes) **Todo pasa: `aprobado`.**
+
+`verificar.sh`: VERDE f5a21387d (1568 tests backend, 550 vitest, 180 e2e), con `origin/dev` ef0fb04b dentro.
+
+Base de prueba: `migrate`, `seed_demo` y encima un script del scratchpad con `factories.py`: tus resultados al azar, 12
+rondas tuyas sin lado, 40 filas de companeros pasadas al rival, una partida excluida, una partida con un solo jugador y
+un segundo «Nico» con otro `profile_id`.
+
+- **Agregado por lado (criterios 1 y 2):** recalculado a mano en Python, ronda por ronda, contra `/api/teammates/?min_rounds=1`:
+  8 celdas, 0 distintas. Chamo en ataque 99 rondas, 49 ganadas, 49.5 %, rating 1.05; Seba en defensa 73, 36, 49.3 %, 0.92.
+  El total es ataque + defensa + las rondas sin lado (Chamo: 180 = 99 + 71 + 10). Los dos «Nico» salen en filas separadas.
+- **Filtros (3):** `curl` con base vacia y sembrada, los 22 en 200: `side=Attack` (defensa en 0), `side=Defense&min_rounds=50`,
+  `until=foo`, `page=-1`, `min_rounds=` y `-3` (vuelve 1), `map=`, `operator=Ash`, `session=0`, `site=x`. Vecinos
+  `/api/sessions/` y `/api/export/?table=teammates` en 200. Ningun 500 en el log.
+- **Panel (4):** Chromium a 1280 y 375 px con «50+ rondas»: la tabla, la linea «Tú, con todos», `44% (34)*` y su nota al pie;
+  CSV `companeros-por-lado` con los mismos textos; consola limpia.
+- **`metricas.md` (5):** la fila dice lo que hace el codigo (lado de tu fila, minimo sobre el total, ronda sin lado).
+- **Mutaciones:** `>=` por `>` en el corte (10 fallos), rondas sin lado fuera del total (1), ganadas sin filtrar (3).
+- **Peso:** el chunk inicial no cambia por la ficha: todo entra en `Teammates`, que se carga aparte (20 KB).
+
+Skills del repo: accessibility-review (0 Critical, 0 Major: contraste minimo 5,71:1, orden con Enter y `aria-sort`, foco visible, `h3` bajo el `h2` del panel, a 375 px la pagina no desborda y la tabla es una region enfocable con nombre), validate-data (sin division por cero: `—`; suma de puntos sobre rondas y no promedio de promedios; `n` en cada celda; 8 valores recalculados), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente)
 
 ## Para el humano
 
