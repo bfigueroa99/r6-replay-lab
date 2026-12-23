@@ -110,6 +110,12 @@ modo o hay uno elegido (un enlace con `?gamemode=`).
 |---|---|
 | **Por modo** | Tus partidas agrupadas por el modo de la cabecera del `.rec` (Bomba, Rehén, Área segura, Bomba rápida; un id que el parser no conoce sale como `Unknown(<id>)`, y una partida sin modo como "Sin modo"). Partidas = partidas con alguna ronda tuya que pasa los filtros. Ganadas = partidas ganadas sobre las que tienen resultado; se lee de la partida entera, como "Lado inicial". Rondas ganadas, K/D y rating: las de siempre sobre las rondas de ese modo. |
 
+## Mapas por semana
+
+| Metrica | Definicion |
+|---|---|
+| **Qué mapas te tocan** | Panel de Tendencias (`/api/maps/weekly/`). Tus partidas no excluidas que pasan los filtros de partida (mapa, tipo, modo, fechas, sesion); lado, operador y sitio se ignoran, porque una partida tiene los dos lados. Una fila por version de mapa y una columna por semana, de lunes a domingo segun la hora de inicio guardada: una noche que cruza la medianoche del domingo queda en dos semanas. Son las 8 semanas mas recientes **con partidas** (`MAPAS_SEMANAS`), contadas hacia atras desde tu ultima partida filtrada y no desde hoy; una semana sin partidas *con esos filtros* no ocupa columna y una nota lo dice (con un mapa elegido, ahi pudiste jugar otro). *Partidas* = suma de esas semanas. *Con resultado* = las ganadas o perdidas. *Winrate* = ganadas / con resultado, sumando los conteos de las semanas: un empate o una incompleta cuenta en Partidas y no en el winrate. Sin flecha ni color de tendencia: con 1 a 3 partidas por semana, una subida es azar del sorteo. |
+
 ## Contexto de la ronda
 
 En Tendencias, cada ronda se corta tambien por lo que paso antes de ella en la
@@ -468,6 +474,7 @@ opinar:
 | Estado al matar | 30 rondas por fila: no se oculta, se avisa |
 | Quién cierra la ronda | 30 rondas por celda: no se oculta, se avisa |
 | Ventaja numérica tirada | 30 rondas con ventaja por fila: no se oculta, se avisa |
+| Qué mapas te tocan (winrate) | 10 partidas con resultado por mapa (`MUESTRA_PARTIDAS`): no se oculta, se avisa con * |
 | Puesto en el lobby | 10 partidas con otro jugador (`MUESTRA_PARTIDAS`): no se oculta, se avisa |
 | Muertes por headshot | 30 muertes con dato por celda: no se oculta, se avisa |
 | Headshots por operador rival | el selector "Muestra mínima" de Duelos (3, 5 o 10), sobre muertes con dato, para salir; 30 por fila: no se oculta, se avisa |

@@ -70,6 +70,7 @@ COMPARADAS = {
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
     "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
     "rounds-by-site",
+    "maps-weekly",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -166,6 +167,7 @@ class _ConPartidaX(TestCase):
             "trends mapa": "/api/trends/?map=club-house&side=Attack",
             "lost-alive": "/api/rounds/lost-alive/",
             "rounds-by-site": "/api/rounds/by-site/",
+            "maps-weekly": "/api/maps/weekly/",
             "teammates": "/api/teammates/",
             "duels": "/api/duels/",
             "death-state": "/api/duels/death-state/",
