@@ -1,7 +1,7 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
-estado: implementado
-candado: revisor 2026-12-23T22:22Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 2
 fuente: ALCANCE.md T20
 archivos: frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js
-turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24, revisor 20261223T2137Z-r6it23
 
 ## PR
 
@@ -85,6 +85,26 @@ ux-copy (frases cortas, los nombres de columna tal cual se ven), verification-be
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-23 sobre d167f532 (revisor 20261223T2137Z-r6it23; dev 1b33c231 fusionado sin conflictos). Sin hallazgos.
+
+- **La nota contra el codigo,** con `analyse_round` sobre tres rondas armadas: un teamkill con headshot que abre la ronda deja a su autor
+  en 0 bajas y 0 headshots con `opening_kill`, y a la victima con `died` y `opening_death`; uno en la segunda baja no da
+  apertura; y una baja a un rival mas un teamkill da 1 baja, no 2K. `opening_kill` pesa 0,5 en el Rating. Coincide con la fila
+  **Teamkills** de `metricas.md`.
+- **Otros textos:** ninguna otra pantalla ni el README dice que un teamkill cuente como baja (`git grep -i teamkill`).
+- **El test prueba lo que dice:** con la nota anterior y el build rehecho, «Compañeros muestra el panel de teamkills» cae en
+  «No suman en Bajas...»; con la nueva pasa.
+- **En Chromium** a 1280 y 375 px: el texto entra entero, contraste 5,71:1, sin desborde y con la consola limpia.
+- **Criterios:** los cuatro cumplidos; el diff no toca `backend/` y se queda en `archivos:`.
+
+`verificar.sh`: VERDE d167f532e (1634 tests backend, 589 vitest, 191 e2e).
+
+Veredicto: aprobar.
+
+Skills: tech-debt (de turno, skillsf99: buscar otros textos que quedaron atras con la misma regla; no hay).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente; la ficha se vio despues del diff) · verificación=—
 
 ## QA
 
