@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T19:58Z
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md F1 (primer tramo); `replica/features.csv`, «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/styles.css, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12, revisor 20261223T1957Z-r6it15
 
 ## PR
 
