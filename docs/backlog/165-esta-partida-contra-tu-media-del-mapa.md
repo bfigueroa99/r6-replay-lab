@@ -8,7 +8,7 @@ epica: progreso
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E17
-archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_media_del_mapa.py, backend/tests/test_excluir_partida.py, frontend/src/compararPartidas.js, frontend/src/mediaDelMapa.js, frontend/src/mediaDelMapa.test.js, frontend/src/pages/MatchDetail.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
+archivos: frontend/e2e/partida-sin-rondas.json, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_media_del_mapa.py, backend/tests/test_excluir_partida.py, frontend/src/compararPartidas.js, frontend/src/mediaDelMapa.js, frontend/src/mediaDelMapa.test.js, frontend/src/pages/MatchDetail.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
 turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2215Z-r6it25
 
 ## PR
@@ -20,16 +20,16 @@ mapa. Responde si jugaste bien o si solo ganaron, sin abrir otra pagina ni resta
 
 ## Criterios de aceptacion
 
-- [ ] `/api/matches/<id>/` trae tu media en el mismo mapa y version (`map_slug` y `map_id`), **sin contar esa partida**:
+- [x] `/api/matches/<id>/` trae tu media en el mismo mapa y version (`map_slug` y `map_id`), **sin contar esa partida**:
       rondas, partidas, winrate de rondas, KPR, KST y rating. Test que falla si la propia partida entra en la media.
-- [ ] Las partidas excluidas no entran en la media. El detalle de una partida excluida se sigue viendo, comparado contra
+- [x] Las partidas excluidas no entran en la media. El detalle de una partida excluida se sigue viendo, comparado contra
       las que si cuentan. Test.
-- [ ] Dos versiones del mismo mapa no se mezclan. Test.
-- [ ] Se ve la diferencia de esas cuatro cifras contra la media, con signo y unidad (puntos en los porcentajes) y con las
+- [x] Dos versiones del mismo mapa no se mezclan. Test.
+- [x] Se ve la diferencia de esas cuatro cifras contra la media, con signo y unidad (puntos en los porcentajes) y con las
       rondas de la media a la vista. El sentido se lee sin depender del color.
-- [ ] Con menos de 15 rondas en el resto del mapa (el minimo de Mapa de `metricas.md`) no se muestra la diferencia, y una
+- [x] Con menos de 15 rondas en el resto del mapa (el minimo de Mapa de `metricas.md`) no se muestra la diferencia, y una
       nota dice cuantas rondas hay. Sin ninguna otra partida en el mapa, la nota dice que es la primera.
-- [ ] e2e en el detalle con `seed_demo` y consola limpia. Fila en `docs/metricas.md`: dice que una sola partida es muestra
+- [x] e2e en el detalle con `seed_demo` y consola limpia. Fila en `docs/metricas.md`: dice que una sola partida es muestra
       chica y que la diferencia describe esa partida, no una tendencia.
 
 ## Fuera de alcance
@@ -100,6 +100,36 @@ Django, textos en vitest, panel en e2e)
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2215Z-r6it25, sobre dev 1b33c231) El diseno completo: `media_del_mapa` y `map_average` en el detalle, `mediaDelMapa.js`, el
+panel «Contra tu media en <mapa>» debajo de las tarjetas, y su fila y su minimo en `metricas.md`.
+
+**Criterio -> prueba:**
+1. La propia partida no entra: `test_la_propia_partida_no_entra_en_su_media` y `test_junta_las_rondas_y_no_promedia_las_partidas`.
+2. Excluidas: `test_las_excluidas_no_entran` y `test_una_excluida_se_compara_con_las_que_cuentan`.
+3. Versiones: `test_dos_versiones_del_mapa_no_se_mezclan`.
+4. Signo, unidad y rondas a la vista: vitest «cuatro cifras con signo...», «la diferencia es la de lo que se ve» y el e2e. Sin color.
+5. Minimo: vitest «con 14 rondas de media no hay filas y con 15 si» y las notas; el e2e con la respuesta a 7 rondas.
+6. e2e «el detalle compara la partida con tu media en el mapa» y las dos entradas de `metricas.md`.
+
+Los 8 tests de Django y el de vitest, vistos en rojo antes del codigo. Mutaciones: sin el `exclude` caen 6, sin `map_id` 1, sin
+`rondas_contables` 1. El detalle suma una consulta por la media (`test_una_consulta_mas_que_los_totales`).
+
+**Desvios del diseno:**
+- La nota sin otras partidas dice «Es tu primera partida en Bank, sin contar las excluidas: todavía no hay con qué comparar.»: sin la
+  aclaracion seria falsa cuando la otra partida del mapa esta excluida.
+- Las columnas se llaman «Esta» y «Media» (el titulo ya dice contra que). Con «Esta partida» y «Tu media», a 375 px la columna
+  Diferencia quedaba fuera de la vista; ahora la tabla entra entera (a 360 px se desplaza 5 px).
+- `frontend/e2e/partida-sin-rondas.json` suma `map_average`: `test_partida_sin_rondas.py` obliga a regenerarlo.
+
+**Para la QA:** en `seed_demo` la diferencia de winrate da 0 en las 29 partidas (asi reparte el resultado): la resta de esa fila la
+prueba vitest. El chunk inicial pasa de 204 632 a unos 205 100 bytes.
+
+Skills: explore-data (de turno, reserva de skillsf99: perfil de `seed_demo` partida por partida: medias de 56 o 63 rondas, ninguna bajo
+15 ni con nulos, winrate siempre igual; de ahi el caso de poca muestra interceptado en el e2e y la nota para la QA).
+Skills del repo: test-driven-development (rojo antes del codigo), ux-copy (notas y encabezados), modern-web-guidance (busqueda sin
+guia aplicable a una tabla que reusa `DataTable`), verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo (1 arreglado: la columna Diferencia cortada a 375 px; pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
