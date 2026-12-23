@@ -1,7 +1,7 @@
 # 145. La ultima ronda antes del cambio de lado
 
-estado: revisado
-candado: qa 2026-12-23T19:28Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/145-ultima-ronda-antes-del-cambio-de-lado
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B20 (reverso de la ficha 58, primera ronda de cada mitad)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_mitades.py, frontend/src/ultimaDeMitad.js, frontend/src/ultimaDeMitad.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09, revisor 20261223T1906Z-r6it12
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09, revisor 20261223T1906Z-r6it12, qa 20261223T1928Z-r6it13
 
 ## PR
 
@@ -184,7 +184,34 @@ Comprobado, no leido:
 Skills: error-handling-as-design (de turno, skillsf99).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con la receta 2, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-23 sobre 7e8e05ea
+
+(qa 20261223T1928Z-r6it13) **Veredicto: aprobado.** Los cinco criterios pasan.
+
+`verificar.sh`: VERDE 7e8e05eaa (1567 tests backend, 546 vitest, 180 e2e); ese commit es 80767805 mas el candado.
+
+- **Criterio 1, 2, 3 y 4 (regla, sin cambio, sin ganador, filtros):** base sembrada con 13 partidas de `factories.py`
+  (arranque en cada lado, prorroga, R3 que falta, R3 sin ganador, sin cambio de lado, una sola ronda, cambio en la R2,
+  excluida, R3 sin tu fila, sin lado inicial) y `runserver`. Un recuento partida por partida contra `GET /api/trends/`
+  da lo mismo en 6 de 6 (sin filtro, cada lado, dos mapas, Quick Match). A mano: ultima en ataque = R3 perdida, R3
+  ganada, R3 sin ganador y R1 ganada: 4 rondas, 3 con ganador, 2 ganadas, 66.7; en defensa, dos ganadas y una perdida: 3, 3,
+  2, 66.7. La API da eso.
+- **Criterio 5 (Tendencias):** e2e en verde. En Chromium, 1280 y 375 px, sin filtro, `?side=Defense` y `?map=oregon`:
+  tabla, aviso de muestra chica y consola limpia. Con un filtro sin rondas la pagina muestra su estado vacio.
+- **Bordes:** `until=foo`, `side=xx`, `side=attack`, `map=%00`, `days=abc`, `days=99999999999`, `session=abc`,
+  filtros vacios y `side` repetido, con base sembrada y con base vacia: todo 200, filas en cero con `winrate` nulo.
+  Vecinos (`overview`, `coach`, `operators`, `duels`, `sessions`, `rounds/lost-alive`, `matches/?page=-1`): 200.
+- **Mutaciones** (en una copia, `tests.test_mitades`): todas las anteriores al cambio en vez de solo la ultima, 8 tests
+  en rojo; dividir por `rounds`, 1; dejar entrar la prorroga en `_rondas_con_lado_inicial`, 4 (de las tres tablas).
+- **Costo:** con 1500 partidas y 13500 rondas, `by_half_closer` hace 1 consulta de 56 ms de CPU (`by_half_opener`, 4 y
+  180 ms); el plan busca las subconsultas por el indice unico de partida y numero.
+- **Build:** chunk inicial 204.5 -> 204.6 kB; `Trends` 40.2 -> 41.4 kB (+2.8 %).
+
+Sin migracion, `recompute` ni parser: nada que verificar en el PC.
+
+Skills: django-patterns (de turno, skillsf99): consultas constantes, plan e indices de la consulta nueva.
+Skills del repo: accessibility-review (0 Critical, 0 Major en lo agregado: contraste minimo 5.71, foco visible de 2 px, CSV y tabla alcanzables con Tab, nombre en la region; el scroll horizontal de Tendencias a 375 px es igual en dev, idea T13), validate-data (dos valores a mano, denominador = rondas con ganador, sin promedio de promedios, `n` a la vista), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente)
 
 ## Para el humano
 
