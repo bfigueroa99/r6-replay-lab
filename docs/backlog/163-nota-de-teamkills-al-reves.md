@@ -1,6 +1,6 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
-estado: aprobado
+estado: entregado
 candado: -
 rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
@@ -9,9 +9,43 @@ area: frontend
 prioridad: 2
 fuente: ALCANCE.md T20
 archivos: frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js
-turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24, revisor 20261223T2137Z-r6it23, qa 20261223T2257Z-r6it28
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24, revisor 20261223T2137Z-r6it23, qa 20261223T2257Z-r6it28, release 20261223T2257Z-r6it28
 
 ## PR
+
+Titulo: `[equipo-dev][frontend] La nota de Teamkills ya no dice que cuentan como bajas`
+
+### Que cambia
+
+La nota del panel Teamkills de Compañeros decía que los teamkills «siguen contando en Bajas, KPR, Rating y multikills». No es así desde la ficha 67. Ahora dice lo que hacen los números: no suman en Bajas, K/D, HS%, KPR ni multikills; si uno abre la ronda, cuenta como apertura de quien lo hizo (Duelos de apertura y Rating); y quien lo sufre suma una muerte.
+
+### Por que esto y no otra cosa
+
+Ficha 163, bug anotado como T20 en `ALCANCE.md`: la 67 cambió la regla y `metricas.md`, pero no este texto. Se descartó decir que «nunca suman en el Rating», porque es falso si el teamkill abre la ronda.
+
+### Como se probo
+
+- `check.sh` (con `verificar.sh`): VERDE sobre el commit de entrega (el sha y los conteos, en el PR).
+- Test nuevo: el e2e «Compañeros muestra el panel de teamkills» fija las tres frases y que la vieja no vuelva. Cae con la nota anterior y con dos mutaciones.
+- QA: las mismas tres rondas importadas con y sin teamkills dan iguales Bajas, HS%, KPR y multikills; cambian solo la apertura y la muerte, como dice la nota. Chromium a 1280 y 375 px, sin desborde y con la consola limpia.
+- OMC: revisión=0 hallazgos [dev] · revisión=0 hallazgos [revisor] · verificación=PASS [qa]. Todas en pasada propia, sin subagentes.
+- Skills del repo: systematic-debugging, test-driven-development, ux-copy, accessibility-review, validate-data, verification-before-completion.
+
+### Riesgos y lo que no entra
+
+Solo cambia un texto: no toca `backend/`, sin migración ni `recompute`. Cómo cuentan los teamkills queda igual.
+
+### Como probarlo en 2 minutos
+
+`cd frontend; npm run build`, `cd ../backend; python manage.py seed_demo; python manage.py runserver` y abrir `http://127.0.0.1:8000/companeros`: la nota del panel Teamkills dice «No suman en Bajas, K/D, HS%, KPR ni multikills.».
+
+### Para el humano
+
+Nada que decidir.
+
+### Candidatos descubiertos
+
+Ninguna ficha. Una idea en `ALCANCE.md`: las notas de los paneles dejan una palabra sola en la última línea en el teléfono.
 
 ## Que gana quien usa la app
 
@@ -86,25 +120,10 @@ OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin sub
 
 ## Revision
 
-2026-12-23 sobre d167f532 (revisor 20261223T2137Z-r6it23; dev 1b33c231 fusionado sin conflictos). Sin hallazgos.
+2026-12-23 sobre d167f532 (revisor 20261223T2137Z-r6it23). Sin hallazgos: la nota coincide con `analyse_round` y con `metricas.md`, el
+e2e cae con la nota anterior y ningun otro texto quedo atras. Veredicto: aprobar. Detalle en `git log`.
 
-- **La nota contra el codigo,** con `analyse_round` sobre tres rondas armadas: un teamkill con headshot que abre la ronda deja a su autor
-  en 0 bajas y 0 headshots con `opening_kill`, y a la victima con `died` y `opening_death`; uno en la segunda baja no da
-  apertura; y una baja a un rival mas un teamkill da 1 baja, no 2K. `opening_kill` pesa 0,5 en el Rating. Coincide con la fila
-  **Teamkills** de `metricas.md`.
-- **Otros textos:** ninguna otra pantalla ni el README dice que un teamkill cuente como baja (`git grep -i teamkill`).
-- **El test prueba lo que dice:** con la nota anterior y el build rehecho, «Compañeros muestra el panel de teamkills» cae en
-  «No suman en Bajas...»; con la nueva pasa.
-- **En Chromium** a 1280 y 375 px: el texto entra entero, contraste 5,71:1, sin desborde y con la consola limpia.
-- **Criterios:** los cuatro cumplidos; el diff no toca `backend/` y se queda en `archivos:`.
-
-`verificar.sh`: VERDE d167f532e (1634 tests backend, 589 vitest, 191 e2e).
-
-Veredicto: aprobar.
-
-Skills: tech-debt (de turno, skillsf99: buscar otros textos que quedaron atras con la misma regla; no hay).
-Skills del repo: verification-before-completion.
-OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente; la ficha se vio despues del diff) · verificación=—
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## QA
 
