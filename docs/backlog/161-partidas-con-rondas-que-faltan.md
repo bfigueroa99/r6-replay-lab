@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T22:50Z
 rama: -
 tipo: funcionalidad
 epica: datos

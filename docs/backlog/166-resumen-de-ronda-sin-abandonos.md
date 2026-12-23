@@ -1,7 +1,7 @@
 # 166. El resumen de la ronda no ve a quien se fue
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T22:50Z
 rama: -
 tipo: bug
 epica: -
