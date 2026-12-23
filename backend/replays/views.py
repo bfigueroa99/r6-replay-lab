@@ -495,6 +495,12 @@ def kill_state(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def closing_kills(request: HttpRequest) -> JsonResponse:
+    # Endpoint propio, como Estado al matar: `/api/duels/` ya es grande.
+    return _ok(agg.closing_kills(**_filters(request)))
+
+
+@require_GET
 def thrown_advantage(request: HttpRequest) -> JsonResponse:
     return _ok(agg.thrown_advantage(**_filters(request)))
 
