@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: revisado
-candado: qa 2026-12-23T21:28Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -22,21 +22,21 @@ otra desde el detalle (F32).
 
 ## Criterios de aceptacion
 
-- [ ] Pagina nueva `/rondas`, en el menu y enlazada desde Partidas, con la barra de filtros global completa y un
+- [x] Pagina nueva `/rondas`, en el menu y enlazada desde Partidas, con la barra de filtros global completa y un
       selector «Tipo de ronda»: todas; ganaste un 1vX (`one_vx > 0`); perdiste un 1vX (`clutch_vs > 0` y ronda perdida);
       ganaste la apertura (`opening_kill`); perdiste la apertura (`opening_death`); perdiste la apertura sin trade
       (ademas `was_traded` falso); moriste sin trade (`untraded_death`); 3 bajas o mas (`kills >= 3`); y perdiste vivo
       (`survived` y `my_team_won` falso). El tipo elegido va en la URL y un valor desconocido se lee como «todas».
-- [ ] Un selector de resultado de la ronda (todas, ganadas, perdidas). Arriba de la lista, cuantas rondas son y tu
+- [x] Un selector de resultado de la ronda (todas, ganadas, perdidas). Arriba de la lista, cuantas rondas son y tu
       winrate en ellas, sobre las que tienen ganador. Test con una ronda sin ganador: suma al total y no al winrate.
-- [ ] Endpoint GET nuevo, paginado (50 por pagina, mismo contrato `total`/`limit`/`offset` que `/api/matches/`), de la
+- [x] Endpoint GET nuevo, paginado (50 por pagina, mismo contrato `total`/`limit`/`offset` que `/api/matches/`), de la
       ronda mas nueva a la mas vieja: fecha, mapa con su version, numero de ronda, lado, sitio, operador, bajas, si
       moriste y resultado. Test por cada tipo, con una ronda que entra y otra que no.
-- [ ] Cada fila lleva a `/partidas/<id>` parada en esa ronda (el ancla que ya usan las listas de Tendencias). e2e con
+- [x] Cada fila lleva a `/partidas/<id>` parada en esa ronda (el ancla que ya usan las listas de Tendencias). e2e con
       `seed_demo`: elegir un tipo, ver la cantidad de la API, abrir la primera y llegar a esa ronda; consola limpia.
-- [ ] Una partida excluida no aparece ni cuenta (la ruta entra a `COMPARADAS` de `test_excluir_partida.py`), y la
+- [x] Una partida excluida no aparece ni cuenta (la ruta entra a `COMPARADAS` de `test_excluir_partida.py`), y la
       cantidad de consultas no depende de cuantas rondas haya (`assertNumQueries`).
-- [ ] Los tipos usan las definiciones que ya estan en `docs/metricas.md`; se agrega la fila del buscador, que dice de
+- [x] Los tipos usan las definiciones que ya estan en `docs/metricas.md`; se agrega la fila del buscador, que dice de
       que metrica sale cada uno.
 
 ## Fuera de alcance
@@ -304,7 +304,39 @@ Skills: click-path-audit (de turno, skillsf99: cada control de la pagina hasta s
 Skills del repo: verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasadas propias en los dos ejes con `revision.md`, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-23 sobre a9aabe37
+
+(qa 20261223T2127Z-r6it22; c0a4d7e9 de dev ya incluido) `verificar.sh`: VERDE a9aabe37c (1619 tests backend, 574 vitest,
+189 e2e). `runserver` sobre tres bases temporales: vacia, `seed_demo` y una armada con `tests/factories.py` (146 rondas
+tuyas, 34 sin ganador, partidas con la misma hora, una de un solo jugador, un nick igual al tuyo, una ronda sin bajas, lado,
+sitio ni operador, y una partida excluida llena de rondas que cumplirian casi todos los tipos).
+
+1. *Pagina y tipos*: `curl '/api/rounds/?kind=K&result=R'` contra SQL directo, los 9 tipos por los 3 resultados en las tres
+   bases: 81 de 81 iguales en `total`, `decided`, `won` y `winrate`. En Chromium, `/rondas/xx` muestra todas, el tipo queda
+   en la URL al recargar y el enlace de Partidas y el menu llevan. **Cumple.**
+2. *Resultado y winrate*: a mano, 39 ganadas de 112 con ganador = 34,8 % y 34 sin ganador de 146 (sembrada); 116 de 203 =
+   57,1 % (`seed_demo`). La pagina dice «146 rondas · ganaste el 35% (39 de 112) · 34 sin ganador.». **Cumple.**
+3. *Endpoint*: las paginas de 50 juntan las mismas rondas y en el mismo orden que el SQL. Veinte consultas borde (`until=foo`,
+   `limit=-1`, `offset` de 20 digitos, `kind=%00`, `session=foo`, `page=-1`...) dan 200; un POST, 403; sin trazas. **Cumple.**
+4. *Fila a su ronda*: e2e «elegir un tipo...», y con teclado Enter sobre la fecha abre `/partidas/29#ronda-5`; Atras
+   conserva tipo y filtros. Consola limpia. **Cumple.**
+5. *Excluida y consultas*: la excluida no aparece en ninguna busqueda; `test_consultas_constantes` (3). **Cumple.**
+6. *Definiciones*: la fila **Buscador de rondas** nombra la metrica de cada tipo y los SQL de (1) salen de ella. **Cumple.**
+
+Mutaciones, todas en rojo: `apertura-perdida` con la condicion del trade (1 test), el winrate fijo en 0 (3), la excluida sin
+filtrar (2) y una consulta por fila (1).
+
+Accesibilidad en `/rondas`: 0 Critical, 0 Major. Tab recorre menu, nueve selects con etiqueta, CSV y fechas, siempre con foco
+visible; las flechas en «Tipo de ronda» no sueltan el foco; contraste minimo 5,71:1; sin objetivos de menos de 24 px ni
+desborde a 1280, 1024, 640, 375 y 320 px. Un Minor que ya estaba en todas las tablas: el enlace de la fecha no se ve como
+enlace. Con `design-critique` sale ademas que «Descargar CSV» baja solo la pagina a la vista. Los dos van a `ALCANCE.md`.
+Bundle inicial: 204605 -> 205053 bytes (+0,2 %).
+
+Skills: tech-debt (de turno, skillsf99: la paginacion esta copiada en `Matches.jsx` y `Rondas.jsx`, impacto 2, riesgo 2,
+esfuerzo 1; se anota en la idea T28, que arregla las dos copias).
+Skills del repo: accessibility-review (0 Critical, 0 Major, 1 Minor previo), design-critique (1 idea), validate-data
+(116/203 y 39/112 recalculados), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, 6 de 6 VERIFIED, sin subagente)
 
 ## Para el humano
 
