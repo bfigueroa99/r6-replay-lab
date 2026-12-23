@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: implementado
-candado: revisor 2026-12-23T18:04Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#150 (estudio de UX R6-4, WCAG 4.1.3)
 archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js, frontend/e2e/aviso-de-importar.spec.js
-turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i, qa 20261223T1646Z-r6it01, dev 20261223T1746Z-r6it07
+turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i, qa 20261223T1646Z-r6it01, dev 20261223T1746Z-r6it07, revisor 20261223T1803Z-r6it10
 
 ## PR
 
@@ -227,6 +227,50 @@ Skills: no aplica (arreglo ya probado por QA).
 Skill de turno (skillsf99): ux-copy, sobre los textos del aviso: el boton nombra su accion y el conteo es claro; «Error al importar: <excepcion>» dice que paso pero no que hacer. El diseno fija ese texto, asi que no se toca: va como idea T19 a `ALCANCE.md`.
 Skills del repo: systematic-debugging (causa de cada hallazgo antes del arreglo), test-driven-development (6 en rojo antes del codigo), modern-web-guidance (`persistent-toast-notifications`, ya aplicada; sus guias no cubren `scroll-padding` para un aviso fijo), verification-before-completion (salidas de este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+## Revision 2026-12-23 sobre b61aa0d
+
+(revisor 20261223T1803Z-r6it10; la rama con `origin/dev` aa18821 fusionado, que trae la 147, sin conflictos)
+
+Veredicto: aprobar -> `revisado` (sin CRITICAL, HIGH ni MEDIUM).
+
+`verificar.sh`: VERDE 9a4e5e91c al partir (1530 tests backend, 534 vitest, 176 e2e) y VERDE b61aa0df6 con el test que
+agrego la revision (1530, 534, 177).
+
+Revision a ciegas con `revision.md`, pasada propia del revisor (este turno no lanza subagentes). Sin eje de seguridad: solo
+frontend, sin POST, red, rutas ni dependencias nuevas.
+
+Los dos hallazgos de QA estan arreglados. Medido en Chromium con un `OSError` simulado sin espacios de unas 170, 600 y 3000
+letras, a 1280x800, 390x700, 700x360 y 320x256: sin scroll horizontal, «Cerrar» siempre dentro de la tarjeta, el foco vuelve a
+«Importar replays», el relleno de la pagina se va al cerrar y la consola queda limpia. Los seis e2e del Dev pasan.
+
+Hallazgos (no frenan):
+- [bug] LOW `frontend/src/styles.css`, `.aviso-flotante`: no tiene alto maximo.
+  Que pasa: un error muy largo empuja el principio del texto y «Cerrar» por arriba de la pantalla.
+  Repro: unas 3000 letras a 390x700 dejan «Cerrar» en y=-141; 600 letras a 320x256, en y=-18..10. Con 600 a 390x700 cabe
+  (y=489), y una ruta de Windows ronda las 260: no se espera con un error real. Con teclado se cierra igual (Enter).
+  Arreglo sugerido: `max-height: calc(100vh - 32px)` en la tarjeta y `overflow-y: auto` en el status.
+- [bug] LOW `frontend/src/App.jsx`, `cerrarAviso`: en `/ruleta` con el modo streamer la barra esta oculta, asi que al cerrar
+  el foco cae al `body`. Ahi los atajos (Espacio, Escape) van en `document` y siguen andando.
+
+Test agregado: `mientras importa, el boton dice el avance, conserva el foco y no manda otro POST`
+(`aviso-de-importar.spec.js`). El criterio 2 y el paso de `disabled` a `aria-disabled` solo los habia mirado QA a mano.
+Mutaciones: con `onClick={runImport}` siempre puesto cae con 4 POST en vez de 1; con `disabled`, cae en `toBeFocused`.
+
+Previo, no de esta ficha: en `/ruleta` la barra espaciadora sobre un boton enfocado gira la ruleta y no aprieta el boton
+(`Ruleta.jsx`, `onKey` solo exceptua campos). Se ve con «Cerrar»: el aviso sigue ahi; con Enter se cierra. Va como idea T21 a
+`ALCANCE.md`.
+
+Criterios: 1 cubierto (status fijo y siempre en el DOM; `humo` y `accesibilidad`); 2 cubierto (test nuevo); 3 cubierto (6
+vitest de `avisoManual` y el test nuevo); 4 cubierto (`el resultado de importar se ve aunque la pagina este abajo`); 5 cubierto
+(Cerrar con teclado y con mouse, `vigilarConsola`). Diff dentro de `archivos:`; sin numeros nuevos para `metricas.md`; sin
+`console.log`; identificadores sin tildes y UI con tildes.
+
+Skill de turno (skillsf99): react-patterns, sobre el diff: el `ResizeObserver` se desconecta y borra su variable al limpiar,
+`ocupado` se deriva en el render sin estado propio, y el foco se maneja en el evento y no en un efecto. Sin hallazgos de ahi;
+su punto de botones alcanzables con teclado llevo a probar Espacio y Enter (T21).
+Skills del repo: verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=2 LOW (0 arreglados; pasada propia) · verificación=—
 
 ## Para el humano
 
