@@ -1,14 +1,14 @@
 # 144. Compañeros por lado
 
-estado: propuesto
-candado: arquitecto 2026-12-23T17:12Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: escuadra
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C10
-archivos: -
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_companeros_por_lado.py, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
 turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01
 
 ## PR
@@ -47,6 +47,87 @@ poner el filtro de lado y comparar dos pantallas a ojo.
 - Cambiar el minimo de rondas de la tabla.
 
 ## Diseno
+
+(arquitecto 20261223T1646Z-r6it01, sobre dev 2a90e19) Filtros duros: pasa (columnas de `RoundPlayer` ya calculadas al importar;
+sin red, POST, dependencias, migracion ni `recompute`). Una forma obvia: sin arena ni consenso.
+
+**Implementar despues de que #141 se mergee**: comparte `Teammates.jsx` con la rama de la 141 (`implementado`).
+
+**Premisas revisadas.** (1) Sinergia no tiene rating hoy: el rating que pide la ficha es el **tuyo** en las rondas
+con el, como **Con y sin** del perfil; `Sus bajas` y `Su KPR` siguen siendo de el. (2) `teammate_synergy` alimenta el
+CSV `teammates` (`export.py:32`): meterle dicts por lado ensuciaria el archivo. Va una funcion vecina y la fila de
+Sinergia no cambia.
+
+**Regla** (va a `metricas.md`). Tus filas filtradas (`base_queryset`), cada una cruzada con los compañeros de su
+equipo en esa ronda (`is_me=False`, mismo `team_index`), agrupadas por jugador (`player_id`, no el nick) y por
+`RoundPlayer.side` **tuyo**. Por lado: `rounds`, `rounds_won` (`won=True`), `winrate` = ganadas / rondas (la regla de
+Sinergia) y `rating` = promedio de `rating_points_expr()` de tus filas / `rating_baseline()`, el mismo 1.00 del resto
+de la app. Una ronda sin lado cuenta en el total y en ninguna columna. Sale el compañero con `rounds >= min_rounds` en
+**total** (los mismos de Sinergia); un lado con rondas pero menos que ese minimo sale con `*`; uno sin rondas es `—`.
+
+**Referencia (statistical-analysis).** Atacar y defender tienen winrates de base distintos: 45 % en ataque contra
+55 % en defensa puede ser solo el juego. Por eso la respuesta trae `me`, tu winrate y tu rating por lado con los
+mismos filtros, y el panel los dice en una linea. Sin veredicto por fila: con 25 rondas por lado un winrate se mueve
+±10 puntos (un error estandar), y partir por lado deja la mitad de la muestra.
+
+**Archivos:**
+- `aggregates.py`, debajo de `teammate_synergy`: `teammate_synergy_by_side(min_rounds: int = 10, **filters) -> dict`
+  -> `{"min_rounds", "me": {"attack": celda, "defense": celda}, "rows": [{"player_id", "username", "rounds",
+  "attack": celda, "defense": celda}]}`, `celda = {"rounds", "rounds_won", "winrate", "rating", "low_sample"}`
+  (`rating` con 2 decimales, `None` sin rondas; `low_sample` = `0 < rounds < min_rounds`). Consulta probada en un
+  spike sobre `seed_demo`:
+  `base_queryset(**filters).filter(round__players__is_me=False, round__players__team_index=F("team_index"))
+  .values("round__players__player_id", "round__players__player__username", "side").annotate(rounds=Count("id"),
+  won=Count("id", filter=Q(won=True)), puntos=Avg(rating_points_expr())).order_by()`.
+  Las dos condiciones van en **un** `filter`: en dos, Django abre dos JOIN y multiplica las filas. Sumar en Python por
+  jugador, cortar por total y ordenar por `-rounds`, nombre. `me` con otra consulta igual sin el cruce. Tres
+  consultas en total (baseline, `me`, filas); `rating_baseline()` una sola vez.
+- `views.py`, `teammates()`: clave `"synergy_by_side"` con el mismo `_min_rounds(request, 10)` que `synergy`.
+- `backend/tests/test_companeros_por_lado.py` (`TestCase`, `factories.py`):
+  `test_parte_por_tu_lado` (3 de ataque ganadas y 2 de defensa perdidas -> 3/3 100.0 y 2/0 0.0);
+  `test_los_lados_suman_el_total_menos_las_rondas_sin_lado` (una ronda con `side=""`: `make_round(side="")`);
+  `test_el_total_es_el_de_sinergia` (mismos jugadores y `rounds` que `teammate_synergy`, con y sin filtro de mapa);
+  `test_el_rating_es_el_tuyo_en_esas_rondas` (tus bajas distintas por lado; igual a `totals()` de esas rondas; cambiar
+  las bajas del compañero no lo mueve);
+  `test_dos_companeros_en_la_misma_ronda_no_duplican` (cada uno con sus rondas y `me` con las tuyas, una vez);
+  `test_un_rival_no_cuenta`; `test_un_cambio_de_nick_no_parte_la_fila`;
+  `test_muestra_chica_por_lado_en_el_borde` (min 3: 2 avisa, 3 no, 0 no);
+  `test_filtro_de_lado_deja_el_otro_en_cero` (API con `side=Attack`: `defense` con 0 rondas y `winrate` nulo);
+  `test_sin_datos_no_rompe`; `test_consultas_constantes` (`assertNumQueries(3)` con 1 y con 3 compañeros);
+  `test_el_csv_de_companeros_no_cambia_de_columnas` (cabecera de `/api/export/?table=teammates` sin `attack`).
+- `frontend/src/companerosPorLado.js`: `filasPorLadoDeCompanero(data)` aplana para `DataTable` (`attack_winrate`,
+  `attack_rounds`, `attack_rating`, `attack_low`, y lo mismo con `defense`; `[]` sin datos); `textoCeldaLado(winrate,
+  rounds)` -> «58% (60)» o «—»; `textoTuLado(me)` -> «Tú, con todos: 52% en ataque (rating 1.02) y 49% en defensa
+  (rating 0.98).», sin el lado que no tenga rondas, y `''` sin ninguno. Vitest de los tres, con un lado vacio.
+- `frontend/src/pages/Teammates.jsx`, dentro del panel Sinergia, debajo de su tabla: `<h3>` «Por lado», la linea de
+  `textoTuLado` como `note` y una `DataTable`: Compañero (enlace, como arriba), Ataque (`attack_winrate`, con
+  `textoCeldaLado` y `*` de `muestra-chica`), Rating en ataque (`digits: 2`), Defensa, Rating en defensa; `help` del
+  rating: «Tu rating en las rondas con esa persona de ese lado; 1.00 es tu ronda típica.». `initialSort` `rounds`
+  descendente, `csvName` `companeros-por-lado`, `csv` de Ataque y Defensa con el mismo texto de la celda. Nota al pie
+  si hay `*`: «* menos de {minRounds} rondas de ese lado: puede ser varianza.». Usa el selector del panel. Tabla
+  aparte y no seis columnas mas en Sinergia: esa ya tiene seis y en 390 px se desplaza. Sin filas, no se muestra (la
+  de arriba ya dice que nadie llega).
+- `frontend/e2e/humo.spec.js`: `Compañeros muestra la sinergia por lado`: panel por el heading «Sinergia», segunda
+  tabla con tantas filas como `synergy_by_side.rows` (3 con `seed_demo`), la de Nico con «100% (60)», 1.07,
+  «0% (42)» y 0.99, y la linea con tus dos lados; con `?side=Attack` en la URL, su celda de Defensa es «—»; consola
+  limpia. `seed_demo` gana todo lo que ataca y pierde lo que defiende: los porcentajes son de la demo.
+- `docs/metricas.md`: en `## Cortes`, fila **Compañero por lado** debajo de **Compañero** con la regla y la referencia
+  de arriba; en `## Muestra minima`, «Compañero por lado | el selector de Sinergia sobre el total para salir; el mismo
+  numero por lado: no se oculta, se avisa con * |».
+
+**Orden:** tests Django en rojo -> agregado -> clave en la vista -> vitest -> helpers -> tabla -> e2e ->
+`metricas.md`.
+
+**Puede romperse:** un e2e que cuente filas de `table` en el panel Sinergia tomaria las dos tablas (hoy ninguno lo
+hace; acotar a `.first()` si la 141 agrega uno). `test_excluir_partida.py` ya cubre `/api/teammates/`.
+
+**Verificacion manual:** `seed_demo` + `runserver`, `/companeros`: «Por lado» bajo Sinergia con 3 filas; con «50+
+rondas», Nico sigue (102 en total) y su Defensa lleva `*` (42). En el PC: que Ataque + Defensa de un compañero sume
+sus «Rondas juntos».
+
+Skills: no aplica (agregado con precedente `teammate_synergy` y rating del repo).
+Skills del repo: statistical-analysis (referencia por lado porque las bases difieren, `n` en cada celda, promedio sobre rondas y no de promedios, sin veredicto con la muestra partida), testing-strategy (regla, cruce y API en `TestCase`; textos en vitest; tabla y filtro en e2e).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
