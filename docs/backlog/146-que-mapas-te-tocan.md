@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: implementado
-candado: revisor 2026-12-23T20:11Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapas_por_semana.py, backend/tests/test_excluir_partida.py, frontend/src/mapasPorSemana.js, frontend/src/mapasPorSemana.test.js, frontend/src/components/MapasPorSemana.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11, revisor 20261223T1929Z-r6it14, dev 20261223T1928Z-r6it13
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11, revisor 20261223T1929Z-r6it14, dev 20261223T1928Z-r6it13, revisor 20261223T2005Z-r6it16
 
 ## PR
 
@@ -236,6 +236,32 @@ historial en el uso normal del filtro, y el arreglo son textos.
 Skills: no aplica.
 Skills del repo: verification-before-completion (verde y repro a la vista en este turno). Skill de turno: django-patterns.
 OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia) · verificación=—
+
+### Revision 2026-12-23 sobre 1c8c8b66 (segunda pasada)
+
+(revisor 20261223T2005Z-r6it16; pasada propia con `revision.md`, sin subagente, con `origin/dev` d2b5174e fusionado, que trae la 144)
+
+Sin hallazgos. El MEDIUM de la primera pasada esta corregido: la nota, el hint y la fila de `metricas.md` hablan de semanas sin
+partidas *con esos filtros*, cierto con y sin mapa elegido, y el e2e mira la nota con `?map=bank` y un hueco (la semana que lo
+abre se agrega a la respuesta, porque el seed no tiene huecos).
+
+- Numeros (validate-data): recuento propio en Python, sin el ORM para agrupar, sobre `seed_demo` mas 260 partidas al azar en 13
+  semanas con huecos (excluidas, sin resultado, dos versiones de Consulate, dos tipos). Igual a la API en semanas, celdas, con
+  resultado, ganadas y winrate con nueve combinaciones: sin filtro, mapa, tipo, tipo y mapa, fechas, dos sesiones, y lado con
+  operador (que no cambian nada).
+- Subtotales: la suma de las celdas da Partidas y la de los mapas da el total de cada semana. Cruce con el listado de Partidas
+  desde el lunes de la primera columna: 170, de ellas 145 sin excluir, y el panel suma 145.
+- El winrate sale de los conteos sumados, no de promediar semanas; el denominador esta a la vista (*Con resultado*) y menos de
+  10 se avisa. Sin ninguna con resultado no hay porcentaje ni `*`.
+- Criterios 1 a 4 cubiertos. El diff no sale de `archivos:`; identificadores sin tildes y textos con tildes.
+
+Veredicto: aprobar.
+
+`verificar.sh`: VERDE 1c8c8b66e (1596 tests backend, 563 vitest, 182 e2e). Despues solo cambio esta ficha.
+
+Skills: no aplica.
+Skills del repo: verification-before-completion (verde y recuento a la vista en este turno). Skill de turno: validate-data.
+OMC: plan=— · revisión=0 hallazgos (pasada propia) · verificación=—
 
 ## QA
 
