@@ -1,8 +1,8 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/168-recorrer-las-rondas-encontradas
 tipo: funcionalidad
 epica: revision-de-rondas
 area: frontend
