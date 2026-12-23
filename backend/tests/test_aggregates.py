@@ -121,6 +121,19 @@ class QuerysetTests(TestCase):
         self.assertEqual(rows["1F Bathroom, 1F Tellers"]["winrate"], 100.0)
         self.assertEqual(rows["2F Armory, 2F Archives"]["winrate"], 0.0)
 
+    def test_participacion_en_aperturas_por_operador(self):
+        # el denominador son las rondas jugadas, tambien las dos sin apertura tuya
+        for n, apertura in enumerate(({"opening_kill": True}, {"opening_death": True}, {}, {})):
+            rnd = make_round(self.match, 20 + n, side="Attack")
+            make_round_player(rnd, operator="Ash", **apertura)
+        filas = {r["operator"]: r for r in agg.by_operator(min_rounds=1)}
+        ash = filas["Ash"]
+        self.assertEqual((ash["rounds"], ash["opening_duels"], ash["opening_kills"]), (4, 2, 1))
+        self.assertEqual(ash["opening_duel_rate"], 50.0)
+        self.assertEqual(ash["opening_winrate"], 50.0)
+        # cuatro rondas sin meterse: 0 % de participacion, y nada que ganar
+        self.assertEqual((filas["Zofia"]["opening_duel_rate"], filas["Zofia"]["opening_winrate"]), (0.0, None))
+
     def test_muestra_minima_filtra(self):
         self.assertEqual(agg.by_site(min_rounds=5), [])
 

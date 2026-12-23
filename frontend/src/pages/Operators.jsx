@@ -22,6 +22,7 @@ import {
   textoWinrate,
   winrateCsv,
 } from '../operadorTrasResultado.js'
+import { OPERADOR_MIN_RONDAS, celdaParticipacion, pocasRondas, textoParticipacion } from '../participacionAperturas.js'
 import { bloquesDelPool, fechaCorta, textoHintPool, textoRondas } from '../poolOperadores.js'
 import { comoMargen, conSigno } from '../posicion.js'
 import { vistaSinRondas } from '../tipoPartida.js'
@@ -67,14 +68,21 @@ export default function Operators({ filters, setFilters, runImport, importing })
       ].map((group) =>
         group.rows.length ? (
           <Panel key={group.title} title={group.title}>
-            <Table rows={group.rows} nombre={`operadores-${group.title.toLowerCase()}`} operador={operador} />
+            <p className="note">{textoParticipacion(group.rows)}</p>
+            <div className="cabeceras-partibles">
+              <Table rows={group.rows} nombre={`operadores-${group.title.toLowerCase()}`} operador={operador} />
+            </div>
+            <NotaPocasRondas rows={group.rows} />
           </Panel>
         ) : null,
       )}
 
       {!attack.length && !defense.length ? (
         <Panel title="Todos">
-          <Table rows={rows} nombre="operadores" operador={operador} />
+          <div className="cabeceras-partibles">
+            <Table rows={rows} nombre="operadores" operador={operador} />
+          </div>
+          <NotaPocasRondas rows={rows} />
         </Panel>
       ) : null}
 
@@ -128,7 +136,29 @@ function Table({ rows, nombre, operador }) {
         { key: 'kpr', label: 'KPR', digits: 2 },
         { key: 'kd', label: 'K/D', digits: 2 },
         { key: 'hs_pct', label: 'HS%', digits: 0, suffix: '%' },
-        { key: 'opening_winrate', label: 'Aperturas', digits: 0, suffix: '%' },
+        {
+          key: 'opening_duel_rate',
+          label: 'En la apertura',
+          help: 'En cuántas de tus rondas con ese operador estuviste en el primer duelo, ganado o perdido. Entre paréntesis, cuántas son.',
+          csv: (row) => celdaParticipacion(row),
+          render: (row) => (
+            <>
+              {celdaParticipacion(row)}
+              {pocasRondas(row) ? (
+                <span className="dim muestra-chica" title={`Menos de ${OPERADOR_MIN_RONDAS} rondas`}>
+                  *
+                </span>
+              ) : null}
+            </>
+          ),
+        },
+        {
+          key: 'opening_winrate',
+          label: 'Aperturas',
+          digits: 0,
+          suffix: '%',
+          help: 'De esas aperturas, cuántas ganaste.',
+        },
         { key: 'survival_pct', label: 'Sobrevives', digits: 0, suffix: '%' },
         { key: 'kst_pct', label: 'KST', digits: 0, suffix: '%' },
         {
@@ -151,6 +181,11 @@ function Table({ rows, nombre, operador }) {
       csvName={nombre}
     />
   )
+}
+
+function NotaPocasRondas({ rows }) {
+  if (!rows.some(pocasRondas)) return null
+  return <p className="note">* menos de {OPERADOR_MIN_RONDAS} rondas con ese operador: puede ser varianza.</p>
 }
 
 // Request aparte, como PorSitio: un error del panel no tumba la pagina.
