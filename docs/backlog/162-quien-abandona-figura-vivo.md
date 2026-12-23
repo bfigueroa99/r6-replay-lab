@@ -1,15 +1,15 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
-estado: propuesto
-candado: arquitecto 2026-12-23T19:12Z
+estado: disenado
+candado: -
 rama: -
 tipo: bug
 epica: -
 area: backend
 prioridad: 2
 fuente: revision de la 141 (revisor 20261223T1706Z-r6it04): `docs/metricas.md`, fila **Rondas perdidas sobreviviendo** (ficha 139, en dev)
-archivos: -
-turnos: po 20261223T1706Z-r6it04
+archivos: docs/metricas.md
+turnos: po 20261223T1706Z-r6it04, arquitecto 20261223T1800Z-r6it09
 
 ## PR
 
@@ -39,6 +39,35 @@ lo cuentan fuera de la ronda, asi que la app usa dos reglas. Desde Y9S1 el `.rec
 - La fila de la 141, que la corrige su propia rama.
 
 ## Diseno
+
+(arquitecto 20261223T1800Z-r6it09, sobre dev ef0fb04b) Filtros duros: pasa. Solo texto: ningun numero cambia, sin
+migracion ni `recompute`.
+
+**Premisa revisada.** El test que pide el tercer criterio ya existe en dev, llego con la 141:
+`tests/test_vivo_en_perdidas.py`, `QuienSeFueTests.test_quien_se_fue_sin_caer_figura_vivo`. Pasa por `analyse_round` con
+un `PlayerLeave` y un `Death` en la misma ronda; contar `PLAYER_LEAVE` como caida en `pydissect/stats.py` lo hace caer
+(probado). No se escribe otro igual: el dev lo confirma con esa mutacion, la deshace y lo anota.
+
+**Cambios, todos en `docs/metricas.md`:**
+1. **Rondas perdidas sobreviviendo**: la frase «Quien se fue de la partida (`PLAYER_LEAVE`) figura no vivo, como en el
+   resto de la app.» pasa a: «Quien se fue de la partida sin caer (`PLAYER_LEAVE`) figura vivo y suma a *Vivo*:
+   `survived` solo es falso con un `Kill` que lo tiene de victima o un `Death` suyo. *1vX* y los intentos de clutch, en
+   cambio, lo cuentan fuera de la ronda. Desde Y9S1 el `.rec` no trae el abandono y no se puede distinguir.»
+2. **KST**: al final, «Sobrevivir es no tener baja en el feed: quien se fue sin caer cuenta como vivo (ver **Rondas
+   perdidas sobreviviendo**).»
+3. **Rondas que tu equipo ganó sin ti**, tras «Seguir vivo no es haber hecho las bajas.»: «Quien se fue sin caer figura
+   vivo (ver **Rondas perdidas sobreviviendo**).»
+
+No se tocan **Quién sigue vivo en las perdidas** (ya lo dice bien) ni las que cuentan el abandono fuera de la ronda
+(1vX, Clutch, Estado al matar y al morir, Ventaja tirada): ahi es verdad. Ningun texto de la UI afirma lo contrario
+(revisados Tendencias y Compañeros).
+
+**Comprobacion:** `grep -n "no vivo" docs/metricas.md` sin resultados sobre abandono, y la puerta entera.
+**Riesgo:** las filas vecinas las editan 144, 145 y 146; si chocan, es de contexto.
+
+Skills: no aplica (solo texto).
+Skills del repo: no aplica (solo texto).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
