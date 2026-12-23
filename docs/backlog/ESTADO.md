@@ -17,7 +17,7 @@ pausa: no
 | claude/equipo-dev/157-winrate-por-sitio-a-la-vista | docs/backlog/157-winrate-por-sitio-a-la-vista.md | entregado | 0 | [PR #172](https://github.com/bfigueroa99/r6-replay-lab/pull/172) |
 
 COLA=4/4  TOTAL=4/6
-RESUMEN propuesto=6 disenado=1 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=130 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=6 disenado=1 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=131 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
@@ -33,7 +33,7 @@ RESUMEN propuesto=6 disenado=1 en_curso=1 huerfanas=0 implementado=1 revisado=0 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 12 (109, 136, 139, 140, 141, 142, 143, 147, 154, 155, 156, 83).
 - Epicas en curso: escuadra: 109 y 141 en dev, 144 en cola; impacto: 143 en dev; rivales: 147 en dev; paridad-referencia: 157 en cola; lado-y-marcador: 145 en cola, 160 en papel; progreso: 146 en cola; revision-de-rondas: 159 en papel; datos: 161 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:6 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:4 de 4 ramas de trabajo.
-- `ALCANCE.md`: 132 ideas libres. Ideas nuevas de este turno: T21 (Espacio en la Ruleta) y T22 (alto maximo del aviso de importar)
+- `ALCANCE.md`: 131 ideas libres. Ideas nuevas de este turno: T21 (Espacio en la Ruleta) y T22 (alto maximo del aviso de importar)
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=4h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 141:1 147:0 143:20 109:33 155:1 156:7 154:8 142:1 140:5 83:4)
