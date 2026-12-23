@@ -1,7 +1,7 @@
 # 158. Cuantas veces te metes en el primer duelo
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T21:39Z
 rama: claude/equipo-dev/158-participacion-en-aperturas
 tipo: funcionalidad
 epica: operadores
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md O4 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
 archivos: frontend/src/participacionAperturas.js, frontend/src/participacionAperturas.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, backend/tests/test_aggregates.py, docs/metricas.md, frontend/src/styles.css
-turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1906Z-r6it12, dev 20261223T2027Z-r6it18, revisor 20261223T2121Z-r6it20
+turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1906Z-r6it12, dev 20261223T2027Z-r6it18, revisor 20261223T2121Z-r6it20, qa 20261223T2139Z-r6it24
 
 ## PR
 
