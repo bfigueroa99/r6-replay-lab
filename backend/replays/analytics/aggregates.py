@@ -2607,19 +2607,34 @@ def trend_by_day(**filters) -> list[dict]:
     return rows
 
 
-def trend_by_match(limit: int = 40, **filters) -> list[dict]:
-    """Serie por partida, en orden cronologico, para ver evolucion."""
+#: Partidas que junta la linea de tendencia de los graficos por partida, las
+#: mismas que la forma reciente: unas 70 rondas, contra las 7 de una sola.
+VENTANA_TENDENCIA = 10
+
+_CIFRAS_DE_TENDENCIA = ("rounds", "winrate", "kst_pct", "kpr", "rating")
+
+
+def trend_by_match(limit: int = 40, ventana: int | None = None, **filters) -> list[dict]:
+    """Serie por partida, en orden cronologico, para ver evolucion.
+
+    Con `ventana`, cada fila suma `trend`: las rondas de esa partida y de las
+    anteriores hasta completar la ventana, juntas. Es `None` si no se completa.
+    El Coach y el CSV la piden sin ventana.
+    """
     qs = base_queryset(**filters)
     baseline = rating_baseline()
-    rows = []
-    for raw in (
+    # las primeras filas devueltas necesitan partidas anteriores al limite
+    de_mas = ventana - 1 if ventana else 0
+    crudas = list(
         qs.values(
             "round__match_id", "round__match__played_at", "round__match__map_name",
             "round__match__map_slug", "round__match__map_id",
         )
         .annotate(**AGGREGATES)
-        .order_by("-round__match__played_at")[:limit]
-    ):
+        .order_by("-round__match__played_at", "-round__match_id")[: limit + de_mas]
+    )
+    rows = []
+    for i, raw in enumerate(crudas[:limit]):
         row = dict(raw)
         row["match_id"] = row.pop("round__match_id")
         row["played_at"] = row.pop("round__match__played_at").isoformat()
@@ -2627,7 +2642,13 @@ def trend_by_match(limit: int = 40, **filters) -> list[dict]:
         # `map_version` al final y no `map_id`: `map_id` esta entre las
         # primeras columnas del CSV y moveria las que ya existen.
         row["_version"] = (row.pop("round__match__map_slug"), row.pop("round__match__map_id"))
-        rows.append(derive(row, baseline))
+        row = derive(row, baseline)
+        if ventana:
+            # sobre las crudas: `derive` redondea, y juntar redondeados corre el resultado
+            juntas = crudas[i : i + ventana]
+            total = _fold(juntas, baseline) if len(juntas) == ventana else None
+            row["trend"] = total and {clave: total[clave] for clave in _CIFRAS_DE_TENDENCIA}
+        rows.append(row)
     etiquetas = etiquetas_de_mapas({r["_version"][0] for r in rows})
     for row in rows:
         clave = row.pop("_version")

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from django.test import TestCase
 
 from replays.analytics import aggregates as agg
@@ -163,6 +165,92 @@ class TrendTests(TestCase):
         rows = agg.recent_form(limit=2)
         self.assertEqual(len(rows), 2)
         self.assertIn(rows[0]["result"], ("victoria", "derrota", "empate"))
+
+
+class TendenciaPorPartidaTests(TestCase):
+    """La ventana de `trend_by_match`: las rondas de tus ultimas partidas juntas."""
+
+    CIFRAS = ("rounds", "winrate", "kst_pct", "kpr", "rating")
+
+    def partida(self, index: int, rondas: int = 1, *, won: bool = True, side: str = "Attack",
+                excluded: bool = False, **mia):
+        match = make_match(index=index, excluded=excluded)
+        for n in range(rondas):
+            make_round_player(make_round(match, n, won=won, side=side), **mia)
+        return match
+
+    def test_junta_las_rondas_y_no_promedia_las_partidas(self):
+        self.partida(0, 4, won=True, kills=3, died=False)
+        self.partida(1, 12, won=False, kills=0, died=True)
+        ultima = agg.trend_by_match(ventana=2)[-1]["trend"]
+        # el promedio de las dos partidas daria 50% y 1.5
+        self.assertEqual((ultima["rounds"], ultima["winrate"], ultima["kpr"]), (16, 25.0, 0.75))
+        juntas = agg.totals(agg.base_queryset())
+        self.assertEqual(ultima, {clave: juntas[clave] for clave in self.CIFRAS})
+
+    def test_sin_diez_partidas_no_hay_tendencia(self):
+        for i in range(9):
+            self.partida(i)
+        ventana = agg.VENTANA_TENDENCIA
+        self.assertEqual([f["trend"] for f in agg.trend_by_match(ventana=ventana)], [None] * 9)
+        self.partida(9)
+        filas = agg.trend_by_match(ventana=ventana)
+        self.assertEqual([f["trend"] for f in filas[:9]], [None] * 9)
+        self.assertEqual(filas[9]["trend"]["rounds"], 10)
+
+    def test_la_ventana_usa_partidas_anteriores_al_limite(self):
+        for i in range(12):
+            self.partida(i, i + 1)
+        filas = agg.trend_by_match(limit=2, ventana=10)
+        self.assertEqual([f["rounds"] for f in filas], [11, 12])
+        self.assertEqual([f["trend"]["rounds"] for f in filas], [sum(range(2, 12)), sum(range(3, 13))])
+
+    def test_a_igual_fecha_ordena_por_id(self):
+        misma_hora = datetime(2026, 9, 5, 21, 0)
+        ids = []
+        for i in range(3):
+            match = make_match(index=i, played_at=misma_hora)
+            make_round_player(make_round(match, 0))
+            ids.append(match.id)
+        self.assertEqual([f["match_id"] for f in agg.trend_by_match()], ids)
+        self.assertEqual([f["match_id"] for f in agg.trend_by_match(limit=2)], ids[1:])
+
+    def test_los_filtros_aplican_a_la_ventana(self):
+        self.partida(0, 2, side="Attack", won=True)
+        self.partida(1, 5, side="Defense", won=False)
+        self.partida(2, 3, side="Attack", won=True)
+        ultima = agg.trend_by_match(ventana=2, side="Attack")[-1]["trend"]
+        self.assertEqual((ultima["rounds"], ultima["winrate"]), (5, 100.0))
+
+    def test_excluida_no_entra_en_ninguna_ventana(self):
+        self.partida(0, 2)
+        self.partida(1, 5, won=False, excluded=True)
+        self.partida(2, 3)
+        filas = agg.trend_by_match(ventana=2)
+        self.assertEqual([f["trend"] and f["trend"]["rounds"] for f in filas], [None, 5])
+
+    def test_consultas_constantes(self):
+        for total in (10, 30):
+            for i in range(RoundPlayer.objects.count(), total):
+                self.partida(i)
+            with self.subTest(partidas=total), self.assertNumQueries(3):
+                agg.trend_by_match(ventana=10)
+
+    def test_sin_ventana_la_fila_no_cambia(self):
+        # el Coach y el CSV «por-partida» llaman sin ventana: ni la clave ni partidas de mas
+        for i in range(12):
+            self.partida(i)
+        sin, con = agg.trend_by_match(limit=2), agg.trend_by_match(limit=2, ventana=10)
+        self.assertEqual(len(sin), 2)
+        self.assertNotIn("trend", sin[0])
+        self.assertEqual(sin, [{k: v for k, v in f.items() if k != "trend"} for f in con])
+
+    def test_la_api_dice_la_ventana(self):
+        for i in range(10):
+            self.partida(i)
+        data = self.client.get("/api/trends/?limit=1").json()
+        self.assertEqual(data["match_window"], 10)
+        self.assertEqual(set(data["by_match"][0]["trend"]), set(self.CIFRAS))
 
 
 class SynergyTests(TestCase):

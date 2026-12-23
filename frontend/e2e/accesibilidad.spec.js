@@ -213,12 +213,13 @@ test('ninguna tabla deja una columna sin nombre', async ({ page }) => {
 
 /** Las lineas de un grafico: nombre en la leyenda y si va punteada. */
 async function lineas(panel) {
+  // los puntos de cada partida son otra serie, con un trazo de ancho 0 que no se ve
+  const trazos = panel.locator('path.recharts-line-curve:not([stroke-width="0"])')
   // no toBeVisible: una linea plana (el winrate de seed_demo) tiene alto 0
-  await expect(panel.locator('path.recharts-line-curve')).not.toHaveCount(0)
+  await expect(trazos).not.toHaveCount(0)
   // recharts dibuja una linea solida como "<largo>px 0px" y una punteada
   // repitiendo el patron "4px, 3px"
-  const punteadas = await panel
-    .locator('path.recharts-line-curve')
+  const punteadas = await trazos
     .evaluateAll((ps) => ps.map((p) => (p.getAttribute('stroke-dasharray') || '').startsWith('4px, 3px')))
   return { leyenda: await panel.locator('.recharts-legend-item-text').allTextContents(), punteadas }
 }
