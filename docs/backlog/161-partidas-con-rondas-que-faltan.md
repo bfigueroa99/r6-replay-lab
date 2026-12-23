@@ -1,15 +1,15 @@
 # 161. Partidas con rondas que faltan, en Datos
 
-estado: propuesto
-candado: arquitecto 2026-12-23T22:50Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: datos
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md G6
-archivos: -
-turnos: po 20261223T1732Z-r6it06
+archivos: backend/replays/analytics/faltantes.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_rondas_que_faltan.py, backend/tests/test_excluir_partida.py, backend/tests/test_api.py, frontend/src/rondasQueFaltan.js, frontend/src/rondasQueFaltan.test.js, frontend/src/components/RondasQueFaltan.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/rondas-que-faltan.spec.js, docs/metricas.md
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27
 
 ## PR
 
@@ -41,6 +41,66 @@ archivo aparece. Hoy esos calculos la dejan afuera sin decir cual es.
 - Cambiar que partidas entran en cada calculo.
 
 ## Diseno
+
+(arquitecto 20261223T2249Z-r6it27, sobre dev 1b33c231) Implementar despues de #160 y #165 (las tres tocan `views.py` y `test_excluir_partida.py`; la 160,
+tambien `urls.py`). Filtros duros: pasa (GET local, columnas ya guardadas, sin migracion ni `recompute`). Una forma obvia; la regla se
+probo suelta en un spike.
+
+**Dos premisas corregidas:**
+- Estas partidas **si** entran en las mitades (`metricas.md`, «Primera / segunda mitad»). Lo que dejan de lado: con un hueco o sin el
+  principio, *Remontadas y derrumbes*; sin el final, tambien *Partidas ganadas* (`won` nulo). La frase del panel dice solo eso.
+- «Importar replays» **no** relee una carpeta ya importada (`pending_folders` la salta por nombre). Si el archivo aparece hay que correr
+  `python manage.py import_replays "<carpeta>"`, que la rehace porque trae mas rondas. El panel lo dice.
+
+**Regla**, en `backend/replays/analytics/faltantes.py` (modulo nuevo: `aggregates.py` es de agregados y su guardia exige `partidas_contables`):
+- `huecos(numeros)`: los que faltan entre el menor y el mayor.
+- `faltan_al_principio(score_before, code_version)`: la suma del marcador de la ronda de numero mas bajo, desde Y9S4 y con dos enteros
+  >= 0; si no, 0. No se mira si el numero mas bajo es 0 o 1: el formato usa los dos (`comebacks`). Antes de Y9S4 el parser deja el marcador en 0.
+- `puede_faltar_el_final(match_type, code_version, mio, suyo)`: hay `regla_para(...)` y `resultado(...)` es `None`. Se calcula y no se lee de
+  `Match.won`, que puede ser de antes de la regla. Un tipo sin regla no se afirma.
+- `partidas_con_rondas_que_faltan()`: todas las partidas, excluidas incluidas, `-played_at, -id`. Tres consultas fijas: partidas, rondas
+  (`values_list` de partida, numero y `score_before`) y `etiquetas_de_mapas(slugs, incluir_excluidas=True)`. Fila: `id`, `played_at`, `map`, `score`,
+  `result`, `excluded`, `folder`, `rounds` (importadas), `missing_start` (entero), `missing_middle` (`["R3"]`, con la etiqueta `R{number + 1}` del detalle) y
+  `maybe_end`. Una partida sin ninguna ronda guardada sale con `rounds: 0` y `maybe_end: false`.
+
+**API:** `GET /api/import/missing-rounds/` (`missing-rounds`) -> `{"matches": [...]}`. Ruta propia: `import/status/` ya lee el disco y la pagina la espera.
+
+**Frontend:**
+- `rondasQueFaltan.js`: `textoFaltantes(fila)`: «Falta R3», «Faltan R3 y R5», «Falta la primera», «Faltan las 2 primeras», «Puede faltar el final, o alguien
+  abandonó», unidos con « · »; «No quedó ninguna ronda» con 0. `resumenFaltantes(filas)`: «3 partidas» o «1 partida».
+- `RondasQueFaltan.jsx`: panel «Rondas que faltan» en Datos, entre «Importación» y «Tus rondas en CSV», con su propio `useApi`. `DataTable`: Cuándo
+  (enlace al detalle), Mapa, Marcador, Resultado, Rondas, Qué falta (`wrap`, sin orden), Carpeta (`wrap`); chip «excluida» junto al mapa, como en
+  Partidas; `csvName="rondas-que-faltan"`. Arriba, la cuenta y: «No entran en Remontadas y derrumbes; las que no tienen final, tampoco en Partidas ganadas. Sus
+  rondas sí cuentan en el resto.» Abajo, el comando para releer una carpeta. Vacia: «No falta ninguna ronda en tus partidas.» Si falla, una nota
+  en el panel: el resto de Datos sigue. Mientras carga, «Cargando…», nunca la nota de vacia.
+
+**Tests:**
+- `test_rondas_que_faltan.py`: `test_un_hueco_en_el_medio` (R1, R2 y R4: `["R3"]`); `test_faltan_las_primeras` (arranca 1-1: 2);
+  `test_antes_de_y9s4_no_se_afirma_el_principio`; `test_un_marcador_ilegible_no_se_afirma` (`[]`, tres equipos, texto); `test_numerada_desde_uno_no_falta_nada`
+  (1 a 6, arranca 0-0, 4-2); `test_sin_final_en_ranked` (3-2 y 3-3); `test_sin_regla_no_se_afirma_el_final` (Custom 3-2); `test_una_completa_no_aparece` (4-2 y
+  5-3); `test_una_excluida_aparece_marcada`; `test_sin_rondas`; `test_orden_y_version_del_mapa`; `test_consultas_constantes` (2 y 12 partidas, 3 consultas);
+  `test_solo_get`. `make_match` no rellena rondas: cada caso arma las suyas con `score_before`.
+- `test_excluir_partida.py`: `missing-rounds` en `NO_AGREGADOS`, con su motivo. `test_api.py`: la ruta en la lista que da 200 con la base vacia.
+- `rondasQueFaltan.test.js`: cada texto, singular y plural, y los combinados.
+- `e2e/rondas-que-faltan.spec.js`: **las 29 partidas de `seed_demo` son Ranked 4-3**, que la regla no cierra: el panel muestra 29 filas de «Puede faltar el
+  final…». No se cambia el seed: lo fijan otras pruebas. Un test con esos datos (cuenta y enlace al detalle), uno con la respuesta
+  interceptada (hueco, principio y excluida) y uno con lista vacia. Consola limpia.
+
+**`docs/metricas.md`**: fila **Rondas que faltan** en la seccion «Remontadas y derrumbes»: las tres señales, desde que version vale cada una, que el final es
+una sospecha (una rendicion deja el mismo marcador) y que las excluidas se muestran.
+
+**Orden:** regla y tests -> vista y ruta -> helper y vitest -> panel -> e2e -> metricas.
+
+**Puede romperse:** los e2e que cuentan `tbody tr` o buscan una tabla suelta en `/datos` ven una mas; el panel lleva `id="rondas-que-faltan"` para acotar. La
+lista completa puede ser larga en una base con muchas rendiciones: no se corta, porque la cuenta y el CSV tienen que coincidir.
+
+**Verificacion manual:** en una copia de `MatchReplay`, sacar el `.rec` del medio de una partida, importar en una base vacia y verla en la lista; devolver el
+archivo, correr el comando y que desaparezca.
+
+Skills: no aplica (tabla nueva con un armado que ya existe).
+Skills del repo: statistical-analysis (que se puede afirmar con cada señal y que es solo sospecha), testing-strategy (la regla en Django, los textos
+en vitest, el panel en e2e)
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
