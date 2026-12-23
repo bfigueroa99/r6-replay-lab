@@ -1,8 +1,8 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
 area: fullstack
