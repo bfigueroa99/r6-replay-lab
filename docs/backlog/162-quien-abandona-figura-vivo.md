@@ -1,7 +1,7 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T20:16Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/162-quien-abandona-figura-vivo
 tipo: bug
 epica: -
@@ -85,7 +85,7 @@ sin codigo, migracion ni `recompute`; ningun numero cambia. Vale la decision de 
 - Causa del bug: la fila de la 139 describia la regla del clutch (`clutch_vs`, donde el que se fue sale de la ronda) para
   una columna, `survived`, que solo miran `Kill` y `Death` (`player_round_stats` y `analyse_round`).
 
-`verificar.sh`: @@V@@
+`verificar.sh`: VERDE 662464da1 (1580 tests backend, 553 vitest, 181 e2e).
 
 Skills: no aplica (solo texto).
 Skills del repo: systematic-debugging (la causa de arriba, leida en el codigo antes de tocar el texto).
