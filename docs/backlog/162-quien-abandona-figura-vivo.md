@@ -1,7 +1,7 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T20:44Z
 rama: claude/equipo-dev/162-quien-abandona-figura-vivo
 tipo: bug
 epica: -
