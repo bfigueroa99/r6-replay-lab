@@ -377,6 +377,12 @@ No calcula metricas nuevas; solo suma la columna **Diferencia**:
 Una partida sin tu fila (no jugaste ninguna ronda) o un rating sin dato dan
 `—` y la diferencia queda vacia.
 
+### Contra tu media en el mapa
+
+| Metrica | Definicion |
+|---|---|
+| **Contra tu media en el mapa** | Panel del detalle de una partida (clave `map_average` de `/api/matches/<id>/`). *Esta partida* = tus **Winrate** de rondas, **KST**, **KPR** y **Rating** en ella (`my_totals`). *Tu media* = las mismas cifras sobre todas tus rondas en ese mapa y esa version (`map_slug` y `map_id`), **sin contar la partida que miras**: son rondas juntas, no un promedio de partidas. Las excluidas no entran en la media; una partida excluida se compara igual contra las que cuentan. No lleva los filtros de la barra. *Diferencia* = esta partida menos tu media, con signo, sobre lo que se ve ya redondeado: puntos en los porcentajes, dos decimales en KPR y Rating. El 1.00 del Rating es el mismo en los dos lados. Muestra minima: 15 rondas **de la media** (`MEDIA_MAPA_MIN_RONDAS`); con menos no hay tabla y la nota dice cuantas hay. Una sola partida es siempre muestra chica (en 7 rondas el azar solo mueve el winrate unos 19 puntos): la diferencia describe esa partida, no una tendencia, y por eso no lleva color. |
+
 ## Sobre la granularidad espacial
 
 El `.rec` **no expone coordenadas** de las bajas, asi que no hay heatmap de
@@ -461,6 +467,7 @@ opinar:
 | Duelos de apertura | 20 duelos (15 por lado) |
 | Trades / KST / aim | 30 muertes / 40 rondas / 40 bajas |
 | Mapa | 15 rondas en ese mapa |
+| Contra tu media en el mapa | 15 rondas de la media, sin la partida (`MEDIA_MAPA_MIN_RONDAS`): no sale la diferencia y una nota dice cuantas hay |
 | Operador | 12 rondas con ese operador |
 | Participación en aperturas | 12 rondas con ese operador (`OPERADOR_MIN_RONDAS`): no se oculta, se avisa con * |
 | Sitio / spawn | 8 rondas |

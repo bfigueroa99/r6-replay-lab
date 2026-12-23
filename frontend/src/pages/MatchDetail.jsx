@@ -14,6 +14,7 @@ import {
   pct,
 } from '../components/ui.jsx'
 import MatrizDuelos from '../components/MatrizDuelos.jsx'
+import { filasContraMedia, notaMedia } from '../mediaDelMapa.js'
 import { detalleMultikills, textoMultikills } from '../multikills.js'
 import { esTeamkill, marcasDeApertura } from '../aperturas.js'
 import { textoDeRachas } from '../rachas.js'
@@ -175,6 +176,8 @@ function DetallePartida({ id }) {
           glosario="sin-trade"
         />
       </div>
+
+      <ContraTuMedia mios={mine} media={data.map_average} mapa={match.map} />
 
       <StacksRivales stacks={data.rival_stacks} />
 
@@ -371,6 +374,33 @@ function DetallePartida({ id }) {
         />
       </Panel>
     </>
+  )
+}
+
+function ContraTuMedia({ mios, media, mapa }) {
+  // sin tu fila en la partida no hay nada tuyo que comparar
+  if (!mios?.rounds || !media) return null
+  const filas = filasContraMedia(mios, media)
+  return (
+    <Panel
+      title={`Contra tu media en ${mapa}`}
+      hint="Una partida son pocas rondas: esto describe cómo te fue en esta, no si mejoraste."
+    >
+      {filas.length ? (
+        <DataTable
+          columns={[
+            { key: 'etiqueta', label: 'Cifra', left: true, sortable: false },
+            { key: 'esta', label: 'Esta partida', sortable: false },
+            { key: 'media', label: 'Tu media', sortable: false },
+            { key: 'diferencia', label: 'Diferencia', sortable: false },
+          ]}
+          rows={filas}
+          initialSort={{ key: 'orden', dir: 'asc' }}
+          rowKey={(row) => row.clave}
+        />
+      ) : null}
+      <p className="note">{notaMedia(media, mapa)}</p>
+    </Panel>
   )
 }
 
