@@ -68,7 +68,7 @@ COMPARADAS = {
     "filters", "overview", "coach", "positioning", "operators", "trends", "teammates",
     "duels", "sessions", "compare", "player-detail", "export", "operators-by-site",
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
-    "thrown-advantage", "kill-state", "defense-opener", "spawn-after-result", "lost-alive",
+    "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
