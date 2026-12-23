@@ -1,7 +1,7 @@
 # 145. La ultima ronda antes del cambio de lado
 
-estado: aprobado
-candado: release 2026-12-23T19:41Z
+estado: entregado
+candado: -
 rama: claude/equipo-dev/145-ultima-ronda-antes-del-cambio-de-lado
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,9 +9,57 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B20 (reverso de la ficha 58, primera ronda de cada mitad)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_mitades.py, frontend/src/ultimaDeMitad.js, frontend/src/ultimaDeMitad.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09, revisor 20261223T1906Z-r6it12, qa 20261223T1928Z-r6it13
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09, revisor 20261223T1906Z-r6it12, qa 20261223T1928Z-r6it13, release 20261223T1928Z-r6it13
 
 ## PR
+
+Titulo: `[equipo-dev][fullstack] Última ronda antes del cambio de lado`
+
+### Que cambia
+
+Tendencias suma, en «Por mitad de la partida», la tabla «Última ronda antes del cambio de lado»: por lado, cuántas
+rondas cerraron la primera mitad y cuántas ganaste, contra el resto de tus rondas de ese mismo lado. Dice si tu equipo
+afloja o aprieta justo antes de cambiar.
+
+### Por que esto y no otra cosa
+
+Ficha 145 (épica lado-y-marcador, idea B20 de `ALCANCE.md`): la ficha 58 ya medía la primera ronda de cada mitad y
+faltaba la otra punta. Se compara contra el resto del mismo lado, no contra tu total, porque ataque y defensa parten de
+winrates distintos.
+
+### Como se probo
+
+- `check.sh` (con `verificar.sh`): VERDE sobre el commit de entrega; sobre 7e8e05eaa, mismo código, 1567 tests backend,
+  546 vitest y 180 e2e.
+- Tests nuevos: `UltimaDeMitadTests` en `tests.test_mitades` (12: cambio en la R5, sin cambio de lado, ronda anterior
+  que falta, prórroga, ronda sin ganador, arranque en defensa, filtros de lado y mapa, base vacía, una consulta, API),
+  `ultimaDeMitad.test.js` (3) y el e2e «Tendencias muestra la última ronda antes del cambio de lado».
+- QA: recuento propio igual a la API en 6 de 6 casos; bordes de la API con base sembrada y vacía, todo 200; Chromium a
+  1280 y 375 px con contraste mínimo 5,71:1; tres mutaciones, todas con tests en rojo.
+- OMC: revisión=0 hallazgos [dev] · revisión=0 hallazgos [revisor] · verificación=PASS [qa]. Todas en pasada propia, sin
+  subagentes.
+- Skills del repo: statistical-analysis, testing-strategy, test-driven-development, modern-web-guidance, ux-copy,
+  accessibility-review, validate-data, verification-before-completion.
+
+### Riesgos y lo que no entra
+
+Sin migración ni `recompute`. Una consulta más en `/api/trends/` (56 ms de CPU con 1500 partidas). Esta tabla divide por
+las rondas con ganador; las de mitades, prórroga por lado y primera ronda toman una ronda sin ganador como perdida, y
+`metricas.md` lo dice. Match point y prórroga quedan fuera: tienen sus propias tablas.
+
+### Como probarlo en 2 minutos
+
+`cd backend; python manage.py seed_demo; python manage.py runserver`, abrir `http://127.0.0.1:8000/tendencias`, panel
+«Por mitad de la partida»: la tabla nueva con 29 y 87 rondas en ataque, y 0 (con `—`) y 87 en defensa. Con el filtro de
+lado en Defensa sale una nota en vez de la tabla: la demo siempre arranca en ataque.
+
+### Para el humano
+
+Nada.
+
+### Candidatos descubiertos
+
+Ninguno nuevo. La causa del scroll horizontal de Tendencias en el teléfono, que ya estaba en `dev`, quedó en la idea T13.
 
 ## Que gana quien usa la app
 
@@ -42,147 +90,19 @@ de cada mitad; esta mira la otra punta.
 - La ronda de match point (ficha 43).
 - Prorroga: el cambio de lado en prorroga es otra regla (ficha 115).
 
-## Diseno
+## Diseno e Implementacion
 
-(arquitecto 20261223T1646Z-r6it01, sobre dev 2a90e19) Filtros duros: pasa (`Round.number`, `overtime_number`, `my_side`,
-`my_team_won`; sin red, POST, dependencias, migracion ni `recompute`). Una forma obvia: sin arena ni consenso.
-
-**Premisas revisadas.** (1) Hay una sola por partida: la que cierra la **primera** mitad. La segunda termina en
-prorroga o en el final, no en un cambio de lado (y su ultima ronda es de match point, fuera de alcance). El titulo de
-la tabla lo dice en singular. (2) El criterio 3 dice que las tablas de ronda no cuentan las rondas sin ganador; las
-de Mitades si las cuentan (`totals()` usa `won`, que las toma como perdidas). Se cumple el criterio: esta tabla lleva
-su `decided` y no reusa `_filas_por_tramo`; `by_half` y `by_half_opener` no se tocan.
-
-**Regla** (va a `metricas.md`). Mismo universo que **Primera ronda de cada lado**: rondas sin prorroga, con lado, de
-partidas con lado inicial. *Última antes del cambio* = la ronda numero `cambio - 1`, con `cambio` =
-`_primera_tras_el_cambio`. Tiene que ser justo la anterior: si falta su `.rec`, esa partida no aporta ultima y sus
-rondas van al resto (la mas alta que quedo no es la que cerro la mitad). *Resto* = tus demas rondas de ese lado. Por
-lado de la ronda: `rounds`, `decided` (con ganador), `won` y `winrate` = `won / decided`. Sin cambio de lado, todo es
-resto. Con el cambio en la segunda ronda, la ultima es tambien la *Ronda 1* de la tabla de al lado. Se lee de la
-partida entera: el filtro de lado elige filas, no cambia cual es la ultima.
-
-**Muestra (statistical-analysis).** Una ronda por partida: 30 «ultimas» de un lado son mas de 30 partidas, asi que el
-aviso comun (`MUESTRA_CORTE` = 30 rondas por fila) sale casi siempre, y esta bien que salga. La comparacion es contra
-el resto del **mismo lado**, no contra tu total, porque los dos lados tienen winrates de base distintos. Sin banda de
-ruido ni color.
-
-**Archivos:**
-- `aggregates.py`, debajo de `by_half_opener`: `by_half_closer(**filters) -> list[dict]`, filas en orden fijo
-  `(Attack, last), (Attack, rest), (Defense, last), (Defense, rest)`:
-  `{"side", "closer": "last" | "rest", "rounds", "decided", "won", "winrate"}`, con ceros y `winrate` nulo donde no
-  hay. Con `?side=` solo las dos de ese lado (como `by_overtime_side`). Consulta unica, probada en un spike: el
-  `con_lado` de `by_half_opener` con `cambio` anotado, mas `ultima=Case(When(round__number=F("cambio") - 1,
-  then=Value(1)), default=Value(0))`, agrupado por `round__my_side` y `ultima` (con `cambio` nulo el `When` no se
-  cumple y cae en resto). El tramo comun de las dos funciones se extrae a `_rondas_con_lado_inicial(**filters)`:
-  `by_half` tambien lo repite, y los tres tienen que mirar el mismo universo.
-- `views.py`, `trends()`: `"by_half_closer": agg.by_half_closer(**filters)` debajo de `by_half_opener`.
-- `backend/tests/test_mitades.py`, clase `UltimaDeMitadTests` (reusa `_partida`):
-  `test_ocho_rondas_con_cambio_en_la_cinco_la_ultima_es_la_cuatro` (4 en ataque y 4 en defensa, solo la R4 perdida:
-  Attack last 1/1/0 0.0, rest 3/3/3 100.0, Defense last 0, rest 4);
-  `test_sin_cambio_de_lado_todo_es_resto`;
-  `test_si_falta_la_ronda_anterior_al_cambio_no_hay_ultima` (borrar la R3 de un 3 y 3);
-  `test_la_prorroga_no_entra`; `test_una_ronda_sin_ganador_no_entra_al_winrate` (`rounds` 1, `decided` 0, nulo);
-  `test_arrancar_en_defensa_pone_la_ultima_en_defensa`;
-  `test_el_filtro_de_lado_no_cambia_cual_es_la_ultima` (`side="Attack"` da dos filas con los mismos numeros);
-  `test_el_filtro_de_mapa_aplica`; `test_base_vacia_da_cuatro_filas_en_cero`;
-  `test_consultas_constantes` (`assertNumQueries(1)`); `test_trends_trae_by_half_closer`.
-- `frontend/src/ultimaDeMitad.js`: `filasUltimaDeMitad(data)` -> filas con `orden`, `clave` y `tramo`: «Ataque:
-  última antes del cambio», «Ataque: resto», y lo mismo con Defensa; `[]` si ninguna «last» tiene rondas. Vitest:
-  orden y etiquetas, `[]` sin ultimas, una sola pareja con filtro de lado.
-- `frontend/src/pages/Trends.jsx`, panel «Por mitad de la partida», justo debajo de la tabla «Primera ronda de cada
-  lado» y su nota: `<h3>` «Última ronda antes del cambio de lado»; `DataTable` con Tramo, Rondas y Ganadas (`digits:
-  0`, `help`: «Sobre las rondas con ganador.»), sin orden (`sortable: false`), `csvName`
-  `ultima-ronda-antes-del-cambio`; la misma nota de `filasConPocaMuestra`. Sin filas: «Ninguna partida cambió de lado
-  con estos filtros.».
-- `frontend/e2e/humo.spec.js`: `Tendencias muestra la última ronda antes del cambio de lado`: las cuatro filas con los
-  `rounds` y el `winrate` de la API (`seed_demo`: ataque 29 y 87, defensa 0 y 87; la demo alterna de lado cada ronda),
-  consola limpia.
-- `docs/metricas.md`: fila **Última ronda antes del cambio de lado** debajo de **Primera ronda de cada lado**, con la
-  regla de arriba, y su nombre en la fila «Cortes de Tendencias» de `## Muestra minima`.
-
-**Orden:** tests Django en rojo -> extraer `_rondas_con_lado_inicial` con los tests viejos en verde ->
-`by_half_closer` -> clave en `trends()` -> vitest -> helper -> tabla -> e2e -> `metricas.md`.
-
-**Puede romperse:** el e2e «Tendencias muestra la tabla por mitad» busca la celda `Resto` exacta y unica en ese
-panel: por eso las etiquetas llevan el lado delante; una celda que diga solo «Resto» lo rompe. La 157 agrega otro
-panel en `Trends.jsx`: contexto, no logica.
-
-**Verificacion manual:** `seed_demo` + `runserver`, `/tendencias`, «Por mitad de la partida»: la tabla nueva con 29 y
-87 en ataque, y `—` en la ultima de defensa (la demo arranca siempre en ataque). En el PC: en una Ranked completa, la
-ultima es la R3 si el cambio fue en la R4.
-
-Skills: no aplica (corte de Tendencias con precedente `by_half_opener`).
-Skills del repo: statistical-analysis (referencia = resto del mismo lado, denominador = rondas con ganador, una por partida, aviso con 30), testing-strategy (regla y bordes en `TestCase`, etiquetas en vitest, tabla en e2e).
-OMC: plan=— · revisión=— · verificación=—
-
-## Implementacion
-
-(dev 20261223T1800Z-r6it09) El diseno completo: `_rondas_con_lado_inicial` (lo
-usan `by_half`, `by_half_opener` y la nueva), `by_half_closer`, la clave en
-`/api/trends/`, `ultimaDeMitad.js`, la tabla en «Por mitad de la partida», el e2e
-y `metricas.md`. Sin migracion ni `recompute`.
-
-**Criterio -> test** (`UltimaDeMitadTests` salvo aviso):
-- Por lado, ultima y resto, con cambio en la R5:
-  `test_ocho_rondas_con_cambio_en_la_cinco_la_ultima_es_la_cuatro`; nunca una de
-  prorroga: `test_la_prorroga_no_entra` y
-  `test_un_cambio_de_lado_en_prorroga_no_hace_ultima` (agregado).
-- Sin cambio de lado: `test_sin_cambio_de_lado_todo_es_resto`; falta la anterior:
-  `test_si_falta_la_ronda_anterior_al_cambio_no_hay_ultima`.
-- Sin ganador: `test_una_ronda_sin_ganador_no_entra_al_winrate`.
-- Filtros: `test_el_filtro_de_mapa_aplica` y
-  `test_el_filtro_de_lado_no_cambia_cual_es_la_ultima` (los dos lados).
-- Tendencias: e2e `Tendencias muestra la última ronda antes del cambio de lado`,
-  con los numeros de la API y consola limpia. El aviso de muestra chica no lo
-  afirma ese test: usa `filasConPocaMuestra`, que ya tiene los suyos.
-
-**Desvios:**
-- Sin filas, la nota dice «Ninguna última ronda antes del cambio de lado con estos
-  filtros.» y no «Ninguna partida cambió de lado…»: con el filtro en Defensa hay
-  partidas que cambiaron de lado, y la frase del diseno seria falsa. El e2e fija
-  ese caso con `?side=Defense`.
-- `metricas.md` dice ademas que las tablas de mitades, prorroga por lado y primera
-  ronda toman una ronda sin ganador como perdida, para que nadie compare los dos
-  porcentajes sin saberlo. Esas tablas no se tocaron.
-
-**Comprobado aparte:** un recuento en Python, partida por partida y sin mirar la
-consulta, da lo mismo sobre `seed_demo` revuelto (lado inicial y momento del cambio
-al azar, rondas sin lado, sin ganador, borradas, de prorroga y una partida
-excluida), sin filtro y con cada lado. Cinco mutaciones, cada una con al menos un
-test en rojo: `cambio` y `cambio - 2` en vez de `cambio - 1`, todas las anteriores
-al cambio, dividir por `rounds`, y contar la prorroga al buscar el cambio.
-
-`verificar.sh`: VERDE ea3783dbb (1542 tests backend, 531 vitest, 170 e2e), sobre
-`origin/dev` aa188215.
-
-Skills: no aplica (el diseno ya lo resolvio con un precedente del repo).
-Skills del repo: test-driven-development (rojo visto: 12 errores por `by_half_closer` inexistente, y vitest sin `ultimaDeMitad.js`), modern-web-guidance (`responsive-table` salio en la busqueda; no se aplico nada: `DataTable` ya trae encabezados y scroll), ux-copy (nota vacia que dice que falta y que depende de los filtros), verification-before-completion (salida de `verificar.sh`).
-Skill de turno (skillsf99): react-patterns: filas derivadas en el render por una funcion pura, sin estado, efecto ni memo; clave estable por lado y tramo.
-OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+(arquitecto 20261223T1646Z-r6it01; dev 20261223T1800Z-r6it09) `by_half_closer` debajo de `by_half_opener`, en `/api/trends/`, y
+la tabla en «Por mitad de la partida». La ultima es la ronda `cambio - 1`; si falta su `.rec`, esa partida no tiene
+ultima. Hay a lo mas una por partida: la segunda mitad no termina en un cambio de lado. El winrate va sobre las rondas
+con ganador (criterio 3); las tablas de mitades vecinas no se tocaron y `metricas.md` dice la diferencia. El universo
+comun de las tres tablas quedo en `_rondas_con_lado_inicial`. Desvio: la nota sin filas habla de ultimas rondas y no de
+partidas que cambiaron de lado, que con el filtro en Defensa seria falso. El detalle, en `git log` de esta ficha.
 
 ## Revision 2026-12-23 sobre 61ef8eaf
 
-(revisor 20261223T1906Z-r6it12; a ciegas con `revision.md`, en pasada propia) **Veredicto: aprobar.** Sin hallazgos.
-
-Comprobado, no leido:
-
-- **La regla:** un recuento en Python escrito sin mirar la consulta, sobre 60 bases al azar de 6 partidas (rondas que
-  faltan, sin lado, sin ganador, sin tu fila, de prorroga con lado al azar, partidas excluidas, mitades de 0 a 6 rondas),
-  con cinco filtros (ninguno, cada lado, mapa, operador): 300 de 300 iguales en `rounds`, `decided` y `won`.
-- **Lo que se movio:** `by_half` y `by_half_opener` quedan con la misma consulta tras extraer `_rondas_con_lado_inicial`;
-  sus tests no se tocaron y siguen en verde.
-- **Mutaciones:** `cambio` en vez de `cambio - 1` (8 tests de la rama en rojo), dividir por `rounds` (1), devolver
-  siempre los dos lados (2), contar perdidas como ganadas (1).
-- **Entradas raras en `/api/trends/`** (error-handling-as-design): `side=xx`, `side=attack`, `side=%00`, `map=%00`,
-  `days=abc`, `days=99999999999`, `until=foo`, `session=abc`, `operator=x`: todo 200. Un filtro que no calza da filas en
-  cero con `winrate` nulo, nunca un 0 % inventado, y la pagina muestra la nota.
-- **Criterios:** los cinco con su test o su e2e. El aviso de muestra chica solo lo cubre `filasConPocaMuestra` en
-  vitest, como en las tablas vecinas. Archivos: los de `archivos:`. `metricas.md`: fila propia y fila de muestra minima.
-
-`verificar.sh`: VERDE 61ef8eaf6 (1567 tests backend, 546 vitest, 180 e2e), con `origin/dev` 157 ya fusionado.
-
-Skills: error-handling-as-design (de turno, skillsf99).
-OMC: plan=— · revisión=0 hallazgos (pasada propia con la receta 2, sin subagente) · verificación=—
+(revisor 20261223T1906Z-r6it12) Aprobar, sin hallazgos. Recuento propio igual en 300 de 300 casos al azar; cuatro
+mutaciones con tests en rojo; `by_half` y `by_half_opener` quedan con la misma consulta.
 
 ## QA 2026-12-23 sobre 7e8e05ea
 
