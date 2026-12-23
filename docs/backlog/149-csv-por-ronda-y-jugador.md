@@ -1,7 +1,7 @@
 # 149. CSV de tus rondas, un jugador por fila
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T19:52Z
 rama: -
 tipo: funcionalidad
 epica: exportar

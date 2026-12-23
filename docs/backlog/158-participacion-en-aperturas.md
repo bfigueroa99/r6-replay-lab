@@ -1,7 +1,7 @@
 # 158. Cuantas veces te metes en el primer duelo
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T19:52Z
 rama: -
 tipo: funcionalidad
 epica: operadores
