@@ -1,7 +1,7 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
-estado: revisado
-candado: qa 2026-12-23T18:34Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/157-winrate-por-sitio-a-la-vista
 tipo: funcionalidad
 epica: paridad-referencia
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md R7 (Investigador 20261221T2046Z-crmpqE6, aurelix.app/features); `aggregates.by_site` ya existe y solo lo usan el Coach y el CSV desde que se retiro la pagina de mapas (096fd52)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_excluir_partida.py, frontend/src/mapaYSitio.js, frontend/src/mapaYSitio.test.js, frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1646Z-r6it01, dev 20261223T1717Z-r6it05, revisor 20261223T1814Z-r6it11
+turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1646Z-r6it01, dev 20261223T1717Z-r6it05, revisor 20261223T1814Z-r6it11, qa 20261223T1800Z-r6it09
 
 ## PR
 
@@ -19,11 +19,11 @@ Ver en una tabla, por mapa (con su version) y sitio, cuantas rondas jugaste, cua
 
 ## Criterios de aceptacion
 
-- [ ] Un panel «Por mapa y sitio» en Tendencias (decision reversible del PO: ver `## Para el humano`) con una fila por mapa (etiqueta de version como el resto de las pantallas, ficha 74), sitio y lado: rondas, ganadas, perdidas y winrate; ordenable como las demas tablas (`DataTable`).
-- [ ] El numero sale de `by_site` (o de una variante que agrega el lado, `round__my_side`), calculado sobre las filas ya importadas, sin columnas nuevas ni migracion; respeta los filtros globales (fecha, mapa, tipo de partida, lado, operador, excluidas) igual que el CSV `sitios`. Test de backend con un fixture de dos sitios y dos lados que fije rondas, ganadas y winrate de cada fila.
-- [ ] Las rondas sin sitio (`site` vacio) no aparecen, y una ronda sin ganador cuenta como dice `docs/metricas.md` para el winrate de ronda; si la regla existente es otra, se usa la existente y se anota.
-- [ ] Muestra minima: las filas con menos rondas que la minima de mapa de `metricas.md` se ven atenuadas o se esconden con el mismo criterio que ya usa la app para mapas; estado vacio con el texto de `textoSinFilas`.
-- [ ] Fila en `docs/metricas.md` si el winrate por sitio y lado no la tiene todavia; e2e que abra Tendencias con `seed_demo` y vea al menos una fila con su sitio y su lado.
+- [x] Un panel «Por mapa y sitio» en Tendencias (decision reversible del PO: ver `## Para el humano`) con una fila por mapa (etiqueta de version como el resto de las pantallas, ficha 74), sitio y lado: rondas, ganadas, perdidas y winrate; ordenable como las demas tablas (`DataTable`).
+- [x] El numero sale de `by_site` (o de una variante que agrega el lado, `round__my_side`), calculado sobre las filas ya importadas, sin columnas nuevas ni migracion; respeta los filtros globales (fecha, mapa, tipo de partida, lado, operador, excluidas) igual que el CSV `sitios`. Test de backend con un fixture de dos sitios y dos lados que fije rondas, ganadas y winrate de cada fila.
+- [x] Las rondas sin sitio (`site` vacio) no aparecen, y una ronda sin ganador cuenta como dice `docs/metricas.md` para el winrate de ronda; si la regla existente es otra, se usa la existente y se anota.
+- [x] Muestra minima: las filas con menos rondas que la minima de mapa de `metricas.md` se ven atenuadas o se esconden con el mismo criterio que ya usa la app para mapas; estado vacio con el texto de `textoSinFilas`.
+- [x] Fila en `docs/metricas.md` si el winrate por sitio y lado no la tiene todavia; e2e que abra Tendencias con `seed_demo` y vea al menos una fila con su sitio y su lado.
 
 ## Fuera de alcance
 
@@ -183,7 +183,40 @@ OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia, sin subagent
 
 Veredicto: aprobar
 
-## QA
+## QA 2026-12-23 sobre 2da9b223
+
+(qa 20261223T1800Z-r6it09) Bases propias en el scratchpad: vacia, `seed_demo` y una armada con `factories.py` (sitio con 15
+y 15 rondas por lado, una sin ganador, tres sin sitio o sin lado, dos versiones de un mapa, un sitio de 87 letras,
+partida excluida, partida sin rondas, partida de un jugador y un mapa con todas sus rondas sin sitio). `runserver` en
+el 8103.
+
+- [x] **Tabla:** en Chromium, 14 filas en el seed con Mapa, Sitio, Lado, Rondas, Ganadas, Perdidas y Winrate; Enter en
+      «Winrate» ordena (0 % arriba) y pone `aria-sort`. El CSV baja las filas en el orden que se ve.
+- [x] **Numero y filtros:** recuento propio en SQL y Python contra la API, en las tres bases, sin filtro, Ataque y
+      Defensa: 9 de 9 iguales, winrate y marca incluidos. A mano: 5/15 = 33.3 %, 9/15 = 60 %, 1/4 = 25 %. Contra el CSV
+      `sites`: B Church del seed 23 + 17 = 40 y 23 ganadas. Con `until=foo`, `days=-1`, `days=99999999999`, `side=xx`,
+      `map=noexiste`, `operator=%00`, `session=abc` y vacios: todo 200, sin traceback; vecinos igual. La excluida no sale.
+- [x] **Sin sitio y sin ganador:** las de sin sitio y sin lado no salen; la sin ganador cuenta en Rondas (15 = 5
+      ganadas + 9 perdidas + 1) y baja el winrate, como dice `metricas.md`.
+- [x] **Muestra y vacio:** 15 rondas sin marca, 14 y menos con `*` y en gris (la nota lo explica); con `?map=villa`,
+      «Ninguna ronda con sitio conocido con estos filtros.». No es `textoSinFilas`, que habla de operadores (Diseno).
+- [x] **`metricas.md` y e2e:** las dos filas estan y coinciden con el codigo; el e2e compara todas las celdas.
+
+**Mutacion** (codigo restaurado despues): lado en `side` y no en `round__my_side`, 9 tests en rojo; ordenar por slug, 1;
+winrate sobre decididas, 1. Quitar el `.order_by()` vacio no hace caer nada: es equivalente, Django no mete el orden del
+modelo en el `GROUP BY`.
+
+**Accesibilidad:** 0 Critical, 0 Major. Tab recorre el CSV y los siete encabezados con foco de 2 px; a 375 px la tabla
+es una region con nombre y foco. Contraste: celdas 14.17:1, winrate en gris, nota y ayuda 5.71:1, chip de Ataque 6.43:1.
+Consola limpia a 1280, 640 y 375 px. La pagina desborda igual con el panel y sin el (843 px, idea T13).
+
+**Datos:** denominador = todas las rondas del grupo, `n` a la vista, sin promedio de promedios. Chunk inicial 203.89 kB,
+sin cambio. Sin migracion, parser, Electron ni `.ps1`: nada que verificar en el PC.
+
+`verificar.sh`: VERDE 2da9b223a (1541 tests backend, 532 vitest, 170 e2e).
+
+Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (en el telefono el sitio baja una palabra por linea y los numeros quedan fuera de la vista: idea para `ALCANCE.md`, no frena), validate-data (5/15, 9/15, 1/4 y 23 + 17 recalculados), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: 5 criterios VERIFIED)
 
 ## Para el humano
 
