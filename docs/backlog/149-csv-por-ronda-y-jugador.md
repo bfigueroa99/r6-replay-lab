@@ -1,7 +1,7 @@
 # 149. CSV de tus rondas, un jugador por fila
 
-estado: implementado
-candado: revisor 2026-12-23T21:18Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/149-csv-por-ronda-y-jugador
 tipo: funcionalidad
 epica: exportar
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md H2
 archivos: backend/replays/analytics/aggregates.py, backend/replays/export.py, backend/replays/views.py, backend/tests/test_export.py, frontend/src/exportarRondas.js, frontend/src/exportarRondas.test.js, frontend/src/App.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md, README.md
-turnos: po 20261207T1839Z-sf5dbine, arquitecto 20261223T1906Z-r6it12, dev 20261223T2005Z-r6it16
+turnos: po 20261207T1839Z-sf5dbine, arquitecto 20261223T1906Z-r6it12, dev 20261223T2005Z-r6it16, revisor 20261223T2112Z-r6it19
 
 ## PR
 
@@ -176,6 +176,42 @@ Skills del repo: test-driven-development (rojo visto, arriba), ux-copy (boton co
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-23 sobre b9fe1e4f (revisor 20261223T2112Z-r6it19, como QA con la 159 tomada; dev c0a4d7e9 fusionado sin conflictos).
+Un hallazgo, LOW; no frena:
+
+- [bug] [LOW] frontend/src/pages/Datos.jsx, `hint` del panel
+  Que pasa: manda a abrir el archivo en Excel en español con Datos > Desde texto/CSV, y `death_elapsed` va con punto
+  decimal (`41.5`). Ese asistente convierte los numeros con la configuracion regional: donde el decimal es la coma puede
+  leer 415 o dejarlo como texto, sin avisar.
+  Por que es cierto: el punto decimal esta a la vista en el archivo; lo que hace Excel **no se pudo probar aca** y va a
+  Verificar en el PC. Es la unica columna con decimales.
+  Arreglo sugerido, si se confirma: que el texto diga que el decimal es el punto (configuracion regional «Inglés» al importar).
+
+Lo demas, sin hallazgos:
+- **Numeros,** con un script aparte sobre `seed_demo`: 1320 filas de 203 rondas; `won` coincide con el ganador de la ronda visto
+  desde el equipo de cada fila en las 1320, `survived` es lo contrario de `died`, y `death_elapsed` esta solo en quien murio.
+  Tras `recompute`, `kills` es igual a las bajas a rivales del feed en las 1320, y `clutch_vs` llega tambien a los otros
+  nueve. Las aperturas y muertes del seed no se pueden contrastar con su feed: las inventa aparte.
+- **Bordes:** quince consultas (`until=foo`, `since=2026-13-45`, `days=-1`, `session=99`, `session=abc`, `map=zz`, `side=x`,
+  `operator='`, `sep=;`...) dan 200; sin rondas queda la cabecera.
+- **Mutaciones propias,** cinco, todas en rojo: la consulta sin `base_queryset`, `round_number` desde 0, `won` sin el caso nulo,
+  `team` contra el equipo 0 y la tabla sin columnas fijas.
+- **Pantalla,** en Chromium a 1280 y 375 px, llegando por el menu con `?map=bank&days=90`: dice «2 filtros», los dos `href` son los
+  esperados, Enter sobre el enlace baja el archivo sin salir de Datos, los botones miden 28 px de alto, sin desborde y con la
+  consola limpia.
+- **Criterios:** los seis tienen su test. El desvio de `won` vacio esta explicado y es lo que hace el resto de la app.
+
+`verificar.sh`: VERDE b9fe1e4f8 (1610 tests backend, 568 vitest, 183 e2e).
+
+Veredicto: aprobar.
+
+Skills del repo: verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasadas propias en los dos ejes con `revision.md`, sin subagente; la ficha se
+leyó antes que el diff) · verificación=—
+
+**Verificar en el PC:** en Excel en español, Datos > Desde texto/CSV con este archivo: `death_elapsed` tiene que quedar por
+debajo de 200 (41,5 y no 415).
 
 ## QA
 
