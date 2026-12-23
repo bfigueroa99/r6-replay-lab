@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
 estado: entregado (PR pendiente de merge: 2 preguntas abiertas en ## Para el humano)
-candado: -
+candado: release 2026-12-23T06:32Z
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
