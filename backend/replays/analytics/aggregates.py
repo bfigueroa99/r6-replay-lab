@@ -29,7 +29,7 @@ from django.db.models import (
     When,
 )
 from django.db.models.fields.json import KeyTransform
-from django.db.models.functions import Cast, Floor
+from django.db.models.functions import Cast, Floor, TruncWeek
 
 from pydissect.constants import MAPS, Y9S4
 from pydissect.header import etiqueta_de_version
@@ -2528,6 +2528,67 @@ def by_start_side_map(**filters) -> list[dict]:
         )
     filas.sort(key=lambda f: (-f["matches"], f["map"]))
     return filas
+
+
+#: Semanas con partidas que muestra "Que mapas te tocan".
+MAPAS_SEMANAS = 8
+
+
+def maps_by_week(**filters) -> dict:
+    """Partidas por version de mapa en tus ultimas `MAPAS_SEMANAS` semanas con partidas.
+
+    La ventana cuenta semanas jugadas y va desde la ultima partida filtrada:
+    contada desde hoy, quien vuelve de una pausa veria la tabla vacia.
+    """
+    # `match_queryset` es el del listado, que muestra las excluidas
+    qs = match_queryset(**filters).filter(excluded=False).annotate(week=TruncWeek("played_at"))
+    semanas = sorted(
+        qs.values_list("week", flat=True).distinct().order_by("-week")[:MAPAS_SEMANAS]
+    )
+    if not semanas:
+        return {"weeks": [], "maps": []}
+
+    posicion = {semana: i for i, semana in enumerate(semanas)}
+    por_semana = [0] * len(semanas)
+    por_mapa: dict[tuple[str, int], dict] = {}
+    for g in (
+        qs.filter(played_at__gte=semanas[0])
+        .values("map_slug", "map_id", "week")
+        .annotate(
+            matches=Count("id"),
+            decided=Count("id", filter=Q(won__isnull=False)),
+            wins=Count("id", filter=Q(won=True)),
+        )
+    ):
+        i = posicion[g["week"]]
+        fila = por_mapa.setdefault(
+            (g["map_slug"], g["map_id"]),
+            {"weeks": [0] * len(semanas), "matches": 0, "decided": 0, "wins": 0},
+        )
+        fila["weeks"][i] = g["matches"]
+        por_semana[i] += g["matches"]
+        for campo in ("matches", "decided", "wins"):
+            fila[campo] += g[campo]
+
+    etiquetas = etiquetas_de_mapas({slug for slug, _ in por_mapa})
+    mapas = [
+        {
+            "slug": slug,
+            "map_id": map_id,
+            "map": etiquetas.get((slug, map_id), slug),
+            **fila,
+            "winrate": _pct(fila["wins"], fila["decided"]),
+        }
+        for (slug, map_id), fila in por_mapa.items()
+    ]
+    mapas.sort(key=lambda m: (-m["matches"], m["map"]))
+    return {
+        "weeks": [
+            {"start": semana.date().isoformat(), "matches": partidas}
+            for semana, partidas in zip(semanas, por_semana, strict=True)
+        ],
+        "maps": mapas,
+    }
 
 
 def trend_by_day(**filters) -> list[dict]:

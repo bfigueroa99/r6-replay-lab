@@ -237,6 +237,65 @@ test('Tendencias muestra el winrate por mapa y sitio', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Tendencias muestra qué mapas te tocan por semana', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { weeks, maps } = await (await page.request.get('/api/maps/weekly/')).json()
+  // el seed tiene dos semanas, un mapa que se corta y uno con menos de 10: sin eso no se veria nada
+  expect(weeks.map((s) => s.start)).toEqual(['2026-07-27', '2026-08-03'])
+  expect(maps.map((m) => [m.map, m.weeks, m.decided])).toEqual([
+    ['Bank', [0, 10], 10],
+    ['Club House', [10, 0], 10],
+    ['Border', [0, 9], 9],
+  ])
+  await page.goto('/tendencias')
+
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Qué mapas te tocan', exact: true }) })
+  const titulos = panel.locator('thead th')
+  await expect(titulos).toHaveText(['Mapa', /^Partidas/, '27-07', '03-08', 'Con resultado', 'Winrate'])
+  await expect(titulos.nth(2).getByRole('button')).toHaveAttribute(
+    'title',
+    'Semana del lunes 27-07-2026: 10 partidas',
+  )
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(maps.length)
+  for (const [i, m] of maps.entries()) {
+    await expect(filas.nth(i).locator('td')).toHaveText([
+      m.map,
+      String(m.matches),
+      ...m.weeks.map(String),
+      String(m.decided),
+      `${m.winrate.toFixed(0)}%${m.decided < 10 ? '*' : ''}`,
+    ])
+  }
+  await expect(panel.getByText('* menos de 10 partidas con resultado')).toBeVisible()
+  await expect(panel.getByText('Entre estas columnas hay semanas sin partidas')).toHaveCount(0)
+
+  // los filtros de partida mandan; el lado no
+  await page.goto('/tendencias?map=bank&side=Attack')
+  await expect(filas).toHaveCount(1)
+  await expect(filas.first().locator('td').first()).toHaveText('Bank')
+  await expect(filas.first().locator('td').nth(1)).toHaveText('10')
+
+  // el seed no deja huecos: se agrega una semana anterior a la respuesta. Con un mapa elegido la que
+  // falta puede ser una en que si jugaste, otro mapa; el texto no puede decir lo contrario
+  await page.route('**/api/maps/weekly/**', async (ruta) => {
+    const respuesta = await ruta.fetch()
+    const json = await respuesta.json()
+    const [bank] = json.maps
+    await ruta.fulfill({
+      response: respuesta,
+      json: { weeks: [{ start: '2026-07-20', matches: 1 }, ...json.weeks], maps: [{ ...bank, weeks: [1, ...bank.weeks] }] },
+    })
+  })
+  await page.goto('/tendencias?map=bank')
+  await expect(panel.getByText('Entre estas columnas hay semanas sin partidas con estos filtros.')).toBeVisible()
+  await expect(panel).not.toContainText('jugaste')
+
+  expect(errores).toEqual([])
+})
+
 test('Tendencias muestra mapas y operadores que cambian', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/tendencias')

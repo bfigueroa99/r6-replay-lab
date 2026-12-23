@@ -69,7 +69,7 @@ COMPARADAS = {
     "duels", "sessions", "compare", "player-detail", "export", "operators-by-site",
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
     "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
-    "rounds-by-site", "round-search",
+    "rounds-by-site", "round-search", "maps-weekly",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -167,6 +167,7 @@ class _ConPartidaX(TestCase):
             "lost-alive": "/api/rounds/lost-alive/",
             "rounds-by-site": "/api/rounds/by-site/",
             "round-search": "/api/rounds/",
+            "maps-weekly": "/api/maps/weekly/",
             "teammates": "/api/teammates/",
             "duels": "/api/duels/",
             "death-state": "/api/duels/death-state/",

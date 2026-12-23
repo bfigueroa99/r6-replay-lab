@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
 estado: revisado
-candado: release 2026-12-23T20:56Z
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
