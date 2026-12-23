@@ -1,7 +1,7 @@
 # 145. La ultima ronda antes del cambio de lado
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T17:12Z
 rama: -
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B20 (reverso de la ficha 58, primera ronda de cada mitad)
 archivos: -
-turnos: po 20261114T0104Z-choi73m
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01
 
 ## PR
 

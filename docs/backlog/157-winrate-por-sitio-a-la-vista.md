@@ -1,7 +1,7 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T17:12Z
 rama: -
 tipo: funcionalidad
 epica: paridad-referencia
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md R7 (Investigador 20261221T2046Z-crmpqE6, aurelix.app/features); `aggregates.by_site` ya existe y solo lo usan el Coach y el CSV desde que se retiro la pagina de mapas (096fd52)
 archivos: -
-turnos: po 20261222T1331Z-ci46UgC
+turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1646Z-r6it01
 
 ## PR
 
