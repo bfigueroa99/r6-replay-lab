@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
 estado: con hallazgos
-candado: -
+candado: dev 2026-12-23T17:48Z
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C20 (el reverso de la 131, `won_without_me`, que ya cuenta quien seguia vivo en las rondas que el equipo gano sin ti)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_vivo_en_perdidas.py, frontend/src/vivoEnPerdidas.js, frontend/src/vivoEnPerdidas.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04, qa 20261223T1717Z-r6it05
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04, qa 20261223T1717Z-r6it05, dev 20261223T1748Z-r6it08
 
 ## PR
 
