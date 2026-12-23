@@ -1,7 +1,7 @@
 # 167. A cuantos compañeros vengas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T23:23Z
 rama: -
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C9 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
 archivos: -
-turnos: po 20261223T2121Z-r6it20
+turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2302Z-r6it29
 
 ## PR
 

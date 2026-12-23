@@ -1,7 +1,7 @@
 # 169. El buscador de rondas no suelta el foco ni dice un 100 % obvio
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T23:23Z
 rama: -
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 4
 fuente: ALCANCE.md T28 (revision de la 159, 20261223T2027Z-r6it18)
 archivos: -
-turnos: po 20261223T2127Z-r6it22
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29
 
 ## PR
 
