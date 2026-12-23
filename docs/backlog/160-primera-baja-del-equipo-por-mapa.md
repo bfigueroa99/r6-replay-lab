@@ -154,8 +154,8 @@ grupo, sin el corte de ganador) y la del desvio.
 tabla, con foco y nombre; contraste 5,71:1 en el `*` y las notas; consola limpia.
 
 **Encontrado de paso, no es de esta ficha:** a 375 px Tendencias entera se desplaza 468 px de costado, con y sin este panel: la
-cabecera oculta «Copiar» de Sesiones (`.solo-lector`, absoluta) se escapa de `.table-wrap`, que no es `position: relative`. Va a
-`ALCANCE.md`.
+cabecera oculta «Copiar» de Sesiones (`.solo-lector`, absoluta) se escapa de `.table-wrap`, que no es `position: relative`. Ya es
+la idea T13 de `ALCANCE.md`.
 
 `verificar.sh`: VERDE 5b00abff1 (1649 tests backend, 597 vitest, 193 e2e). Despues solo cambio esta ficha.
 
