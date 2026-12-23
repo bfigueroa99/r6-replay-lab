@@ -1,7 +1,7 @@
 # 158. Cuantas veces te metes en el primer duelo
 
-estado: implementado
-candado: revisor 2026-12-23T21:22Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/158-participacion-en-aperturas
 tipo: funcionalidad
 epica: operadores
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md O4 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
 archivos: frontend/src/participacionAperturas.js, frontend/src/participacionAperturas.test.js, frontend/src/pages/Operators.jsx, frontend/e2e/humo.spec.js, backend/tests/test_aggregates.py, docs/metricas.md, frontend/src/styles.css
-turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1906Z-r6it12, dev 20261223T2027Z-r6it18
+turnos: po 20261222T1331Z-ci46UgC, arquitecto 20261223T1906Z-r6it12, dev 20261223T2027Z-r6it18, revisor 20261223T2121Z-r6it20
 
 ## PR
 
@@ -125,6 +125,40 @@ en `title`, va tambien en la nota), ux-copy (nota y ayudas en los terminos de la
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+### Revision 2026-12-23 sobre 248631a7 (qa 20261223T2121Z-r6it20 en su fallback: la unica `revisado` tenia un Release vivo)
+
+Rama fusionada con dev c0a4d7e9 (la 162) sin conflictos. `verificar.sh`: VERDE 248631a7c (1597 tests backend, 573 vitest, 183 e2e).
+
+**Hallazgos (estandares, a ciegas del plan):**
+
+- [bug] [LOW] frontend/src/participacionAperturas.js:17 y :31
+  Que pasa: la celda redondea dos veces (el servidor a un decimal, despues `Math.round`) y la nota una sola: pueden diferir en 1 punto.
+  Como reproducirlo: un lado con un solo operador, 11 rondas y 5 aperturas: la celda dice «46% (5)» y la nota «5 de tus 11 rondas (45%)».
+  Arreglo sugerido: en la celda, `Math.round((row.opening_duels / row.rounds) * 100)`. No frena: es el redondeo de toda la app
+  (`celdaMueresSolo` hace lo mismo) y los conteos que van al lado son exactos.
+
+Veredicto: aprobar.
+
+**Intencion (contra los criterios):**
+1. Rondas, aperturas, participacion y ganadas por lado y operador, sin columnas ni migracion: `test_participacion_en_aperturas_por_
+   operador`. Cumple; los filtros son los de la pagina menos el de operador, y la fila de `metricas.md` lo dice.
+2. Columna «En la apertura» en Operadores, con `*` y nota bajo 12 rondas: e2e y Chromium. Cumple.
+3. Ronda sin apertura tuya en el denominador (Zofia, 4 rondas, 0 %); el teamkill no se redefine: `metrics.py` no cambia. Cumple.
+4. Test de backend 50 % y 1 de 2, mas vitest y e2e. Cumple.
+5. Filas en `metricas.md` (definicion y muestra minima). Cumple.
+
+**Tests que prueban lo que dicen.** Mutaciones, todas caen y se deshicieron: `<` por `<=` en las 12 rondas, «perdiste» fijo en
+«ganaste», quitar el corte sin duelos, y en `derive()` cambiar la participacion por `_pct(ok, duels)` (cae por la fila en 0 %).
+
+**En Chromium** (`seed_demo`, puerto propio): a 1440 px ninguna tabla se desborda (todo, `?session=0`, `?operator=Ash`,
+`?side=Defense`); a 390 px se desplaza la tabla y no la pagina; con Ash elegido la nota sigue siendo la del lado entero (22 de 116);
+con una sesion, «0 de tus 3 rondas (0%)» sin la segunda mitad. Consola limpia.
+
+Skills: create-viz (de turno, skillsf99: su lista de exactitud y color; la precision de la celda contra la nota dio el hallazgo, y la
+columna no lleva color porque entrar mas no es mejor).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo LOW (pasada propia en dos ejes con `revision.md`, sin subagente) · verificación=—
 
 ## QA
 
