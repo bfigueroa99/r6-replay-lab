@@ -1,9 +1,9 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 17:04 UTC por dev (sesion 20261223T1652Z-r6it03; motivo: pedido (turnos en paralelo de la tanda de 50 iteraciones))
+actualizado: 2026-12-23 17:16 UTC por qa, revisor, dev, arquitecto (sesion 20261223T1646Z-r6it01; motivo: por estado: 1 revisado)
 playbook: origin/dev@2a90e198
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
-en vacio: TURNOS_EN_VACIO=0 de 8 en 48 h | 0 de 8 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
+en vacio: TURNOS_EN_VACIO=0 de 9 en 48 h | 0 de 9 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
 issues: ISSUES=bfigueroa99/r6-replay-lab: 1 abiertos | pedidos 0 | en curso 1 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
 pausa: no
 
@@ -11,30 +11,30 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/141-companeros-que-pierden-vivos | docs/backlog/141-companeros-que-pierden-vivos.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/141-companeros-que-pierden-vivos?expand=1) |
-| claude/equipo-dev/143-quien-cierra-la-ronda | docs/backlog/143-quien-cierra-la-ronda.md | implementado (candado revisor 2026-12-23T16:52Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/143-quien-cierra-la-ronda?expand=1) |
-| claude/equipo-dev/147-headshots-que-recibes-por-operador-rival | docs/backlog/147-headshots-que-recibes-por-operador-rival.md | en curso 2026-12-23 (candado dev 2026-12-23T17:00Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/147-headshots-que-recibes-por-operador-rival?expand=1) |
+| claude/equipo-dev/141-companeros-que-pierden-vivos | docs/backlog/141-companeros-que-pierden-vivos.md | implementado (candado revisor 2026-12-23T17:07Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/141-companeros-que-pierden-vivos?expand=1) |
+| claude/equipo-dev/143-quien-cierra-la-ronda | docs/backlog/143-quien-cierra-la-ronda.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/143-quien-cierra-la-ronda?expand=1) |
+| claude/equipo-dev/147-headshots-que-recibes-por-operador-rival | docs/backlog/147-headshots-que-recibes-por-operador-rival.md | implementado (candado revisor 2026-12-23T17:12Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/147-headshots-que-recibes-por-operador-rival?expand=1) |
 | claude/equipo-dev/153-resultado-de-importar-a-la-vista | docs/backlog/153-resultado-de-importar-a-la-vista.md | con hallazgos | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/153-resultado-de-importar-a-la-vista?expand=1) |
 
 COLA=4/4  TOTAL=4/6
-RESUMEN propuesto=6 disenado=1 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=124 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=125 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` por pares y de cada una con dev (2a90e198): sin conflictos.
+`git merge-tree --write-tree` por pares y de cada una con dev: sin conflictos.
 
-1. `claude/equipo-dev/141-companeros-que-pierden-vivos` (implementado).
-2. `claude/equipo-dev/143-quien-cierra-la-ronda` (implementado).
-3. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (con hallazgos).
-4. `claude/equipo-dev/147-headshots-que-recibes-por-operador-rival` (en curso 2026-12-23).
+1. `claude/equipo-dev/143-quien-cierra-la-ronda` (revisado).
+2. `claude/equipo-dev/141-companeros-que-pierden-vivos` (implementado).
+3. `claude/equipo-dev/147-headshots-que-recibes-por-operador-rival` (implementado).
+4. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (con hallazgos).
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 9 (109, 136, 139, 140, 142, 154, 155, 156, 83).
-- Epicas en curso: escuadra: 109 en dev, 141 en cola, 144 en papel; impacto: 143 en cola; rivales: 147 en cola.
-- Papel: PAPEL_TIPOS=funcionalidad:7 otros:0 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 4 ramas de trabajo.
-- `ALCANCE.md`: 124 ideas libres. Ideas nuevas de este turno: ninguna
-- Investigacion: ultima entrada 2026-12-21.
+- Epicas en curso: escuadra: 109 en dev, 141 en cola, 144 en papel; impacto: 143 en cola; rivales: 147 en cola; paridad-referencia: 157 en papel; lado-y-marcador: 145 en papel.
+- Papel: PAPEL_TIPOS=funcionalidad:6 otros:0 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 4 ramas de trabajo.
+- `ALCANCE.md`: 125 ideas libres. Ideas nuevas de este turno: T17 (el boton de importar del estado vacio no suelta el foco)
+- Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): pagina MatchDetail.jsx | sin entrega: ninguna
 - Ciclo: CICLO=7h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 109:33 155:1 156:7 154:8 142:1 140:5 83:4 139:804 136:907 79:773)
 
@@ -42,28 +42,30 @@ RESUMEN propuesto=6 disenado=1 en_curso=1 huerfanas=0 implementado=1 revisado=0 
 
 | ficha | estado | tipo | epica | prioridad | area | candado |
 |---|---|---|---|---|---|---|
+| 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | 2 | backend | - |
 | 108-rivales-que-te-abren | descartado (premisa falsa: Duelos, tabla Por rival, ya tiene la columna De apertura con le abriste-te abrió por rival, con el mismo criterio de nemesis, sin teamkills y con los filtros globales) | funcionalidad | rivales | 3 | fullstack | - |
 | 141-companeros-que-pierden-vivos | en curso | funcionalidad | escuadra | 3 | fullstack | - |
 | 143-quien-cierra-la-ronda | en curso | funcionalidad | impacto | 3 | fullstack | - |
-| 144-companeros-por-lado | propuesto | funcionalidad | escuadra | 3 | fullstack | - |
-| 145-ultima-ronda-antes-del-cambio-de-lado | propuesto | funcionalidad | lado-y-marcador | 3 | fullstack | - |
+| 144-companeros-por-lado | disenado | funcionalidad | escuadra | 3 | fullstack | - |
+| 145-ultima-ronda-antes-del-cambio-de-lado | disenado | funcionalidad | lado-y-marcador | 3 | fullstack | - |
 | 146-que-mapas-te-tocan | propuesto | funcionalidad | progreso | 3 | fullstack | - |
 | 147-headshots-que-recibes-por-operador-rival | en curso | funcionalidad | rivales | 3 | fullstack | - |
 | 149-csv-por-ronda-y-jugador | propuesto | funcionalidad | exportar | 3 | fullstack | - |
 | 153-resultado-de-importar-a-la-vista | en curso | bug | - | 1 | frontend | - |
-| 157-winrate-por-sitio-a-la-vista | propuesto | funcionalidad | paridad-referencia | 2 | fullstack | - |
+| 157-winrate-por-sitio-a-la-vista | disenado | funcionalidad | paridad-referencia | 2 | fullstack | - |
 | 158-participacion-en-aperturas | propuesto | funcionalidad | operadores | 3 | fullstack | - |
-| 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | 2 | backend | - |
+
+FRENADAS=1 (la 144 espera a la 141) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
 ## Ultimo turno de cada rol
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
 | release | 2026-12-23 06:50 | (release 20261223T0631Z-cYFigLx, pedido por la rotacion: PR #157 abierto hace 27 h) 109: respuestas del humano anotadas, dev fusionado en la rama, VERDE cba79ce81 (1498, 518, 167), puerta e independencia OK; [PR #157](https://github.com/bfigueroa99/r6-replay-lab/pull/157) mergeado (271293a). Libera la 141. Pruebas del playbook: ok (29). Rutina: no aplica (rotacion). |
-| qa | 2026-12-22 20:45 | (qa 20261222T1954Z-vgn395c y 20261222T2029Z-vpl079i, contextos nuevos de la sesion 20261222T1934Z-cDJa3LC) 156 y 155 `revisado` -> `aprobado`: Chromium en base vacia y sembrada, contraste, teclado y mutaciones (4 de 4 y 3 de 3 caen); VERDE 033a7cd6b y 5f822dbc6. Ideas T14, T15 y T16. |
+| qa | 2026-12-23 17:16 | (qa 20261223T1646Z-r6it01, por estado: 1 revisado) 153 `revisado` -> `con hallazgos`: dos Major reproducidos en Chromium: el aviso tapa entero el foco del teclado (WCAG 2.4.11; 1 de 51 a 1280 px, 2 de 54 y 3 de 45 a 390) y un error con una ruta larga saca «Cerrar» de la pantalla. Los dos se arreglan en `styles.css`, con el CSS ya probado. VERDE 2a32db6e2 (1498, 524, 168). Idea T17. |
 | revisor | 2026-12-22 21:00 | (revisor 20261222T1934Z-cDJa3LC, por estado: 1 implementado; y revisor 20261222T2029Z-vpl079i, contexto nuevo) 156 `implementado` -> `revisado`: dos ejes ciegos, 1 MEDIUM confirmado sin bloquear (la tarjeta «Aperturas» del perfil sin enlace, idea T14), VERDE db500a6cd (1472, 514, 158). 153 `implementado` -> `revisado` (contexto vpl079i): 1 MEDIUM (el aviso puede tapar el foco, WCAG 2.4.11), VERDE 6b34428b5 (1472, 520, 167). |
-| dev | 2026-12-23 17:04 | (dev 20261223T1652Z-r6it03, pedido) 141 `disenado` -> `implementado`: panel «Quién sigue vivo en las perdidas» en Compañeros, con tu tasa en las mismas rondas; 12 tests vistos en rojo, 4 mutaciones caen, recuento aparte igual a la API; VERDE 3cdd8f05b (1510, 523, 168). |
-| arquitecto | 2026-12-22 12:00 | (arquitecto 20261222T1125Z-cS1oMMZ, sigue: 2 propuesto de un issue) 155 y 156 (issue #151) `propuesto` -> `disenado`: menu «Menú» bajo 600 px con Escape y tarjetas 5+4 (medido: h1 a 197 px hoy a 390); glosario de 8 terminos de `metricas.md` en `/glosario`, enlazado desde KST, aperturas, sin trade y Ajustes. Frenadas tras la 150 (y la 155 tras la 152). |
+| dev | 2026-12-23 17:16 | (dev 20261223T1646Z-r6it01, sigue: 2 disenado) 147 `disenado` -> `implementado`: tabla «Por operador rival» en Muertes por headshot de Duelos; 13 tests vistos en rojo; VERDE 64a1607d8 (1511, 521, 168). En paralelo, dev 20261223T1652Z-r6it03: 141 `disenado` -> `implementado`, VERDE 3cdd8f05b (1510, 523, 168). |
+| arquitecto | 2026-12-23 17:16 | (arquitecto 20261223T1646Z-r6it01, sigue: 6 propuesto, 0 disenado) 157, 144 y 145 `propuesto` -> `disenado`; las consultas de 144 y 145 probadas en un spike sobre `seed_demo`. La 144 espera a la 141. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-22 14:05 | (po 20261222T1331Z-ci46UgC, sigue: papel corto) Propone 157 (winrate por mapa y sitio, por lado, en Tendencias; R7 de paridad-referencia) y 158 (participacion en aperturas por lado y operador; O4); ideas nuevas R8 y O20. |
 
