@@ -123,6 +123,7 @@ Po 2026-12-23 (sesion 20261223T2123Z-r6it21) contra `dev` c0a4d7e: T20 -> ficha 
 Revisor, arquitecto y po 2026-12-23 (sesion 20261223T2121Z-r6it20) contra `dev` c0a4d7e: C9 -> ficha 167, y ficha 166 (bug, sin idea); nuevas C23, F34, T32 y T33.
 QA, release, dev y po 2026-12-23 (sesion 20261223T2127Z-r6it22) contra `dev` 9594fa73: F1 (159, PR #178) en dev; E26 (164) implementada en su rama; F32 -> ficha 168, T28 -> ficha 169, H17 -> ficha 170; nuevas E29, F35, H17 y T36.
 QA, release, revisor y dev 2026-12-23 (sesion 20261223T2137Z-r6it23) contra `dev` 1b33c23: H2 (149, PR #180) en dev; B15 (160) implementada en su rama.
+Revisor y dev 2026-12-23 (sesion 20261223T2215Z-r6it25) contra `dev` 4d4ed48d: E17 (165) implementada en su rama; nueva T38 (bug).
 
 ## Epicas
 
@@ -509,6 +510,7 @@ esperando en el papel) o como bug si lo son. Su estado es `idea (tests)` o
 | T35 | Operadores entero a 1280 px | A 1280 px las tablas de Ataque y Defensa (17 columnas) se pasan 83 px y «vs. resto» queda cortada; antes de la 158 ya se pasaban 65. Visto por la QA de la 158 (20261223T2139Z-r6it24) | `frontend/src/pages/Operators.jsx`: la columna Lado repite el título del panel y sobra ahí; solo hace falta en «Todos». Ver T26 | S | idea (deuda) |
 | T36 | Los enlaces de las tablas se ven como enlaces | La fecha que abre la ronda en Rondas, la partida en Partidas y los nombres de jugador se ven igual que el texto de al lado: `a` hereda el color y no lleva subrayado, y solo una nota dice que se puede hacer clic. Visto por la QA de la 159 (20261223T2127Z-r6it22, WCAG 1.4.1, Minor) | `a` y `td a` en `frontend/src/styles.css`: subrayado tenue o color propio, con contraste medido; no toca la barra ni los botones | S | idea |
 | T37 | Los puntos de cada partida se ven | En «Evolución por partida» y «Por partida» los puntos quedan a unos 2,4:1 contra el fondo (WCAG 1.4.11 pide 3:1) y con 4 px casi no se distingue el cuadrado del KST del círculo. LOW de la revisión de la 164 (20261223T2139Z-r6it24). Implementar después de #164 | `punto` de `frontend/src/components/EvolucionChart.jsx`: `fillOpacity` 0.6 y cuadrado de 5 px | S | idea (deuda) |
+| T38 | El 1vX no cuenta un teamkill propio como baja | Si matas a tu ultimo compañero y tu equipo gana, `one_vx` suma ese teamkill al X: con los dos rivales vivos da 1v3 en vez de 1v2, y con los dos ya muertos da un 1v1 que no existio, que sube Clutches y el Rating (+0.7). `metricas.md` dice «tus bajas», y desde la 67 un teamkill no es baja. Visto por el revisor 20261223T2215Z-r6it25 con `analyse_round` y rondas armadas de 2v2 | `one_vx` en `backend/replays/analytics/metrics.py` (el `x += 1` no mira el equipo de la victima; `clutch_kills` si); pide `recompute` y corrige el docstring de paridad con r6-dissect | S | idea (bug) |
 
 ## Cubierto por PRs abiertos que no son del equipo
 
