@@ -358,6 +358,12 @@ def lost_alive(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def maps_weekly(request: HttpRequest) -> JsonResponse:
+    # aparte de `trends` por lo mismo que `lost_alive`
+    return _ok(agg.maps_by_week(**_filters(request)))
+
+
+@require_GET
 def teammates(request: HttpRequest) -> JsonResponse:
     filters = _filters(request)
     return _ok(
