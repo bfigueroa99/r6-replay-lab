@@ -25,6 +25,7 @@ urlpatterns = [
     path("trends/", views.trends, name="trends"),
     path("rounds/lost-alive/", views.lost_alive, name="lost-alive"),
     path("rounds/by-site/", views.sites_by_side, name="rounds-by-site"),
+    path("maps/weekly/", views.maps_weekly, name="maps-weekly"),
     path("teammates/", views.teammates, name="teammates"),
     path("duels/", views.duels, name="duels"),
     path("duels/death-state/", views.death_state, name="death-state"),
