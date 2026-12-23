@@ -303,6 +303,7 @@ condiciona ese operador aunque nunca lo enfrentes de frente.
 | **Lado** | Ataque o defensa. Se deduce de los operadores de cada equipo, no de un campo del replay. |
 | **Mapa** | Cada version de un mapa (`Match.map_id` dentro del mismo `map_slug`) es su propia fila en las tablas de mapas, sitios y spawns (CSV de `/api/export/`) y en las señales del Coach de mapa, sitio y spawn. Partidas, el detalle de la partida y su resumen copiado dicen la version con la misma etiqueta. La etiqueta sale del sufijo `Y<n>` del identificador interno en `MAPS` ("Consulate (Y7)", "Consulate (Y10)"); la version sin sufijo y los mapas de una sola version llevan el nombre a secas. El filtro de mapa por slug junta todas las versiones, y elegir una version en el selector filtra por `map_id`. **Mejor y peor mapa** del Inicio (con su muestra minima contada por version), **Clutch por mapa y sitio** y el progreso por mapa de Tendencias (Mapas que mejoran y empeoran) tambien separan por version con la misma etiqueta, y el CSV de partidas (`table=matches`) trae la columna `map_version` al final. Lo unico que sigue juntando versiones por slug es la lista de mapas de cada rival en Duelos. |
 | **Sitio** | El sitio de bomba, tal como lo nombra el juego (`2F Gym, 2F Bedroom`). En defensa es tu setup; en ataque es lo que estas atacando. |
+| **Por mapa y sitio** | Panel de Tendencias (`/api/rounds/by-site/`). Tus rondas filtradas (todos los filtros globales aplican) con sitio y con lado, una fila por version de mapa, sitio y lado de la ronda. *Rondas*: todas. *Ganadas*: las que gano tu equipo. *Perdidas*: `Round.my_team_won` falso. *Winrate* = ganadas / rondas, la misma regla que el CSV `sites`: una ronda sin ganador cuenta en Rondas, baja el winrate y no esta en Ganadas ni en Perdidas. Los dos lados de un sitio suman su fila de ese CSV, salvo las rondas sin lado. Sin veredicto ni color: el winrate de un lado se compara con otros sitios del mismo lado. |
 | **Spawn** | Solo tiene sentido en ataque: es la posicion exterior desde donde arrancaste. En defensa el replay pone el sitio en ese campo. |
 | **Operador** | El operador con el que terminaste la ronda (si hiciste swap en preparacion, queda el ultimo). |
 | **Presencia** | Rondas con ese operador en ese lado / todas tus rondas de ese lado, con los filtros activos. La base se cuenta antes del minimo de rondas: ocultar una fila no mueve las demas y las presencias de un lado suman 100 %. Con filtro de operador en `/api/operators/`, ese operador queda en 100 %; la pagina Operadores pide sus tablas por lado sin ese filtro y resalta la fila elegida, asi que ahi la Presencia no cambia. |
@@ -450,6 +451,7 @@ opinar:
 | Mapa | 15 rondas en ese mapa |
 | Operador | 12 rondas con ese operador |
 | Sitio / spawn | 8 rondas |
+| Por mapa y sitio | 15 rondas por fila (`MAPA_SITIO_MIN_RONDAS`): no se oculta, se avisa con * |
 | Zona fuera de posición | 5 rondas en la tabla, 8 para la señal del Coach |
 | Salida del spawn | 5 rondas de ataque por spawn (`POSICION_MIN_RONDAS`) |
 | Repetir el sitio tras perderlo | 8 pares por caso (`REPETIR_SITIO_MIN_RONDAS`): no se oculta, se avisa |

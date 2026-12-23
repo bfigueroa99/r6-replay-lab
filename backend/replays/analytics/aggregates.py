@@ -677,6 +677,47 @@ def by_site(min_rounds: int = 1, **filters) -> list[dict]:
     ))
 
 
+#: Por debajo la fila sale igual, con aviso: una lista de sitios incompleta
+#: parece un error de importacion. Es el minimo de Mapa de `metricas.md`.
+MAPA_SITIO_MIN_RONDAS = 15
+
+
+def by_site_side(**filters) -> dict:
+    """Tus rondas por mapa, sitio y lado: jugadas, ganadas, perdidas y winrate.
+
+    Vecina de `by_site` y no un cambio suyo: el Coach y el CSV `sites` leen una
+    fila por sitio. El winrate usa la misma regla, asi que una ronda sin
+    ganador cuenta en `rounds` y no esta ni en ganadas ni en perdidas.
+    """
+    grupos = (
+        base_queryset(**filters)
+        .exclude(round__site="")
+        .exclude(round__my_side="")
+        .order_by()
+        .values(*_MAPA, "round__site", "round__my_side")
+        .annotate(
+            rounds=Count("id"),
+            rounds_won=Count("id", filter=Q(won=True)),
+            rounds_lost=Count("id", filter=Q(round__my_team_won=False)),
+        )
+    )
+    filas = _etiquetar([
+        {
+            **{etiqueta: g[campo] for campo, etiqueta in zip(_MAPA, _MAPA_LABELS, strict=True)},
+            "site": g["round__site"],
+            "side": g["round__my_side"],
+            "rounds": g["rounds"],
+            "rounds_won": g["rounds_won"],
+            "rounds_lost": g["rounds_lost"],
+            "winrate": _pct(g["rounds_won"], g["rounds"]),
+            "low_sample": g["rounds"] < MAPA_SITIO_MIN_RONDAS,
+        }
+        for g in grupos
+    ])
+    filas.sort(key=lambda f: (-f["rounds"], f["map"], f["site"], f["side"]))
+    return {"min_rounds": MAPA_SITIO_MIN_RONDAS, "rows": filas}
+
+
 def by_operator(min_rounds: int = 1, **filters) -> list[dict]:
     """Filas por operador y lado, con presencia y delta contra tu lado.
 
