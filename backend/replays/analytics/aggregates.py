@@ -2695,6 +2695,75 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
     ]
 
 
+#: Clave de cada lado en la respuesta, segun `RoundPlayer.side`.
+_LADOS = {"Attack": "attack", "Defense": "defense"}
+
+
+def teammate_synergy_by_side(min_rounds: int = 10, **filters) -> dict:
+    """`teammate_synergy` partida por tu lado, con tu rating en esas rondas.
+
+    `min_rounds` va sobre el total del companero, para que salgan los mismos
+    que en Sinergia; un lado que no llega se marca con `low_sample`. `me` es la
+    vara: atacar y defender tienen winrates de base distintos, asi que un lado
+    mas bajo que el otro no dice nada sin tu numero general de ese lado.
+    """
+    baseline = rating_baseline()
+    qs = base_queryset(**filters)
+
+    # puntos sumados y no promediados: `me` y cada companero juntan varios grupos
+    def conteos() -> dict:
+        return {
+            "rounds": Count("id"),
+            "won": Count("id", filter=Q(won=True)),
+            "points": Sum(rating_points_expr()),
+        }
+
+    def celda(row: dict | None) -> dict:
+        rounds = row["rounds"] if row else 0
+        won = row["won"] if row else 0
+        return {
+            "rounds": rounds,
+            "rounds_won": won,
+            "winrate": _pct(won, rounds),
+            "rating": _ratio(row["points"] / rounds, baseline) if rounds else None,
+            "low_sample": 0 < rounds < min_rounds,
+        }
+
+    yo = {r["side"]: r for r in qs.values("side").annotate(**conteos()).order_by()}
+    # las dos condiciones en un solo filter: en dos, Django abre dos JOIN y cada
+    # companero multiplica las rondas de los otros
+    cruce = (
+        qs.filter(round__players__is_me=False, round__players__team_index=F("team_index"))
+        .values("round__players__player_id", "round__players__player__username", "side")
+        .annotate(**conteos())
+        .order_by()
+    )
+    mates: dict[int, dict] = {}
+    for r in cruce:
+        mate = mates.setdefault(
+            r["round__players__player_id"],
+            {"username": r["round__players__player__username"], "rounds": 0, "sides": {}},
+        )
+        # el total suma tambien las rondas sin lado, que no van a ninguna columna
+        mate["rounds"] += r["rounds"]
+        mate["sides"][r["side"]] = r
+    filas = [
+        {
+            "player_id": player_id,
+            "username": m["username"],
+            "rounds": m["rounds"],
+            **{clave: celda(m["sides"].get(lado)) for lado, clave in _LADOS.items()},
+        }
+        for player_id, m in mates.items()
+        if m["rounds"] >= min_rounds
+    ]
+    return {
+        "min_rounds": min_rounds,
+        "me": {clave: celda(yo.get(lado)) for lado, clave in _LADOS.items()},
+        "rows": sorted(filas, key=lambda f: (-f["rounds"], f["username"])),
+    }
+
+
 #: Partidas juntas en tu equipo para ser habitual. Se mide sobre todo el
 #: historial y sin filtros: un filtro de mapa no cambia con quien jugas.
 MIN_PARTIDAS_HABITUAL = 5
