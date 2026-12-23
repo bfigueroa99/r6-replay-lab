@@ -1,8 +1,8 @@
 # 149. CSV de tus rondas, un jugador por fila
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/149-csv-por-ronda-y-jugador
 tipo: funcionalidad
 epica: exportar
 area: fullstack
