@@ -118,6 +118,20 @@ pasos 5 y 6 (presentar opciones, preguntar, instalar con `-g -y`) no rigen:
 nadie mira, las reglas del equipo son la autorizacion, y la instalacion va al
 humano.
 
+## La skill de turno, del catalogo de la cuenta
+
+**Skill de turno.** Ademas de las fijas, cada iteracion usa una del catalogo de
+skillsf99, la que hace mas que este loop no usa:
+`python3 "$SKILLSF99/loop/loop.py" rotar .` la nombra, con su ruta y con que
+mirar. Se lee entera y se usa: el Arquitecto, para mirar el `## Diseno`; el
+Dev, para mirar su diff antes de empujar. Lo que encuentre de mas va a
+`ESTADO.md`, no a este cambio. Queda en el cuerpo de un commit de la iteracion
+(`Skill-de-turno: <nombre>`, y `Skill-de-turno-saltada: <nombre> (<motivo>)`
+por cada una que no calzo) y en la linea `Skills:` de la ficha y del informe.
+La usan el Arquitecto y el Dev, sin gastar la busqueda de afuera del turno. No
+la usan el Revisor ni QA: su vara es fija. Sin skillsf99 a mano, o si la orden
+sale 3, se sigue sin ella y se dice.
+
 ## Registro
 
 En `## Diseno` (Arquitecto) o `## Implementacion` (Dev) de la ficha, y en
