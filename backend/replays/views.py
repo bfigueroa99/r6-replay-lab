@@ -379,6 +379,7 @@ def teammates(request: HttpRequest) -> JsonResponse:
             "teamkills": agg.teamkills(**filters),
             "teammate_clutches": agg.teammate_clutches(**filters),
             "won_without_me": agg.won_without_me(**filters),
+            "alive_in_losses": agg.alive_in_losses(**filters),
         }
     )
 

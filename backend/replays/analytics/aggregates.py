@@ -3364,6 +3364,66 @@ def won_without_me(**filters) -> dict:
     }
 
 
+# 10 y no el 5 de GANADA_SIN_TI_MIN: aca se comparan dos porcentajes sobre las
+# mismas rondas, y con menos de 10 una sola mueve cada uno mas de 10 puntos
+VIVO_EN_PERDIDAS_MIN = 10
+
+
+def alive_in_losses(**filters) -> dict:
+    """Rondas que tu equipo perdio y quien termino vivo: tu y cada companero habitual.
+
+    El espejo de *Quien la sostiene* (`won_without_me`) en las perdidas. La
+    comparacion de cada fila es pareada: `me_alive` mira las mismas rondas que
+    jugo ese companero contigo, no tu promedio general. Seguir vivo no dice si
+    se guardo o si peleo: el `.rec` no trae posicion ni dano.
+    """
+    perdidas = base_queryset(**filters).filter(round__my_team_won=False)
+    yo = perdidas.aggregate(
+        lost_rounds=Count("id"), alive_at_end=Count("id", filter=Q(survived=True))
+    )
+
+    # Habitual con la regla de `by_stack` (todo el historial, sin filtros ni
+    # partidas excluidas), copiada como en `won_without_me`.
+    mia = rondas_contables().filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    )
+    habituales = (
+        RoundPlayer.objects.filter(is_me=False)
+        .filter(Exists(mia))
+        .values("player_id")
+        .annotate(n=Count("round__match_id", distinct=True))
+        .filter(n__gte=MIN_PARTIDAS_HABITUAL)
+        .values("player_id")
+    )
+    # correlacionada por el tope de parametros de SQLite, como teammate_clutches
+    mia_perdida = perdidas.filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    )
+    filas = (
+        RoundPlayer.objects.filter(is_me=False, player_id__in=habituales)
+        .filter(Exists(mia_perdida))
+        .values("player_id", "player__username")
+        .annotate(
+            lost_rounds=Count("id"),
+            alive_at_end=Count("id", filter=Q(survived=True)),
+            me_alive=Count("id", filter=Exists(mia_perdida.filter(survived=True))),
+        )
+        .order_by("-alive_at_end", "-lost_rounds", "player__username")
+    )
+    return {
+        "min_rounds": VIVO_EN_PERDIDAS_MIN,
+        "me": {**yo, "pct": _pct(yo["alive_at_end"], yo["lost_rounds"])},
+        "mates": [
+            {"player_id": f["player_id"], "username": f["player__username"],
+             "lost_rounds": f["lost_rounds"], "alive_at_end": f["alive_at_end"],
+             "pct": _pct(f["alive_at_end"], f["lost_rounds"]),
+             "me_alive": f["me_alive"], "me_pct": _pct(f["me_alive"], f["lost_rounds"]),
+             "low_sample": f["lost_rounds"] < VIVO_EN_PERDIDAS_MIN}
+            for f in filas
+        ],
+    }
+
+
 def clutch_detail(**filters) -> list[dict]:
     qs = base_queryset(**filters).filter(one_vx__gt=0).order_by("-round__match__played_at")
     return [

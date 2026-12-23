@@ -1608,6 +1608,46 @@ test('Compañeros muestra las rondas que el equipo ganó sin ti', async ({ page 
   expect(errores).toEqual([])
 })
 
+test('Compañeros muestra quién sigue vivo en las perdidas', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { alive_in_losses: datos } = await (await page.request.get('/api/teammates/')).json()
+  // sin perdidas ni companeros en el seed la prueba no probaria nada
+  expect(datos.me.lost_rounds).toBeGreaterThan(0)
+  expect(datos.mates.length).toBeGreaterThan(0)
+  await page.goto('/companeros')
+
+  const panel = page.locator('section.panel', {
+    has: page.getByRole('heading', { name: 'Quién sigue vivo en las perdidas' }),
+  })
+  await expect(
+    panel.getByText(`Terminaste vivo en ${datos.me.alive_at_end} de tus ${datos.me.lost_rounds} rondas perdidas`),
+  ).toBeVisible()
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(datos.mates.length)
+  const [primero] = datos.mates
+  const celdas = filas.first().locator('td')
+  await expect(celdas).toHaveText([
+    primero.username,
+    String(primero.lost_rounds),
+    String(primero.alive_at_end),
+    `${primero.pct.toFixed(0)}%`,
+    `${primero.me_pct.toFixed(0)}%`,
+  ])
+  await expect(filas.first().getByRole('link', { name: primero.username })).toHaveAttribute(
+    'href',
+    `/jugadores/${primero.player_id}`,
+  )
+
+  // en el seed todas las perdidas son de defensa: con Ataque queda la nota y no hay tabla
+  const enAtaque = await (await page.request.get('/api/teammates/?side=Attack')).json()
+  expect(enAtaque.alive_in_losses.me.lost_rounds).toBe(0)
+  await page.goto('/companeros?side=Attack')
+  await expect(panel.getByText('Sin rondas perdidas con estos filtros.')).toBeVisible()
+  await expect(panel.locator('table')).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('Compañeros muestra la conversion de clutch', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/companeros')
