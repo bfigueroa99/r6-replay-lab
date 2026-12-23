@@ -677,6 +677,47 @@ def by_site(min_rounds: int = 1, **filters) -> list[dict]:
     ))
 
 
+#: Por debajo la fila sale igual, con aviso: una lista de sitios incompleta
+#: parece un error de importacion. Es el minimo de Mapa de `metricas.md`.
+MAPA_SITIO_MIN_RONDAS = 15
+
+
+def by_site_side(**filters) -> dict:
+    """Tus rondas por mapa, sitio y lado: jugadas, ganadas, perdidas y winrate.
+
+    Vecina de `by_site` y no un cambio suyo: el Coach y el CSV `sites` leen una
+    fila por sitio. El winrate usa la misma regla, asi que una ronda sin
+    ganador cuenta en `rounds` y no esta ni en ganadas ni en perdidas.
+    """
+    grupos = (
+        base_queryset(**filters)
+        .exclude(round__site="")
+        .exclude(round__my_side="")
+        .order_by()
+        .values(*_MAPA, "round__site", "round__my_side")
+        .annotate(
+            rounds=Count("id"),
+            rounds_won=Count("id", filter=Q(won=True)),
+            rounds_lost=Count("id", filter=Q(round__my_team_won=False)),
+        )
+    )
+    filas = _etiquetar([
+        {
+            **{etiqueta: g[campo] for campo, etiqueta in zip(_MAPA, _MAPA_LABELS, strict=True)},
+            "site": g["round__site"],
+            "side": g["round__my_side"],
+            "rounds": g["rounds"],
+            "rounds_won": g["rounds_won"],
+            "rounds_lost": g["rounds_lost"],
+            "winrate": _pct(g["rounds_won"], g["rounds"]),
+            "low_sample": g["rounds"] < MAPA_SITIO_MIN_RONDAS,
+        }
+        for g in grupos
+    ])
+    filas.sort(key=lambda f: (-f["rounds"], f["map"], f["site"], f["side"]))
+    return {"min_rounds": MAPA_SITIO_MIN_RONDAS, "rows": filas}
+
+
 def by_operator(min_rounds: int = 1, **filters) -> list[dict]:
     """Filas por operador y lado, con presencia y delta contra tu lado.
 
@@ -3356,6 +3397,66 @@ def won_without_me(**filters) -> dict:
              "rounds": f["rounds"], "survived": f["survived"],
              "pct": _pct(f["survived"], f["rounds"]),
              "low_sample": f["rounds"] < GANADA_SIN_TI_MIN}
+            for f in filas
+        ],
+    }
+
+
+# 10 y no el 5 de GANADA_SIN_TI_MIN: aca se comparan dos porcentajes sobre las
+# mismas rondas, y con menos de 10 una sola mueve cada uno mas de 10 puntos
+VIVO_EN_PERDIDAS_MIN = 10
+
+
+def alive_in_losses(**filters) -> dict:
+    """Rondas que tu equipo perdio y quien termino vivo: tu y cada companero habitual.
+
+    El espejo de *Quien la sostiene* (`won_without_me`) en las perdidas. La
+    comparacion de cada fila es pareada: `me_alive` mira las mismas rondas que
+    jugo ese companero contigo, no tu promedio general. Seguir vivo no dice si
+    se guardo o si peleo: el `.rec` no trae posicion ni dano.
+    """
+    perdidas = base_queryset(**filters).filter(round__my_team_won=False)
+    yo = perdidas.aggregate(
+        lost_rounds=Count("id"), alive_at_end=Count("id", filter=Q(survived=True))
+    )
+
+    # Habitual con la regla de `by_stack` (todo el historial, sin filtros ni
+    # partidas excluidas), copiada como en `won_without_me`.
+    mia = rondas_contables().filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    )
+    habituales = (
+        RoundPlayer.objects.filter(is_me=False)
+        .filter(Exists(mia))
+        .values("player_id")
+        .annotate(n=Count("round__match_id", distinct=True))
+        .filter(n__gte=MIN_PARTIDAS_HABITUAL)
+        .values("player_id")
+    )
+    # correlacionada por el tope de parametros de SQLite, como teammate_clutches
+    mia_perdida = perdidas.filter(
+        round_id=OuterRef("round_id"), team_index=OuterRef("team_index")
+    )
+    filas = (
+        RoundPlayer.objects.filter(is_me=False, player_id__in=habituales)
+        .filter(Exists(mia_perdida))
+        .values("player_id", "player__username")
+        .annotate(
+            lost_rounds=Count("id"),
+            alive_at_end=Count("id", filter=Q(survived=True)),
+            me_alive=Count("id", filter=Exists(mia_perdida.filter(survived=True))),
+        )
+        .order_by("-alive_at_end", "-lost_rounds", "player__username")
+    )
+    return {
+        "min_rounds": VIVO_EN_PERDIDAS_MIN,
+        "me": {**yo, "pct": _pct(yo["alive_at_end"], yo["lost_rounds"])},
+        "mates": [
+            {"player_id": f["player_id"], "username": f["player__username"],
+             "lost_rounds": f["lost_rounds"], "alive_at_end": f["alive_at_end"],
+             "pct": _pct(f["alive_at_end"], f["lost_rounds"]),
+             "me_alive": f["me_alive"], "me_pct": _pct(f["me_alive"], f["lost_rounds"]),
+             "low_sample": f["lost_rounds"] < VIVO_EN_PERDIDAS_MIN}
             for f in filas
         ],
     }
