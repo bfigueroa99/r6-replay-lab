@@ -99,3 +99,35 @@ for (const ancho of [390, 1280]) {
     })
   })
 }
+
+test('mientras importa, el boton dice el avance, conserva el foco y no manda otro POST', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const fin = { running: false, origin: 'manual', total: 10, done: 10, current: '', count: 3, errors: 2, error: '' }
+  let job = fin
+  let posts = 0
+  await page.route('**/api/import/', (route) => {
+    posts += 1
+    job = { ...fin, running: true, done: 2, current: 'Match-3', count: 0, errors: 0 }
+    return route.fulfill({ json: job })
+  })
+  await page.route('**/api/import/progress/', (route) => route.fulfill({ json: job }))
+  await page.goto('/')
+  await expect(page.locator('h1')).toBeVisible()
+
+  await page.locator('.topbar').getByRole('button', { name: 'Importar replays' }).click()
+  const importar = page.locator('.topbar').getByRole('button', { name: 'Importando 3 de 10' })
+  await expect(importar).toBeFocused()
+  await expect(importar).toHaveAttribute('aria-disabled', 'true')
+  // el boton ya no es `disabled`: lo que frena el segundo POST es que no tiene onClick
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await importar.click({ force: true })
+
+  job = fin
+  await expect(page.getByRole('status')).toHaveText(
+    'Se importaron 3 partidas nuevas. 2 con error: el detalle está en Datos.',
+  )
+  expect(posts).toBe(1)
+  await expect(page.locator('.topbar').getByRole('button', { name: 'Importar replays' })).toBeFocused()
+  expect(errores).toEqual([])
+})
