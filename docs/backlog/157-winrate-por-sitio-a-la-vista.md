@@ -1,7 +1,7 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
 estado: aprobado
-candado: -
+candado: release 2026-12-23T18:45Z
 rama: claude/equipo-dev/157-winrate-por-sitio-a-la-vista
 tipo: funcionalidad
 epica: paridad-referencia
