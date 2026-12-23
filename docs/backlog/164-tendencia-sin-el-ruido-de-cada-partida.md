@@ -1,7 +1,7 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
-estado: implementado
-candado: revisor 2026-12-23T22:17Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida
 tipo: funcionalidad
 epica: progreso
@@ -153,6 +153,42 @@ Skills del repo: test-driven-development (rojo antes del codigo: 7 de 9 en Djang
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+### Revision 2026-12-23 sobre 1592e523 (revisor 20261223T2139Z-r6it24)
+
+Rama fusionada con dev (la 149) sin conflictos. `verificar.sh`: VERDE 1592e523f (1643 tests backend, 597 vitest, 192 e2e).
+
+**Hallazgos (estandares, a ciegas del plan):**
+
+- [estilo] [LOW] frontend/src/components/EvolucionChart.jsx:24
+  Que pasa: los puntos de cada partida quedan a unos 2,4:1 contra el fondo del panel (WCAG 1.4.11 pide 3:1) y con 4 px de lado
+  casi no se distingue el cuadrado del KST del circulo.
+  Como reproducirlo: `#ff8a3d`, `#3fb950` y `#4aa8ff` con `fillOpacity` 0.45 sobre el fondo del panel; captura de Tendencias a 1280 px.
+  Arreglo sugerido: `fillOpacity` 0.6 (el naranja pasa a unos 3,4:1) y cuadrado de 5 px. No frena: el dato es secundario, la
+  linea no depende de el y el tooltip lo dice en texto.
+
+Veredicto: aprobar.
+
+**Intencion (contra los criterios):**
+1. Ventana sobre rondas juntas. Recalculo por SQL directo de rondas, winrate, KST y KPR en cada fila, sobre `seed_demo` con tus
+   resultados al azar (semilla 4), una partida excluida, dos con la misma fecha y una de una sola ronda: 0 diferencias con
+   `limit` 5, 60 y 200, sin filtro, con `side=Attack` y con `operator=Mute`. El rating lo cubre `totals()` en el test. Cumple.
+2. `null` bajo 10 partidas y partidas anteriores al `limit`: con `limit=5`, las 5 filas traen tendencia. Cumple.
+3. Filtros, excluida y consultas (3 fijas): tests y el recalculo de arriba. Cumple.
+4. Linea contra puntos, sin depender del color; el tooltip dice mapa, fecha y rondas: Chromium a 1280 y 375 px. Cumple.
+5. Con menos de 10: `?session=0` dice «Faltan 9 partidas para ver tu tendencia de 10.». Cumple.
+6. e2e en las dos paginas, consola limpia y filas en `metricas.md`. Cumple.
+
+**Parametros borde:** `limit=-1`, `0` y `abc`, `until=foo`, `session=foo`: 200, sin errores en el log.
+
+**Tests que prueban lo que dicen.** Tres mutaciones, todas caen y se deshicieron: aceptar una ventana corta, correr la ventana una
+partida y otra base para el rating. El Coach (`coach.py:806`) y el CSV (`export.py:29`) siguen llamando sin ventana.
+
+`archivos:` coincide con el diff.
+
+Skills: tech-debt (de turno, skillsf99: mirar si el diff suma deuda; no: `EvolucionChart` reemplaza dos graficos y reusa `_fold`).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo LOW (pasada propia en dos ejes con `revision.md`, sin subagente) · verificación=—
 
 ## QA
 
