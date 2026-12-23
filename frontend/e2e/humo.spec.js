@@ -782,7 +782,8 @@ test('Duelos muestra las muertes por headshot', async ({ page }) => {
   const panel = page.locator('section.panel').filter({ has: titulo })
   // seed_demo trae muertes tuyas con dato de headshot: sin ellas el test miraria la nota
   expect(datos.me.total.with_data).toBeGreaterThan(0)
-  const filas = panel.locator('table tbody tr')
+  // la primera tabla: debajo va la de operador rival
+  const filas = panel.locator('table').first().locator('tbody tr')
   await expect(filas).toHaveCount(2)
   // "67% (3)" o raya: escrito aca y no importado, para no probar el helper con el mismo
   const texto = (c) => (c.with_data ? `${c.pct.toFixed(0)}% (${c.with_data})` : '—')
@@ -794,6 +795,42 @@ test('Duelos muestra las muertes por headshot', async ({ page }) => {
   const companeros = filas.nth(1)
   await expect(companeros.locator('td').nth(0)).toHaveText('Tus compañeros')
   await expect(companeros.locator('td').nth(3)).toHaveText(texto(datos.teammates.total))
+
+  expect(errores).toEqual([])
+})
+
+test('Duelos muestra los headshots que recibes por operador rival', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const pedir = async (min, filtros = '') =>
+    (await (await page.request.get(`/api/duels/?min_duels=${min}${filtros}`)).json()).headshot_operators
+  const datos = await pedir(3)
+  expect(datos.operators.length).toBeGreaterThan(1)
+  await page.goto('/duelos')
+
+  const titulo = page.getByRole('heading', { name: 'Muertes por headshot', exact: true })
+  const panel = page.locator('section.panel').filter({ has: titulo })
+  await expect(panel.getByRole('heading', { name: 'Por operador rival', exact: true })).toBeVisible()
+  const filas = panel.locator('table').nth(1).locator('tbody tr')
+  await expect(filas).toHaveCount(datos.operators.length)
+  // puntos redondeados con su signo; escrito aca para no probar el componente con el mismo
+  const puntos = (v) => (Math.round(v) === 0 ? '0' : `${v > 0 ? '+' : ''}${v.toFixed(0)}`)
+  for (const [i, fila] of datos.operators.entries()) {
+    await expect(filas.nth(i).locator('td')).toHaveText([
+      fila.operator,
+      String(fila.with_data),
+      `${fila.pct.toFixed(0)}%`,
+      puntos(fila.diff),
+    ])
+  }
+
+  // el selector de la pagina manda tambien aca, contado en muertes con dato; en
+  // un solo mapa hay operadores a los dos lados del corte
+  const enBank = await pedir(10, '&map=bank')
+  expect(enBank.operators.length).toBeGreaterThan(0)
+  expect(enBank.operators.length).toBeLessThan((await pedir(3, '&map=bank')).operators.length)
+  await page.goto('/duelos?map=bank')
+  await page.getByLabel('Muestra mínima').selectOption('10')
+  await expect(filas).toHaveCount(enBank.operators.length)
 
   expect(errores).toEqual([])
 })

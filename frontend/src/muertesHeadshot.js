@@ -1,7 +1,8 @@
 /**
  * Muertes por headshot (panel de Duelos): de tus muertes a manos de rivales,
  * cuantas fueron headshot, al lado del mismo numero de tus companeros en las
- * mismas rondas. Los numeros salen de `headshot_deaths` de `/api/duels/`.
+ * mismas rondas, y despues las tuyas partidas por el operador que te mato. Los
+ * numeros salen de `headshot_deaths` y `headshot_operators` de `/api/duels/`.
  */
 
 import { MUESTRA_CORTE } from './muestra.js'
@@ -44,4 +45,14 @@ export function conPocaMuestra(filas, minimo = MUESTRA_CORTE) {
   return (filas || []).some((fila) =>
     [fila.ataque, fila.defensa, fila.total].some((c) => c.with_data > 0 && c.with_data < minimo),
   )
+}
+
+/** Una fila por operador rival; `orden` guarda el de la API (mas muertes con dato primero). */
+export function filasHeadshotPorOperador(data) {
+  return (data?.operators || []).map((fila, orden) => ({ ...fila, orden }))
+}
+
+/** Algun operador con muertes con dato pero menos que el corte comun de muestra. */
+export function conPocaMuestraPorOperador(filas, minimo = MUESTRA_CORTE) {
+  return (filas || []).some((fila) => fila.with_data > 0 && fila.with_data < minimo)
 }

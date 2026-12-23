@@ -9,7 +9,13 @@ import Filters from '../components/Filters.jsx'
 import { Bar, DataTable, EmptyState, ErrorBox, Loading, Panel, SideChip, SinRondasFiltradas, pct } from '../components/ui.jsx'
 import { filasOperadoresQueTeAbren } from '../operadoresQueTeAbren.js'
 import { MUESTRA_CORTE } from '../muestra.js'
-import { conPocaMuestra, filasMuertesHeadshot, textoCelda } from '../muertesHeadshot.js'
+import {
+  conPocaMuestra,
+  conPocaMuestraPorOperador,
+  filasHeadshotPorOperador,
+  filasMuertesHeadshot,
+  textoCelda,
+} from '../muertesHeadshot.js'
 import { textosSinDuelos, vistaDuelos } from '../tipoPartida.js'
 import { REFERENCIA_DUELOS, UMBRAL_DUELOS, tonoKpi } from '../tonoKpi.js'
 import { fechaCorta, fechaCsv } from '../ultimaVez.js'
@@ -92,6 +98,7 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
   const rivals = data.rivals ?? []
   const stacks = data.rival_stacks ?? []
   const muertesHs = filasMuertesHeadshot(data.headshot_deaths)
+  const muertesHsPorOperador = filasHeadshotPorOperador(data.headshot_operators)
 
   const selector = (
     <label className="note" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -299,7 +306,9 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
         title="Muertes por headshot"
         hint={
           'De tus muertes a manos de rivales, cuántas fueron headshot, al lado del mismo número ' +
-          'para tus compañeros en las mismas rondas. Sin teamkills. n = muertes con dato de headshot.'
+          'para tus compañeros en las mismas rondas. Sin teamkills. n = muertes con dato de headshot. ' +
+          'Abajo, las tuyas por el operador que te mató, con la muestra mínima de arriba contada ' +
+          'en muertes con dato.'
         }
       >
         <DataTable
@@ -317,6 +326,35 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
           <p className="note">
             Ojo: alguna celda tiene menos de {MUESTRA_CORTE} muertes con dato; la diferencia puede ser varianza.
           </p>
+        ) : null}
+        {/* sin tus muertes con dato no hay nada que partir: la fila Tú ya lo dice con sus rayas */}
+        {data.headshot_operators?.base.with_data ? (
+          <>
+            <h3 style={{ margin: '16px 0 8px' }}>Por operador rival</h3>
+            <DataTable
+              columns={[
+                { key: 'operator', label: 'Operador', left: true },
+                { key: 'with_data', label: 'Muertes con dato' },
+                { key: 'pct', label: '% headshot', digits: 0, suffix: '%' },
+                {
+                  key: 'diff',
+                  label: 'vs. tu %',
+                  help: 'Puntos contra tu % headshot de todas tus muertes con dato (Tú, Total). Sin banda de ruido.',
+                  render: (row) => <Diferencia value={row.diff} mejorSiSube={false} />,
+                },
+              ]}
+              rows={muertesHsPorOperador}
+              initialSort={{ key: 'orden', dir: 'asc' }}
+              rowKey={(row) => row.operator}
+              csvName="muertes-por-headshot-por-operador"
+              empty={`Ningún operador rival llega a ${minDuels} muertes con dato con estos filtros.`}
+            />
+            {conPocaMuestraPorOperador(muertesHsPorOperador) ? (
+              <p className="note">
+                Ojo: algún operador tiene menos de {MUESTRA_CORTE} muertes con dato; la diferencia puede ser varianza.
+              </p>
+            ) : null}
+          </>
         ) : null}
       </Panel>
 
