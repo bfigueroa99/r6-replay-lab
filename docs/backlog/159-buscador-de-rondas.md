@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: implementado
-candado: revisor 2026-12-23T19:58Z
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -184,6 +184,56 @@ de este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-23 sobre d595c03c (revisor 20261223T1957Z-r6it15; la rama con `origin/dev` d4cb563f fusionado, sin conflictos).
+
+- [bug] [MEDIUM] frontend/src/pages/Rondas.jsx, la guarda de `EmptyState`
+  Que pasa: al pasar de una busqueda con 0 rondas a «Todas», la pagina monta por un render «Todavía no hay replays
+  importados» en lugar de la barra: el select con foco se desmonta y el foco cae al `body`.
+  Como reproducirlo: sobre `seed_demo`, en `/rondas`, foco en «Tipo de ronda», elegir «3 bajas o más» (0 rondas) y
+  volver a «Todas»: `document.activeElement` es `BODY` a 1280, 1024, 600 y 375 px, y un `MutationObserver` ve el
+  `.empty-state`. Quien recorre el select con flechas pierde el lugar y empieza desde «Saltar al contenido» (WCAG
+  2.4.3). Lo mismo hace «Resultado». La guarda `!loading` esta para evitar justo eso y no alcanza: `useApi` prende
+  `loading` en un efecto, asi que el primer render tras el cambio trae la respuesta vieja (`total: 0`) con `loading`
+  en falso.
+  Arreglo sugerido: que `loading` sea cierto ya en ese render. Probado aca y descartado sin commitear: en `useApi`,
+  guardar en el `finally` que peticion (`path` + `serialized`) quedo atendida y devolver
+  `loading: loading || atendida !== pedida`; con eso el foco se queda en el select y el `EmptyState` no aparece. Toca un
+  hook comun: si se prefiere algo local, vale cualquier guarda que no mire una respuesta de otra busqueda.
+  Test que falta, en `buscador-rondas.spec.js` (hoy falla en la ultima linea):
+
+  ```js
+  test('volver a Todas desde un tipo sin rondas no suelta el foco', async ({ page }) => {
+    const errores = vigilarConsola(page)
+    await page.goto('/rondas/tres-bajas')
+    await expect(page.getByText('0 rondas.', { exact: true })).toBeVisible()
+    const tipo = page.getByLabel('Tipo de ronda')
+    await tipo.focus()
+    await tipo.selectOption('')
+    await expect(page.locator('tbody tr')).toHaveCount(50)
+    expect(errores).toEqual([])
+    await expect(tipo).toBeFocused()
+  })
+  ```
+
+Fuera de esta ficha, ya estaba en dev: Partidas pierde el foco igual al volver de «Empate» (0 partidas) a «Todos», y ahi
+la guarda ni siquiera mira `loading`; el arreglo de `useApi` solo no la corrige. Queda como idea en `ALCANCE.md`.
+
+Lo demas, sin hallazgos. Numeros (validate-data): los ocho tipos recalculados en Python fila por fila sobre `seed_demo`
+dan los mismos `total`, `decided`, `won` y las mismas rondas; coinciden, sin filtro y por lado, con el Resumen (`opening_kills` 15,
+`opening_deaths` 27, `untraded_deaths` 160, `clutch_rounds` 2, winrate tras apertura 60,0 y 48,1) y con
+`/api/rounds/lost-alive/` (12 de 87). Las cinco paginas juntan 203 rondas sin repetir y en orden; el nombre de cada mapa
+es el del listado de Partidas. Doce consultas con parametros borde dan 200. Mutaciones: la apertura sin la condicion del
+trade, el winrate sobre el total y el orden sin `match_id` caen; `died=False` por `survived=True` no cae porque hoy son
+lo mismo (`metrics.py`). Volver con Atras desde el detalle conserva el tipo; sin desborde a 1280, 1024, 600 y 375 px.
+Criterios: los seis tienen su test o su verificacion; `styles.css` y el test de tipos estan explicados en Implementacion.
+
+`verificar.sh`: VERDE d595c03cd (1590 tests backend, 557 vitest, 185 e2e). No caza el hallazgo: ningun e2e mira el foco.
+
+Veredicto: corregir antes de entregar, por el foco perdido.
+
+Skills: validate-data (de turno, skillsf99: recuento por otra via y cruce con los paneles que ya muestran el mismo numero).
+OMC: plan=— · revisión=1 hallazgo (pasadas propias en los dos ejes con `revision.md`, sin subagente) · verificación=—
 
 ## QA
 
