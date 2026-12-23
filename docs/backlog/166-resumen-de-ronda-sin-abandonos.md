@@ -1,7 +1,7 @@
 # 166. El resumen de la ronda no ve a quien se fue
 
-estado: implementado
-candado: revisor 2026-12-23T23:33Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/166-resumen-de-ronda-sin-abandonos
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: backend
 prioridad: 2
 fuente: lectura de `backend/replays/analytics/narrative.py` (po 20261223T2121Z-r6it20), reproducido sobre dev c0a4d7e9
 archivos: backend/replays/analytics/narrative.py, backend/tests/test_narrative.py, docs/metricas.md
-turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2249Z-r6it27, dev 20261223T2230Z-r6it26
+turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2249Z-r6it27, dev 20261223T2230Z-r6it26, revisor 20261223T2332Z-r6it31
 
 ## PR
 
@@ -139,7 +139,39 @@ Skills del repo: systematic-debugging (causa, arriba), test-driven-development (
 quien, sin veredicto), verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 4ddc81fe
+
+(revisor 20261223T2332Z-r6it31) Pasada propia a ciegas con `revision.md`, sin subagentes; la ficha se releyo despues, contra los criterios.
+
+**Sin hallazgos que corregir.** Lo que se probo:
+- **Oraculo aparte.** 20.000 rondas al azar (1 a 5 por equipo, abandonos en preparacion y en accion, `Death`, teamkills, quien cae y despues
+  se va): los segundos en inferioridad contra una cuenta segundo a segundo de los vivos. Coinciden 19.809; en las otras 191 la preparacion no se
+  puede reconocer (ningun evento posterior con un reloj mayor) y el numero no coincide: es el limite que ya acepta el diseno. Contra el modulo
+  de dev el texto cambia en 11.006, y ninguna es una ronda sin abandono ni teamkill que abre.
+- **Por la API**, base de `seed_demo`: 203 rondas, 0 textos distintos a los de dev. Al sembrar en una un teamkill sufrido y un abandono en
+  preparacion cambia solo esa: «La primera baja fue un teamkill: a los 35s te mató Seba.» y 125 s abajo (3 contra 3 desde el inicio,
+  2 contra 3 desde tu muerte, 145 a 20), que da la cuenta a mano.
+- **Bordes sueltos:** ronda vacia, un solo jugador, sin tu fila, reloj nulo, todos se van, trade con margen 0 y trade del rival. Ninguno rompe.
+
+**Criterios:** los cinco tienen test y los 18 de antes siguen sin tocar. El diff no sale de `archivos:`; las tres filas de `metricas.md` dicen
+lo que hace el codigo; comentarios sin tildes y frases con tildes.
+
+**Tests agregados** (3, verdes): `test_cualquier_evento_posterior_delata_la_preparacion`, `test_quien_no_esta_en_la_ronda_no_resta_al_irse` y
+`test_irse_y_despues_figurar_caido_descuenta_una_vez`. El primero cubre un hueco: mirar solo las bajas para reconocer la preparacion no
+rompia ningun test.
+
+**Mutaciones,** seis: cinco en rojo (solo bajas posteriores, sin descuento unico, sin tope de `clock_end`, ventana de 3 s de vuelta, equipos al
+reves). Sobrevive aplicar la regla de la preparacion tambien a `Kill` y `Death`: solo se nota si el reloj sube despues de una baja, que
+el juego no hace; no pide test.
+
+`verificar.sh`: VERDE 4ddc81fe9 (1663 tests backend, 597 vitest, 192 e2e). Despues solo cambio esta ficha. Mientras tanto dev sumo la 165
+(#183): `git merge-tree` da sin conflictos; la fusion y su `check.sh` quedan para la QA.
+
+Skills: no aplica.
+Skills del repo: verification-before-completion (salidas de arriba). De turno (skillsf99): cazar-bugs, los bordes y el oraculo.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
+
+Veredicto: aprobar
 
 ## QA
 
