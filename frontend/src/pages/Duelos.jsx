@@ -11,6 +11,7 @@ import { filasOperadoresQueTeAbren } from '../operadoresQueTeAbren.js'
 import { MUESTRA_CORTE } from '../muestra.js'
 import { conPocaMuestra, filasMuertesHeadshot, textoCelda } from '../muertesHeadshot.js'
 import { textosSinDuelos, vistaDuelos } from '../tipoPartida.js'
+import { REFERENCIA_DUELOS, UMBRAL_DUELOS, tonoKpi } from '../tonoKpi.js'
 import { fechaCorta, fechaCsv } from '../ultimaVez.js'
 
 const MUESTRAS = [
@@ -83,6 +84,7 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
   }
 
   const base = totals.winrate
+  const tonoGanados = tonoKpi(base, UMBRAL_DUELOS)
   const nemesis = data.nemesis || []
   const operators = data.operators || []
   const aperturasPorOperador = filasOperadoresQueTeAbren(data.opening_operators)
@@ -135,9 +137,17 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
           <div className="value">{totals.duels}</div>
           <div className="sub">bajas y muertes contra rivales</div>
         </div>
-        <div className={`stat ${base >= 50 ? 'good' : base <= 40 ? 'bad' : ''}`}>
+        <div className={`stat ${tonoGanados.tono}`} title={tonoGanados.marca ? REFERENCIA_DUELOS : undefined}>
           <div className="label">Ganados</div>
-          <div className="value">{pct(base)}</div>
+          <div className="value">
+            {pct(base)}
+            {tonoGanados.marca ? (
+              <>
+                <span aria-hidden="true"> {tonoGanados.marca}</span>
+                <span className="solo-lector"> ({REFERENCIA_DUELOS})</span>
+              </>
+            ) : null}
+          </div>
           <div className="sub">
             {totals.kills} a favor · {totals.deaths} en contra
           </div>

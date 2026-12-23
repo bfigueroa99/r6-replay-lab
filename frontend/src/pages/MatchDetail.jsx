@@ -165,12 +165,14 @@ function DetallePartida({ id }) {
           label="Duelos de apertura"
           value={`${mine.opening_kills}-${mine.opening_deaths}`}
           sub={`${pct(mine.opening_winrate)} ganados`}
+          glosario="apertura"
         />
-        <Mini label="KST" value={pct(mine.kst_pct)} sub={`${mine.kst_rounds} rondas con aporte`} />
+        <Mini label="KST" value={pct(mine.kst_pct)} sub={`${mine.kst_rounds} rondas con aporte`} glosario="kst" />
         <Mini
           label="Muertes sin trade"
           value={`${mine.untraded_deaths}`}
           sub={`${pct(mine.untraded_death_pct)} de tus muertes`}
+          glosario="sin-trade"
         />
       </div>
 
@@ -543,7 +545,8 @@ const CONDITIONS = {
 }
 const translateCondition = (value) => CONDITIONS[value] || value
 
-function Mini({ label, value, sub }) {
+/** `glosario` es el ancla de su entrada en /glosario, como en `Stat3` del Inicio (ficha 156). */
+function Mini({ label, value, sub, glosario }) {
   return (
     <div className="stat">
       <div className="label">{label}</div>
@@ -551,6 +554,11 @@ function Mini({ label, value, sub }) {
         {value}
       </div>
       {sub ? <div className="sub">{sub}</div> : null}
+      {glosario ? (
+        <Link className="note" to={`/glosario#${glosario}`} aria-label={`Qué es ${label}`}>
+          ¿Qué es?
+        </Link>
+      ) : null}
     </div>
   )
 }

@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { etiquetaTabla } from '../tablaDesplazable.js'
+import { atributosDeRegion, useTablaDesplazable } from './useTablaDesplazable.js'
+
 /** Formatea numeros que pueden venir null desde la API. */
 export const fmt = (value, digits = 0, suffix = '') =>
   value === null || value === undefined ? '—' : `${Number(value).toFixed(digits)}${suffix}`
@@ -203,16 +206,22 @@ export function DataTable({
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' })
 
   const sorted = useMemo(() => ordenarFilas(rows, sort), [rows, sort])
+  const hayFilas = !!rows && rows.length > 0
+  // casi todas las llamadas pasan `columns` en linea (un arreglo nuevo por
+  // render): la medicion se rehace solo cuando aparecen filas
+  const [caja, desplazable] = useTablaDesplazable(hayFilas)
 
-  if (!rows || rows.length === 0) return <p className="note">{empty}</p>
+  if (!hayFilas) return <p className="note">{empty}</p>
 
   const toggle = (key) =>
     setSort((current) =>
       current.key === key ? { key, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' },
     )
 
+  const region = atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo, columns))
+
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" ref={caja} {...region}>
       {csvName ? (
         <div className="table-tools">
           <button
@@ -353,17 +362,15 @@ export function SinRondasFiltradas({
 export function EmptyState({ onImport, importing }) {
   return (
     <div className="empty-state">
-      <h2>Todavía no hay replays importados</h2>
+      <h1>Todavía no hay replays importados</h1>
       <p>
-        Dale a importar para leer tus partidas de <code>MatchReplay</code>. Con la importación
-        automática prendida, cada partida nueva entra sola al terminar.
-      </p>
-      <p className="note">
-        ¿No aparece nada? Revisa la carpeta de replays en <Link to="/ajustes">Ajustes</Link>.
+        La app lee tus partidas de <code>MatchReplay</code>, la carpeta donde Siege guarda los
+        replays. Se detecta sola; si usas otra, la cambias en <Link to="/ajustes">Ajustes</Link>.
+        Con la importación automática prendida, cada partida nueva entra sola al terminar.
       </p>
       {onImport ? (
         <button className="btn primary" onClick={onImport} disabled={importing}>
-          {importing ? 'Importando...' : 'Importar replays ahora'}
+          {importing ? 'Importando...' : 'Importar replays'}
         </button>
       ) : null}
     </div>

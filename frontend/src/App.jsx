@@ -14,6 +14,7 @@ import { Loading } from './components/ui.jsx'
 const Ajustes = lazy(() => import('./pages/Ajustes.jsx'))
 const Coach = lazy(() => import('./pages/Coach.jsx'))
 const Comparar = lazy(() => import('./pages/Comparar.jsx'))
+const Glosario = lazy(() => import('./pages/Glosario.jsx'))
 const Datos = lazy(() => import('./pages/Datos.jsx'))
 const Duelos = lazy(() => import('./pages/Duelos.jsx'))
 const Jugador = lazy(() => import('./pages/Jugador.jsx'))
@@ -159,6 +160,26 @@ export default function App() {
     }
   }, [location.pathname, location.search, navigationType, navigate])
 
+  // Menu de la barra en movil (ficha 155): bajo 600 px las secciones viven
+  // detras de un boton. Se cierra al navegar y con Escape, que devuelve el foco
+  // al boton para que el teclado no quede dentro de una lista escondida.
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const botonMenu = useRef(null)
+  useEffect(() => setMenuAbierto(false), [location.pathname])
+  const cerrarMenu = () => {
+    setMenuAbierto(false)
+    botonMenu.current?.focus()
+  }
+  const cerrarConEscape = (e) => {
+    if (e.key === 'Escape' && menuAbierto) cerrarMenu()
+  }
+  // Elegir una seccion cierra el menu aunque sea la actual (ahi el pathname no
+  // cambia y el efecto de arriba no corre), y el foco no queda en un enlace
+  // que se esconde: volveria al body y el Tab empezaria desde arriba.
+  const elegirSeccion = () => {
+    if (menuAbierto) cerrarMenu()
+  }
+
   const enCurso = importing ? progreso : auto
   const etiquetaImport = etiquetaImportacion(enCurso, importing)
 
@@ -166,16 +187,46 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* El salto no deja que el navegador ponga #contenido en la URL: el
+          detalle de partida lee el hash para abrir una ronda (#ronda-N) y lo
+          perderia. Solo mueve el foco. */}
+      <a
+        className="saltar"
+        href="#contenido"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('contenido')?.focus()
+        }}
+      >
+        Saltar al contenido
+      </a>
       <header className="topbar">
         <div className="brand">
           R6 <span>Replay Lab</span>
         </div>
-        <nav className="nav">
+        <button
+          ref={botonMenu}
+          type="button"
+          className="btn small menu-boton"
+          aria-expanded={menuAbierto}
+          aria-controls="navegacion"
+          onClick={() => setMenuAbierto((abierto) => !abierto)}
+          onKeyDown={cerrarConEscape}
+        >
+          Menú
+        </button>
+        <nav
+          id="navegacion"
+          className={menuAbierto ? 'nav abierta' : 'nav'}
+          aria-label="Secciones"
+          onKeyDown={cerrarConEscape}
+        >
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={usaFiltros(link.to) ? conFiltros(link.to, filters) : link.to}
               end={link.to === '/'}
+              onClick={elegirSeccion}
             >
               {link.label}
             </NavLink>
@@ -205,7 +256,7 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {enCurso?.current ? (
           <div className="panel" style={{ marginBottom: 14 }}>
             {importing ? 'Leyendo' : 'Importando sola'} <b>{enCurso.current}</b> · {enCurso.done} de{' '}
@@ -232,6 +283,7 @@ export default function App() {
           <Route path="/jugadores/:id" element={<Jugador />} />
           <Route path="/ruleta" element={<Ruleta />} />
           <Route path="/datos" element={<Datos />} />
+          <Route path="/glosario" element={<Glosario />} />
           <Route path="/ajustes" element={<Ajustes onCambio={recargarHealth} />} />
           <Route
             path="*"

@@ -21,6 +21,12 @@ import {
   pct,
   ratio,
 } from '../components/ui.jsx'
+import { REFERENCIAS_INICIO, UMBRAL_INICIO, tonoKpi } from '../tonoKpi.js'
+
+const REF_PCT = REFERENCIAS_INICIO.pct
+const REF_KD = REFERENCIAS_INICIO.kd
+const REF_KPR = REFERENCIAS_INICIO.kpr
+const REF_SIN_TRADE = REFERENCIAS_INICIO.sinTrade
 
 // recharts son casi 400 kB y esta pantalla se ve completa sin el grafico: se
 // carga aparte para que el Resumen pinte antes.
@@ -75,19 +81,21 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
       ) : (
       <>
 
-      <div className="kpis" style={{ marginBottom: 18 }}>
-        <Stat3 label="Rondas ganadas" value={pct(total.winrate)} sub={`${total.rounds_won} de ${total.rounds}`} value_={total.winrate} />
-        <Stat3 label="K/D" value={ratio(total.kd)} sub={`${total.kills} bajas · ${total.deaths} muertes`} value_={total.kd === null ? null : total.kd * 50} />
-        <Stat3 label="Kills por ronda" value={ratio(total.kpr)} sub="referencia sólida: 0.8" value_={total.kpr === null ? null : total.kpr * 60} />
-        <Stat3 label="Headshots" value={pct(total.hs_pct)} sub={`${total.headshots} de ${total.kills}`} value_={total.hs_pct} />
+      <div className="kpis kpis-9" style={{ marginBottom: 18 }}>
+        <Stat3 label="Rondas ganadas" value={pct(total.winrate)} sub={`${total.rounds_won} de ${total.rounds}`} value_={total.winrate} referencia={REF_PCT} />
+        <Stat3 label="K/D" value={ratio(total.kd)} sub={`${total.kills} bajas · ${total.deaths} muertes`} value_={total.kd === null ? null : total.kd * 50} referencia={REF_KD} />
+        <Stat3 label="Kills por ronda" value={ratio(total.kpr)} sub="referencia sólida: 0.8" value_={total.kpr === null ? null : total.kpr * 60} referencia={REF_KPR} />
+        <Stat3 label="Headshots" value={pct(total.hs_pct)} sub={`${total.headshots} de ${total.kills}`} value_={total.hs_pct} referencia={REF_PCT} />
         <Stat3
           label="Duelos de apertura"
           value={pct(total.opening_winrate)}
           sub={`${total.opening_kills}-${total.opening_deaths} en ${total.opening_duels} duelos`}
           value_={total.opening_winrate}
+          referencia={REF_PCT}
+          glosario="apertura"
         />
-        <Stat3 label="KST" value={pct(total.kst_pct)} sub="rondas donde aportas algo" value_={total.kst_pct} />
-        <Stat3 label="Sobrevives" value={pct(total.survival_pct)} sub={`${total.survived} rondas`} value_={total.survival_pct} />
+        <Stat3 label="KST" value={pct(total.kst_pct)} sub="rondas donde aportas algo" value_={total.kst_pct} referencia={REF_PCT} glosario="kst" />
+        <Stat3 label="Sobrevives" value={pct(total.survival_pct)} sub={`${total.survived} rondas`} value_={total.survival_pct} referencia={REF_PCT} />
         <Stat3
           label="Multikills"
           value={String(rondasConMultikill(total))}
@@ -99,12 +107,20 @@ export default function Dashboard({ filters, setFilters, runImport, importing })
           value={pct(total.untraded_death_pct)}
           sub={`${total.untraded_deaths} de ${total.deaths}`}
           value_={total.untraded_death_pct === null ? null : 100 - total.untraded_death_pct}
+          referencia={REF_SIN_TRADE}
+          glosario="sin-trade"
         />
       </div>
 
       <Panel
         title="Aperturas que pesan"
         hint="Si tu apertura sobrevivió al trade y si tu equipo vengó la que perdiste."
+        right={
+          // las dos entradas van pegadas en el glosario: un enlace alcanza (ficha 156)
+          <Link className="note" to="/glosario#ganada-devuelta" aria-label="Qué es una apertura devuelta o vengada">
+            ¿Qué es?
+          </Link>
+        }
       >
         <DataTable
           columns={[
@@ -355,6 +371,7 @@ function ResumenPartidas({ s }) {
         value={pct(s.match_winrate)}
         sub={`${s.matches_won} de ${s.matches_decided}${sinResultado}`}
         value_={s.match_winrate}
+        referencia={REF_PCT}
       />
       <Stat3
         label="Rondas por partida"
@@ -368,14 +385,31 @@ function ResumenPartidas({ s }) {
   )
 }
 
-/** Tarjeta KPI con color segun el valor normalizado a 0-100. */
-function Stat3({ label, value, sub, value_ }) {
-  const tone = value_ === null || value_ === undefined ? '' : value_ >= 55 ? 'good' : value_ <= 42 ? 'bad' : ''
+/**
+ * Tarjeta KPI con color segun el valor normalizado a 0-100. Con color lleva
+ * tambien la marca y la referencia (en la unidad de la tarjeta), para que no
+ * dependa solo del color.
+ */
+function Stat3({ label, value, sub, value_, referencia, glosario }) {
+  const { tono, marca } = tonoKpi(value_, UMBRAL_INICIO)
   return (
-    <div className={`stat ${tone}`}>
+    <div className={`stat ${tono}`} title={marca ? referencia : undefined}>
       <div className="label">{label}</div>
-      <div className="value">{value}</div>
+      <div className="value">
+        {value}
+        {marca ? (
+          <>
+            <span aria-hidden="true"> {marca}</span>
+            <span className="solo-lector"> ({referencia})</span>
+          </>
+        ) : null}
+      </div>
       {sub ? <div className="sub">{sub}</div> : null}
+      {glosario ? (
+        <Link className="note" to={`/glosario#${glosario}`} aria-label={`Qué es ${label}`}>
+          ¿Qué es?
+        </Link>
+      ) : null}
     </div>
   )
 }
