@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: aprobado
-candado: release 2026-12-23T17:29Z
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -261,7 +261,21 @@ Veredicto: aprobar
 
 ## QA 2026-12-23 sobre ed7ba0de
 
-(qa 20261223T1717Z-r6it05) Bases propias en el scratchpad (vacia, `seed_demo` y
+(qa 20261223T1717Z-r6it05) **Veredicto: con hallazgos** (corrige el
+`aprobado` de ce5af2b2, que puse sin haber comprobado esta frase; la corrigio antes el
+revisor 20261223T1706Z-r6it04 en el espejo de `backlog`).
+
+**Hallazgo 1 (MEDIUM, `docs/metricas.md`, fila *Quién sigue vivo en las perdidas*):** dice
+«Quien se fue de la partida (`PLAYER_LEAVE`) figura no vivo, como en el resto de la app», y
+es al reves: figura **vivo** y suma a *Seguía vivo* y a *Tú, en esas*. Solo `Kill` y `Death`
+marcan `died` (`pydissect/stats.py`, `metrics.analyse_round`). Repro: `analyse_round` sobre
+`round_data(ganamos=False, rivales=3)` de `tests/test_clutch.py`, con `matchFeedback` en un
+unico `PlayerLeave` de `a1` y sin `died`: `a1 {'died': False, 'survived': True}`. Lo mismo
+afirman *Implementacion* y *Revision*. Para el Dev: corregir la frase (el numero no cambia:
+`survived` es la columna que ya usan la 131 y la 139) y, si se quiere fijar, un test con esa
+ronda. El resto de los criterios paso:
+
+Bases propias en el scratchpad (vacia, `seed_demo` y
 una armada con `factories.py`: 7 perdidas con dos habituales, uno con nick de 32
 letras, una de rival, una sin ganador, una sin companeros y una partida sin
 rondas), `runserver` en el 8101.
@@ -277,7 +291,7 @@ rondas), `runserver` en el 8101.
       `until=foo`, `days=-1`, `days=99999999999`, `side=xx`, `map=noexiste`, filtros
       vacios, `min_rounds=abc` y `operator=%00`: todo 200, sin traceback; vecinos
       (`matches/?page=-1`, `duels/`, `overview/`, `matches/99999/` 404) igual.
-- [x] **Panel:** en Chromium a 1280, 640 y 375 px: numeros de la API, `*` con 7
+- [ ] **Panel y fila de `metricas.md`:** la fila tiene el error del hallazgo 1. El panel, en Chromium a 1280, 640 y 375 px: numeros de la API, `*` con 7
       rondas, sin desborde de la pagina y consola limpia.
 
 **Mutacion** (codigo restaurado despues): contar las ganadas, 11 tests en rojo;
@@ -300,8 +314,8 @@ Skill de turno (skillsf99): data-visualization. La tabla es la forma correcta co
 pocos companeros y dos % pareados, y el `*` no depende del color; que la diferencia
 contigo haya que restarla de cabeza, y que en el telefono los dos % queden fuera de
 la vista, va como idea C22 a `ALCANCE.md`.
-Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (una idea, C22), validate-data (listo; 29/87, 3/7, 12/87 y 6/42 recalculados), verification-before-completion (salidas de este turno).
-OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: 5 criterios VERIFIED)
+Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (una idea, C22), validate-data (numeros bien, definicion mal: hallazgo 1; 29/87, 3/7, 12/87 y 6/42 recalculados), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=FAIL (pasada propia con la receta 3, sin subagente: 4 criterios VERIFIED, el quinto cae por la frase de `metricas.md`)
 
 ## Para el humano
 
