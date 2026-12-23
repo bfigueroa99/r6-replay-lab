@@ -1,14 +1,14 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T19:35Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
 area: fullstack
 prioridad: 2
 fuente: ALCANCE.md F1 (primer tramo); `replica/features.csv`, «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
-archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/api.js, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/styles.css, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
 turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12
 
 ## PR
@@ -135,6 +135,53 @@ se prueba en cada capa)
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T1906Z-r6it12, sobre dev ef0fb04b) El diseno completo: `TIPOS_DE_RONDA` y `find_rounds` debajo de `lost_alive`,
+`GET /api/rounds/`, la pagina `/rondas` y `/rondas/<tipo>`, el enlace «Buscar rondas» en Partidas, los e2e y las dos filas
+de `metricas.md`. Sin migracion, `recompute` ni dependencias.
+
+**Criterio -> test** (`test_buscador_rondas.py`, 23, salvo aviso):
+- Pagina, tipos y URL: un test por tipo (la ronda que queda fuera falla solo en la segunda condicion),
+  `test_tipo_desconocido_son_todas`, `buscadorRondas.test.js`, `filtrosUrl.test.js`, `titulo.test.js` y, en
+  `buscador-rondas.spec.js`, «elegir un tipo lista sus rondas…» (recarga incluida) y «un tipo inventado muestra todas…».
+- Resultado y winrate: `test_sin_ganador_suma_al_total_y_no_al_winrate`,
+  `test_resultado_ganada_y_perdida_dejan_fuera_la_sin_ganador`, `test_el_resultado_se_suma_al_tipo`; e2e «el resultado se
+  suma al tipo y Limpiar borra todo».
+- Endpoint paginado y su orden: `test_api`, `test_api_acota_la_pagina_y_no_se_cae_con_basura`,
+  `test_orden_de_la_mas_nueva_a_la_mas_vieja`, `test_paginas_sin_repetir_ni_saltar`; e2e «las paginas avanzan…».
+- Fila que lleva a su ronda: el primer e2e, hasta la pestaña de la ronda activa, con la consola limpia.
+- Excluidas y consultas: `test_excluida_no_cuenta`, `round-search` en `COMPARADAS`, `test_consultas_constantes` (3).
+
+**Desvios del diseno:**
+- **Clave de paginado propia** (`claveDeBusqueda`): la de `partidas.js` descarta lado, operador y sitio, que aca si
+  filtran; con ella, filtrar por lado en la pagina 3 pedia la 3 de otra lista. Lo fija el e2e de las paginas.
+- **Cambiar de tipo reemplaza la entrada del historial** (`replace`), como los selects de la barra: Atras vuelve a la
+  pagina de antes. Volver desde el detalle conserva tipo y filtros igual.
+- **Una sola ruta con segmento opcional** (`/rondas/:tipo?`) y no dos: con dos, conservar el resultado al cambiar de tipo
+  dependeria de como React Router reusa el componente.
+- La cuenta (`role="status"`) queda vacia mientras carga: la de la busqueda anterior junto al tipo nuevo seria falsa.
+- Nota vacia: «Ninguna ronda con estos filtros. Cambia alguno o usa Limpiar.», la misma de las otras paginas; sirve
+  tambien sin tipo elegido. `api.js` no se toco: la pagina llama a `useApi`, como las demas.
+- `test_la_pagina_ofrece_los_mismos_tipos` (agregado): un tipo que la API no conoce trae todas, asi que una clave mal
+  escrita en la pagina no fallaria en ningun lado.
+- `styles.css` (agregado): entre 600 y 1100 px los enlaces del menu llevan 8 px a los lados en vez de 12. Medido: la barra
+  mide lo mismo que con diez secciones a 1280, 1024, 900 y 640 px (78, 78, 103 y 148 px).
+
+**Comprobado aparte:** cada tipo contado en SQL directo sobre `seed_demo` da lo mismo que el agregado y que el spike del
+diseno (203, 2, 8, 15, 27, 27, 160, 0 y 12). Siete mutaciones, todas en rojo: los tres tipos de dos condiciones sin la
+segunda (o con `won` en vez de `my_team_won`), `kills > 3`, el orden sin desempate, el winrate sobre el total y la etiqueta
+de mapa sin `_etiquetar_corte`. Capturas a 1280, 1024, 640 y 375 px: la pagina no desborda, y en 640 y 375 px la tabla es
+una region con nombre y foco.
+
+`verificar.sh`: VERDE 3d941f5ab (1578 tests backend, 554 vitest, 184 e2e).
+
+Skills: error-handling-as-design (de turno, skillsf99: la API nunca devuelve un 0 % donde no hay dato, un tipo desconocido
+no puede pasar callado entre pagina y API).
+Skills del repo: test-driven-development (rojo antes del codigo: 22 tests por `find_rounds` y la ruta inexistentes, y tres
+archivos de vitest), modern-web-guidance (`forms`: etiqueta visible por select; `accessibility`: sin region viva para
+«cargando»), ux-copy (nota vacia y ayuda del panel con los terminos de la app), verification-before-completion (salidas
+de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
