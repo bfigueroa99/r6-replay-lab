@@ -24,6 +24,7 @@ import { celdaSilenciosos, notaSilenciosos } from '../clutchSilencioso.js'
 import { filasClutchCompaneros } from '../clutchCompaneros.js'
 import { filasPorLadoSinTi, filasSostienen } from '../ganadasSinTi.js'
 import { filasQuienTeVenga } from '../quienTeVenga.js'
+import { filasVivoEnPerdidas, textoTuyo } from '../vivoEnPerdidas.js'
 
 const SAMPLES = [
   { value: 5, label: '5+ rondas' },
@@ -69,6 +70,8 @@ export default function Teammates({ filters, setFilters, runImport, importing })
   const firstDownTotal = firstDown.find((row) => row.side === 'total')
   const sinTiPorLado = filasPorLadoSinTi(data?.won_without_me)
   const sostienen = filasSostienen(data?.won_without_me)
+  const vivoTuyo = textoTuyo(data?.alive_in_losses?.me)
+  const vivoEnPerdidas = filasVivoEnPerdidas(data?.alive_in_losses)
   const grupos = filasDeGrupo(data?.by_stack)
   const tk = data?.teamkills
   const sinTeamkills = !tk || (tk.mine + tk.suffered === 0 && tk.rounds_with === 0)
@@ -303,6 +306,65 @@ export default function Teammates({ filters, setFilters, runImport, importing })
                 initialSort={{ key: 'orden', dir: 'asc' }}
                 rowKey={(row) => row.clave}
                 csvName="quien-la-sostiene"
+              />
+            ) : (
+              <p className="dim">Ningún compañero habitual en esas rondas.</p>
+            )}
+          </>
+        )}
+      </Panel>
+
+      <Panel
+        title="Quién sigue vivo en las perdidas"
+        hint="Rondas que tu equipo perdió con un compañero habitual (5 partidas o más en tu equipo) y en cuántas terminó vivo, al lado de cuántas de esas mismas terminaste vivo tú. Seguir vivo no dice si se guardó o si peleó: el replay no trae posición ni daño. Las rondas sin ganador no cuentan."
+      >
+        {!vivoTuyo ? (
+          <p className="dim">Sin rondas perdidas con estos filtros.</p>
+        ) : (
+          <>
+            <p className="note">{vivoTuyo}</p>
+            {vivoEnPerdidas.length ? (
+              <DataTable
+                columns={[
+                  {
+                    key: 'nombre',
+                    label: 'Compañero',
+                    left: true,
+                    render: (row) => <Link to={`/jugadores/${row.playerId}`}>{row.nombre}</Link>,
+                  },
+                  {
+                    key: 'lost_rounds',
+                    label: 'Perdidas juntos',
+                    help: 'Rondas que tu equipo perdió con este compañero en tu equipo.',
+                    render: (row) => fmt(row.lost_rounds),
+                  },
+                  { key: 'alive_at_end', label: 'Seguía vivo', render: (row) => fmt(row.alive_at_end) },
+                  {
+                    key: 'pct',
+                    label: '%',
+                    help: 'Un * marca menos de 10 rondas: con tan poca muestra el % todavía no dice mucho.',
+                    render: (row) => (
+                      <>
+                        {pct(row.pct)}
+                        {row.low_sample ? (
+                          <span className="dim muestra-chica" title="Menos de 10 rondas">
+                            *
+                          </span>
+                        ) : null}
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'me_pct',
+                    label: 'Tú, en esas',
+                    help: 'En esas mismas rondas, en qué % terminaste vivo tú.',
+                    render: (row) => pct(row.me_pct),
+                  },
+                ]}
+                rows={vivoEnPerdidas}
+                initialSort={{ key: 'orden', dir: 'asc' }}
+                rowKey={(row) => row.clave}
+                csvName="vivos-en-las-perdidas"
               />
             ) : (
               <p className="dim">Ningún compañero habitual en esas rondas.</p>
