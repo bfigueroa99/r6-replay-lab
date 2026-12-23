@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: con hallazgos
-candado: dev 2026-12-23T19:51Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -194,6 +194,8 @@ partidas con estos filtros»; `metricas.md`, igual. Son ciertas con filtros y si
 `hayHuecos` cambian. El e2e «Tendencias muestra qué mapas te tocan por semana» mira ahora la nota con `?map=bank` y un
 hueco (el seed no los tiene: se agrega una semana a la respuesta, como ya hacen `modo-de-juego` y `consola`), y que el
 panel no diga «jugaste». Visto en rojo antes del arreglo.
+
+`verificar.sh`: VERDE e1f0d0b5e (1583 tests backend, 556 vitest, 181 e2e). Despues solo cambio esta ficha.
 
 Skills del repo: test-driven-development (rojo visto: la nota nueva no aparecia), ux-copy (nombra los filtros, como los estados vacios vecinos), verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md` sobre el arreglo, sin subagente) · verificación=—
