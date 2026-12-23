@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
-estado: implementado
-candado: revisor 2026-12-23T23:03Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -165,7 +165,29 @@ guia nueva), ux-copy (cabeceras con las palabras de la app, el pie dice por que 
 verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo (1 arreglado: el desvio; pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre bd12d678
+
+(revisor 20261223T2302Z-r6it29) Rama fusionada con dev 4d4ed48d sin conflictos. Diff leido con `revision.md` antes que esta ficha.
+**Sin hallazgos.**
+
+- **Recuento a fuerza bruta** (test temporal, no commiteado): 200 rondas al azar con teamkills, suicidios, `Death`, `PlayerLeave`, nicks sin fila,
+  `order` salteado, rondas sin ganador o sin lado, tu equipo en 0 o en 1 y tres partidas excluidas. Un reparto hecho en Python con los modelos da
+  lo mismo que `first_kill_by_map` en `sides`, `maps` y `apart`, sin filtros y con `side`, `map` y los dos juntos. Los mapas suman su lado.
+- **Bordes por la API:** `until=foo`, `page=-1`, `side=zzz`, `map=nada`, `since` futuro, `session=999` y un operador sin rondas dan 200; `POST`, 405.
+- **Mutaciones:** tu equipo fijo en 0, teamkill contado como apertura y minimo con `<=`: las tres caen, cada una en el test que la nombra.
+- **Criterios:** los cinco tienen su test. La primera baja sale de `_PRIMER_EVENTO`, el mismo evento de *Duelos de apertura*; la diferencia con
+  *Primera baja tuya* esta en `metricas.md`. El desvio (no mirar el tipo) es correcto: un `Death` sin victima cae en `other`.
+- **Archivos y reglas:** el diff no sale de `archivos:`; sin dependencias, migracion, POST ni red; UI con tildes, codigo sin tildes.
+- **Tabla o grafico (data-visualization):** cada tasa va al lado de su `n`, el aviso es un `*` y no solo color, y las filas van de mas a menos
+  rondas. Con dos tasas y dos `n` por fila, la tabla es la forma que corresponde.
+
+`verificar.sh`: VERDE 2b933355f (1658 tests backend, 605 vitest, 194 e2e). Es un merge local con el mismo arbol que bd12d678 (`git diff` vacio); despues solo cambio esta ficha.
+
+Veredicto: aprobar.
+
+Skills: data-visualization (de turno, skillsf99).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagente) · verificación=—
 
 ## QA
 
