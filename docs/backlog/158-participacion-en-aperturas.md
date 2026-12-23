@@ -1,7 +1,7 @@
 # 158. Cuantas veces te metes en el primer duelo
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T21:22Z
 rama: claude/equipo-dev/158-participacion-en-aperturas
 tipo: funcionalidad
 epica: operadores
