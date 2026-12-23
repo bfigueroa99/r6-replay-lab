@@ -1,7 +1,7 @@
 # 144. Compañeros por lado
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T18:52Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/144-companeros-por-lado
 tipo: funcionalidad
 epica: escuadra
@@ -153,7 +153,7 @@ revuelta (compañeros pasados a rival, una partida excluida), sin filtro, con De
 ocho en rojo: sin `team_index`, los dos `filter` separados, el `*` en 0 y en el borde, el corte por total, los puntos sin
 dividir, el orden y las rondas sin lado. A 390 px la pagina no desborda y cada tabla es una region con nombre propio.
 
-VERIFICAR_AQUI
+`verificar.sh`: VERDE 730b7791f (1557 tests backend, 540 vitest, 171 e2e).
 
 Skills: no aplica (agregado con precedente `teammate_synergy` y rating del repo).
 Skills del repo: test-driven-development (rojo antes del codigo: 17 errores por `teammate_synergy_by_side` inexistente y vitest sin `companerosPorLado.js`), modern-web-guidance (busqueda: `responsive-table`, sin cambios: `DataTable` ya trae encabezados semanticos y scroll con teclado), ux-copy (los textos del diseno; la ayuda de Ataque y Defensa explica el parentesis), verification-before-completion (salidas de este turno).
