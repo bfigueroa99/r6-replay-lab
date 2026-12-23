@@ -1,7 +1,7 @@
 # 147. Headshots que recibes por operador rival
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T17:30Z
 rama: claude/equipo-dev/147-headshots-que-recibes-por-operador-rival
 tipo: funcionalidad
 epica: rivales
