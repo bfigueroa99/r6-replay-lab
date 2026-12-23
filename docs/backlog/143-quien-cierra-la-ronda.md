@@ -1,7 +1,7 @@
 # 143. Quien cierra la ronda
 
-estado: revisado
-candado: qa 2026-12-23T17:17Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/143-quien-cierra-la-ronda
 tipo: funcionalidad
 epica: impacto
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md K7
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_quien_cierra.py, frontend/src/cierreDeRonda.js, frontend/src/cierreDeRonda.test.js, frontend/src/components/CierreDeRonda.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md, backend/tests/test_excluir_partida.py
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261222T2029Z-vpl079i, revisor 20261223T1652Z-r6it02
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261222T2029Z-vpl079i, revisor 20261223T1652Z-r6it02, qa 20261223T1706Z-r6it04
 
 ## PR
 
@@ -250,7 +250,31 @@ hallazgos quedan aca y no como `xfail`: el playbook no deja empujar tests que fa
 Skills del repo: verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=3 hallazgos (0 arreglados), pasada propia · verificación=—
 
-## QA
+## QA 2026-12-23 sobre ee3e878a
+
+(qa 20261223T1706Z-r6it04) `verificar.sh` VERDE ee3e878a8 en 540s (1513 tests backend, 525 vitest, 168 e2e), salida 0.
+Sin migraciones ni `recompute`.
+
+- (1)(3) `closing_kills` contra un recuento propio fila por fila, sin mirar la consulta: 17 combinaciones de filtros
+  iguales en `seed_demo` (Ataque 49 de 49, Defensa 52 de 52, 101 fuera) y otras 17 con la base revuelta (abandonos,
+  `Death`, bajas sin autor, teamkills al final, rondas sin ganador, por tiempo y una partida excluida: 7 de 11 y 9 de
+  18, 74 fuera). Aparte, el mismo numero con SQL directo: `[('Attack', 1, 49), ('Defense', 0, 52)]`.
+- (2) Mutacion: sin `win_condition="KilledOpponents"` cae `test_las_ganadas_por_objetivo_o_tiempo_no_entran`.
+  Otras tres (orden, `unknown` en 0, fila sin lado contada en Ataque) caen tambien.
+- (4) `curl` a `/api/duels/closing/`, 200 con base vacia y sembrada: `until=foo`, `page=-1`, filtros vacios,
+  `side=Attack`, `side=Nada`, `session=zzz`, `days=99999999999` y `map=%00`; POST 403. Vecinos (`duels/`,
+  `kill-state`, `death-state`, `thrown-advantage`, `rounds/lost-alive`) en 200.
+- (5) Chromium a 1280, 390 y 320 px: filas iguales a la API, sin desborde, consola limpia. Con `operator=Ash`
+  (17 rondas) sale el aviso de menos de 30; con lado Ataque, Defensa queda en raya; con la API en 500, el error del
+  panel; sin rondas que cuenten, la nota.
+- Peso: chunk inicial 203,9 kB en dev y 204,0 aca; Duelos 18,9 -> 20,9 kB.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major: contraste minimo 5,71:1; las cabeceras y el CSV se
+alcanzan con Tab, con foco visible de 2 px, y Enter ordena con `aria-sort`), design-critique (el panel sigue a sus
+vecinos; una idea a `ALCANCE.md`), validate-data (sin division por cero ni promedio de promedios, `n` en cada celda;
+salvedad: la nota de las que no entran no nombra la baja del equipo que perdio, ya en la Revision),
+verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (receta 3 en pasada propia, sin subagente)
 
 ## Para el humano
 
