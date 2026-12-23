@@ -1,8 +1,8 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida
 tipo: funcionalidad
 epica: progreso
 area: fullstack

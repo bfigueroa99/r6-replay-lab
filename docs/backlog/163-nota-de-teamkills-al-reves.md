@@ -1,8 +1,8 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
 epica: -
 area: frontend
