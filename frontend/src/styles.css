@@ -157,10 +157,12 @@ main:focus { outline: none; }
 }
 .nav a:hover { background: var(--panel-2); color: var(--text); }
 .nav a.active { background: var(--accent-soft); color: var(--accent); }
+/* con once secciones la barra pasaba a tres filas en una ventana de 1024 px */
+@media (min-width: 600px) and (max-width: 1100px) { .nav a { padding: 6px 8px; } }
 
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
-/* Menu de la barra en movil (ficha 155): bajo 600 px las 10 secciones ocupaban
+/* Menu de la barra en movil (ficha 155): bajo 600 px las secciones ocupaban
    tres filas antes del titulo. El boton queda en la fila de la marca y la lista
    abierta justo debajo, a lo ancho; sobre 600 px el boton no existe y la lista
    se ve siempre. Lo que se mueve con `order` es la fila de la derecha y no la

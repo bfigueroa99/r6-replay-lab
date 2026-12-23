@@ -23,6 +23,7 @@ urlpatterns = [
     path("operators/after-result/", views.operators_after_result,
          name="operators-after-result"),
     path("trends/", views.trends, name="trends"),
+    path("rounds/", views.round_search, name="round-search"),
     path("rounds/lost-alive/", views.lost_alive, name="lost-alive"),
     path("rounds/by-site/", views.sites_by_side, name="rounds-by-site"),
     path("maps/weekly/", views.maps_weekly, name="maps-weekly"),
