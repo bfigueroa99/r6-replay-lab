@@ -1,14 +1,14 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: propuesto
-candado: arquitecto 2026-12-23T17:39Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: progreso
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E11
-archivos: -
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapas_por_semana.py, backend/tests/test_excluir_partida.py, frontend/src/mapasPorSemana.js, frontend/src/mapasPorSemana.test.js, frontend/src/components/MapasPorSemana.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
 turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06
 
 ## PR
@@ -42,6 +42,111 @@ Ninguna pantalla muestra hoy la frecuencia de un mapa en el tiempo.
 - Winrate por semana de cada mapa (muestra demasiado chica por celda).
 
 ## Diseno
+
+(arquitecto 20261223T1732Z-r6it06, sobre dev 2a90e19) Filtros duros: pasa (`Match.played_at`, `map_slug`, `map_id`,
+`map_name`, `won`, ya guardados al importar; sin red, POST, dependencias, migracion ni `recompute`). Una forma obvia:
+sin arena ni consenso.
+
+**Premisas revisadas.** (1) `match_queryset` incluye las partidas excluidas, porque es el del listado de Partidas; aca
+hay un numero, asi que va `match_queryset(**filters).filter(excluded=False)` (regla de `CLAUDE.md`). (2) «8 semanas con
+partidas» no son 8 semanas seguidas: una semana sin jugar no ocupa columna. Se cumple el criterio y, si hay un hueco,
+una nota lo dice, para que «lo jugue hace dos columnas» no se lea como «hace dos semanas». (3) Si con el lado o el
+operador puestos no queda ninguna ronda, Tendencias entera muestra su aviso de siempre y el panel no se ve; no se toca.
+
+**Regla** (va a `metricas.md`). Tus partidas no excluidas que pasan los filtros de partida (mapa, tipo, modo, fechas,
+sesion); lado, operador y sitio se ignoran, porque a una partida no la eligen. Semana = lunes a domingo (ISO) segun la
+hora de inicio guardada por el PC: una noche que cruza la medianoche del domingo queda en dos semanas. Se toman las 8
+semanas mas recientes **con partidas** (`MAPAS_SEMANAS = 8`), contadas hacia atras desde tu ultima partida filtrada y
+no desde hoy. Por version de mapa: partidas de cada semana, *Partidas* = su suma, *Con resultado* = las de `won` no
+nulo, *Winrate* = ganadas / con resultado (empates e incompletas cuentan en Partidas y no en el winrate).
+
+**Forma (tabla, no barras).** Hasta 20 y tantos mapas por 8 semanas, con casi todas las celdas entre 0 y 3: apilado
+serian 20 colores imposibles de distinguir. En la tabla se lee el numero, y el 0 va atenuado para que se vea donde se
+corta un mapa. Sin colores ni flecha de tendencia: con 1 a 3 partidas por semana una subida es azar del sorteo.
+
+**Muestra (statistical-analysis).** El winrate lleva `*` y atenuado con menos de 10 partidas con resultado
+(`MUESTRA_PARTIDAS` de `margen.js`, el corte que ya usan los otros winrates de partida): no se oculta. La frecuencia es
+un conteo, no una estimacion, y no lleva aviso.
+
+**Consultas (query-discipline).** Tres, fijas, y una sola si no hay partidas; probadas en un spike sobre `seed_demo`,
+con `EXPLAIN QUERY PLAN`:
+1. las semanas: `qs = match_queryset(**filters).filter(excluded=False).annotate(week=TruncWeek("played_at")).order_by()`
+   y `qs.values_list("week", flat=True).distinct().order_by("-week")[:MAPAS_SEMANAS]`. Recorre `replays_match` entera
+   (la semana es una funcion, no hay indice que sirva); con 3000 partidas las tres consultas juntas tardan 16 ms;
+2. los conteos: `qs.filter(played_at__gte=<la semana mas vieja>).values("map_slug", "map_id", "week").annotate(...)` con
+   `matches=Count("id")`, `wins=Count("id", filter=Q(won=True))` y `decided=Count("id", filter=Q(won__isnull=False))`.
+   Entra por el indice de `played_at` y devuelve a lo mas mapas x 8 filas;
+3. `etiquetas_de_mapas({slugs})`, para que la etiqueta sea la de Mapas («Consulate (Y10)»).
+El `order_by()` vacio es obligatorio: `Match.Meta.ordering` meteria `played_at` en el `GROUP BY` y saldria una fila por
+partida. Con `?session=` se suman las de `session_match_ids`, como en todo agregado.
+
+**Archivos:**
+- `aggregates.py`, debajo de `by_start_side_map`: `MAPAS_SEMANAS = 8` y `maps_by_week(**filters) -> dict` ->
+  `{"weeks": [{"start": "2026-07-27", "matches": 10}, ...], "maps": [{"slug", "map_id", "map", "weeks": [10, 0],
+  "matches", "decided", "wins", "winrate"}]}`. `weeks` de la mas vieja a la mas nueva; cada `maps[].weeks` va alineada
+  con ella y con ceros. Orden de `maps`: `-matches`, `map`. Sin partidas, las dos listas vacias.
+- `views.py`: `maps_weekly(request)` -> `_ok(agg.maps_by_week(**_filters(request)))`; `urls.py`: `maps/weekly/`,
+  nombre `maps-weekly`. Endpoint propio y no una clave de `/api/trends/`, por lo mismo que `lost_alive`.
+- `backend/tests/test_excluir_partida.py`: `maps-weekly` en `COMPARADAS` y su ruta en `_rutas()`. Sin lo primero falla
+  `test_toda_ruta_esta_clasificada`; sin lo segundo la exclusion no se prueba.
+- `backend/tests/test_mapas_por_semana.py` (`TestCase`, `make_match` con `played_at`, `map_name`, `map_id`, los puntos
+  y un `index` distinto; `won=None` se pone despues con `save()`, la fabrica lo deduce del marcador):
+  `test_cuenta_por_mapa_y_semana` (tres semanas y dos mapas; conteos, ceros y `weeks[].matches`);
+  `test_domingo_a_la_noche_y_lunes_son_semanas_distintas` (2026-01-04 23:59 y 2026-01-05 00:00: semanas 2025-12-29 y
+  2026-01-05, que ademas cruzan el año);
+  `test_solo_las_ocho_semanas_mas_recientes_con_partidas` (10 semanas con un hueco en el medio: salen 8, la partida de
+  la novena no suma en `matches`);
+  `test_se_cuenta_desde_la_ultima_partida_y_no_desde_hoy` (partidas de 2024);
+  `test_una_partida_sin_resultado_cuenta_y_no_entra_al_winrate` (ganada, perdida y `won=None`: 3, 2, 1, 50.0; un mapa
+  con una sola sin resultado: `winrate` nulo);
+  `test_dos_versiones_del_mismo_mapa_no_se_mezclan` (mismo slug, dos `map_id`);
+  `test_el_tipo_de_partida_filtra_y_corre_la_ventana` (con `match_type` las semanas salen de las filtradas);
+  `test_el_lado_el_operador_y_el_sitio_se_ignoran`; `test_una_partida_excluida_no_cuenta`;
+  `test_sin_partidas_da_listas_vacias`; `test_consultas_constantes` (`assertNumQueries(3)` con 1 y con 12 partidas);
+  `test_api_maps_weekly` (200, claves, y 200 con `until=foo`).
+- `frontend/src/mapasPorSemana.js`: `columnasDeSemana(weeks)` -> `[{key: "s0", label: "27-07", help: "Semana del lunes
+  27-07-2026: 10 partidas"}]` («1 partida» en singular; fecha con `fechaCorta` de `ultimaVez.js`, y la etiqueta son sus
+  5 primeros caracteres); `filasMapasPorSemana(data)` -> cada mapa con `clave` (`slug-map_id`), `s0..s7` y `poca`
+  (`decided > 0 && decided < MUESTRA_PARTIDAS`), `[]` sin datos; `hayHuecos(weeks)` -> si dos semanas vecinas distan mas de 7 dias (comparar en
+  UTC, `Date.UTC`: con la hora local el cambio de horario da 6,96 o 7,04 dias). Vitest en `mapasPorSemana.test.js`:
+  etiquetas y singular, filas alineadas y claves unicas con dos versiones, `poca` en 9 y no en 10 ni en 0, huecos con y
+  sin salto y con el cambio de año.
+- `frontend/src/components/MapasPorSemana.jsx`: `useApi('/maps/weekly/', filters)` con `ErrorBox` y `Loading`, como
+  `EstadoAlMatar.jsx`. `Panel` «Qué mapas te tocan», hint: «Tus partidas en cada mapa, semana a semana, en las últimas
+  8 semanas en que jugaste. Cada columna es una semana y lleva la fecha de su lunes. El lado, el operador y el sitio no
+  cambian esta tabla: una partida tiene los dos lados.». `DataTable`: Mapa (`map`, `left`), Partidas, una columna por
+  semana (el 0 en `<span className="dim">0</span>`; el CSV ya baja el numero de la clave), Con resultado (`decided`,
+  `help`: «Partidas ganadas o perdidas. Un empate o una incompleta no entra al winrate.»), Winrate (`pct` y el `*` de
+  `muestra-chica` como en `Teammates.jsx`, `title` «Menos de 10 partidas con resultado»). `initialSort` `matches`
+  descendente, `rowKey` `clave`, `csvName` `mapas-por-semana`. Notas al pie: si alguna es `poca`, «* menos de 10
+  partidas con resultado: el winrate puede ser varianza.»; si `hayHuecos`, «Hay semanas en que no jugaste: no tienen
+  columna.». Sin filas: «No hay partidas con estos filtros.».
+- `frontend/src/pages/Trends.jsx`: el import y `<MapasPorSemana filters={filters} />` justo despues del panel «Por
+  partida» y antes de `<PuestoEnElLobby />`.
+- `frontend/e2e/humo.spec.js`: `Tendencias muestra qué mapas te tocan por semana`: encabezados y filas contra
+  `/api/maps/weekly/` (con `seed_demo`: 27-07 y 03-08; Bank 10 = 0 + 10, Club House 10 = 10 + 0, Border 9 = 0 + 9, 100 %
+  y sin nota de huecos; `*` solo en Border), y consola limpia.
+- `docs/metricas.md`: seccion `## Mapas por semana` despues de `## Modo de juego`, con la fila **Qué mapas te tocan** y
+  la regla de arriba, y en `## Muestra minima` «Qué mapas te tocan (winrate) | 10 partidas con resultado por mapa
+  (`MUESTRA_PARTIDAS`): no se oculta, se avisa con * |».
+
+**Orden:** tests Django en rojo -> agregado -> vista, ruta y clasificacion -> vitest en rojo -> helper -> componente ->
+e2e -> `metricas.md`.
+
+**Puede romperse:** `TruncWeek` devuelve un `datetime` a medianoche (no `date`): `.date().isoformat()` al armar `start`,
+y se compara como `datetime` en la consulta 2. Un e2e que busque «Bank», «Border» o «Partidas» en toda la pagina de
+Tendencias encontraria uno mas: el nuevo busca dentro de su panel, y los viejos se corren enteros. La 143 (`entregado`) agrega otra
+ruta en `urls.py` y en `COMPARADAS`, y la 145 y la 157 tocan otros paneles de `Trends.jsx`: contexto, no logica; no
+frena.
+
+**Verificacion manual:** `seed_demo` + `runserver`, `/tendencias`: «Qué mapas te tocan» con dos semanas y tres mapas,
+Club House solo en la primera. En el PC, con la base real: la suma de Partidas tiene que ser la del listado de Partidas
+filtrado desde el lunes de la primera columna, menos las excluidas.
+
+Skills: no aplica (agregado, endpoint y panel con precedente `lost_alive` y `by_losing_streak`).
+Skills del repo: statistical-analysis (denominador = partidas con resultado; conteos sumados; `n` a la vista; 10 avisan y no ocultan; sin tendencia por fila), testing-strategy (regla, bordes y API en `TestCase`; etiquetas, muestra y huecos en vitest; tabla en e2e), dataviz no aplica (tabla, sin grafico).
+Skill de turno (skillsf99): query-discipline (plan leido con `EXPLAIN QUERY PLAN`, resultado acotado a 8 semanas, sin N+1, `order_by()` vacio).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
