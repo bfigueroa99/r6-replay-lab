@@ -165,3 +165,35 @@ class HeadshotPorOperadorTests(TestCase):
         self.assertEqual(por_defecto["operators"], [])
         self.assertEqual(por_defecto["min_deaths"], 3)
         self.assertEqual(por_defecto["base"]["deaths"], 1)
+
+    def test_todas_las_muertes_sin_dato_dejan_la_base_sin_porcentaje(self):
+        self._muerte("Ash", None)
+        data = agg.headshot_deaths_by_operator(min_deaths=1)
+        self.assertEqual(data["operators"], [])
+        self.assertEqual(data["base"], {"deaths": 1, "with_data": 0, "headshots": 0, "pct": None})
+
+    def test_un_rival_que_fue_companero_en_otra_ronda_solo_cuenta_como_rival(self):
+        self._muerte("Ash", True)
+        rnd = make_round(self.match, self.numero, side="Attack")
+        make_round_player(rnd, kills=0)
+        make_round_player(rnd, username="rival0", is_me=False, operator="Ash")
+        make_event(rnd, 0, "rival0", ME, headshot=True)
+        data = agg.headshot_deaths_by_operator(min_deaths=1)
+        self.assertEqual(self._filas(data), [("Ash", 1, 1, 1, 100.0)])
+        self.assertEqual(data["base"]["deaths"], 1)
+
+    def test_una_muestra_minima_invalida_no_rompe_la_api(self):
+        self._muerte("Ash", None)
+        for valor in ("0", "-1", "foo", ""):
+            with self.subTest(min_duels=valor):
+                respuesta = self.client.get("/api/duels/", {"min_duels": valor})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(respuesta.json()["headshot_operators"]["operators"], [])
+
+    def test_mas_muertes_sin_dato_no_adelantan_a_mas_muertes_con_dato(self):
+        for headshot in (True, False):
+            self._muerte("Mira", headshot)
+        for headshot in (True, None, None):
+            self._muerte("Ash", headshot)
+        data = agg.headshot_deaths_by_operator(min_deaths=1)
+        self.assertEqual([f["operator"] for f in data["operators"]], ["Mira", "Ash"])
