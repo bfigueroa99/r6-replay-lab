@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
 estado: aprobado
-candado: -
+candado: release 2026-12-23T23:43Z
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
 epica: lado-y-marcador
