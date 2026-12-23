@@ -1458,6 +1458,31 @@ test('Compañeros muestra quien cae primero', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Compañeros muestra quién te venga', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/companeros')
+
+  const panel = page.locator('section.panel', {
+    has: page.getByRole('heading', { name: 'Quién te venga', exact: true }),
+  })
+  await expect(panel).toBeVisible()
+  // seed_demo (/api/teammates/ -> synergy, muestra 10): Nico 6 de 87 (7%),
+  // Seba 7 de 120 (6%), Chamo 0 de 72; las fija test_seed_demo.py
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(3)
+  await expect(filas.nth(0)).toContainText('Nico')
+  await expect(filas.nth(0)).toContainText('81')
+  await expect(filas.nth(0)).toContainText('7%')
+  await expect(filas.nth(1)).toContainText('Seba')
+  await expect(filas.nth(1)).toContainText('113')
+  await expect(filas.nth(1)).toContainText('6%')
+  await expect(filas.nth(2)).toContainText('Chamo')
+  await expect(filas.nth(2)).toContainText('0%')
+  await expect(filas.nth(0).getByRole('link', { name: 'Nico' })).toHaveAttribute('href', /\/jugadores\/\d+$/)
+
+  expect(errores).toEqual([])
+})
+
 test('Compañeros muestra las rondas que el equipo ganó sin ti', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/companeros')
