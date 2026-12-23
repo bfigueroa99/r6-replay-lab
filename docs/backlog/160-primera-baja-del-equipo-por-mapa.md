@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T23:03Z
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B15
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_primera_baja.py, backend/tests/test_excluir_partida.py, frontend/src/primeraBaja.js, frontend/src/primeraBaja.test.js, frontend/src/components/PrimeraBaja.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/primera-baja.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2121Z-r6it20, dev 20261223T2137Z-r6it23
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2121Z-r6it20, dev 20261223T2137Z-r6it23, revisor 20261223T2302Z-r6it29
 
 ## PR
 
