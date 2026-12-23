@@ -71,6 +71,26 @@ OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
+(dev 20261223T1957Z-r6it15, sobre dev d2b5174e) Los tres cambios del diseno en `docs/metricas.md`, tal cual: la frase
+falsa de **Rondas perdidas sobreviviendo**, y la remision en **KST** y en **Rondas que tu equipo ganó sin ti**. Nada mas:
+sin codigo, migracion ni `recompute`; ningun numero cambia. Vale la decision de Benjamin (2026-12-23): sigue como vivo.
+
+**Criterio -> evidencia:**
+- Primera fila y las otras dos: `git diff origin/dev -- docs/metricas.md` son esas tres filas. `grep -n PLAYER_LEAVE
+  docs/metricas.md` da la fila corregida y **Quién sigue vivo en las perdidas**, las dos con «figura vivo»; `grep -c "no
+  vivo" docs/metricas.md` da 0.
+- Test de las dos reglas: ya estaba, `QuienSeFueTests.test_quien_se_fue_sin_caer_figura_vivo`
+  (`tests/test_vivo_en_perdidas.py`). Mutacion: con `PLAYER_LEAVE` sumado al `elif` de `DEATH` en
+  `pydissect/stats.py`, cae con «False is not True»; deshecha, vuelve a verde. No se agrega otro igual.
+- Causa del bug: la fila de la 139 describia la regla del clutch (`clutch_vs`, donde el que se fue sale de la ronda) para
+  una columna, `survived`, que solo miran `Kill` y `Death` (`player_round_stats` y `analyse_round`).
+
+`verificar.sh`: @@V@@
+
+Skills: no aplica (solo texto).
+Skills del repo: systematic-debugging (la causa de arriba, leida en el codigo antes de tocar el texto).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
 ## Revision
 
 ## QA
