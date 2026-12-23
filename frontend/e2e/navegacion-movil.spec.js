@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { vigilarConsola } from './consola.js'
 
-// Ficha 155: bajo 600 px las 10 secciones se colapsan en un boton «Menú»
+// Ficha 155: bajo 600 px las 11 secciones se colapsan en un boton «Menú»
 // (patron de boton de divulgacion: aria-expanded y aria-controls), para que el
 // contenido empiece arriba. Sobre 600 px la barra no cambia.
 
@@ -25,7 +25,7 @@ test.describe('a 390 px', () => {
 
     await boton.click()
     await expect(boton).toHaveAttribute('aria-expanded', 'true')
-    await expect(lista.getByRole('link')).toHaveCount(10)
+    await expect(lista.getByRole('link')).toHaveCount(11)
     for (const enlace of await lista.getByRole('link').all()) await expect(enlace).toBeVisible()
 
     await lista.getByRole('link', { name: 'Duelos' }).click()
@@ -125,14 +125,14 @@ test.describe('en un telefono apaisado (568x320)', () => {
 test.describe('a 1280 px', () => {
   test.use({ viewport: ESCRITORIO })
 
-  test('no hay boton de menu y se ven las 10 secciones', async ({ page }) => {
+  test('no hay boton de menu y se ven las 11 secciones', async ({ page }) => {
     const errores = vigilarConsola(page)
     await page.goto('/')
     await expect(page.locator('h1')).toBeVisible()
 
     await expect(page.getByRole('button', { name: 'Menú' })).toBeHidden()
     const enlaces = page.getByRole('navigation', { name: 'Secciones' }).getByRole('link')
-    await expect(enlaces).toHaveCount(10)
+    await expect(enlaces).toHaveCount(11)
     for (const enlace of await enlaces.all()) await expect(enlace).toBeVisible()
 
     expect(errores).toEqual([])

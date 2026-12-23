@@ -23,7 +23,10 @@ export const CLAVES_DE_URL = [
 ]
 
 /** Paginas con barra de filtros global; el resto no lee ni escribe la query. */
-export const RUTAS_CON_FILTROS = ['/', '/coach', '/operadores', '/companeros', '/duelos', '/tendencias', '/partidas']
+export const RUTAS_CON_FILTROS = ['/', '/coach', '/operadores', '/companeros', '/duelos', '/tendencias', '/partidas', '/rondas']
+
+/** `/rondas/<tipo>`: el tipo de ronda va en la ruta, no en la query (ficha 159). */
+const RONDAS_DE_UN_TIPO = /^\/rondas\/[^/]+$/
 
 const LARGO_TEXTO = 64
 
@@ -36,7 +39,7 @@ export const DIAS_DEL_PERIODO = ['7', '30', '90']
 export function usaFiltros(pathname) {
   if (!pathname) return false
   const limpio = pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname
-  return RUTAS_CON_FILTROS.includes(limpio)
+  return RUTAS_CON_FILTROS.includes(limpio) || RONDAS_DE_UN_TIPO.test(limpio)
 }
 
 /** `2026-02-31` no existe: Date lo corre a marzo, y eso lo delata. */

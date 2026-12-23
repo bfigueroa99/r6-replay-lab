@@ -2306,6 +2306,76 @@ def lost_alive(**filters) -> dict:
     }
 
 
+#: Los tipos del buscador de rondas, cada uno sobre tu fila de la ronda. La
+#: clave viaja en la URL de la pagina (`frontend/src/buscadorRondas.js`).
+TIPOS_DE_RONDA = {
+    "clutch-ganado": Q(one_vx__gt=0),
+    "clutch-perdido": Q(clutch_vs__gt=0, round__my_team_won=False),
+    "apertura-ganada": Q(opening_kill=True),
+    "apertura-perdida": Q(opening_death=True),
+    "apertura-sin-trade": Q(opening_death=True, was_traded=False),
+    "muerte-sin-trade": Q(untraded_death=True),
+    "tres-bajas": Q(kills__gte=3),
+    "perdida-vivo": Q(survived=True, round__my_team_won=False),
+}
+
+#: Resultado de la ronda que acepta el buscador; una sin ganador no es ninguno.
+RESULTADOS_DE_RONDA = {"ganada": True, "perdida": False}
+
+
+def find_rounds(
+    kind: str | None = None, result: str | None = None, limit: int = 50, offset: int = 0, **filters
+) -> dict:
+    """Tus rondas de un tipo, de la mas nueva a la mas vieja, de a paginas.
+
+    Un `kind` o un `result` que no existe trae todas. `total` cuenta las rondas
+    sin ganador y `winrate` no: va sobre `decided`.
+    """
+    qs = base_queryset(**filters)
+    if kind in TIPOS_DE_RONDA:
+        qs = qs.filter(TIPOS_DE_RONDA[kind])
+    if result in RESULTADOS_DE_RONDA:
+        qs = qs.filter(round__my_team_won=RESULTADOS_DE_RONDA[result])
+    totales = qs.aggregate(
+        total=Count("id"),
+        decided=Count("id", filter=Q(round__my_team_won__isnull=False)),
+        won=Count("id", filter=Q(round__my_team_won=True)),
+    )
+    pagina = (
+        qs.order_by("-round__match__played_at", "-round__match_id", "-round__number")
+        .values("round__match_id", "round__number", "round__match__played_at",
+                "round__match__map_slug", "round__match__map_id", "side", "round__site",
+                "operator", "kills", "died", "round__my_team_won")[offset : offset + limit]
+    )
+    # `_etiquetar_corte` y no `_etiquetar`: esa mira solo las filas recibidas, y
+    # el mismo mapa cambiaria de nombre entre una pagina y otra
+    rondas = _etiquetar_corte([
+        {
+            "match_id": f["round__match_id"],
+            "number": f["round__number"],
+            "played_at": f["round__match__played_at"].isoformat(),
+            "slug": f["round__match__map_slug"],
+            "map_id": f["round__match__map_id"],
+            "side": f["side"],
+            "site": f["round__site"],
+            "operator": f["operator"],
+            "kills": f["kills"],
+            "died": f["died"],
+            "won": f["round__my_team_won"],
+        }
+        for f in pagina
+    ])
+    return {
+        "total": totales["total"],
+        "limit": limit,
+        "offset": offset,
+        "decided": totales["decided"],
+        "won": totales["won"],
+        "winrate": _pct(totales["won"], totales["decided"]),
+        "rounds": rondas,
+    }
+
+
 def by_hour(**filters) -> list[dict]:
     """Ocho franjas fijas de 3 horas segun la hora de inicio de la partida.
 

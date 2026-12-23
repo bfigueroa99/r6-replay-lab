@@ -12,6 +12,7 @@ export const APP = 'R6 Replay Lab'
 /** Rutas con parametro y paginas que no estan en el menu. */
 const CON_PARAMETRO = [
   [/^\/partidas\/[^/]+$/, 'Partida'],
+  [/^\/rondas\/[^/]+$/, 'Rondas'],
   [/^\/comparar\/[^/]+(\/[^/]+)?$/, 'Comparar partidas'],
   [/^\/jugadores\/[^/]+$/, 'Jugador'],
   [/^\/glosario$/, 'Glosario'],
