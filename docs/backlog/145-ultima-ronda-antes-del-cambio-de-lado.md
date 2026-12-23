@@ -1,7 +1,7 @@
 # 145. La ultima ronda antes del cambio de lado
 
-estado: implementado
-candado: revisor 2026-12-23T19:12Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/145-ultima-ronda-antes-del-cambio-de-lado
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md B20 (reverso de la ficha 58, primera ronda de cada mitad)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_mitades.py, frontend/src/ultimaDeMitad.js, frontend/src/ultimaDeMitad.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1646Z-r6it01, dev 20261223T1800Z-r6it09, revisor 20261223T1906Z-r6it12
 
 ## PR
 
@@ -160,7 +160,29 @@ Skills del repo: test-driven-development (rojo visto: 12 errores por `by_half_cl
 Skill de turno (skillsf99): react-patterns: filas derivadas en el render por una funcion pura, sin estado, efecto ni memo; clave estable por lado y tramo.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 61ef8eaf
+
+(revisor 20261223T1906Z-r6it12; a ciegas con `revision.md`, en pasada propia) **Veredicto: aprobar.** Sin hallazgos.
+
+Comprobado, no leido:
+
+- **La regla:** un recuento en Python escrito sin mirar la consulta, sobre 60 bases al azar de 6 partidas (rondas que
+  faltan, sin lado, sin ganador, sin tu fila, de prorroga con lado al azar, partidas excluidas, mitades de 0 a 6 rondas),
+  con cinco filtros (ninguno, cada lado, mapa, operador): 300 de 300 iguales en `rounds`, `decided` y `won`.
+- **Lo que se movio:** `by_half` y `by_half_opener` quedan con la misma consulta tras extraer `_rondas_con_lado_inicial`;
+  sus tests no se tocaron y siguen en verde.
+- **Mutaciones:** `cambio` en vez de `cambio - 1` (8 tests de la rama en rojo), dividir por `rounds` (1), devolver
+  siempre los dos lados (2), contar perdidas como ganadas (1).
+- **Entradas raras en `/api/trends/`** (error-handling-as-design): `side=xx`, `side=attack`, `side=%00`, `map=%00`,
+  `days=abc`, `days=99999999999`, `until=foo`, `session=abc`, `operator=x`: todo 200. Un filtro que no calza da filas en
+  cero con `winrate` nulo, nunca un 0 % inventado, y la pagina muestra la nota.
+- **Criterios:** los cinco con su test o su e2e. El aviso de muestra chica solo lo cubre `filasConPocaMuestra` en
+  vitest, como en las tablas vecinas. Archivos: los de `archivos:`. `metricas.md`: fila propia y fila de muestra minima.
+
+`verificar.sh`: VERDE 61ef8eaf6 (1567 tests backend, 546 vitest, 180 e2e), con `origin/dev` 157 ya fusionado.
+
+Skills: error-handling-as-design (de turno, skillsf99).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con la receta 2, sin subagente) · verificación=—
 
 ## QA
 
