@@ -43,7 +43,7 @@ Ninguna pantalla muestra hoy la frecuencia de un mapa en el tiempo.
 
 ## Diseno
 
-(arquitecto 20261223T1732Z-r6it06, sobre dev 2a90e19) Filtros duros: pasa (`Match.played_at`, `map_slug`, `map_id`,
+(arquitecto 20261223T1732Z-r6it06, sobre dev d4be7f9) Filtros duros: pasa (`Match.played_at`, `map_slug`, `map_id`,
 `map_name`, `won`, ya guardados al importar; sin red, POST, dependencias, migracion ni `recompute`). Una forma obvia:
 sin arena ni consenso.
 
@@ -135,9 +135,9 @@ e2e -> `metricas.md`.
 
 **Puede romperse:** `TruncWeek` devuelve un `datetime` a medianoche (no `date`): `.date().isoformat()` al armar `start`,
 y se compara como `datetime` en la consulta 2. Un e2e que busque «Bank», «Border» o «Partidas» en toda la pagina de
-Tendencias encontraria uno mas: el nuevo busca dentro de su panel, y los viejos se corren enteros. La 143 (`entregado`) agrega otra
-ruta en `urls.py` y en `COMPARADAS`, y la 145 y la 157 tocan otros paneles de `Trends.jsx`: contexto, no logica; no
-frena.
+Tendencias encontraria uno mas: el nuevo busca dentro de su panel, y los viejos se corren enteros. La 145 y la 157 tocan
+otros paneles de `Trends.jsx`, y la 157 agrega otra ruta en `urls.py` y en `COMPARADAS` (como hizo la 143, ya en dev):
+contexto, no logica; no frena.
 
 **Verificacion manual:** `seed_demo` + `runserver`, `/tendencias`: «Qué mapas te tocan» con dos semanas y tres mapas,
 Club House solo en la primera. En el PC, con la base real: la suma de Partidas tiene que ser la del listado de Partidas
