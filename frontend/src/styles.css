@@ -328,8 +328,9 @@ th:first-child, td:first-child { text-align: left; }
 th.left, td.left { text-align: left; }
 td.wrap { white-space: normal; }
 /* Operadores: con 17 columnas la ultima quedaba cortada tambien en pantallas grandes;
-   la cabecera pasa a dos lineas solo si no entra en una (ficha 158) */
+   la cabecera se parte solo si no entra en una linea (ficha 158) */
 .cabeceras-partibles th { white-space: normal; vertical-align: bottom; }
+.cabeceras-partibles .arrow { white-space: nowrap; } /* la flecha no se queda sola abajo */
 th {
   font-size: 11px;
   text-transform: uppercase;
