@@ -1,7 +1,7 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
-estado: revisado
-candado: qa 2026-12-23T20:44Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/162-quien-abandona-figura-vivo
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: backend
 prioridad: 2
 fuente: revision de la 141 (revisor 20261223T1706Z-r6it04): `docs/metricas.md`, fila **Rondas perdidas sobreviviendo** (ficha 139, en dev)
 archivos: docs/metricas.md
-turnos: po 20261223T1706Z-r6it04, arquitecto 20261223T1800Z-r6it09, dev 20261223T1957Z-r6it15, revisor 20261223T2027Z-r6it18
+turnos: po 20261223T1706Z-r6it04, arquitecto 20261223T1800Z-r6it09, dev 20261223T1957Z-r6it15, revisor 20261223T2027Z-r6it18, qa 20261223T2005Z-r6it16
 
 ## PR
 
@@ -116,7 +116,30 @@ Skills: click-path-audit (de turno: el enlace «Ronda N» del panel hasta el det
 Skills del repo: verification-before-completion (cada afirmacion con su salida de este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-23 sobre d6b1ffaa
+
+(qa 20261223T2005Z-r6it16; `origin/dev` d2b5174e ya incluido) Solo cambian tres filas de `docs/metricas.md`: se probo que la app
+hace lo que ahora dicen, de la base a la API.
+
+- **Criterio 1, la fila corregida.** Una partida con dos rondas perdidas iguales, tu con un `PlayerLeave` en una y un `Death` en la
+  otra, y despues `recompute`: `/api/rounds/lost-alive/` da 2 perdidas, 1 vivo, 50 %, y la reciente es la del abandono. En
+  las dos tu compañero queda con `clutch_vs` 2: ahi si estas fuera de la ronda, como dice la fila. Desde Y9S1 `events.py`
+  sale antes de leer el mensaje de texto (`code_version >= Y9S1`).
+- **Criterio 2, KST y las demas.** En la misma base el Resumen da `kst_rounds` 1 y `survived` 1 de 2 rondas: la del abandono.
+  `grep -n PLAYER_LEAVE docs/metricas.md` da dos filas, las dos con «figura vivo»; «no vivo», ninguna. En la UI, el panel de
+  Compañeros ya avisa que vivo no dice si se fue.
+- **Criterio 3, el test.** Dos mutaciones en `player_round_stats`: contar `PLAYER_LEAVE` como caida, y que un `Death` no
+  marque caido. Las dos hacen caer `test_quien_se_fue_sin_caer_figura_vivo`; deshechas, verde.
+- **Criterio 4.** `git diff --name-only origin/dev...` son `docs/metricas.md` y esta ficha: ningun numero cambia.
+- **Bordes.** `lost-alive`, `teammates` y `overview` con `until=foo`, `side=Defense`, `session=99`, `map=` y `page=-1`: 200. Base
+  vacia: ceros y porcentaje nulo.
+
+Sin `frontend/src`: accessibility-review y design-critique no aplican. Sin migracion: sin prueba de esquema.
+
+`verificar.sh`: VERDE d6b1ffaa2 (1580 tests backend, 553 vitest, 181 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: validate-data (de turno; 0 hallazgos: 50 % recalculado a mano, 1 de 2, contra la API), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente)
 
 ## Para el humano
 
