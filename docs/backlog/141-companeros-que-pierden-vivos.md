@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T18:26Z
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
