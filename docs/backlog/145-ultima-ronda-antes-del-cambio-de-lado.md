@@ -1,7 +1,7 @@
 # 145. La ultima ronda antes del cambio de lado
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T18:21Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/145-ultima-ronda-antes-del-cambio-de-lado
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -22,18 +22,18 @@ de cada mitad; esta mira la otra punta.
 
 ## Criterios de aceptacion
 
-- [ ] Un agregado devuelve, por lado (`Attack`, `Defense`), `rounds`,
+- [x] Un agregado devuelve, por lado (`Attack`, `Defense`), `rounds`,
       `won` y `winrate` de las ultimas rondas de mitad y del resto de tus
       rondas de ese lado. La ultima de la mitad es la anterior a la primera
       tras el cambio (la regla de la ficha 58, `_primera_tras_el_cambio`),
       nunca una de prorroga. Test con una partida de 8 rondas con cambio en
       la R5: la R4 es la ultima de la mitad.
-- [ ] Una partida que termino antes del cambio no tiene ultima de mitad: sus
+- [x] Una partida que termino antes del cambio no tiene ultima de mitad: sus
       rondas van al resto. Test.
-- [ ] Rondas sin ganador no entran al winrate (como el resto de las tablas
+- [x] Rondas sin ganador no entran al winrate (como el resto de las tablas
       de ronda). Test.
-- [ ] Los filtros globales aplican sobre tu fila. Test de mapa.
-- [ ] Se ve en Tendencias junto a la tabla de la primera ronda de cada mitad,
+- [x] Los filtros globales aplican sobre tu fila. Test de mapa.
+- [x] Se ve en Tendencias junto a la tabla de la primera ronda de cada mitad,
       con su `n` y aviso de muestra chica; e2e con `seed_demo` y la consola
       limpia. Fila nueva en `docs/metricas.md`.
 
@@ -116,6 +116,49 @@ Skills del repo: statistical-analysis (referencia = resto del mismo lado, denomi
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T1800Z-r6it09) El diseno completo: `_rondas_con_lado_inicial` (lo
+usan `by_half`, `by_half_opener` y la nueva), `by_half_closer`, la clave en
+`/api/trends/`, `ultimaDeMitad.js`, la tabla en «Por mitad de la partida», el e2e
+y `metricas.md`. Sin migracion ni `recompute`.
+
+**Criterio -> test** (`UltimaDeMitadTests` salvo aviso):
+- Por lado, ultima y resto, con cambio en la R5:
+  `test_ocho_rondas_con_cambio_en_la_cinco_la_ultima_es_la_cuatro`; nunca una de
+  prorroga: `test_la_prorroga_no_entra` y
+  `test_un_cambio_de_lado_en_prorroga_no_hace_ultima` (agregado).
+- Sin cambio de lado: `test_sin_cambio_de_lado_todo_es_resto`; falta la anterior:
+  `test_si_falta_la_ronda_anterior_al_cambio_no_hay_ultima`.
+- Sin ganador: `test_una_ronda_sin_ganador_no_entra_al_winrate`.
+- Filtros: `test_el_filtro_de_mapa_aplica` y
+  `test_el_filtro_de_lado_no_cambia_cual_es_la_ultima` (los dos lados).
+- Tendencias: e2e `Tendencias muestra la última ronda antes del cambio de lado`,
+  con los numeros de la API y consola limpia. El aviso de muestra chica no lo
+  afirma ese test: usa `filasConPocaMuestra`, que ya tiene los suyos.
+
+**Desvios:**
+- Sin filas, la nota dice «Ninguna última ronda antes del cambio de lado con estos
+  filtros.» y no «Ninguna partida cambió de lado…»: con el filtro en Defensa hay
+  partidas que cambiaron de lado, y la frase del diseno seria falsa. El e2e fija
+  ese caso con `?side=Defense`.
+- `metricas.md` dice ademas que las tablas de mitades, prorroga por lado y primera
+  ronda toman una ronda sin ganador como perdida, para que nadie compare los dos
+  porcentajes sin saberlo. Esas tablas no se tocaron.
+
+**Comprobado aparte:** un recuento en Python, partida por partida y sin mirar la
+consulta, da lo mismo sobre `seed_demo` revuelto (lado inicial y momento del cambio
+al azar, rondas sin lado, sin ganador, borradas, de prorroga y una partida
+excluida), sin filtro y con cada lado. Cinco mutaciones, cada una con al menos un
+test en rojo: `cambio` y `cambio - 2` en vez de `cambio - 1`, todas las anteriores
+al cambio, dividir por `rounds`, y contar la prorroga al buscar el cambio.
+
+`verificar.sh`: VERDE ea3783dbb (1542 tests backend, 531 vitest, 170 e2e), sobre
+`origin/dev` aa188215.
+
+Skills: no aplica (el diseno ya lo resolvio con un precedente del repo).
+Skills del repo: test-driven-development (rojo visto: 12 errores por `by_half_closer` inexistente, y vitest sin `ultimaDeMitad.js`), modern-web-guidance (`responsive-table` salio en la busqueda; no se aplico nada: `DataTable` ya trae encabezados y scroll), ux-copy (nota vacia que dice que falta y que depende de los filtros), verification-before-completion (salida de `verificar.sh`).
+Skill de turno (skillsf99): react-patterns: filas derivadas en el render por una funcion pura, sin estado, efecto ni memo; clave estable por lado y tramo.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
