@@ -1,8 +1,8 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
 area: fullstack
