@@ -1,7 +1,7 @@
 # 165. Esta partida contra tu media en ese mapa
 
 estado: revisado
-candado: -
+candado: qa 2026-12-23T23:24Z
 rama: claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa
 tipo: funcionalidad
 epica: progreso
