@@ -1,8 +1,8 @@
 # 162. Quien abandona la partida figura vivo, y la definicion dice lo contrario
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/162-quien-abandona-figura-vivo
 tipo: bug
 epica: -
 area: backend
