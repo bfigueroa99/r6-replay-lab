@@ -1678,6 +1678,40 @@ test('Compañeros muestra quién te venga', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Compañeros muestra la sinergia por lado', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { synergy_by_side: datos } = await (await page.request.get('/api/teammates/')).json()
+  await page.goto('/companeros')
+
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Sinergia', exact: true }) })
+  await expect(panel.getByRole('heading', { name: 'Por lado', exact: true })).toBeVisible()
+  const { attack, defense } = datos.me
+  await expect(
+    panel.getByText(
+      `Tú, con todos: ${attack.winrate.toFixed(0)}% en ataque (rating ${attack.rating.toFixed(2)}) y ` +
+        `${defense.winrate.toFixed(0)}% en defensa (rating ${defense.rating.toFixed(2)}).`,
+    ),
+  ).toBeVisible()
+
+  // seed_demo gana todo lo que ataca y pierde todo lo que defiende: los % son de la demo
+  const tabla = panel.locator('table').nth(1)
+  expect(datos.rows).toHaveLength(3)
+  await expect(tabla.locator('tbody tr')).toHaveCount(3)
+  const nico = tabla.locator('tbody tr', { hasText: 'Nico' })
+  await expect(nico.locator('td')).toHaveText(['Nico', '100% (60)', '1.07', '0% (42)', '0.99'])
+  await expect(nico.getByRole('link', { name: 'Nico' })).toHaveAttribute('href', /\/jugadores\/\d+$/)
+
+  // con 50 de minimo Nico sigue (102 en total) y su defensa no llega
+  await panel.getByRole('combobox').selectOption('50')
+  await expect(nico.locator('td').nth(3)).toHaveText('0% (42)*')
+  await expect(panel.getByText('* menos de 50 rondas de ese lado: puede ser varianza.')).toBeVisible()
+
+  await page.goto('/companeros?side=Attack')
+  await expect(nico.locator('td')).toHaveText(['Nico', '100% (60)', '1.07', '—', '—'])
+
+  expect(errores).toEqual([])
+})
+
 test('Compañeros muestra las rondas que el equipo ganó sin ti', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/companeros')

@@ -373,9 +373,11 @@ def maps_weekly(request: HttpRequest) -> JsonResponse:
 @require_GET
 def teammates(request: HttpRequest) -> JsonResponse:
     filters = _filters(request)
+    min_rounds = _min_rounds(request, 10)
     return _ok(
         {
-            "synergy": agg.teammate_synergy(min_rounds=_min_rounds(request, 10), **filters),
+            "synergy": agg.teammate_synergy(min_rounds=min_rounds, **filters),
+            "synergy_by_side": agg.teammate_synergy_by_side(min_rounds=min_rounds, **filters),
             "clutches": agg.clutch_detail(**filters),
             "clutch_conversion": agg.clutch_conversion(**filters),
             "clutch_silent": agg.clutch_silent(**filters),
