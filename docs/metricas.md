@@ -211,6 +211,7 @@ quien muere lo pierde. Si la primera muerte no tiene asesino registrado (evento
 |---|---|
 | **Duelos de apertura** | Aperturas ganadas + perdidas. Solo cuenta las rondas donde estuviste en el primer contacto. La apertura es la primera baja de la ronda, aunque sea un teamkill (no cuenta en Bajas, si aca). |
 | **Aperturas ganadas %** | ganadas / (ganadas + perdidas). |
+| **Participación en aperturas** | Columna *En la apertura* de Operadores, por operador y lado: rondas en que estuviste en el primer duelo (`opening_kill` u `opening_death` tuyo, los mismos de *Duelos de apertura*) / rondas jugadas con ese operador en ese lado, con los filtros activos menos el de operador. Entre parentesis va el conteo de esas rondas, que es la base de la columna *Aperturas* de al lado (*Aperturas ganadas %*). Una ronda sin bajas, o con la apertura entre otros, cuenta en el denominador; un teamkill como primera baja cuenta como en *Duelos de apertura*. La nota sobre la tabla es el total del lado: suma de aperturas / suma de rondas de sus filas, ponderado y nunca promedio de porcentajes, sin las rondas con operador desconocido. Entrar mas no es mejor ni peor: dice con que operador entras y con cual anclas. |
 | **Winrate tras ganar la apertura** | Rondas ganadas entre las rondas donde te llevaste la primera baja. En Siege esta arriba del 70% para casi cualquier jugador: por eso el primer duelo importa tanto. |
 | **Winrate tras perder la apertura** | Lo mismo del otro lado. |
 | **Aperturas limpias, devueltas y vengadas** | Las aperturas partidas por trade, con el winrate de ronda de cada grupo. *Ganada devuelta*: ganaste la apertura y esa baja quedo tradeada (el equipo de tu victima te mato dentro de la ventana de trade; justo en el borde cuenta, igual que *Muertes tradeadas*); es la misma marca "tradeada" del timeline. *Ganada limpia*: el resto de tus aperturas ganadas; tambien queda limpia si moriste enseguida por un teamkill, por un `Death` sin autor o si la victima no figura entre los jugadores. *Perdida vengada*: perdiste la apertura y un compañero vengo tu muerte en la ventana (`was_traded`). *Perdida sin vengar*: el resto, incluido el `Death` sin autor. Ganada limpia + devuelta = aperturas ganadas y vengada + sin vengar = perdidas. Se calcula al importar (`opening_kill_traded`); cambiar la ventana se aplica con `manage.py recompute`. Sin muestra el winrate queda vacio. El Rating no cambia. Página Resumen, panel *Aperturas que pesan*. |
@@ -460,6 +461,7 @@ opinar:
 | Trades / KST / aim | 30 muertes / 40 rondas / 40 bajas |
 | Mapa | 15 rondas en ese mapa |
 | Operador | 12 rondas con ese operador |
+| Participación en aperturas | 12 rondas con ese operador (`OPERADOR_MIN_RONDAS`): no se oculta, se avisa con * |
 | Sitio / spawn | 8 rondas |
 | Por mapa y sitio | 15 rondas por fila (`MAPA_SITIO_MIN_RONDAS`): no se oculta, se avisa con * |
 | Zona fuera de posición | 5 rondas en la tabla, 8 para la señal del Coach |
