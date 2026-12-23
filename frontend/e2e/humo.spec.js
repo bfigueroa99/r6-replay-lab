@@ -707,6 +707,34 @@ test('Duelos muestra el estado de vivos al matar', async ({ page }) => {
   expect(errores).toEqual([])
 })
 
+test('Duelos muestra quién cierra la ronda', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  // numeros de la API y no a mano: si cambia seed_demo el test no se toca
+  const datos = await (await page.request.get('/api/duels/closing/')).json()
+  await page.goto('/duelos')
+
+  const titulo = page.getByRole('heading', { name: 'Quién cierra la ronda', exact: true })
+  await expect(titulo).toBeVisible()
+  const panel = page.locator('section.panel').filter({ has: titulo })
+  expect(datos.sides.map((f) => f.side)).toEqual(['Attack', 'Defense', 'total'])
+  const total = datos.sides[2]
+  expect(total.won_rounds + total.lost_rounds).toBeGreaterThan(0)
+  // la celda armada a mano, con el mismo redondeo que la pagina
+  const celda = (conteo, n, p) => (n ? `${conteo} de ${n} (${Number(p).toFixed(0)}%)` : '—')
+  const filas = panel.locator('table tbody tr')
+  await expect(filas).toHaveCount(3)
+  for (const [i, etiqueta] of ['Ataque', 'Defensa', 'Total'].entries()) {
+    const f = datos.sides[i]
+    const fila = filas.nth(i)
+    await expect(fila.locator('td').first()).toHaveText(etiqueta)
+    await expect(fila.locator('td').nth(1)).toHaveText(celda(f.closed, f.won_rounds, f.closed_pct))
+    await expect(fila.locator('td').nth(2)).toHaveText(celda(f.last_to_fall, f.lost_rounds, f.last_to_fall_pct))
+  }
+  await expect(panel.getByText('no entran: su última baja')).toHaveCount(datos.unknown > 0 ? 1 : 0)
+
+  expect(errores).toEqual([])
+})
+
 test('Duelos muestra la ventaja numerica tirada', async ({ page }) => {
   const errores = vigilarConsola(page)
   // numeros de la API y no a mano: si cambia seed_demo el test no se toca
