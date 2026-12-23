@@ -1,7 +1,7 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
-estado: revisado
-candado: qa 2026-12-23T22:31Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/164-tendencia-sin-el-ruido-de-cada-partida
 tipo: funcionalidad
 epica: progreso
@@ -21,17 +21,17 @@ aunque juegues igual.
 
 ## Criterios de aceptacion
 
-- [ ] Cada fila de `by_match` (`/api/trends/`) trae, para la ventana de esa partida y las 9 anteriores con los mismos
+- [x] Cada fila de `by_match` (`/api/trends/`) trae, para la ventana de esa partida y las 9 anteriores con los mismos
       filtros, winrate de rondas, KST, KPR y rating, y las rondas que la forman. Se calculan juntando las rondas, no
       promediando los porcentajes de cada partida. Test con una partida de 4 rondas y otra de 12.
-- [ ] Con menos de 10 partidas en la ventana el valor es `null`, no una media mas corta. Las primeras filas que se
+- [x] Con menos de 10 partidas en la ventana el valor es `null`, no una media mas corta. Las primeras filas que se
       devuelven usan las partidas anteriores al `limit` si existen. Test de los dos casos.
-- [ ] Los filtros globales aplican, una partida excluida no entra en ninguna ventana y la cantidad de consultas no crece
+- [x] Los filtros globales aplican, una partida excluida no entra en ninguna ventana y la cantidad de consultas no crece
       con las partidas. Test.
-- [ ] En «Evolución por partida» (Inicio) y «Por partida» (Tendencias) la ventana es la linea principal y la partida
+- [x] En «Evolución por partida» (Inicio) y «Por partida» (Tendencias) la ventana es la linea principal y la partida
       suelta queda tenue, distinguibles sin depender del color. El tooltip dice mapa, fecha y rondas de la partida.
-- [ ] Con menos de 10 partidas el grafico se ve como hoy, con una nota que dice cuantas faltan para la tendencia.
-- [ ] e2e en las dos paginas con `seed_demo` y consola limpia. Fila nueva en `docs/metricas.md` con la ventana y como se
+- [x] Con menos de 10 partidas el grafico se ve como hoy, con una nota que dice cuantas faltan para la tendencia.
+- [x] e2e en las dos paginas con `seed_demo` y consola limpia. Fila nueva en `docs/metricas.md` con la ventana y como se
       juntan las rondas.
 
 ## Fuera de alcance
@@ -191,6 +191,42 @@ Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo LOW (pasada propia en dos ejes con `revision.md`, sin subagente) · verificación=—
 
 ## QA
+
+### QA 2026-12-23 sobre 1592e523 (qa 20261223T2230Z-r6it26)
+
+`verificar.sh`: VERDE c7647958e (1643 tests backend, 597 vitest, 192 e2e). Todos los criterios cumplen.
+
+**Base de prueba** (`factories.py`, azar con semilla 26, en el scratchpad): 45 partidas y 428 rondas tuyas, de 1 a 15 por partida, dos
+excluidas, dos con la misma fecha y una entera de rondas sin ganador; sin nulos ni pares ronda y jugador repetidos.
+
+1. **Ventana sobre rondas juntas.** Recalculo aparte, ronda por ronda desde SQLite (tambien el rating, con sus pesos), contra
+   `/api/trends/` con `limit` 1, 3, 40 y 200, sin filtro y con `side=Attack`, `side=Defense`, `operator=Ash`, `map=club-house` y
+   `map=border`: 386 filas, 0 diferencias. Dos a mano: la ultima sin filtro, 65 de 104 rondas = 62,5 % y 188 bajas / 104 = 1,81;
+   con `operator=Ash`, 15 de 21 = 71,4 %.
+2. **`null` bajo 10 y partidas anteriores al `limit`.** `limit=1` trae la fila con tendencia; con 43 partidas la traen 34. Con Border
+   (10 justas) solo la ultima.
+3. **Filtros, excluidas y consultas.** El recalculo de arriba deja fuera las dos excluidas; tres consultas (test).
+4. **Linea y puntos.** Chromium a 1280 y 375 px, en las dos paginas: linea, puntos y cuadrados en el KST. Tooltip de la primera
+   partida: «Club House · 09-01 20:00 · 15 rondas», «Rondas ganadas % : — (esta partida 27)».
+5. **Menos de 10.** `?map=oregon&operator=Ash` (9): grafico de siempre y «Falta 1 partida para ver tu tendencia de 10.».
+6. **Consola limpia** en las 12 cargas; e2e y filas de `metricas.md`, presentes.
+
+**Bordes**, con esa base y con una vacia: `until=foo`, `limit=-1`, `0`, `abc`, `999999` y `%00`, filtros vacios, `map=nada`,
+`session=foo`, `days=99999999999`, y las vecinas `overview`, `coach`, `compare` y `matches/?page=-1`: 200, sin errores en el log.
+
+**Contra dev, misma base:** Coach, Inicio y comparacion identicos byte a byte. El CSV «por-partida» trae las mismas filas y columnas; solo
+cambian de orden las dos partidas con la misma fecha, por el desempate por id del diseno.
+
+**Mutaciones:** promediar porcentajes, ventana sin los filtros y nota o tooltip mal cortados: caen 1, 2 y 2 tests. Deshechas.
+
+**Chunk inicial:** 206,0 kB contra 205,0 en dev (+0,5 %); recharts sigue fuera.
+
+Skills: explore-data (de turno, skillsf99: perfil de la base sembrada antes de afirmar numeros; de ahi las rondas por partida, la
+ronda sin ganador y las fechas repetidas).
+Skills del repo: accessibility-review (0 Critical, 0 Major; Minor: puntos a 2,4:1, ya es la idea T37; la nota da 5,7:1 y las lineas
+6,6:1 o mas. De antes: el grafico no se lee con teclado, E29, y la pagina se desplaza de costado a 375 px igual que en dev, T13),
+validate-data (tasa con su `n` a la vista, sin promedio de promedios, denominador fijo; 2 valores a mano), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, criterio por criterio, sin subagente)
 
 ## Para el humano
 
