@@ -461,6 +461,21 @@ a.chip { min-height: 24px; }
 
 /* ------------------------------------------------------------------ timeline */
 
+/* la barra de arriba es fija y taparia el principio del panel al llegar por #ronda-N */
+#rondas { scroll-margin-top: 96px; }
+
+/* las rondas del buscador, una tras otra (ficha 168) */
+.recorrido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.recorrido p { margin: 0 4px 0 0; }
+.recorrido .btn { display: inline-flex; align-items: center; min-height: 32px; }
+
 .round-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .round-tab {
   border: 1px solid var(--border);

@@ -13,6 +13,7 @@ import {
   fmt,
   pct,
 } from '../components/ui.jsx'
+import BarraRecorrido from '../components/BarraRecorrido.jsx'
 import MatrizDuelos from '../components/MatrizDuelos.jsx'
 import { filasContraMedia, notaMedia } from '../mediaDelMapa.js'
 import { detalleMultikills, textoMultikills } from '../multikills.js'
@@ -187,6 +188,8 @@ function DetallePartida({ id }) {
           title="Rondas"
           hint="Clic en una ronda, ← → para moverte o P para la siguiente perdida."
         >
+          {/* adentro del panel: el ancla #ronda-N desplaza hasta aca y en la cabecera no se veria */}
+          <BarraRecorrido matchId={id} />
           <button
             type="button"
             className="btn small"

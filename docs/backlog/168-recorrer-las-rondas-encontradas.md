@@ -1,7 +1,7 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T23:44Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/168-recorrer-las-rondas-encontradas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -20,16 +20,16 @@ revisar tus 27 aperturas perdidas de corrido. Hoy cada una pide volver atras, bu
 
 ## Criterios de aceptacion
 
-- [ ] Al abrir una ronda desde `/rondas`, el detalle muestra una barra con el tipo buscado, el lugar en la lista («3 de 27») y
+- [x] Al abrir una ronda desde `/rondas`, el detalle muestra una barra con el tipo buscado, el lugar en la lista («3 de 27») y
       los enlaces «Ronda anterior» y «Ronda siguiente». La siguiente es la de abajo en la lista (de la mas nueva a la mas vieja).
-- [ ] Pasa de una partida a otra y de una pagina del buscador a la siguiente (la 50 y la 51). En la primera y en la ultima, el
+- [x] Pasa de una partida a otra y de una pagina del buscador a la siguiente (la 50 y la 51). En la primera y en la ultima, el
       enlace que no lleva a nada no esta, o lo dice, y el foco no cae al `body`. e2e de los dos bordes.
-- [ ] La lista es la misma que se veia: tipo, resultado y filtros globales. Recargar el detalle la conserva, y «Volver a la
+- [x] La lista es la misma que se veia: tipo, resultado y filtros globales. Recargar el detalle la conserva, y «Volver a la
       lista» deja el tipo, el resultado y la pagina donde estaban.
-- [ ] Abrir la partida por otro camino (Partidas, Tendencias, un enlace pegado sin la busqueda) se ve como hoy, sin barra.
-- [ ] Moverse a mano a otra ronda de la partida (pestañas, ← →, P) no rompe la barra: sigue diciendo desde que ronda de la lista
+- [x] Abrir la partida por otro camino (Partidas, Tendencias, un enlace pegado sin la busqueda) se ve como hoy, sin barra.
+- [x] Moverse a mano a otra ronda de la partida (pestañas, ← →, P) no rompe la barra: sigue diciendo desde que ronda de la lista
       se cuenta. Un lugar que ya no existe (una partida excluida entre medio) no deja la pagina en error.
-- [ ] e2e con `seed_demo` (`/rondas/apertura-perdida`, 27 rondas) y consola limpia; los enlaces se usan con el teclado.
+- [x] e2e con `seed_demo` (`/rondas/apertura-perdida`, 27 rondas) y consola limpia; los enlaces se usan con el teclado.
 
 ## Fuera de alcance
 
@@ -120,6 +120,37 @@ Skills del repo: testing-strategy (textos y lugares en vitest; foco, historia y 
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2257Z-r6it28, sobre dev 2290460f) El diseno completo: `recorridoRondas.js`, `BarraRecorrido.jsx` dentro del panel `#rondas`, la
+vuelta a la lista en `Rondas.jsx` y `App.jsx`, y la frase en `metricas.md`. No toca `backend/`.
+
+**Criterio -> prueba** (`e2e/recorrer-rondas.spec.js`, salvo donde dice vitest):
+1. Barra con tipo, lugar y enlaces: «recorre con Enter, tambien a otra partida, y el foco sigue en el enlace».
+2. Otra partida: el mismo. La 50 y la 51: «pasa de la 50 a la 51...». Bordes y foco: «en la primera y en la ultima...».
+3. Misma lista, recarga y vuelta: «pasa de la 50 a la 51...» y «volver a una lista sin filtros no hereda los de otra pagina».
+4. Otro camino, sin barra ni pedido a `/rounds/`: «sin una busqueda valida el detalle es el de siempre».
+5. Moverse a mano: el primero. Lista corrida o ronda excluida: «una partida excluida entre medio...» y vitest «si la lista se corrio...».
+6. Todos con la consola limpia; los pasos, con Enter.
+
+**Rojo antes del codigo:** los 11 tests de `recorridoRondas.test.js` (sin modulo) y el de `claveDeBusqueda` con los filtros en otro orden. **Mutaciones**
+sobre el e2e: sin `filtrosExactos` cae 1, sin mover el foco 2, con la clave inicial desde `filters` 1, sin `scroll-margin-top` 1. Las dos ultimas pasaban al
+principio y las pruebas se reforzaron: la clave solo importa con la pagina ya descargada (volver con Atras y otros filtros puestos), y
+`toBeInViewport` no ve que la barra fija tapa el panel (ahora se comparan posiciones).
+
+**Desvios del diseno:** `POR_PAGINA` vive en `buscadorRondas.js`, porque la usan la lista y el detalle. `lugar` acepta hasta seis cifras. En
+`buscador-rondas.spec.js` cambian los dos `href` esperados, como decia el diseno.
+
+**Mirado en Chromium** a 1280, 700, 375 y 320 px: la barra queda bajo la cabecera fija, botones de 32 px de alto, sin desborde. Con `/rounds/` en
+500 dice «No se pudo cargar la lista.» y el detalle sigue entero. Chunk inicial: 206,1 kB, igual que dev.
+
+**Para la revision:** mientras carga otra busqueda, las filas viejas llevan un instante el tipo nuevo; quien haga clic justo ahi ve «Esta ronda ya no
+está en la lista.» y no un error.
+
+Skills: make-interfaces-feel-better (de turno, skillsf99: cifras tabulares para que «9 de 27» y «10 de 27» no muevan los botones, y zonas de clic de
+32 px con 8 px entre ellas).
+Skills del repo: test-driven-development (rojo antes del modulo), ux-copy (textos del diseno, verbo y destino en cada enlace), modern-web-guidance
+(guias locales de foco y scroll miradas por nombre; ninguna aplica a mover el foco tras un cambio de ruta), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
