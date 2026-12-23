@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: revisado
-candado: qa 2026-12-23T17:18Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C20 (el reverso de la 131, `won_without_me`, que ya cuenta quien seguia vivo en las rondas que el equipo gano sin ti)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_vivo_en_perdidas.py, frontend/src/vivoEnPerdidas.js, frontend/src/vivoEnPerdidas.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04, qa 20261223T1717Z-r6it05
 
 ## PR
 
@@ -259,7 +259,49 @@ OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin sub
 
 Veredicto: aprobar
 
-## QA
+## QA 2026-12-23 sobre ed7ba0de
+
+(qa 20261223T1717Z-r6it05) Bases propias en el scratchpad (vacia, `seed_demo` y
+una armada con `factories.py`: 7 perdidas con dos habituales, uno con nick de 32
+letras, una de rival, una sin ganador, una sin companeros y una partida sin
+rondas), `runserver` en el 8101.
+
+- [x] **Agregado:** `curl /api/teammates/` en el seed: Chamo y Seba 87 / 29 / 33.3,
+      Nico 42 / 14 / 33.3. Recuento propio fila por fila en Python contra la API,
+      en las tres bases y sin filtro, Defensa y Ataque: 9 de 9 iguales. A mano:
+      29/87 = 33.3 % y 3/7 = 42.9 %.
+- [x] **Tu tasa:** 12 de 87 = 13.8 % arriba; pareada con Nico, 6 de 42 = 14.3 %.
+- [x] **Rival:** en la base de factories Seba jugo 8 perdidas, una de rival: figura
+      con 7 y 3 vivo.
+- [x] **Filtros:** Defensa 4 / 2 / 1 y Ataque 3 / 1 / 1 suman las 7 de Seba. Con
+      `until=foo`, `days=-1`, `days=99999999999`, `side=xx`, `map=noexiste`, filtros
+      vacios, `min_rounds=abc` y `operator=%00`: todo 200, sin traceback; vecinos
+      (`matches/?page=-1`, `duels/`, `overview/`, `matches/99999/` 404) igual.
+- [x] **Panel:** en Chromium a 1280, 640 y 375 px: numeros de la API, `*` con 7
+      rondas, sin desborde de la pagina y consola limpia.
+
+**Mutacion** (codigo restaurado despues): contar las ganadas, 11 tests en rojo;
+contar los muertos como vivos, 4; el singular de la nota, 1 de vitest. Quitar
+`is_me=False` de la consulta de filas no hace caer nada: es equivalente, porque
+`habituales` ya lo exige y tu jugador no entra ahi.
+
+**Accesibilidad:** 0 Critical, 0 Major. Tab recorre CSV, los cinco encabezados
+(botones) y los enlaces, con contorno de 2 px; a 375 px la tabla es una region con
+nombre que se desplaza con teclado. Contraste: textos 5.71:1, celdas y `*` 14.17:1.
+Lo que ya estaba (primera columna sin encabezado de fila) es la idea T10.
+
+**Datos:** % `None` sin perdidas y no 0; conteos sumados; `n` a la vista; redondeo
+igual en la nota y en la tabla. Chunk inicial 203.89 kB, igual que antes de la ficha.
+Sin migracion, parser, Electron ni `.ps1`: nada que verificar en el PC.
+
+`verificar.sh`: VERDE ed7ba0de3 (1510 tests backend, 523 vitest, 168 e2e).
+
+Skill de turno (skillsf99): data-visualization. La tabla es la forma correcta con
+pocos companeros y dos % pareados, y el `*` no depende del color; que la diferencia
+contigo haya que restarla de cabeza, y que en el telefono los dos % queden fuera de
+la vista, va como idea C22 a `ALCANCE.md`.
+Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (una idea, C22), validate-data (listo; 29/87, 3/7, 12/87 y 6/42 recalculados), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: 5 criterios VERIFIED)
 
 ## Para el humano
 
