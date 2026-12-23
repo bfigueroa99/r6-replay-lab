@@ -1,8 +1,8 @@
 # 157. Winrate por mapa y sitio, por lado, a la vista
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/157-winrate-por-sitio-a-la-vista
 tipo: funcionalidad
 epica: paridad-referencia
 area: fullstack
