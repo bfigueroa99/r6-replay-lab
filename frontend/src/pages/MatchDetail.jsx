@@ -390,8 +390,8 @@ function ContraTuMedia({ mios, media, mapa }) {
         <DataTable
           columns={[
             { key: 'etiqueta', label: 'Cifra', left: true, sortable: false },
-            { key: 'esta', label: 'Esta partida', sortable: false },
-            { key: 'media', label: 'Tu media', sortable: false },
+            { key: 'esta', label: 'Esta', sortable: false },
+            { key: 'media', label: 'Media', sortable: false },
             { key: 'diferencia', label: 'Diferencia', sortable: false },
           ]}
           rows={filas}
