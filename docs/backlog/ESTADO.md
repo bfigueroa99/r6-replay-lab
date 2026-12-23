@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 19:56 UTC por release, revisor, dev y arquitecto (sesion 20261223T1906Z-r6it12; motivo del ultimo rol: sigue: 4 propuesto, 1 disenado de 3)
+actualizado: 2026-12-23 20:05 UTC por qa, release, dev y revisor (sesion 20261223T1928Z-r6it13; motivo: por estado: 1 revisado)
 playbook: origin/dev@d4cb563f
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 10 en 48 h | 0 de 10 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,27 +11,27 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/144-companeros-por-lado | docs/backlog/144-companeros-por-lado.md | revisado (candado qa 2026-12-23T19:51Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/144-companeros-por-lado?expand=1) |
-| claude/equipo-dev/146-que-mapas-te-tocan | docs/backlog/146-que-mapas-te-tocan.md | con hallazgos (candado dev 2026-12-23T19:51Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/146-que-mapas-te-tocan?expand=1) |
-| claude/equipo-dev/159-buscador-de-rondas | docs/backlog/159-buscador-de-rondas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/159-buscador-de-rondas?expand=1) |
+| claude/equipo-dev/144-companeros-por-lado | docs/backlog/144-companeros-por-lado.md | aprobado (candado release 2026-12-23T20:01Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/144-companeros-por-lado?expand=1) |
+| claude/equipo-dev/146-que-mapas-te-tocan | docs/backlog/146-que-mapas-te-tocan.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/146-que-mapas-te-tocan?expand=1) |
+| claude/equipo-dev/159-buscador-de-rondas | docs/backlog/159-buscador-de-rondas.md | implementado (candado revisor 2026-12-23T19:58Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/159-buscador-de-rondas?expand=1) |
 
 COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=2 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=1 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=132 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=2 disenado=3 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=1 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=132 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` por pares y de cada una con dev d4cb563f: solo chocan la 146 y la 159.
 
-1. `claude/equipo-dev/144-companeros-por-lado`: no choca con nada; revisada, en QA por otra sesion.
-2. `claude/equipo-dev/146-que-mapas-te-tocan`: vuelve al revisor cuando se arreglen los textos del hallazgo.
-3. `claude/equipo-dev/159-buscador-de-rondas`: choca con la 146 en `backend/tests/test_excluir_partida.py` (listas de rutas: van las dos entradas); la que llegue segunda trae dev. Le falta el revisor, de un contexto que no sea r6it12 ni r6it09.
+1. `claude/equipo-dev/144-companeros-por-lado`: no choca con nada; aprobada, la esta entregando otra sesion (r6it14).
+2. `claude/equipo-dev/146-que-mapas-te-tocan`: el hallazgo esta corregido y trae la 145; le falta el revisor, de un contexto que no sea r6it11 ni r6it13.
+3. `claude/equipo-dev/159-buscador-de-rondas`: choca con la 146 en `backend/tests/test_excluir_partida.py` (listas de rutas: van las dos entradas); la que llegue segunda trae dev. En revision (r6it15).
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 14 (83, 109, 136, 139, 140, 141, 142, 143, 145, 147, 154, 155, 156, 157).
 - Epicas en curso: escuadra: 109 y 141 en dev, 144 en cola; progreso: 146 en cola; revision-de-rondas: 159 en cola; lado-y-marcador: 145 en dev, 160 en papel; operadores: 158 en papel (disenada); exportar: 149 en papel (disenada); datos: 161 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:4 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
-- `ALCANCE.md`: 132 ideas libres. Ideas nuevas de este turno: ninguna.
+- `ALCANCE.md`: 132 ideas libres. Ideas nuevas de este turno: ninguna; T13 lleva ahora su causa.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 145:1 157:1 141:1 147:0 143:20 109:33 155:1 156:7 154:8 142:1)
@@ -55,10 +55,10 @@ RESUMEN propuesto=2 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-23 19:51 | (release 20261223T1928Z-r6it13) 145 `aprobado` -> `entregado` -> en dev, [PR #174](https://github.com/bfigueroa99/r6-replay-lab/pull/174) (d4cb563f). Antes, r6it12 (por estado: 1 entregado): la 157 ya la llevaba r6it09; repaso de merge-tree de la cola y pruebas del playbook ok (29). |
-| qa | 2026-12-23 19:41 | (qa 20261223T1928Z-r6it13) 145 `revisado` -> `aprobado`, VERDE 7e8e05eaa (1567, 546, 180). En curso: otra sesion tiene la 144 en QA desde las 19:51. |
+| release | 2026-12-23 20:03 | (release 20261223T1928Z-r6it13) 145 `aprobado` -> `entregado` -> en dev, [PR #174](https://github.com/bfigueroa99/r6-replay-lab/pull/174) (d4cb563f). Repaso de merge-tree de la cola; pruebas del playbook ok (28). |
+| qa | 2026-12-23 20:01 | (qa 20261223T1929Z-r6it14) 144 `revisado` -> `aprobado`, VERDE f5a21387d (1568, 550, 180). Antes, r6it13: 145 `revisado` -> `aprobado`, VERDE 7e8e05eaa (1567, 546, 180). |
 | revisor | 2026-12-23 19:29 | (revisor 20261223T1906Z-r6it12) 145 y 144 `implementado` -> `revisado`, sin hallazgos: recuento propio igual en 300 de 300 y 600 de 600 combinaciones, las mutaciones caen. VERDE 61ef8eaf6 (1567, 546, 180) y 6b950e6a3 (1568, 550, 180). En paralelo: r6it14 146 `implementado` -> `con hallazgos` (1 MEDIUM: la nota de semanas sin columna es falsa con un filtro puesto). |
-| dev | 2026-12-23 19:51 | (dev 20261223T1906Z-r6it12) 159 `disenado` -> `implementado`: pagina `/rondas/<tipo>` y `GET /api/rounds/`, enlace «Buscar rondas» en Partidas. VERDE 3d941f5ab (1578, 554, 184). En curso: otra sesion arregla la 146 desde las 19:51. |
+| dev | 2026-12-23 20:02 | (dev 20261223T1928Z-r6it13, sigue: por estado) 146 `con hallazgos` -> `implementado`: la nota y el hint de «Qué mapas te tocan» ya no dicen que no jugaste semanas en que si jugaste. VERDE e1f0d0b5e (1583, 556, 181). Antes, r6it12: 159 `disenado` -> `implementado`, VERDE 3d941f5ab (1578, 554, 184). |
 | arquitecto | 2026-12-23 19:54 | (arquitecto 20261223T1906Z-r6it12, sigue: 4 propuesto, 1 disenado de 3) 149 y 158 `propuesto` -> `disenado`: CSV con cabecera fija y nicks escapados, probado en un spike (1320 filas, 1 consulta); la 158 es solo frontend, el numero ya viaja en `/api/operators/`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 17:48 | (po 20261223T1706Z-r6it04, sigue: papel corto) Propone 162 (bug: quien abandona figura vivo y la definicion de la 139 dice lo contrario); ideas K19 y T18. En paralelo, po r6it06: 159, 160 y 161; ideas B24, F32, F33 y G10. |
