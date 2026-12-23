@@ -86,6 +86,12 @@ class VivoEnPerdidasTests(TestCase):
         ronda(won=False, vivos=("Seba", "Random"))
         self.assertEqual(list(por_nombre(agg.alive_in_losses())), ["Seba"])
 
+    def test_con_cinco_partidas_justas_ya_es_habitual(self):
+        # la perdida de abajo es la quinta: el minimo entra, no hace falta la sexta
+        partidas_juntas(("Seba",), cuantas=agg.MIN_PARTIDAS_HABITUAL - 1)
+        ronda(won=False, vivos=("Seba",))
+        self.assertEqual(list(por_nombre(agg.alive_in_losses())), ["Seba"])
+
     def test_el_filtro_de_lado_va_sobre_tu_fila(self):
         partidas_juntas(("Seba",))
         ronda(won=False, side="Attack", vivos=("Seba",))
