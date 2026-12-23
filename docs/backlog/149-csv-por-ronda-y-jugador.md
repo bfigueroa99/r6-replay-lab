@@ -1,7 +1,7 @@
 # 149. CSV de tus rondas, un jugador por fila
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T20:30Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/149-csv-por-ronda-y-jugador
 tipo: funcionalidad
 epica: exportar
@@ -132,6 +132,47 @@ Skills del repo: testing-strategy (regla, cabecera y consultas en `TestCase`; en
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2005Z-r6it16, sobre dev d2b5174e) El diseno completo: `COLUMNAS_POR_JUGADOR` y `round_players` debajo de
+`trend_by_match`, la tabla `round_players` en `export.py`, el panel «Tus rondas en CSV» en Datos, el e2e, la fila de `metricas.md`
+y el parrafo del README. Sin migracion, `recompute` ni dependencias.
+
+**Criterio -> test** (`RondasPorJugadorTests` de `test_export.py`, salvo aviso):
+- Una fila por jugador, con los filtros: `test_una_fila_por_jugador_y_ronda`,
+  `test_el_lado_filtra_tus_rondas_y_trae_a_los_dos_equipos`, `test_ronda_en_que_no_jugaste_no_sale`,
+  `test_la_partida_mas_nueva_primero_y_sus_rondas_en_orden`.
+- Columnas: `test_cabecera_fija`, `test_sin_filas_queda_la_cabecera`, `test_los_valores_de_una_fila` (las 25),
+  `test_propio_y_rival_segun_tu_fila`, `test_quien_sobrevive_no_tiene_segundo_de_muerte`, `test_dos_versiones_del_mapa`,
+  `test_un_nick_que_parece_formula_va_con_apostrofo`, `test_las_otras_tablas_no_cambian_de_cabecera`.
+- Excluidas: `test_excluir_partida.py` recorre `export.TABLES` y la toma sola. Consultas: `test_consultas_constantes` (2).
+- Datos: e2e «Datos baja tus rondas por jugador» (href, `text/csv`, cabecera, 1320 filas, el clic baja el archivo sin salir de la
+  pagina, y con `map=bank` los dos enlaces) y 5 de vitest.
+
+**Desvios:**
+- **`won` va vacio en una ronda sin ganador conocido.** El diseno no lo decia: `RoundPlayer.won` no admite nulo y el import guarda
+  False para los diez, asi que en el archivo la ronda figuraria perdida por los dos equipos y bajaria un winrate calculado
+  afuera. Lo fija `test_una_ronda_sin_ganador_no_figura_perdida`; la app hace lo mismo con `my_team_won` nulo.
+- `mi_equipo` usa `_MI_EQUIPO`, la subconsulta que ya tienen los duelos, en vez de escribir otra igual.
+- Los botones usan la clase `ajustes-botones` (flex con salto de linea): no hace falta CSS nuevo.
+
+**Comprobado aparte (validate-data):** sobre `seed_demo`, sumar las filas `is_me=si` da lo mismo que el Resumen en rondas, bajas,
+muertes, headshots, rondas ganadas, aperturas ganadas y perdidas, KST, sobrevividas, trades y muertes tradeadas (203, 99, 173, 30,
+116, 15, 27, 85, 30, 1, 13), y las que se compararon coinciden tambien con lado, mapa y lado, operador, tipo y sesion. Con
+`side=Attack`, 756 filas, las del spike. Ninguna ronda tiene mas de 5 por equipo ni dos resultados en el mismo equipo.
+**Carga:** 65 320 filas (6,0 MB) en 1,2 a 1,4 s, bajo los 5 s del diseno: sin respuesta por partes.
+**Mutaciones:** ocho, siete en rojo; sobrevivia quitar `-is_me` del orden, y ahora lo mira `test_propio_y_rival_segun_tu_fila`.
+**Capturas** a 1280 y 375 px: la pagina no desborda y los botones bajan de linea.
+
+**TDD:** en rojo antes del codigo: 13 de los 14 tests nuevos de Django (sin la tabla, 400; el otro fija que las demas no cambian) y
+vitest sin `exportarRondas.js`. El e2e se escribio con el panel hecho: no se vio en rojo.
+
+`verificar.sh`: VERDE 2e90200e0 (1594 tests backend, 558 vitest, 182 e2e). Despues solo cambio esta ficha.
+
+**Verificar en el PC:** en la app de escritorio, «Descargar tus rondas (CSV)» abre el dialogo de guardar.
+
+Skills: no aplica (tabla nueva en un exportador que ya existe). Skill de turno (skillsf99): validate-data (cruce de totales, nulos y denominador de `won`).
+Skills del repo: test-driven-development (rojo visto, arriba), ux-copy (boton con verbo y objeto; el texto dice que filtros lleva), modern-web-guidance (mirada; ninguna guia sobre enlaces de descarga), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
