@@ -1,7 +1,7 @@
 # 149. CSV de tus rondas, un jugador por fila
 
-estado: revisado
-candado: qa 2026-12-23T21:37Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/149-csv-por-ronda-y-jugador
 tipo: funcionalidad
 epica: exportar
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md H2
 archivos: backend/replays/analytics/aggregates.py, backend/replays/export.py, backend/replays/views.py, backend/tests/test_export.py, frontend/src/exportarRondas.js, frontend/src/exportarRondas.test.js, frontend/src/App.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md, README.md
-turnos: po 20261207T1839Z-sf5dbine, arquitecto 20261223T1906Z-r6it12, dev 20261223T2005Z-r6it16, revisor 20261223T2112Z-r6it19
+turnos: po 20261207T1839Z-sf5dbine, arquitecto 20261223T1906Z-r6it12, dev 20261223T2005Z-r6it16, revisor 20261223T2112Z-r6it19, qa 20261223T2137Z-r6it23
 
 ## PR
 
@@ -23,12 +23,12 @@ analizarlo en una planilla o con pandas.
 
 ## Criterios de aceptacion
 
-- [ ] `/api/export/?table=round_players` lista la tabla nueva en `tables` y
+- [x] `/api/export/?table=round_players` lista la tabla nueva en `tables` y
       baja un CSV con una fila por `RoundPlayer` de las rondas en que jugaste
       que pasan los filtros globales (los mismos de `base_queryset`): tu fila
       y las de los otros nueve jugadores de esa ronda. Test Django con una
       partida de dos rondas de 3 jugadores -> 6 filas.
-- [ ] Columnas fijas e identificatorias primero: partida (`match_id`,
+- [x] Columnas fijas e identificatorias primero: partida (`match_id`,
       `played_at`, mapa con version, `match_type`), `round_number` (base 1,
       como la UI), `side`, `username`, `player_id`, `is_me`, equipo propio o
       rival, `won`, `operator`, `spawn`, `kills`, `died`, `headshots`,
@@ -36,16 +36,16 @@ analizarlo en una planilla o con pandas.
       `survived`, `kst`, `one_vx`, `clutch_vs`, `death_elapsed`. Sin
       `assists` ni `score` (el `.rec` ya no los atribuye,
       `docs/formato-rec.md`). Test que fija la cabecera.
-- [ ] Una partida excluida no aparece (regla de `CLAUDE.md`: la tabla sale de
+- [x] Una partida excluida no aparece (regla de `CLAUDE.md`: la tabla sale de
       `rondas_contables()`), y la ruta queda cubierta por
       `test_excluir_partida.py` como el resto de los CSV.
-- [ ] Consultas constantes: `assertNumQueries` igual con 1 y con 10 rondas.
-- [ ] En Datos, un enlace "Descargar tus rondas (CSV)" que apunta a
+- [x] Consultas constantes: `assertNumQueries` igual con 1 y con 10 rondas.
+- [x] En Datos, un enlace "Descargar tus rondas (CSV)" que apunta a
       `/api/export/?table=round_players` con los filtros globales puestos, y
       su ayuda dice que trae una fila por jugador y ronda; e2e que lo
       encuentra, su `href` y que la respuesta es `text/csv` con la cabecera
       esperada sobre `seed_demo`.
-- [ ] Fila en `docs/metricas.md` (o en la seccion de exportacion, si existe)
+- [x] Fila en `docs/metricas.md` (o en la seccion de exportacion, si existe)
       que dice que trae cada columna y que no trae.
 
 ## Fuera de alcance
@@ -214,6 +214,45 @@ leyó antes que el diff) · verificación=—
 debajo de 200 (41,5 y no 415).
 
 ## QA
+
+### QA 2026-12-23 sobre feb90eb79 (qa 20261223T2137Z-r6it23; codigo igual a b9fe1e4f, dev c0a4d7e9 dentro)
+
+`verificar.sh`: VERDE feb90eb79 (1610 tests backend, 568 vitest, 183 e2e).
+
+Servidor real (`runserver`) con tres bases en el scratchpad: vacia, `seed_demo` y una armada con `factories.py`.
+
+- **Criterio 1, una fila por jugador:** `curl "$B/api/export/?table=round_players"`: 1320 filas de tus 203 rondas, lo mismo que un
+  `select count(*)` directo; ninguna clave (`match_id`, `round_number`, `player_id`) repetida.
+- **Criterio 2, cabecera:** las 25 columnas en orden, tambien con la base vacia (217 bytes, solo la cabecera) y con `sep=;`.
+- **Criterio 3, excluida:** la partida excluida, la que tiene rondas sin jugadores y la que no jugaste no salen.
+- **Criterio 4, consultas:** `test_consultas_constantes` (2 con 1 y con 10 rondas).
+- **Criterio 5, Datos:** en Chromium a 1280 y 375 px, llegando por el menu con mapa y lado puestos: «Lleva los 2 filtros», los dos
+  enlaces con su `href`, Enter baja `r6-rondas-por-jugador-20261223.csv` sin salir de la pagina, sin desborde, consola limpia.
+- **Criterio 6, `metricas.md`:** cada columna del archivo esta en la fila «Tus rondas en CSV».
+
+**Recalculado:** sumar `is_me=si` da lo del Resumen en rondas, bajas, muertes, headshots, aperturas ganadas y perdidas, KST y
+winrate, con seis combinaciones: sin filtros (203, 99, 173, 30, 15, 27, 41,9 %, 57,1 %), `side=Attack` (116, 60, 98...), `map=bank`
+(70, 36, 58...), `operator=Ash` (39, 20, 39...), `session=0` (7, 5, 5...) y `map=bank&side=Defense` (30, 14, 26...). Las bajas y
+muertes de los diez suman 606 y 817, igual que en SQL.
+**Bordes, todos 200 y sin traza en el servidor:** `until=foo`, `since=2026-13-45`, `page=-1`, `map=`, `side=`, `session=99`,
+`session=abc`, `days=-1`, `operator=%00`, `operator='`. Un POST da 403; una tabla que no existe, 400. Un nick con coma, comillas y
+salto de linea vuelve entero al leerlo con `csv`; `=HYPERLINK(...)` sale con apostrofo; ronda sin ganador, `won` vacio;
+operador y spawn vacios, celdas vacias.
+**Mutaciones,** tres, todas en rojo: ronda desde 0 (5 tests), quitar `@` de los nicks (1) y la consulta sin `base_queryset` (4,
+entre ellos la guardia de `test_excluir_partida.py`).
+**Tamaño:** el chunk inicial pasa de 204 605 a 204 632 bytes.
+
+Sin hallazgos nuevos. El LOW de la revision (decimales en Excel) sigue sin poder probarse aca: queda en Verificar en el PC.
+
+**Deuda mirada en el diff** (de turno: tech-debt; impacto + riesgo por 6 menos esfuerzo): la lista de prefijos de formula vive dos
+veces, en `_sin_formula` y en `textoParaPlanilla` (1+2 por 5 = 15): son dos lenguajes, el comentario de una nombra a la otra y cada
+una tiene su test. No pide ficha.
+
+Skills: tech-debt (de turno, skillsf99).
+Skills del repo: accessibility-review (0 hallazgos: contraste 5,71:1 en la nota y 12,92:1 en los botones, 28 px de alto, foco visible y
+en orden), design-critique (0: sigue a los otros paneles de Datos), validate-data (los valores de arriba; sin promedio de
+promedios ni tasas), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: los seis criterios con su salida)
 
 ## Para el humano
 
