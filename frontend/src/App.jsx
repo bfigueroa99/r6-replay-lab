@@ -61,6 +61,7 @@ export default function App() {
   const [progreso, setProgreso] = useState(null)
   const [flash, setFlash] = useState(null)
   const botonImportar = useRef(null)
+  const avisoFlotante = useRef(null)
   const [auto, setAuto] = useState(null)
   const health = useApi('/health/')
   const recargarHealth = health.reload
@@ -160,6 +161,21 @@ export default function App() {
     setFlash(null)
     botonImportar.current?.focus()
   }
+
+  // El aviso fijo taparia lo que se enfoca con Tab detras de el (WCAG 2.4.11).
+  // Se mide y no va un alto fijo en el CSS: un error con una ruta larga ocupa
+  // varias lineas, y cambian con el ancho de la ventana.
+  useEffect(() => {
+    if (!flash) return undefined
+    const raiz = document.documentElement.style
+    const caja = avisoFlotante.current
+    const observador = new ResizeObserver(() => raiz.setProperty('--alto-aviso', `${caja.offsetHeight}px`))
+    observador.observe(caja)
+    return () => {
+      observador.disconnect()
+      raiz.removeProperty('--alto-aviso')
+    }
+  }, [flash])
 
   // Menu de la barra en movil (ficha 155): bajo 600 px las secciones viven
   // detras de un boton. Se cierra al navegar y con Escape, que devuelve el foco
@@ -303,7 +319,7 @@ export default function App() {
             pantalla anuncia lo que cambia dentro de una region que ya
             existia, no una que aparece. Cerrar queda fuera del status para
             que no se lea como parte del aviso. */}
-        <div className="aviso-flotante">
+        <div className="aviso-flotante" ref={avisoFlotante}>
           <div role="status">{flash ? <div className="panel">{flash}</div> : null}</div>
           {flash ? (
             <button type="button" className="btn small" aria-label="Cerrar el aviso" onClick={cerrarAviso}>
