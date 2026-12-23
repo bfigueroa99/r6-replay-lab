@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T16:52Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -22,19 +22,19 @@ pero no en las perdidas.
 
 ## Criterios de aceptacion
 
-- [ ] Agregado nuevo: por compañero habitual (el mismo criterio de
+- [x] Agregado nuevo: por compañero habitual (el mismo criterio de
       habitual que `won_without_me`), sobre tus rondas filtradas que tu
       equipo perdio (`Round.my_team_won=False`; sin ganador no cuenta) y en
       que el estaba en tu equipo: `lost_rounds`, `alive_at_end` (su
       `RoundPlayer.survived`) y `pct`. Test con un compañero vivo en 2 de 3
       perdidas y una ronda ganada que no entra.
-- [ ] Al lado, la misma tasa tuya en esas rondas (tu `survived`), para
+- [x] Al lado, la misma tasa tuya en esas rondas (tu `survived`), para
       comparar. Test.
-- [ ] Un jugador que en otra ronda fue rival no suma en esa ronda (se lee
+- [x] Un jugador que en otra ronda fue rival no suma en esa ronda (se lee
       `team_index` ronda por ronda). Test.
-- [ ] Los filtros globales aplican sobre tu fila de la ronda; test con
+- [x] Los filtros globales aplican sobre tu fila de la ronda; test con
       filtro de lado.
-- [ ] Panel o columna en Compañeros, junto a "Ganadas sin ti", con el `n`
+- [x] Panel o columna en Compañeros, junto a "Ganadas sin ti", con el `n`
       (perdidas juntos) a la vista y aviso de muestra chica; sin filas, una
       nota. e2e con `seed_demo`, numeros de la API y consola limpia. Fila
       nueva en `docs/metricas.md`.
@@ -183,6 +183,44 @@ OMC: plan=— · revisión=— · verificación=—
 Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c (con la 136 en dev): sigue valido. Ajuste: `Teammates.jsx` y el bloque de Compañeros de `humo.spec.js` los toca la 109 (rama abierta, panel Quién te venga debajo de Sinergia), y `aggregates.teammate_synergy` tambien. Implementar despues de que #109 se mergee: el panel nuevo va debajo del de la 109, y `teammate_synergy` ya trae `avenged`.
 
 ## Implementacion
+
+(dev 20261223T1652Z-r6it03) El diseno completo: `alive_in_losses` y
+`VIVO_EN_PERDIDAS_MIN` en `aggregates.py`, la clave `alive_in_losses` en
+`/api/teammates/`, `vivoEnPerdidas.js`, el panel *Quién sigue vivo en las
+perdidas* entre *Rondas que tu equipo ganó sin ti* y *Teamkills*, el e2e y las
+dos filas de `metricas.md`. Sin migracion ni `recompute`.
+
+**Criterio -> test** (`test_vivo_en_perdidas.py` salvo aviso):
+- 2 de 3 perdidas, la ganada no entra:
+  `test_cuenta_las_perdidas_en_que_el_companero_termino_vivo`; sin ganador:
+  `test_una_ronda_sin_ganador_no_cuenta`.
+- Tu tasa en esas rondas: `test_tu_tasa_en_las_mismas_rondas` (con un segundo
+  companero que jugo solo una, para fijar que es pareada) y
+  `test_tu_tasa_sobre_todas_tus_perdidas`.
+- Rival en otra ronda: `test_un_habitual_que_juega_de_rival_no_suma_esa_ronda`.
+- Filtros: `test_el_filtro_de_lado_va_sobre_tu_fila`.
+- Panel: e2e "Compañeros muestra quién sigue vivo en las perdidas" (numeros de
+  la API, enlace, consola limpia y, con Ataque, la nota sin tabla). La marca de
+  muestra chica no se ve en el seed (minimo 42 perdidas juntos): la cubre
+  `test_marca_muestra_chica_debajo_de_diez_rondas` en la API, no el e2e.
+
+**Desvios:** la nota con una sola perdida dice "Terminaste vivo en 1 de 1 ronda
+perdida (100%)."; se agrego un test del orden de las filas. En `metricas.md` se
+dice ademas que quien se fue (`PLAYER_LEAVE`) figura no vivo.
+
+**Comprobado aparte:** en `seed_demo`, 12 de 87 tuyas; Chamo y Seba 29 de 87,
+Nico 14 de 42, como decia el diseno. Un recuento fila por fila en Python da lo
+mismo que la consulta sin filtros y con lado, mapa y tipo de partida. El
+`GROUP BY` es solo jugador y nick. Cuatro mutaciones (sin `team_index`, sin
+`survived` tuyo, sin exigir derrota, minimo de habitual en 4): cada una deja al
+menos un test en rojo.
+
+`verificar.sh`: VERDE 3cdd8f05b (1510 tests backend, 523 vitest, 168 e2e).
+
+Skills: no aplica (el diseno ya lo resolvio con un precedente del repo).
+Skills del repo: test-driven-development (rojo visto antes del codigo: `manage.py test tests.test_vivo_en_perdidas` con 12 errores por `alive_in_losses` inexistente, y vitest sin `vivoEnPerdidas.js`), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados semanticos y scroll), ux-copy (nota y vacios con los terminos de los paneles vecinos), sql-queries (sin cambios: sigue a `won_without_me`; `assertNumQueries(2)`), verification-before-completion (salida de `verificar.sh`).
+Skill de turno (skillsf99): cazar-bugs, para mirar el diff: bordes (vacio, una ronda, 9 y 10), rival y companero, consistencia por dos caminos; sin defectos.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
