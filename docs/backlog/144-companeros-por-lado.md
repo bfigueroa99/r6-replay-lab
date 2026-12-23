@@ -1,7 +1,7 @@
 # 144. Compañeros por lado
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T19:23Z
 rama: claude/equipo-dev/144-companeros-por-lado
 tipo: funcionalidad
 epica: escuadra
