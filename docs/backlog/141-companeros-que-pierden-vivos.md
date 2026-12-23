@@ -186,6 +186,12 @@ Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c (con la 136 
 
 ## Revision
 
+**Aviso para la QA y el Release** (revisor 20261223T1706Z-r6it04, 17:30 UTC): mi `revisado` de aede10c9 esta mal
+en un punto. `docs/metricas.md` dice que quien se fue (`PLAYER_LEAVE`) "figura no vivo", y figura **vivo**: solo
+`Kill` y `Death` marcan `died` (`analyse_round` con un `PlayerLeave` deja `died=False, survived=True`), asi que
+suma a *Seguia vivo*. Hallazgo MEDIUM, veredicto corregido a `corregir`: la ficha va a `con hallazgos` para cambiar
+esa frase; el numero no se toca. No lo empuje a la rama porque la QA la tenia candada desde las 17:18.
+
 ## QA
 
 ## Para el humano

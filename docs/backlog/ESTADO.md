@@ -28,6 +28,8 @@ RESUMEN propuesto=3 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=1 
 3. `claude/equipo-dev/147-headshots-que-recibes-por-operador-rival` (implementado).
 4. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (con hallazgos).
 
+**141: no fusionar todavia** (revisor r6it04, 17:30): la revision aprobo con un error; `metricas.md` dice que quien abandona figura no vivo y figura vivo. Detalle en el espejo de la 141, `## Revision`.
+
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 9 (109, 136, 139, 140, 142, 154, 155, 156, 83).
