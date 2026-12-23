@@ -316,7 +316,7 @@ export default function Teammates({ filters, setFilters, runImport, importing })
 
       <Panel
         title="Quién sigue vivo en las perdidas"
-        hint="Rondas que tu equipo perdió con un compañero habitual (5 partidas o más en tu equipo) y en cuántas terminó vivo, al lado de cuántas de esas mismas terminaste vivo tú. Seguir vivo no dice si se guardó o si peleó: el replay no trae posición ni daño. Las rondas sin ganador no cuentan."
+        hint="De las rondas que tu equipo perdió con cada compañero habitual (5 partidas o más en tu equipo), en cuántas terminó vivo y en cuántas terminaste vivo tú. Vivo es sin muerte en el feed: no dice si se guardó, si peleó o si se fue de la partida. Las rondas sin ganador no cuentan."
       >
         {!vivoTuyo ? (
           <p className="dim">Sin rondas perdidas con estos filtros.</p>

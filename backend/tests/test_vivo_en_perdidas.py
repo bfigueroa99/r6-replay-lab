@@ -2,11 +2,38 @@
 
 from __future__ import annotations
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from pydissect import stats
+from pydissect.constants import DEATH, EVENT_NAMES, PLAYER_LEAVE
 from replays.analytics import aggregates as agg
+from replays.analytics.metrics import analyse_round
 
 from .test_ganadas_sin_ti import partidas_juntas, por_nombre, ronda
+from .test_player_stats import LectorFalso
+
+
+class QuienSeFueTests(SimpleTestCase):
+    def test_quien_se_fue_sin_caer_figura_vivo(self):
+        # Lo que dice `docs/metricas.md` de `survived`: si esto cambia, cambia
+        # la definicion. Pasa por el parser porque `died` lo decide el.
+        lector = LectorFalso(ganador=1)
+        lector.match_feedback = [
+            {"type": PLAYER_LEAVE, "username": "A1"},
+            {"type": DEATH, "username": "A2"},
+        ]
+        jugadores = analyse_round(
+            {
+                "players": lector.players,
+                "teams": lector.teams,
+                "stats": stats.player_round_stats(lector),
+                "matchFeedback": [
+                    {**u, "type": {"name": EVENT_NAMES[u["type"]]}} for u in lector.match_feedback
+                ],
+            }
+        )["players"]
+        self.assertIs(jugadores["A1"]["survived"], True)
+        self.assertIs(jugadores["A2"]["survived"], False)
 
 
 class VivoEnPerdidasTests(TestCase):
