@@ -1,8 +1,8 @@
 # 158. Cuantas veces te metes en el primer duelo
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/158-participacion-en-aperturas
 tipo: funcionalidad
 epica: operadores
 area: fullstack
