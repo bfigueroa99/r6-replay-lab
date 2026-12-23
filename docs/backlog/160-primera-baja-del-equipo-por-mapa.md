@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T22:34Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/160-primera-baja-del-equipo-por-mapa
 tipo: funcionalidad
 epica: lado-y-marcador
@@ -128,6 +128,42 @@ sin veredicto), testing-strategy (reparto de arriba).
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2137Z-r6it23, sobre dev 1b33c231) El diseno completo, sin migracion, `recompute` ni dependencias.
+
+**Criterio -> prueba** (`tests.test_primera_baja`, 15, salvo aviso):
+- Por mapa, lado y total, con quien abre: `test_abres_tu_un_companero_y_un_rival`, `test_un_grupo_sin_rondas_no_tiene_winrate_ni_aviso`,
+  `test_la_primera_baja_es_la_de_menor_order`, `test_un_abandono_no_es_la_primera_baja`, `test_el_total_del_lado_suma_conteos`,
+  `test_dos_versiones_del_mapa_no_se_mezclan`.
+- Solo entre rivales, lo demas aparte: `test_teamkill_muerte_sin_autor_y_ronda_sin_bajas_van_aparte`, `test_el_equipo_se_lee_en_cada_ronda`,
+  `test_tu_equipo_es_el_de_tu_fila`, `test_una_ronda_sin_lado_no_entra_a_nada`.
+- Sin ganador: `test_una_ronda_sin_ganador_no_entra_al_winrate`.
+- Filtros, excluidas y consultas: `test_filtros_de_lado_y_de_mapa`, `first-kill` en `test_excluir_partida.py`, `test_consultas_constantes` (3).
+- Tendencias: `e2e/primera-baja.spec.js` (2: las dos tablas contra la API con sus `*` y `?side=Defense`; las rondas fuera de la tabla, con
+  la respuesta armada a mano porque el seed no tiene ninguna) y `primeraBaja.test.js` (8). Muestra: `test_14_rondas_avisan_y_15_no`.
+
+**Desvio.** El agregado no mira el tipo del evento: un `Death` no trae victima y ya cae en `other` como un nick sin fila. La condicion
+estaba en el primer commit y ninguna prueba podia distinguirla (mutacion viva), asi que se quito.
+
+**Rojo antes del codigo:** los 15 de Django (sin la funcion; la API en 404) y vitest sin el modulo. El e2e se escribio con el panel hecho:
+no se vio en rojo. **Mutaciones,** cinco: cuatro en rojo (contar el teamkill, tu equipo fijo en 0, el aviso sobre la fila y no sobre el
+grupo, sin el corte de ganador) y la del desvio.
+
+**Contraste (validate-data):** un recuento aparte en SQL sobre `seed_demo` da lo mismo por mapa, lado y grupo: Ataque 18 y 98, Defensa 12 y
+75, Club House en ataque 4 y 36. La API responde en 20 ms. **Chromium:** a 1280 px las tablas entran enteras; a 375 px se desplaza cada
+tabla, con foco y nombre; contraste 5,71:1 en el `*` y las notas; consola limpia.
+
+**Encontrado de paso, no es de esta ficha:** a 375 px Tendencias entera se desplaza 468 px de costado, con y sin este panel: la
+cabecera oculta «Copiar» de Sesiones (`.solo-lector`, absoluta) se escapa de `.table-wrap`, que no es `position: relative`. Va a
+`ALCANCE.md`.
+
+`verificar.sh`: VERDE 5b00abff1 (1649 tests backend, 597 vitest, 193 e2e). Despues solo cambio esta ficha.
+
+Skills: tech-debt (de turno, skillsf99: la condicion redundante y el desborde de arriba salieron de mirar el diff con su lista).
+Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (busqueda hecha; se siguio la tabla que ya usa la app, sin
+guia nueva), ux-copy (cabeceras con las palabras de la app, el pie dice por que falta una ronda), validate-data (recuento),
+verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo (1 arreglado: el desvio; pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
