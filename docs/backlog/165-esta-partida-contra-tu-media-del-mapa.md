@@ -1,7 +1,7 @@
 # 165. Esta partida contra tu media en ese mapa
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T22:34Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa
 tipo: funcionalidad
 epica: progreso
@@ -124,6 +124,8 @@ Los 8 tests de Django y el de vitest, vistos en rojo antes del codigo. Mutacione
 
 **Para la QA:** en `seed_demo` la diferencia de winrate da 0 en las 29 partidas (asi reparte el resultado): la resta de esa fila la
 prueba vitest. El chunk inicial pasa de 204 632 a unos 205 100 bytes.
+
+`verificar.sh`: VERDE 1018fdf78 (1642 tests backend, 597 vitest, 192 e2e).
 
 Skills: explore-data (de turno, reserva de skillsf99: perfil de `seed_demo` partida por partida: medias de 56 o 63 rondas, ninguna bajo
 15 ni con nulos, winrate siempre igual; de ahi el caso de poca muestra interceptado en el e2e y la nota para la QA).
