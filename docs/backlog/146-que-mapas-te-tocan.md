@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
 estado: aprobado
-candado: -
+candado: release 2026-12-23T20:45Z
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E11
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_mapas_por_semana.py, backend/tests/test_excluir_partida.py, frontend/src/mapasPorSemana.js, frontend/src/mapasPorSemana.test.js, frontend/src/components/MapasPorSemana.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11, revisor 20261223T1929Z-r6it14, dev 20261223T1928Z-r6it13, revisor 20261223T2005Z-r6it16, qa 20261223T2018Z-r6it17
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06, dev 20261223T1814Z-r6it11, revisor 20261223T1929Z-r6it14, dev 20261223T1928Z-r6it13, revisor 20261223T2005Z-r6it16, qa 20261223T2018Z-r6it17, release 20261223T2018Z-r6it17
 
 ## PR
 
