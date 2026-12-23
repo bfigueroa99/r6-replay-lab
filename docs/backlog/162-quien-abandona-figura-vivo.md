@@ -128,8 +128,10 @@ hace lo que ahora dicen, de la base a la API.
 - **Criterio 2, KST y las demas.** En la misma base el Resumen da `kst_rounds` 1 y `survived` 1 de 2 rondas: la del abandono.
   `grep -n PLAYER_LEAVE docs/metricas.md` da dos filas, las dos con «figura vivo»; «no vivo», ninguna. En la UI, el panel de
   Compañeros ya avisa que vivo no dice si se fue.
-- **Criterio 3, el test.** Dos mutaciones en `player_round_stats`: contar `PLAYER_LEAVE` como caida, y que un `Death` no
-  marque caido. Las dos hacen caer `test_quien_se_fue_sin_caer_figura_vivo`; deshechas, verde.
+- **Criterio 3, el test.** Contar `PLAYER_LEAVE` como caida en `player_round_stats` hace caer
+  `test_quien_se_fue_sin_caer_figura_vivo` («False is not True»). Que un `Death` no marque caido solo lo hace caer si se rompe
+  en las dos capas que lo escriben (`player_round_stats` y `death_events` de `analyse_round`): en una sola, la otra lo cubre y el
+  resultado sigue bien. Deshechas, verde.
 - **Criterio 4.** `git diff --name-only origin/dev...` son `docs/metricas.md` y esta ficha: ningun numero cambia.
 - **Bordes.** `lost-alive`, `teammates` y `overview` con `until=foo`, `side=Defense`, `session=99`, `map=` y `page=-1`: 200. Base
   vacia: ceros y porcentaje nulo.
