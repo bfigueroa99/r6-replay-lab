@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 21:22 UTC por release, revisor, dev, qa y release (sesion 20261223T2005Z-r6it16; motivo: por estado: 1 aprobado)
+actualizado: 2026-12-23 21:27 UTC por po (sesion 20261223T2123Z-r6it21; motivo: pedido)
 playbook: origin/dev@c0a4d7e9
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 11 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -12,11 +12,11 @@ pausa: no
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
 | claude/equipo-dev/149-csv-por-ronda-y-jugador | docs/backlog/149-csv-por-ronda-y-jugador.md | implementado (candado revisor 2026-12-23T21:18Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/149-csv-por-ronda-y-jugador?expand=1) |
-| claude/equipo-dev/158-participacion-en-aperturas | docs/backlog/158-participacion-en-aperturas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/158-participacion-en-aperturas?expand=1) |
+| claude/equipo-dev/158-participacion-en-aperturas | docs/backlog/158-participacion-en-aperturas.md | implementado (candado revisor 2026-12-23T21:22Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/158-participacion-en-aperturas?expand=1) |
 | claude/equipo-dev/159-buscador-de-rondas | docs/backlog/159-buscador-de-rondas.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/159-buscador-de-rondas?expand=1) |
 
 COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=133 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=5 disenado=0 en_curso=0 huerfanas=0 implementado=2 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=134 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
@@ -24,15 +24,15 @@ RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=1 
 
 1. `claude/equipo-dev/159-buscador-de-rondas`: ya trae la 162 (VERDE 2bdbb578b); no choca con dev ni con las otras dos. Le falta la QA.
 2. `claude/equipo-dev/149-csv-por-ronda-y-jugador`: no choca con ninguna; en revision.
-3. `claude/equipo-dev/158-participacion-en-aperturas`: no choca con ninguna; le falta la revision.
+3. `claude/equipo-dev/158-participacion-en-aperturas`: no choca con ninguna; en revision.
 
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 16 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 154, 155, 156, 157).
-- Epicas en curso: escuadra: 109, 141 y 144 en dev; progreso: 146 en dev; revision-de-rondas: 159 en cola; lado-y-marcador: 145 en dev, 160 en papel; operadores: 158 en cola; exportar: 149 en cola; datos: 161 en papel.
-- Papel: PAPEL_TIPOS=funcionalidad:2 otros:0 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
-- `ALCANCE.md`: 133 ideas libres. Ideas nuevas de este turno: T27 (excluir una partida no devuelve la ronda a la del enlace) y T28 (dos detalles menores del buscador de rondas).
+- Epicas en curso: escuadra: 109, 141 y 144 en dev; progreso: 146 en dev, 164 y 165 en papel; revision-de-rondas: 159 en cola; lado-y-marcador: 145 en dev, 160 en papel; operadores: 158 en cola; exportar: 149 en cola; datos: 161 en papel.
+- Papel: PAPEL_TIPOS=funcionalidad:4 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
+- `ALCANCE.md`: 134 ideas libres. Ideas nuevas de este turno: E27 (abrir la partida desde el grafico), E28 (como se reparten tus partidas), T29 y T30 (dos detalles de los graficos de Tendencias); E26 nacio ya como ficha 164.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 146:1 144:1 145:1 157:1 141:1 147:0 143:20 109:33 155:1 156:7)
@@ -47,6 +47,9 @@ RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=1 
 | 159-buscador-de-rondas | en curso | funcionalidad | revision-de-rondas | 2 | fullstack | - |
 | 160-primera-baja-del-equipo-por-mapa | propuesto | funcionalidad | lado-y-marcador | 3 | fullstack | - |
 | 161-partidas-con-rondas-que-faltan | propuesto | funcionalidad | datos | 3 | fullstack | - |
+| 163-nota-de-teamkills-al-reves | propuesto | bug | - | 2 | frontend | - |
+| 164-tendencia-sin-el-ruido-de-cada-partida | propuesto | funcionalidad | progreso | 2 | fullstack | - |
+| 165-esta-partida-contra-tu-media-del-mapa | propuesto | funcionalidad | progreso | 3 | fullstack | - |
 | 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | 2 | backend | - |
 
 ## Ultimo turno de cada rol
@@ -59,7 +62,7 @@ RESUMEN propuesto=2 disenado=0 en_curso=0 huerfanas=0 implementado=1 revisado=1 
 | dev | 2026-12-23 21:22 | (dev 20261223T2005Z-r6it16) 149 `disenado` -> `implementado`: CSV de tus rondas en Datos, un jugador por fila; `won` vacio si la ronda no tiene ganador. VERDE 2e90200e0 (1594, 558, 182). En paralelo o antes, (dev 20261223T2027Z-r6it18, sigue: por estado) 158 `disenado` -> `implementado`: columna «En la apertura» y total por lado en Operadores. VERDE 310a64137 (1597, 573, 183). |
 | arquitecto | 2026-12-23 19:54 | (arquitecto 20261223T1906Z-r6it12, sigue: 4 propuesto, 1 disenado de 3) 149 y 158 `propuesto` -> `disenado`: CSV con cabecera fija y nicks escapados, probado en un spike (1320 filas, 1 consulta); la 158 es solo frontend, el numero ya viaja en `/api/operators/`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
-| po | 2026-12-23 17:48 | (po 20261223T1706Z-r6it04, sigue: papel corto) Propone 162 (bug: quien abandona figura vivo y la definicion de la 139 dice lo contrario); ideas K19 y T18. En paralelo, po r6it06: 159, 160 y 161; ideas B24, F32, F33 y G10. |
+| po | 2026-12-23 21:27 | (po 20261223T2123Z-r6it21, pedido) Propone 163 (bug: la nota de Teamkills dice que cuentan como bajas), 164 (tendencia de 10 partidas en los graficos) y 165 (esta partida contra tu media del mapa); ideas E27, E28, T29 y T30. |
 
 ## Para el humano
 
