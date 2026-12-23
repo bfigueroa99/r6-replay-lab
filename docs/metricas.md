@@ -340,9 +340,9 @@ si no existe simplemente no aparece. Lo que puede decir:
 
 | Frase | De donde sale |
 |---|---|
-| Quien se llevo el primer duelo y cuando | Primer evento de baja de la ronda. Si no trae asesino (evento `Death` suelto) lo dice en vez de suponer uno. |
-| Si esa muerte se vengo, y con cuanto margen | El flag `traded` del evento y la baja que la vengo dentro de la ventana de trade. |
-| **Segundos jugados en inferioridad** | Se recorre el feed llevando la cuenta de vivos por equipo. Es el numero que explica por que se pierde una ronda sin que nadie juegue mal despues del 4v5. |
+| Quien se llevo el primer duelo y cuando | Primer evento de baja de la ronda. Si no trae asesino (evento `Death` suelto) lo dice en vez de suponer uno. Si fue un teamkill (autor y victima del mismo equipo, distintos) no habla de duelo ni de venganza: dice quien mato a quien y de que equipo. |
+| Si esa muerte se vengo, y con cuanto margen | El flag `traded` del evento, calculado al importar con la ventana de ese momento, y la primera baja posterior sobre el asesino. |
+| **Segundos jugados en inferioridad** | Se recorre el feed llevando la cuenta de vivos por equipo. Quien se va de la partida (`PLAYER_LEAVE`) resta igual que quien muere, desde que se fue, o desde el inicio de la accion si fue en la preparacion; cada jugador se descuenta una vez. Desde Y9S1 el `.rec` no trae el abandono. Es el numero que explica por que se pierde una ronda sin que nadie juegue mal despues del 4v5. |
 | Que hiciste tu | Tu fila del scoreboard de esa ronda: bajas, trades, clutch, si moriste y cuando. |
 | Como se cerro | `win_condition`. Si el replay no lo expone (temporadas nuevas), lo dice asi, con el plant marcado como probable. |
 
