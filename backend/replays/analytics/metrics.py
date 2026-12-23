@@ -18,6 +18,8 @@ death_elapsed  segundos jugados de la fase de accion hasta su muerte
 kst            aporto en la ronda: mato, sobrevivio o su muerte fue tradeada
 clutch_vs      rivales vivos cuando quedo como unico vivo de su equipo (0 si nunca)
 clutch_kills   bajas a rivales desde que quedo como unico vivo de su equipo (0 si nunca)
+avenged_me     en la fila de un companero: vengo tu muerte (fue el trade de `was_traded`)
+alive_not_avenged_me  en la fila de un companero: estaba vivo cuando caiste y no te vengo
 one_vx         1vX de r6-dissect, pero quien se fue (PlayerLeave) esta fuera de la ronda
 """
 
@@ -66,6 +68,7 @@ def annotate_trades(kill_events: list[dict], team_of: dict, metrics: dict, windo
         m["opening_kill_traded"] = False
     for e in kill_events:
         e["traded"] = False
+        e["traded_by"] = ""
 
     # una baja que venga a dos companeros es una sola baja: se cuenta por indice
     vengadoras: set[int] = set()
@@ -86,6 +89,8 @@ def annotate_trades(kill_events: list[dict], team_of: dict, metrics: dict, windo
             if team_of.get(later["actor"]) != victim_team:
                 continue
             e["traded"] = True
+            # `quien_te_venga` necesita saber cual companero vengo, no solo que hubo trade
+            e["traded_by"] = later["actor"]
             if victim in metrics:
                 metrics[victim]["was_traded"] = True
             vengadoras.add(j)
@@ -106,6 +111,45 @@ def annotate_trades(kill_events: list[dict], team_of: dict, metrics: dict, windo
     for m in metrics.values():
         m["untraded_death"] = bool(m.get("died")) and not m["was_traded"]
         m["kst"] = bool(m.get("kills") or m.get("survived") or m["was_traded"])
+
+
+def quien_te_venga(eventos: list[dict], team_of: dict, yo: str | None) -> dict[str, str]:
+    """Por companero vivo cuando caiste: si vengo tu muerte o la vio sin vengarla.
+
+    Unica implementacion: import, `recompute` y la migracion 0007; su firma no
+    cambia. Devuelve `{nick: "avenged" | "alive_not"}` solo con los companeros
+    que suman; el resto no aparece.
+
+    Tu muerte es el primer `Kill` del feed (orden de la lista: los llamadores
+    ordenan por `order`) con victima `yo`, y solo cuenta si su autor es rival
+    segun `team_of`. Un `Death` sin autor, un teamkill o un autor que no figura
+    en la ronda no le suman a nadie: no hay asesino que vengar (a diferencia de
+    `was_traded`, que vale con cualquier `Kill` tuyo tradeado). Vivo es el
+    companero sin `Kill` como victima, `Death` ni `PlayerLeave` antes de tu
+    muerte. El vengador es `traded_by` del `Kill`, el que dejo `annotate_trades`
+    con la ventana: no se recalcula aca, asi la ventana vive en un solo lugar.
+    """
+    if yo is None or yo not in team_of:
+        return {}
+    equipo = team_of[yo]
+    afuera: set[str] = set()
+    for e in eventos:
+        kind = e.get("kind")
+        if kind == KILL and e.get("target") == yo:
+            asesino = team_of.get(e.get("actor"))
+            if asesino is None or asesino == equipo:
+                return {}
+            vengador = e.get("traded_by") or ""
+            return {
+                nick: "avenged" if nick == vengador else "alive_not"
+                for nick, t in team_of.items()
+                if t == equipo and nick != yo and nick not in afuera
+            }
+        if kind == KILL:
+            afuera.add(e.get("target"))
+        elif kind in (DEATH, PLAYER_LEAVE):
+            afuera.add(e.get("actor"))
+    return {}
 
 
 def bajas_a_rivales(eventos: list[dict], team_of: dict[str, int]) -> dict[str, dict]:

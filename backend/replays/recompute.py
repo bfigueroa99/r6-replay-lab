@@ -1,4 +1,4 @@
-"""Recalculo de bajas, trades, clutch y 1vX sobre lo ya importado, sin reparsear los replays.
+"""Recalculo de bajas, trades, quien te venga, clutch y 1vX de lo importado, sin reparsear.
 
 Los trades se guardan calculados al importar, asi que cambiar
 `TRADE_WINDOW_SECONDS` no mueve nada por si solo. `clutch_vs` y `clutch_kills`
@@ -12,11 +12,15 @@ Tambien rehace `Match.won` con la regla del tipo de partida: una partida
 importada con un `.rec` faltante pudo quedar como victoria o derrota con un
 marcador que la regla no cierra. Marcador, tipo y version estan en `Match`.
 
+Quien te venga (`avenged_me`, `alive_not_avenged_me`) depende de la ventana:
+sale del vengador que marca `annotate_trades`, asi que se rehace junto con
+`was_traded` y los dos se mueven igual.
+
 Las reglas no se reimplementan aca: se llama a las mismas
 `metrics.bajas_a_rivales`, `metrics.annotate_trades` (tambien marca la
-apertura devuelta), `metrics.clutch_vs`, `metrics.clutch_kills`, `metrics.one_vx` y
-`reglas_partida.resultado` que usa el import. Duplicarlas significaria
-numeros distintos segun por donde pasaste.
+apertura devuelta y el vengador), `metrics.quien_te_venga`, `metrics.clutch_vs`,
+`metrics.clutch_kills`, `metrics.one_vx` y `reglas_partida.resultado` que usa el
+import. Duplicarlas significaria numeros distintos segun por donde pasaste.
 """
 
 from __future__ import annotations
@@ -33,16 +37,17 @@ from .analytics.metrics import (
     clutch_vs,
     equipo_ganador,
     one_vx,
+    quien_te_venga,
     trade_window,
 )
 from .analytics.reglas_partida import regla_para, resultado
 from .models import Event, Match, Round, RoundPlayer
 
 #: Campos que se recalculan: bajas, los que dependen de la ventana de trade (con la
-#: apertura devuelta) y el clutch.
+#: apertura devuelta y quien te venga) y el clutch.
 CAMPOS = (
     "kills", "headshots", "was_traded", "trade_kills", "untraded_death", "kst", "clutch_vs",
-    "one_vx", "opening_kill_traded", "clutch_kills",
+    "one_vx", "opening_kill_traded", "clutch_kills", "avenged_me", "alive_not_avenged_me",
 )
 
 
@@ -73,24 +78,31 @@ def _recompute_round(rnd: Round, window: float, dry_run: bool) -> tuple[int, int
             "opening_kill": p.opening_kill,
             "was_traded": p.was_traded,
             "trade_kills": p.trade_kills,
+            "avenged_me": False,
+            "alive_not_avenged_me": False,
         }
         for p in jugadores
     }
-    kill_events = [
-        {"actor": e.actor_name, "target": e.target_name, "clock": e.clock, "traded": e.traded}
-        for e in eventos
-        if e.kind == KILL
-    ]
-
+    # `kill_events` son los mismos dicts de `planos`: asi el `traded_by` que deja
+    # `annotate_trades` lo ve `quien_te_venga`. Los dos salen de `eventos` ya
+    # ordenado, que es lo que sostiene el `zip(strict=True)` de abajo.
     planos = [
-        {"kind": e.kind, "actor": e.actor_name, "target": e.target_name, "headshot": e.headshot}
+        {
+            "kind": e.kind, "actor": e.actor_name, "target": e.target_name,
+            "headshot": e.headshot, "clock": e.clock, "traded": e.traded,
+        }
         for e in eventos
     ]
+    kill_events = [p for p in planos if p["kind"] == KILL]
     # antes de los trades: `kst` sale de `kills`
     for nick, bajas in bajas_a_rivales(planos, team_of).items():
         metrics[nick].update(bajas)
 
     annotate_trades(kill_events, team_of, metrics, window)
+    yo = next((p.username for p in jugadores if p.is_me), None)
+    for nick, valor in quien_te_venga(planos, team_of, yo).items():
+        metrics[nick]["avenged_me"] = valor == "avenged"
+        metrics[nick]["alive_not_avenged_me"] = valor == "alive_not"
     clutch = clutch_vs(planos, team_of)
     for nick, vs in clutch.items():
         metrics[nick]["clutch_vs"] = vs
@@ -141,7 +153,7 @@ def _recompute_resultados(dry_run: bool) -> int:
 
 
 def recompute(*, window: float | None = None, dry_run: bool = False) -> RecomputeResult:
-    """Rehace bajas, trades, `clutch_vs`, `clutch_kills` y `one_vx` de las rondas importadas.
+    """Rehace bajas, trades, quien te venga, `clutch_vs`, `clutch_kills` y `one_vx` de lo importado.
 
     Tambien saca los teamkills de `kills` y `headshots` y rehace `Match.won`.
     """

@@ -2501,7 +2501,10 @@ def lobby_rank(**filters) -> dict:
 
 
 def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
-    """Winrate de rondas segun con quien las jugaste (solo companeros).
+    """Winrate de rondas segun con quien las jugaste (solo companeros), y quien te venga.
+
+    `avenge_rate` es vengo / (vengo + vivo y no vengo), `None` sin ninguna de
+    las dos: sin muertes tuyas con el vivo no hay tasa que dar.
 
     El nombre sale de Player y no de RoundPlayer: si alguien se cambio el nick
     a mitad del historial sigue siendo una sola fila.
@@ -2519,6 +2522,9 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
             rounds=Count("id"),
             rounds_won=Count("id", filter=Q(won=True)),
             kills=Sum("kills"),
+            # quien te venga: columnas de su fila, calculadas al importar (ficha 109)
+            avenged=Count("id", filter=Q(avenged_me=True)),
+            alive_not_avenged=Count("id", filter=Q(alive_not_avenged_me=True)),
         )
         .filter(rounds__gte=min_rounds)
         .order_by("-rounds", "player__username")
@@ -2532,6 +2538,9 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
             "kills": r["kills"] or 0,
             "kpr": _ratio(r["kills"] or 0, r["rounds"]),
             "winrate": _pct(r["rounds_won"], r["rounds"]),
+            "avenged": r["avenged"],
+            "alive_not_avenged": r["alive_not_avenged"],
+            "avenge_rate": _pct(r["avenged"], r["avenged"] + r["alive_not_avenged"]),
         }
         for r in rows
     ]
