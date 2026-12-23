@@ -1,7 +1,7 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 17:58 UTC por dev (sesion 20261223T1748Z-r6it08; motivo: pedido)
-playbook: origin/dev@d4be7f91
+actualizado: 2026-12-23 18:02 UTC por dev (sesion 20261223T1746Z-r6it07; motivo: pedido)
+playbook: origin/dev@aa188215
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 9 en 48 h | 0 de 9 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
 issues: ISSUES=bfigueroa99/r6-replay-lab: 1 abiertos | pedidos 0 | en curso 1 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
@@ -11,19 +11,19 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/141-companeros-que-pierden-vivos | docs/backlog/141-companeros-que-pierden-vivos.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/141-companeros-que-pierden-vivos?expand=1) |
-| claude/equipo-dev/153-resultado-de-importar-a-la-vista | docs/backlog/153-resultado-de-importar-a-la-vista.md | en curso 2026-12-23 (candado dev 2026-12-23T17:47Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/153-resultado-de-importar-a-la-vista?expand=1) |
+| claude/equipo-dev/141-companeros-que-pierden-vivos | docs/backlog/141-companeros-que-pierden-vivos.md | implementado (candado revisor 2026-12-23T18:00Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/141-companeros-que-pierden-vivos?expand=1) |
+| claude/equipo-dev/153-resultado-de-importar-a-la-vista | docs/backlog/153-resultado-de-importar-a-la-vista.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/153-resultado-de-importar-a-la-vista?expand=1) |
 | claude/equipo-dev/157-winrate-por-sitio-a-la-vista | docs/backlog/157-winrate-por-sitio-a-la-vista.md | en curso 2026-12-23 (candado dev 2026-12-23T17:56Z) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/157-winrate-por-sitio-a-la-vista?expand=1) |
 
 COLA=3/4  TOTAL=3/6
-RESUMEN propuesto=6 disenado=2 en_curso=2 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=127 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=6 disenado=2 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=128 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` por pares y de cada una con dev aa18821: sin conflictos.
 
 1. `claude/equipo-dev/141-companeros-que-pierden-vivos` (implementado: le faltan revisor y QA). Libera la 144.
-2. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (en curso: dos arreglos en `styles.css`).
+2. `claude/equipo-dev/153-resultado-de-importar-a-la-vista` (implementado: le faltan revisor y QA).
 3. `claude/equipo-dev/157-winrate-por-sitio-a-la-vista` (en curso, recien reclamada).
 
 ## Alcance
@@ -31,7 +31,7 @@ RESUMEN propuesto=6 disenado=2 en_curso=2 huerfanas=0 implementado=0 revisado=0 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 11 (109, 136, 139, 140, 142, 143, 147, 154, 155, 156, 83).
 - Epicas en curso: escuadra: 109 en dev, 141 en cola, 144 en papel; impacto: 143 en dev; rivales: 147 en dev; paridad-referencia: 157 en cola; lado-y-marcador: 145 y 160 en papel; progreso: 146 en papel; revision-de-rondas: 159 en papel; datos: 161 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:8 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
-- `ALCANCE.md`: 127 ideas libres. Ideas nuevas de este turno: ninguna
+- `ALCANCE.md`: 128 ideas libres. Ideas nuevas de este turno: T19 (que hacer cuando falla la importación)
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=6h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 147:0 143:20 109:33 155:1 156:7 154:8 142:1 140:5 83:4 139:804)
@@ -65,7 +65,7 @@ FRENADAS=1 (la 144 espera a la 141) | disenado que esperan a una ficha que no es
 | release | 2026-12-23 17:48 | (release 20261223T1706Z-r6it04, sigue: 1 aprobado) 143: VERDE 0d1fb0956 (1513, 525, 168), puerta e independencia OK, [PR #169](https://github.com/bfigueroa99/r6-replay-lab/pull/169) mergeado (d4be7f9); la rama no se pudo borrar (proxy). Pruebas del playbook: ok (29), igual que r6it06. Rutina: no aplica (rotacion). Despues, en otro turno: 147 en dev, [PR #170](https://github.com/bfigueroa99/r6-replay-lab/pull/170) (aa18821). |
 | qa | 2026-12-23 17:48 | (qa 20261223T1706Z-r6it04, sigue: 1 revisado) 143 `revisado` -> `aprobado`: 34 combinaciones recontadas aparte iguales, 4 mutaciones caen, sin Critical ni Major de accesibilidad, VERDE ee3e878a8 (1513, 525, 168). En paralelo, qa 20261223T1717Z-r6it05: 141 `revisado` -> `con hallazgos` (`metricas.md`) y 147 `revisado` -> `aprobado`. Antes, qa r6it01: 153 `con hallazgos` (dos Major en `styles.css`). |
 | revisor | 2026-12-23 17:48 | (revisor 20261223T1706Z-r6it04, por estado: 2 implementado) 141 `implementado` -> `revisado`, con un error: decia que quien abandona figura no vivo y figura vivo; avisado a las 17:27 y corregido por la QA de r6it05. VERDE 5310d2e51 (1510, 523, 168). Antes, revisor r6it02: 143 y 147 `revisado`. |
-| dev | 2026-12-23 17:58 | (dev 20261223T1748Z-r6it08, pedido) 141 `con hallazgos` -> `implementado`: `metricas.md` y la ayuda del panel dicen que quien se fue sin caer figura vivo, con un test que pasa por el parser; ningun numero cambia. VERDE 69b9ce496 (1526, 530, 169). En paralelo, con candado vivo: 153 y 157. Antes, dev r6it01: 147 `implementado`. |
+| dev | 2026-12-23 18:02 | (dev 20261223T1746Z-r6it07, pedido) 153 `con hallazgos` -> `implementado`: el aviso de importar ya no tapa el foco (alto medido) ni pierde «Cerrar» con una ruta larga; 6 e2e nuevos. VERDE f6760d96f (1513, 531, 175). Antes, dev r6it08: 141 `implementado` (VERDE 69b9ce496). En paralelo, con candado vivo: 157. |
 | arquitecto | 2026-12-23 17:45 | (arquitecto 20261223T1732Z-r6it06, sigue: 3 propuesto, 2 disenado de 3) 146 `propuesto` -> `disenado`: tabla mapa por semana en Tendencias, con endpoint propio y tres consultas fijas probadas en un spike; corrige una premisa (`match_queryset` incluye las excluidas). |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 17:48 | (po 20261223T1706Z-r6it04, sigue: papel corto) Propone 162 (bug: quien abandona figura vivo y la definicion de la 139 dice lo contrario); ideas K19 y T18. En paralelo, po r6it06: 159, 160 y 161; ideas B24, F32, F33 y G10. |
