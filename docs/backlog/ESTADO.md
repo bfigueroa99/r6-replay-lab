@@ -1,10 +1,10 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 19:27 UTC por revisor, dev, qa, release y arquitecto (sesion 20261223T1800Z-r6it09; motivo del ultimo rol: sigue: por estado: 6 propuesto, 1 disenado de 3; 1 bloqueadas por independencia)
+actualizado: 2026-12-23 19:28 UTC por revisor, dev, qa, release y arquitecto (sesion 20261223T1800Z-r6it09; motivo del ultimo rol: sigue: por estado: 6 propuesto, 1 disenado de 3; 1 bloqueadas por independencia)
 playbook: origin/dev@ef0fb04b
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 10 en 48 h | 0 de 10 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
-issues: ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos | pedidos 0 | en curso 0 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
+issues: ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos | pedidos 0 | en curso 0 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno (cerrado #150 con la ficha 153)
 pausa: no
 
 ## Cola (items con codigo, esperando al humano o en trabajo)
@@ -56,11 +56,11 @@ RESUMEN propuesto=4 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-23 19:27 | (release 20261223T1800Z-r6it09, tras la QA de la 157) 157 `aprobado` -> `entregado` -> en dev, [PR #172](https://github.com/bfigueroa99/r6-replay-lab/pull/172) (ef0fb04): VERDE 1e417211b (1555, 543, 179) con la 141 y la 153 ya fusionadas, independencia y puerta OK; la rama no se pudo borrar (proxy). Pruebas del playbook: ok (29), corridas con dev en el checkout (desde `backlog` «frontera» falla: `--validar-config` mira el HEAD). Antes: r6it10 141, [PR #171](https://github.com/bfigueroa99/r6-replay-lab/pull/171); r6it11 153, [PR #173](https://github.com/bfigueroa99/r6-replay-lab/pull/173). |
-| qa | 2026-12-23 19:27 | (qa 20261223T1800Z-r6it09) 157 `revisado` -> `aprobado`: recuento propio igual en 9 de 9 casos en tres bases, bordes de la API en 200, Chromium a 1280, 640 y 375 px con consola limpia. VERDE bf9466f8e (1541, 532, 170). En paralelo: r6it10 141, r6it11 153. |
-| revisor | 2026-12-23 19:27 | (revisor 20261223T1800Z-r6it09, por estado) 141 `implementado` -> `revisado`, sin hallazgos: 4 mutaciones caen y el recuento propio coincide. VERDE 547a6e94a (1543, 533, 170). En paralelo: r6it10 153, r6it11 157; otra sesion reviso la 145 a las 19:23 y tiene la 144 en revision. |
-| dev | 2026-12-23 19:27 | (dev 20261223T1800Z-r6it09) 145 `disenado` -> `implementado`: tabla de la ultima ronda antes del cambio de lado en Tendencias; TDD y 5 mutaciones caen. VERDE ea3783dbb (1542, 531, 170). En paralelo: r6it10 144; otra sesion dejo la 146 `implementado`, VERDE 5d27a08c1 (1570, 553, 180). |
-| arquitecto | 2026-12-23 19:27 | (arquitecto 20261223T1800Z-r6it09, sigue: 6 propuesto, 1 disenado de 3) 159 `propuesto` -> `disenado`: pagina `/rondas/<tipo>` (el tipo no puede ir como query: `App.jsx` la reescribe), tres consultas fijas probadas en un spike. 162 `propuesto` -> `disenado`: solo `metricas.md`; el test que pedia ya llego con la 141. |
+| release | 2026-12-23 19:28 | (release 20261223T1800Z-r6it09, tras la QA de la 157) 157 `aprobado` -> `entregado` -> en dev, [PR #172](https://github.com/bfigueroa99/r6-replay-lab/pull/172) (ef0fb04): VERDE 1e417211b (1555, 543, 179) con la 141 y la 153 ya fusionadas, independencia y puerta OK; la rama no se pudo borrar (proxy). Pruebas del playbook: ok (29), corridas con dev en el checkout (desde `backlog` «frontera» falla: `--validar-config` mira el HEAD). Antes: r6it10 141, [PR #171](https://github.com/bfigueroa99/r6-replay-lab/pull/171); r6it11 153, [PR #173](https://github.com/bfigueroa99/r6-replay-lab/pull/173), issue #150 cerrado. |
+| qa | 2026-12-23 19:28 | (qa 20261223T1800Z-r6it09) 157 `revisado` -> `aprobado`: recuento propio igual en 9 de 9 casos en tres bases, bordes de la API en 200, Chromium a 1280, 640 y 375 px con consola limpia. VERDE bf9466f8e (1541, 532, 170). En paralelo: r6it10 141, r6it11 153. |
+| revisor | 2026-12-23 19:28 | (revisor 20261223T1800Z-r6it09, por estado) 141 `implementado` -> `revisado`, sin hallazgos: 4 mutaciones caen y el recuento propio coincide. VERDE 547a6e94a (1543, 533, 170). En paralelo: r6it10 153, r6it11 157 (1 LOW, idea T23); otra sesion reviso la 145 a las 19:23 y tiene la 144 en revision. |
+| dev | 2026-12-23 19:28 | (dev 20261223T1800Z-r6it09) 145 `disenado` -> `implementado`: tabla de la ultima ronda antes del cambio de lado en Tendencias; TDD y 5 mutaciones caen. VERDE ea3783dbb (1542, 531, 170). En paralelo: r6it10 144; r6it11 146 `implementado`, VERDE 5d27a08c1 (1570, 553, 180). |
+| arquitecto | 2026-12-23 19:28 | (arquitecto 20261223T1800Z-r6it09, sigue: 6 propuesto, 1 disenado de 3) 159 `propuesto` -> `disenado`: pagina `/rondas/<tipo>` (el tipo no puede ir como query: `App.jsx` la reescribe), tres consultas fijas probadas en un spike. 162 `propuesto` -> `disenado`: solo `metricas.md`; el test que pedia ya llego con la 141. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 17:48 | (po 20261223T1706Z-r6it04, sigue: papel corto) Propone 162 (bug: quien abandona figura vivo y la definicion de la 139 dice lo contrario); ideas K19 y T18. En paralelo, po r6it06: 159, 160 y 161; ideas B24, F32, F33 y G10. |
 
@@ -77,6 +77,7 @@ RESUMEN propuesto=4 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 
 - CI remota: GitHub Actions no ejecuta pasos (los jobs mueren en segundos; el de dev, por un bloqueo de facturacion de la cuenta). Lo que vale es `check.sh` local. (Aviso unico; no se repite por turno.)
 - Verificar en el PC (143, ya en dev): en Duelos, «Quién cierra la ronda»: Ganadas + Perdidas del Total + las que no entran = rondas por eliminación de Tendencias con los mismos filtros.
 - Verificar en el PC (109, ya en dev): `manage.py backup`, `migrate` (0007_roundplayer_avenged_me), `recompute --dry-run`, `recompute`; en Compañeros, Quién te venga con tasas creibles.
+- Verificar en el PC (153, ya en dev): con NVDA o Narrador, apretar «Importar replays»: el resultado se anuncia sin mover el foco.
 
 ## Para el equipo
 
