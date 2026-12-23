@@ -163,7 +163,8 @@ muertes, headshots, rondas ganadas, aperturas ganadas y perdidas, KST, sobrevivi
 **Mutaciones:** ocho, siete en rojo; sobrevivia quitar `-is_me` del orden, y ahora lo mira `test_propio_y_rival_segun_tu_fila`.
 **Capturas** a 1280 y 375 px: la pagina no desborda y los botones bajan de linea.
 
-**TDD:** en rojo antes del codigo: 13 de los 14 tests nuevos de Django (sin la tabla, 400; el otro fija que las demas no cambian) y
+**TDD:** en rojo antes del codigo: 12 de los 14 tests nuevos de Django (sin la tabla, 400; uno fija que las demas no cambian, y el de
+sin ganador fallo primero por la fabrica: su rojo es el de la mutacion) y
 vitest sin `exportarRondas.js`. El e2e se escribio con el panel hecho: no se vio en rojo.
 
 `verificar.sh`: VERDE 2e90200e0 (1594 tests backend, 558 vitest, 182 e2e). Despues solo cambio esta ficha.
