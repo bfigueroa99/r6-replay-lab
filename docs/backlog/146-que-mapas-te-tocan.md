@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T17:39Z
 rama: -
 tipo: funcionalidad
 epica: progreso
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md E11
 archivos: -
-turnos: po 20261114T0104Z-choi73m
+turnos: po 20261114T0104Z-choi73m, arquitecto 20261223T1732Z-r6it06
 
 ## PR
 
