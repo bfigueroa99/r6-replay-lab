@@ -323,7 +323,10 @@ def trends(request: HttpRequest) -> JsonResponse:
     return _ok(
         {
             "by_day": agg.trend_by_day(**filters),
-            "by_match": agg.trend_by_match(limit=limit, **filters),
+            "by_match": agg.trend_by_match(
+                limit=limit, ventana=agg.VENTANA_TENDENCIA, **filters
+            ),
+            "match_window": agg.VENTANA_TENDENCIA,
             "by_round_number": agg.by_round_number(**filters),
             "by_half": agg.by_half(**filters),
             "by_overtime_side": agg.by_overtime_side(**filters),
