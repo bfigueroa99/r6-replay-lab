@@ -38,3 +38,18 @@ export function avisoAutomatico(anterior, actual) {
   const conError = errores ? ` ${errores} con error: el detalle está en Datos.` : ''
   return `${ok === 1 ? 'Se importó sola' : 'Se importaron solas'} ${partidas(ok)}.${conError}`
 }
+
+/**
+ * Aviso cuando termina la importacion del boton (ficha 153): las mismas
+ * palabras que el automatico, sin el "sola". Un `error` de la importacion manda
+ * sobre el conteo; los errores por partida mandan a Datos, donde esta el
+ * detalle.
+ */
+export function avisoManual(job) {
+  if (job?.error) return `Error al importar: ${job.error}`
+  const ok = job?.count || 0
+  const errores = job?.errors || 0
+  const conError = errores ? ` ${errores} con error: el detalle está en Datos.` : ''
+  if (!ok) return `No había partidas nuevas para importar.${conError}`
+  return `${ok === 1 ? 'Se importó' : 'Se importaron'} ${partidas(ok)}.${conError}`
+}
