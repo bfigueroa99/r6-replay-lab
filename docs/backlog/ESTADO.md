@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-23 23:30 UTC por revisor, arquitecto, po (sesion 20261223T2302Z-r6it29; motivo: por estado: 1 revisado)
+actualizado: 2026-12-23 23:31 UTC por revisor, arquitecto, po (sesion 20261223T2302Z-r6it29; motivo: por estado: 1 revisado)
 playbook: origin/dev@2dab3de0
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 12 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,19 +11,19 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/160-primera-baja-del-equipo-por-mapa | docs/backlog/160-primera-baja-del-equipo-por-mapa.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/160-primera-baja-del-equipo-por-mapa?expand=1) |
+| claude/equipo-dev/160-primera-baja-del-equipo-por-mapa | docs/backlog/160-primera-baja-del-equipo-por-mapa.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/160-primera-baja-del-equipo-por-mapa?expand=1) |
 | claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa | docs/backlog/165-esta-partida-contra-tu-media-del-mapa.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa?expand=1) |
 | claude/equipo-dev/166-resumen-de-ronda-sin-abandonos | docs/backlog/166-resumen-de-ronda-sin-abandonos.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/166-resumen-de-ronda-sin-abandonos?expand=1) |
 
 COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=3 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=138 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=138 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` de cada una con dev y por pares: ninguna choca.
 
-1. `claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa`: revisado; candado qa 2026-12-23T23:24Z.
-2. `claude/equipo-dev/160-primera-baja-del-equipo-por-mapa`: implementado; candado revisor 2026-12-23T23:03Z.
+1. `claude/equipo-dev/160-primera-baja-del-equipo-por-mapa`: revisado.
+2. `claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa`: revisado; candado qa 2026-12-23T23:24Z.
 3. `claude/equipo-dev/166-resumen-de-ronda-sin-abandonos`: implementado.
 
 ## Alcance
@@ -62,7 +62,7 @@ FRENADAS=3 (la 161 espera a la 160, la 165; la 167 espera a la 160, la 165; la 1
 |---|---|---|
 | release | 2026-12-23 23:19 | (sesion 20261223T2257Z-r6it28, anotado por r6it29) 163 `aprobado` -> `entregado` -> en dev, [PR #182](https://github.com/bfigueroa99/r6-replay-lab/pull/182). En paralelo o antes, (sesion 20261223T2215Z-r6it25) 149 la fusiono otra sesion mientras arrancaba (PR #180); mantenimiento: ramas contra dev y por pares sin choques, pruebas del playbook ok (29). En paralelo o antes, (release 20261223T2137Z-r6it23) 149 `aprobado` -> `entregado` -> en dev, [PR #180](https://github.com/bfigueroa99/r6-replay-lab/pull/180) (1b33c231), VERDE 8f5aa492e (1634, 589, 191). Pruebas del playbook ok (29). |
 | qa | 2026-12-23 23:19 | (sesion 20261223T2257Z-r6it28, anotado por r6it29) 163 `revisado` -> `aprobado`, VERDE b4d072c23 (1643, 597, 192). En paralelo o antes, (sesion 20261223T2137Z-r6it23) 149 `revisado` -> `aprobado`: tres bases, seis combinaciones de filtros iguales al Resumen, diez consultas borde, teclado y contraste a 1280 y 375 px, tres mutaciones en rojo. En paralelo o antes, (qa 20261223T2139Z-r6it24) 158 `revisado` -> `aprobado`: 10 filas contra SQL directo sin diferencias, tres bases, teclado, contraste y cinco anchos, cinco mutaciones en rojo. VERDE 62e7aa986 (1597, 573, 183). |
-| revisor | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) 165 `implementado` -> `revisado`, sin hallazgos: recuento de las 29 partidas igual a la API, cuatro mutaciones en rojo. VERDE 0426c021e (1651, 605, 193). La 160 la reviso tambien, sin hallazgos y en verde (2b933355f), y la descarto: otra sesion puso su candado encima (P8). En paralelo o antes, (revisor 20261223T2215Z-r6it25) 163: revision hecha y descartada, otra sesion la firmo sobre el candado de esta (P8); de ahi sale T38 (el 1vX cuenta un teamkill propio). |
+| revisor | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) 165 `implementado` -> `revisado`, sin hallazgos: recuento de las 29 partidas igual a la API, cuatro mutaciones en rojo. VERDE 0426c021e (1651, 605, 193). 160 `implementado` -> `revisado`, sin hallazgos: recuento al azar igual al agregado, tres mutaciones en rojo. VERDE 2b933355f (1658, 605, 194); r6it26 habia pisado el candado y lo devolvio. En paralelo o antes, (revisor 20261223T2215Z-r6it25) 163: revision hecha y descartada, otra sesion la firmo sobre el candado de esta (P8); de ahi sale T38 (el 1vX cuenta un teamkill propio). |
 | dev | 2026-12-23 22:56 | (sesion 20261223T2215Z-r6it25) 165 `disenado` -> `implementado`: en el detalle de una partida, tus cifras contra tu media en ese mapa, sin contar esa partida. VERDE 1018fdf78 (1642, 597, 192). En paralelo o antes, (dev 20261223T2137Z-r6it23) 160 `disenado` -> `implementado`: en Tendencias, tu winrate de ronda segun que equipo saca la primera baja, por mapa y lado. VERDE 5b00abff1 (1649, 597, 193). |
 | arquitecto | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) 167, 169 y 170 `propuesto` -> `disenado`. La 167 lee la marca de trade guardada y no la ventana, para moverse junto con *Muerte tradeada*; espera a la 160 y la 165. La 169 y la 170 estan libres y no tocan el backend. En paralelo o antes, (arquitecto 20261223T2249Z-r6it27) 166, 168 y 161 `propuesto` -> `disenado`. 166 y 168 con spike: la 166 suma lo que faltaba en la ficha (quien se va en preparacion trae otro reloj); la 168 corrio entera en Chromium y destapo tres trampas de la vuelta a la lista. La 161 corrige dos premisas: esas partidas si entran en las mitades, y «Importar replays» no relee una carpeta ya importada. La 168 espera a la 165; la 161, a la 160 y la 165; la 166 esta libre. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
