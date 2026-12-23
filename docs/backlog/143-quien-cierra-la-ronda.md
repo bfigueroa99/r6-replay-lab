@@ -1,7 +1,7 @@
 # 143. Quien cierra la ronda
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-23T16:52Z
 rama: claude/equipo-dev/143-quien-cierra-la-ronda
 tipo: funcionalidad
 epica: impacto
