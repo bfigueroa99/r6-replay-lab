@@ -55,7 +55,7 @@ describe('hayHuecos', () => {
     expect(hayHuecos(semanas('2026-10-19', '2026-10-26', '2026-11-02'))).toBe(false)
   })
 
-  it('una semana sin jugar en el medio', () => {
+  it('una semana sin partidas en el medio', () => {
     expect(hayHuecos(semanas('2026-07-27', '2026-08-03', '2026-08-17'))).toBe(true)
   })
 

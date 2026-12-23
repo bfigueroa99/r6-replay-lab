@@ -186,6 +186,18 @@ Skills: no aplica (agregado, endpoint y panel con precedente).
 Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados y caja desplazable), ux-copy (sin cambios: los textos del diseno usan las palabras de los paneles vecinos), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
+### Hallazgo corregido 2026-12-23
+
+(dev 20261223T1928Z-r6it13, con `origin/dev` d4cb563f fusionado, que trae la 145) El MEDIUM de la revision sobre 5513c15cd. La
+nota dice «Entre estas columnas hay semanas sin partidas con estos filtros.» y el hint, «las últimas 8 semanas que tienen
+partidas con estos filtros»; `metricas.md`, igual. Son ciertas con filtros y sin ellos. Solo textos: ni el agregado ni
+`hayHuecos` cambian. El e2e «Tendencias muestra qué mapas te tocan por semana» mira ahora la nota con `?map=bank` y un
+hueco (el seed no los tiene: se agrega una semana a la respuesta, como ya hacen `modo-de-juego` y `consola`), y que el
+panel no diga «jugaste». Visto en rojo antes del arreglo.
+
+Skills del repo: test-driven-development (rojo visto: la nota nueva no aparecia), ux-copy (nombra los filtros, como los estados vacios vecinos), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md` sobre el arreglo, sin subagente) · verificación=—
+
 ## Revision
 
 ### Revision 2026-12-23 sobre 5513c15cd

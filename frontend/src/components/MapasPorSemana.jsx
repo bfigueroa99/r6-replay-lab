@@ -62,7 +62,7 @@ export default function MapasPorSemana({ filters }) {
           </p>
         ) : null}
         {hayHuecos(data?.weeks) ? (
-          <p className="note">Hay semanas en que no jugaste: no tienen columna.</p>
+          <p className="note">Entre estas columnas hay semanas sin partidas con estos filtros.</p>
         ) : null}
       </>
     )
@@ -71,7 +71,7 @@ export default function MapasPorSemana({ filters }) {
   return (
     <Panel
       title="Qué mapas te tocan"
-      hint="Tus partidas en cada mapa, semana a semana, en las últimas 8 semanas en que jugaste. Cada columna es una semana y lleva la fecha de su lunes. El lado, el operador y el sitio no cambian esta tabla: una partida tiene los dos lados."
+      hint="Tus partidas en cada mapa, semana a semana, en las últimas 8 semanas que tienen partidas con estos filtros. Cada columna es una semana y lleva la fecha de su lunes. El lado, el operador y el sitio no cambian esta tabla: una partida tiene los dos lados."
     >
       {cuerpo}
     </Panel>
