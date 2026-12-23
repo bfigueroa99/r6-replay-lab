@@ -444,11 +444,12 @@ Cubre todas sus partidas, no solo las que jugo contigo.
 
 ## Datos
 
-En la pagina Datos, panel Importación.
+En la pagina Datos, paneles Importación y Tus rondas en CSV.
 
 | Metrica | Definicion |
 |---|---|
 | **Partidas por versión del juego** | Clave `versions` de `/api/import/status/`. Partidas importadas agrupadas por `Match.game_version` tal como viene del replay, con la fecha de la primera y la última. Orden: la versión con `code_version` más alto primero (a igual código, la usada más tarde); las partidas sin versión, en la fila "Sin versión", al final. Sin filtros de la barra y con todas las partidas importadas, también las que se excluyan de los agregados: es el inventario de lo importado, no una métrica de rendimiento. |
+| **Tus rondas en CSV** | Archivo de `/api/export/?table=round_players`: una fila por jugador (hasta diez) de cada ronda tuya que pasa los filtros globales, sin las partidas excluidas. Los filtros eligen rondas por tu fila: con `side=Attack` salen tus rondas de ataque, y en ellas los rivales con `side` Defense. No es una métrica: son las columnas ya guardadas, que se definen en este documento. `match_id` = el número de `/partidas/<id>`; `map` = con su versión, como en Mapas; `round_number` = desde 1, como en la app; `is_me` = tu fila; `team` = `propio` o `rival` contra tu fila de esa ronda; `won` = si ganó el equipo de **esa** fila, vacío si la ronda no tiene ganador conocido (`.rec` cortado); `kills`, sin teamkills; `died`, `headshots`, `opening_kill`, `opening_death`, `trade_kills`, `was_traded`, `survived`, `kst`, `one_vx` y `clutch_vs` = lo mismo que suman Bajas, Muertes, Headshots, Duelos de apertura, Trades, KST, 1vX y Clutch; `death_elapsed` = segundos jugados de la ronda al morir, vacío si no murió o sin dato. Un `username` que una planilla ejecutaría como fórmula lleva un apóstrofo adelante: para cruzar jugadores, `player_id`. No trae asistencias, score, armas, daño ni posiciones: el `.rec` no los da. |
 
 ## Muestra minima
 

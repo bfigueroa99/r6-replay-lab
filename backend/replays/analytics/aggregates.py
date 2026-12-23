@@ -2656,6 +2656,59 @@ def trend_by_match(limit: int = 40, ventana: int | None = None, **filters) -> li
     return list(reversed(rows))
 
 
+#: Columnas de `round_players`, en el orden del CSV. Es un contrato para quien
+#: lo lee con un script: una nueva va al final.
+COLUMNAS_POR_JUGADOR = (
+    "match_id", "played_at", "map", "match_type", "round_number", "side", "username", "player_id",
+    "is_me", "team", "won", "operator", "spawn", "kills", "died", "headshots", "opening_kill",
+    "opening_death", "trade_kills", "was_traded", "survived", "kst", "one_vx", "clutch_vs",
+    "death_elapsed",
+)
+
+
+def round_players(**filters) -> list[dict]:
+    """Una fila por jugador de cada ronda tuya: para analizar fuera de la app.
+
+    Los filtros eligen rondas por tu fila y traen a los diez: con
+    `side=Attack` salen tus rondas de ataque, y en ellas los rivales defienden.
+    """
+    filas = (
+        # subconsulta y no una lista de ids: SQLite tiene tope de parametros
+        RoundPlayer.objects.filter(round_id__in=base_queryset(**filters).values("round_id"))
+        .annotate(
+            match_id=F("round__match_id"),
+            played_at=F("round__match__played_at"),
+            slug=F("round__match__map_slug"),
+            map_id=F("round__match__map_id"),
+            match_type=F("round__match__match_type"),
+            numero=F("round__number"),
+            my_team_won=F("round__my_team_won"),
+            mi_equipo=_MI_EQUIPO,
+        )
+        .order_by(
+            "-round__match__played_at", "-round__match_id", "round__number",
+            "-is_me", "team_index", "player_id",
+        )
+        .values(
+            "slug", "map_id", "numero", "mi_equipo", "team_index", "my_team_won",
+            *(c for c in COLUMNAS_POR_JUGADOR if c not in ("map", "round_number", "team")),
+        )
+    )
+    filas = list(filas)
+    etiquetas = etiquetas_de_mapas({f["slug"] for f in filas}) if filas else {}
+    for fila in filas:
+        fila["played_at"] = fila["played_at"].isoformat()
+        fila["map"] = etiquetas[(fila.pop("slug"), fila.pop("map_id"))]
+        fila["round_number"] = fila.pop("numero") + 1
+        # contra tu fila y no contra `Match.my_team_index`, como los duelos
+        fila["team"] = "propio" if fila.pop("team_index") == fila.pop("mi_equipo") else "rival"
+        # sin ganador conocido `RoundPlayer.won` guarda False para los diez, y
+        # en un archivo suelto se leeria como una ronda que perdieron todos
+        if fila.pop("my_team_won") is None:
+            fila["won"] = None
+    return filas
+
+
 #: Dos promedios de float que deberian ser iguales pueden diferir en el ultimo
 #: bit segun el orden en que SQLite los sumo: por debajo de esto es empate.
 EMPATE_RATING = 1e-9

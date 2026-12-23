@@ -301,7 +301,7 @@ export default function App() {
           <Route path="/comparar/:a/:b" element={<Comparar />} />
           <Route path="/jugadores/:id" element={<Jugador />} />
           <Route path="/ruleta" element={<Ruleta />} />
-          <Route path="/datos" element={<Datos />} />
+          <Route path="/datos" element={<Datos filters={filters} />} />
           <Route path="/glosario" element={<Glosario />} />
           <Route path="/ajustes" element={<Ajustes onCambio={recargarHealth} />} />
           <Route
