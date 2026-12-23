@@ -1,7 +1,7 @@
 # 141. Compañeros que pierden vivos
 
-estado: implementado
-candado: revisor 2026-12-23T17:07Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/141-companeros-que-pierden-vivos
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C20 (el reverso de la 131, `won_without_me`, que ya cuenta quien seguia vivo en las rondas que el equipo gano sin ti)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_vivo_en_perdidas.py, frontend/src/vivoEnPerdidas.js, frontend/src/vivoEnPerdidas.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03
+turnos: po 20261114T0040Z-chQsvnq, arquitecto 20261114T0316Z-cwWsU9i, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1652Z-r6it03, revisor 20261223T1706Z-r6it04
 
 ## PR
 
@@ -222,7 +222,42 @@ Skills del repo: test-driven-development (rojo visto antes del codigo: `manage.p
 Skill de turno (skillsf99): cazar-bugs, para mirar el diff: bordes (vacio, una ronda, 9 y 10), rival y companero, consistencia por dos caminos; sin defectos.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 5310d2e5
+
+(revisor 20261223T1706Z-r6it04) Primero el diff con `revision.md`, pasada
+propia sin subagente; la ficha se leyo antes de terminar las pruebas de abajo,
+asi que la parte ciega es solo la lectura del diff.
+
+Sin hallazgos.
+
+**Criterios:** los cinco tienen su test y el test falla si se rompe el codigo.
+- Recuento aparte, fila por fila en Python y sin mirar la consulta, contra
+  `alive_in_losses`: 17 combinaciones (sin filtro, lado, operador, sitio, tipo
+  de partida) iguales en `seed_demo` (12 de 87; Chamo y Seba 29 de 87, Nico 14
+  de 42) y tambien con la base revuelta: una partida excluida, supervivencias
+  al azar, rondas sin ganador y Seba de rival en parte de las rondas.
+- Seis mutaciones nuevas, cada una con al menos un test en rojo: contar las
+  rondas sin ganador, `<=` en el corte de 10, tu supervivencia sin parear por
+  ronda, habitual con los filtros puestos, orden sin `alive_at_end` y `me_pct`
+  sobre tu promedio general.
+- Panel en Chromium con solo 7 perdidas (lo que el seed no muestra): el `*`
+  sale en las tres filas, el CSV baja con los mismos numeros, sin desborde a
+  1280 ni a 375 px y consola limpia.
+- `PLAYER_LEAVE` figura no vivo, como dice `metricas.md`: `pydissect/stats.py`
+  lo marca `died` y `metrics.py` deriva `survived` de ahi.
+- El diff no sale de `archivos:`; las dos filas de `metricas.md` estan; UI con
+  tildes, codigo sin tildes; sin `print` ni `console.log`.
+
+`verificar.sh`: VERDE 5310d2e51 (1510 tests backend, 523 vitest, 168 e2e); la
+rama contiene todo `origin/dev` (2a90e198).
+
+Skill de turno (skillsf99): statistical-analysis, sobre el numero nuevo: el `n`
+va al lado del %, la comparacion es pareada en las mismas rondas, se suman
+conteos y no promedios, y el texto no afirma causa ni que la diferencia sea
+significativa. Sin cambios.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
+Veredicto: aprobar
 
 ## QA
 
