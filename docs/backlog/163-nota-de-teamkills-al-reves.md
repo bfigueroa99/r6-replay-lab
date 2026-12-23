@@ -1,7 +1,7 @@
 # 163. La nota de Teamkills dice que cuentan como bajas
 
-estado: revisado
-candado: qa 2026-12-23T22:58Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/163-nota-de-teamkills-al-reves
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 2
 fuente: ALCANCE.md T20
 archivos: frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js
-turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24, revisor 20261223T2137Z-r6it23
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19, dev 20261223T2139Z-r6it24, revisor 20261223T2137Z-r6it23, qa 20261223T2257Z-r6it28
 
 ## PR
 
@@ -107,6 +107,33 @@ Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente; la ficha se vio despues del diff) · verificación=—
 
 ## QA
+
+2026-12-23 sobre b4d072c2 (qa 20261223T2257Z-r6it28; dev 4d4ed48d fusionado sin conflictos). Los cuatro criterios pasan.
+
+- **La nota contra los numeros,** por el camino del import (`_import_round`), las mismas tres rondas con y sin teamkills: un teamkill
+  mio con headshot que abre la ronda, una baja mas un teamkill, y Ana que me mata sin abrir.
+
+  | `/api/overview/` | con | sin |
+  |---|---|---|
+  | Bajas / HS% / KPR / multikills | 2 / 50 / 0,67 / 0 | 2 / 50 / 0,67 / 0 |
+  | Aperturas ganadas | 2 | 1 |
+  | Muertes / K/D | 1 / 2,0 | 0 / — |
+
+  A mano: 2 bajas a rivales / 3 rondas = 0,67; 1 headshot / 2 = 50 %. Los teamkills hechos no mueven Bajas ni K/D; el que abre suma
+  apertura; el sufrido suma muerte. `teamkills`: hechos 2, sufridos 1, rondas 3, como se sembro.
+- **Bordes:** `/api/teammates/`, `/api/duels/` y `/api/overview/` con `until=foo`, `page=-1`, `map=`, `map=nada`, `side=Attack`, `days`
+  enorme y `min_rounds=-1`, en las bases con, sin y vacia: 72 respuestas 200.
+- **En Chromium** (`runserver` con la base de teamkills, 1280 y 375 px): panel con datos, contraste 5,71:1, sin desborde, consola limpia.
+- **Mutacion:** sin la frase de la victima, o sin «KPR» en la lista, cae «Compañeros muestra el panel de teamkills»; restaurado, pasa.
+- `git grep "Siguen contando" -- frontend/src`: nada. `git diff --stat origin/dev -- backend`: vacio.
+
+`verificar.sh`: VERDE b4d072c23 (1643 tests backend, 597 vitest, 192 e2e).
+
+Skills: make-interfaces-feel-better (de turno, skillsf99: a 375 px la nota deja «baja.» sola en la ultima linea; sin
+`text-wrap: pretty` en `.panel > .hint`, igual en todos los paneles: va a `ALCANCE.md`, no es de esta ficha).
+Skills del repo: accessibility-review (0 Critical, 0 Major; la nota no agrega controles), validate-data (dos valores recalculados),
+verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
