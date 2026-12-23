@@ -1,7 +1,7 @@
 # 146. Que mapas te tocan semana a semana
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T19:03Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/146-que-mapas-te-tocan
 tipo: funcionalidad
 epica: progreso
@@ -149,6 +149,40 @@ Skill de turno (skillsf99): query-discipline (plan leido con `EXPLAIN QUERY PLAN
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T1814Z-r6it11, sobre dev 9757e7de) El diseno completo: `maps_by_week` y `MAPAS_SEMANAS` antes de
+`trend_by_day`, `/api/maps/weekly/`, `mapasPorSemana.js`, `MapasPorSemana.jsx`, el panel entre «Por partida» y «Puesto en el
+lobby», el e2e y las dos filas de `metricas.md`. Sin migracion ni `recompute`.
+
+**Criterio -> test** (`test_mapas_por_semana.py` salvo aviso):
+- 8 semanas desde la ultima partida, por version: `test_cuenta_por_mapa_y_semana`,
+  `test_solo_las_ocho_semanas_mas_recientes_con_partidas`, `test_se_cuenta_desde_la_ultima_partida_y_no_desde_hoy`,
+  `test_domingo_a_la_noche_y_lunes_son_semanas_distintas`, `test_dos_versiones_del_mismo_mapa_no_se_mezclan`.
+- Sin resultado: `test_una_partida_sin_resultado_cuenta_y_no_entra_al_winrate`,
+  `test_el_winrate_junta_las_semanas_y_no_promedia`.
+- Filtros: `test_el_tipo_de_partida_filtra_y_corre_la_ventana`, `test_el_lado_el_operador_y_el_sitio_se_ignoran`,
+  `test_una_partida_excluida_no_cuenta` y `maps-weekly` en `test_excluir_partida.py`.
+- Panel: e2e «Tendencias muestra qué mapas te tocan por semana» (titulos, todas las celdas, filtros, consola),
+  `test_sin_partidas_da_listas_vacias`, `test_consultas_constantes` (3), `test_api_maps_weekly` y 10 de vitest.
+
+**Desvios:** (1) sin el `order_by()` vacio que el diseno daba por obligatorio: desde Django 3.1 `Meta.ordering` no entra en el
+`GROUP BY` (visto en el SQL: `GROUP BY 1, 2`) y quitarlo no movia ningun test. (2) El cero y el winrate chico se atenuan con
+`var(--muted)` en linea: `.dim` solo tiene regla para `td`. (3) Dos tests de mas:
+`test_a_igual_partidas_ordena_por_nombre` y `test_un_nombre_viejo_no_parte_la_fila` (el LOW de la revision de la 157).
+
+**TDD:** en rojo antes del codigo: 14 errores sin `maps_by_week`, 404 en la ruta y vitest sin `mapasPorSemana.js`. El e2e se
+escribio con el panel ya hecho: no se vio en rojo. Ocho mutaciones del agregado: caian seis; de las otras dos, una llevo a
+quitar el `order_by()` y la otra (agrupar por `map_name`) a que su test mire tambien `weeks`: ahora cae.
+
+**Comprobado aparte:** recuento propio en Python sobre `seed_demo` mas 120 partidas al azar (con excluidas, sin resultado y un
+hueco): igual en 8 mapas por 8 semanas. Con 8 columnas la tabla entra sin scroll a 1280; a 390 se desplaza dentro de su caja,
+enfocable con teclado. Vitest tambien en verde con `TZ` de Santiago y de Madrid.
+
+`verificar.sh`: VERDE 5bf4acedf (1559 tests backend, 549 vitest, 179 e2e); despues solo cambio esta ficha.
+
+Skills: no aplica (agregado, endpoint y panel con precedente).
+Skills del repo: test-driven-development (rojo visto, arriba), modern-web-guidance (`responsive-table`: sin cambios, `DataTable` ya trae encabezados y caja desplazable), ux-copy (sin cambios: los textos del diseno usan las palabras de los paneles vecinos), verification-before-completion (verde a la vista en este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
