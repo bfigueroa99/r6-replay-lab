@@ -3,7 +3,8 @@
 Dos caminos a proposito, cada uno afinado para quien lo consume:
 
 - **Este modulo** es el camino de scripting: CSV estandar (coma, punto decimal,
-  sin BOM), el que espera pandas o cualquier parser.
+  sin BOM), el que espera pandas o cualquier parser. `round_players` se baja
+  tambien desde la pagina Datos.
 - **El boton de la UI** genera el CSV en el navegador con punto y coma y coma
   decimal, que es lo que Excel en espanol abre sin preguntar nada.
 
@@ -13,9 +14,26 @@ Si se unificaran, uno de los dos quedaria incomodo.
 from __future__ import annotations
 
 import csv
+from collections.abc import Sequence
 from io import StringIO
 
 from .analytics import aggregates as agg
+
+
+def _sin_formula(texto: str) -> str:
+    """Un nick de un replay ajeno no puede ejecutarse al abrir el CSV en Excel.
+
+    El mismo apostrofo que pone `textoParaPlanilla` en el boton de las tablas.
+    """
+    return f"'{texto}" if texto.startswith(("=", "+", "-", "@", "\t", "\r")) else texto
+
+
+def _round_players(**filters) -> list[dict]:
+    filas = agg.round_players(**filters)
+    for fila in filas:
+        fila["username"] = _sin_formula(fila["username"])
+    return filas
+
 
 #: Tablas exportables: nombre -> (titulo, funcion que devuelve las filas).
 #: Reciben los mismos filtros que el resto de la API.
@@ -37,7 +55,11 @@ TABLES = {
         "rondas-por-operador-rival",
         lambda **f: agg.rounds_vs_operator(min_rounds=1, **f)["operators"],
     ),
+    "round_players": ("rondas-por-jugador", _round_players),
 }
+
+#: Tablas de columnas fijas: salen en este orden y con cabecera aunque no haya filas.
+COLUMNAS = {"round_players": agg.COLUMNAS_POR_JUGADOR}
 
 
 def table_names() -> list[str]:
@@ -76,10 +98,13 @@ def _valor(valor) -> str:
     return str(valor)
 
 
-def to_csv(rows: list[dict], delimiter: str = ",") -> str:
-    """CSV estandar. Sin filas, devuelve solo la cabecera vacia."""
+def to_csv(
+    rows: list[dict], delimiter: str = ",", columnas: Sequence[str] | None = None
+) -> str:
+    """CSV estandar. Sin filas ni `columnas`, devuelve solo la cabecera vacia."""
     salida = StringIO()
-    columnas = _columnas(rows)
+    if columnas is None:
+        columnas = _columnas(rows)
     writer = csv.writer(salida, delimiter=delimiter, lineterminator="\r\n")
     writer.writerow(columnas)
     for row in rows:

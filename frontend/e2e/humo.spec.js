@@ -2026,6 +2026,49 @@ test('Datos muestra las partidas por version del juego', async ({ page, request 
   expect(errores).toEqual([])
 })
 
+test('Datos baja tus rondas por jugador', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const bajar = async (enlace) => {
+    const respuesta = await page.request.get(await enlace.getAttribute('href'))
+    expect(respuesta.headers()['content-type']).toContain('text/csv')
+    const [cabecera, ...filas] = (await respuesta.text()).trim().split('\r\n')
+    return { cabecera, filas }
+  }
+  await page.goto('/datos')
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Tus rondas en CSV', exact: true }) })
+  const tuyas = panel.getByRole('link', { name: 'Descargar tus rondas (CSV)' })
+  const todas = panel.getByRole('link', { name: 'Descargar todas, sin filtros' })
+
+  await expect(tuyas).toHaveAttribute('href', '/api/export/?table=round_players')
+  await expect(todas).toHaveCount(0)
+  await expect(panel).not.toContainText('otras páginas')
+  const entera = await bajar(tuyas)
+  expect(entera.cabecera).toMatch(/^match_id,played_at,map,match_type,round_number,side,username,player_id,is_me,team,won,/)
+  expect(entera.filas).toHaveLength(1320)
+
+  // el clic baja el archivo y no se va de la pagina
+  const descarga = page.waitForEvent('download')
+  await tuyas.click()
+  expect((await descarga).suggestedFilename()).toMatch(/^r6-rondas-por-jugador-\d{8}\.csv$/)
+  await expect(page.locator('h1')).toHaveText('Datos')
+
+  // Datos no tiene barra: el filtro puesto en otra pagina viaja, y lo dice
+  await page.goto('/partidas?map=bank')
+  await expect(page.locator('tbody tr').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Datos', exact: true }).click()
+  await expect(panel).toContainText('Lleva el filtro que tienes puesto en las otras páginas.')
+  await expect(tuyas).toHaveAttribute('href', '/api/export/?table=round_players&map=bank')
+  await expect(todas).toHaveAttribute('href', '/api/export/?table=round_players')
+  const { filas } = await bajar(tuyas)
+  expect(filas.length).toBeGreaterThan(0)
+  expect(filas.length).toBeLessThan(1320)
+  expect(new Set(filas.map((fila) => fila.split(',')[2]))).toEqual(new Set(['Bank']))
+
+  expect(errores).toEqual([])
+})
+
 test('Datos ordena las versiones del juego como la API, no como texto', async ({ page }) => {
   const errores = vigilarConsola(page)
   // seed_demo no trae game_version: las versiones se inyectan sobre la respuesta real

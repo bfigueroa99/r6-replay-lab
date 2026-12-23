@@ -874,7 +874,8 @@ def export_table(request: HttpRequest) -> HttpResponse | JsonResponse:
     delimiter = ";" if request.GET.get("sep") == ";" else ","
 
     response = HttpResponse(
-        exportador.to_csv(rows, delimiter), content_type="text/csv; charset=utf-8"
+        exportador.to_csv(rows, delimiter, exportador.COLUMNAS.get(table)),
+        content_type="text/csv; charset=utf-8",
     )
     nombre = f"r6-{titulo}-{date.today():%Y%m%d}.csv"
     response["Content-Disposition"] = f'attachment; filename="{nombre}"'
