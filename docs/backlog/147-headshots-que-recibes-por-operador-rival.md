@@ -1,7 +1,7 @@
 # 147. Headshots que recibes por operador rival
 
-estado: revisado
-candado: qa 2026-12-23T17:30Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/147-headshots-que-recibes-por-operador-rival
 tipo: funcionalidad
 epica: rivales
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md D20 (Fuera de alcance de la ficha 137: "Partirlo por operador rival (otro tramo)")
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_headshot_por_operador.py, frontend/src/muertesHeadshot.js, frontend/src/muertesHeadshot.test.js, frontend/src/pages/Duelos.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1646Z-r6it01, revisor 20261223T1652Z-r6it02
+turnos: po 20261114T0316Z-cwWsU9i, arquitecto 20261118T1211Z-cMNRUxv, arquitecto 20261221T2112Z-crmpqE6 (revalida), dev 20261223T1646Z-r6it01, revisor 20261223T1652Z-r6it02, qa 20261223T1717Z-r6it05
 
 ## PR
 
@@ -24,21 +24,21 @@ despues de #137.
 
 ## Criterios de aceptacion
 
-- [ ] Por operador rival que te mato (el operador de su fila en esa ronda,
+- [x] Por operador rival que te mato (el operador de su fila en esa ronda,
       `op_rival` de `_solo_rivales`, como **Operador rival** de
       `metricas.md`): `deaths`, `with_data` (`headshot` no nulo),
       `headshots` y `pct` = headshots / with_data, con las reglas de la 137
       (sin teamkills ni bajas sin autor; un `headshot` nulo cuenta como
       muerte y no entra en el %). Test con dos operadores y una muerte sin
       dato.
-- [ ] Cada fila trae tambien la diferencia en puntos contra tu % general
+- [x] Cada fila trae tambien la diferencia en puntos contra tu % general
       (el `total` de *Tú* de la 137, con los mismos filtros). Test.
-- [ ] Muestra minima con el selector "Muestra mínima" de Duelos
+- [x] Muestra minima con el selector "Muestra mínima" de Duelos
       (`min_duels`) sobre `with_data`, como la tabla *Por operador rival*:
       debajo la fila no sale. Test en el borde (n - 1 y n).
-- [ ] Los filtros globales aplican sobre tu fila de la ronda; test con
+- [x] Los filtros globales aplican sobre tu fila de la ronda; test con
       filtro de lado.
-- [ ] Se ve en Duelos, dentro o debajo del panel "Muertes por headshot",
+- [x] Se ve en Duelos, dentro o debajo del panel "Muertes por headshot",
       como tabla Operador / Muertes con dato / % headshot / vs. tu %; sin
       filas, una nota. e2e con `seed_demo`, numeros de la API y consola
       limpia. Fila nueva en `docs/metricas.md`.
@@ -245,7 +245,49 @@ Skill de turno: cazar-bugs (clases de borde y recuento por otro camino).
 Skills del repo: verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados), pasada propia · verificación=—
 
-## QA
+## QA 2026-12-23 sobre 975a2c57
+
+(qa 20261223T1717Z-r6it05) Bases propias en el scratchpad: vacia, `seed_demo` y una
+armada con `factories.py` (muertes sin dato, operador vacio, teamkill, baja sin
+autor, muerte de un compañero, ronda sin bajas, partida de un jugador y un rival que
+en otra ronda fue compañero). `runserver` en el 8101.
+
+- [x] **Conteo:** recuento propio del feed en Python contra la API en las tres bases,
+      sin filtro, Ataque y Defensa: 9 de 9 iguales. En la de factories: Jäger 4
+      muertes, 3 con dato, 2 headshots = 66.7 %; Thermite 3 / 1 / 1 = 100 %; la base,
+      11 / 8 / 4 = 50 % (con el operador vacio, sin teamkill ni baja sin autor).
+- [x] **Diferencia:** Rook 11/39 = 28.2 %, tu total 43/173 = 24.9 %, +3.3. La base es
+      el Total de *Tú* de `headshot_deaths` en los 9 casos.
+- [x] **Muestra minima:** `min_duels=1` da 3 filas y el default 2 (Thermite tiene 3
+      muertes y 1 con dato). En la pagina con 10: «Ningún operador rival llega a 10
+      muertes con dato con estos filtros.»
+- [x] **Filtros:** Ataque 98 + Defensa 75 = 173. Con `min_duels=-1`, `foo` y 21
+      nueves, `until=foo`, `days=99999999999`, `operator=%00`, `map=noexiste` y
+      vacios: todo 200 y sin traceback; vecinos igual.
+- [x] **Panel y `metricas.md`:** en Chromium a 1280, 640 y 375 px, numeros de la API,
+      sin desborde de la pagina, consola limpia y CSV con lo que se ve. Las dos filas de
+      `metricas.md` se contrastaron frase por frase con el codigo y el selector (3, 5, 10).
+
+**Mutacion** (codigo restaurado despues): headshot falso como headshot, 8 tests en
+rojo; una fila para el operador vacio, 1; `diff` al reves, 2; el aviso en 30, 1 de
+vitest.
+
+**Accesibilidad:** 0 Critical, 0 Major. Encabezados que ordenan con Enter y dicen
+`aria-sort`; foco de 2 px; a 375 px cada tabla es una region con nombre propio.
+Contraste minimo 4.61:1 (chip rojo); la diferencia lleva signo, no solo color. Minor:
+los dos encabezados «Por operador rival» que ya anoto la revision.
+
+**Datos:** denominador = muertes con dato, `n` a la vista, sin promedio de promedios,
+`None` sin dato. Chunk inicial 203.89 kB, sin cambio.
+Sin migracion, parser, Electron ni `.ps1`: nada que verificar en el PC.
+
+`verificar.sh`: VERDE 975a2c57b (1515 tests backend, 521 vitest, 168 e2e).
+
+Skill de turno (skillsf99): data-visualization. El color tiene que codificar el dato: el
+chip pinta ±1 punto de rojo o verde igual que ±20, tambien con muestra chica (lo mismo
+en «Rondas contra cada operador», ya en dev): idea D22 en `ALCANCE.md`, no frena.
+Skills del repo: accessibility-review (0 Critical, 0 Major, 1 Minor), design-critique (idea D22), validate-data (11/39, 43/173, 2/3 y 4/8 recalculados), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: 5 criterios VERIFIED)
 
 ## Para el humano
 
