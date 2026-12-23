@@ -1,7 +1,7 @@
 # 165. Esta partida contra tu media en ese mapa
 
-estado: implementado
-candado: revisor 2026-12-23T23:13Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/165-esta-partida-contra-tu-media-del-mapa
 tipo: funcionalidad
 epica: progreso
@@ -133,7 +133,31 @@ Skills del repo: test-driven-development (rojo antes del codigo), ux-copy (notas
 guia aplicable a una tabla que reusa `DataTable`), verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo (1 arreglado: la columna Diferencia cortada a 375 px; pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-23 sobre 0426c021
+
+(revisor 20261223T2302Z-r6it29) Rama fusionada con dev 4d4ed48d sin conflictos. Diff leido con `revision.md` antes que esta ficha.
+**Sin hallazgos.**
+
+- **Recuento aparte** (test temporal, no commiteado): `seed_demo` con una partida excluida; en las 29 partidas, `matches`, `rounds`, `kpr` y
+  `winrate` de `map_average` dan lo mismo sumando fila por fila en Python. Al excluir otra partida de Bank la media de la ultima baja de 63 a
+  56 rondas (tenia 7). Con todas las filas de jugador borradas, el detalle da 200 con conteos en 0 y cifras en `null`.
+- **Mutaciones,** cuatro, todas en rojo: sin el `exclude` (6 tests), sin `map_id` (1), el rating con base propia del mapa (2) y `my_totals` con
+  otra base (1, `test_los_ratings_comparten_base`).
+- **Resta:** `filaNumerica` redondea antes de restar y evita el `-0`; el redondeo de «Esta» es el de las tarjetas de arriba (`toFixed`), asi las
+  dos cifras de la pantalla coinciden. Exportarla no cambia a *Comparar*.
+- **Criterios:** los seis tienen su test o su e2e. La nota «sin contar las excluidas» es un desvio acertado.
+- **Archivos y reglas:** el diff no sale de `archivos:`; sin dependencias, migracion, POST ni red; fila y minimo en `metricas.md`; UI con tildes,
+  codigo sin tildes.
+- **Tabla o grafico (data-visualization):** cuatro cifras de unidades distintas no comparten eje, asi que la tabla es mejor que barras. La
+  diferencia se lee por el signo y no por el color, y el tamaño de la media esta a la vista.
+
+`verificar.sh`: VERDE 0426c021e (1651 tests backend, 605 vitest, 193 e2e). Despues solo cambio esta ficha.
+
+Veredicto: aprobar.
+
+Skills: data-visualization (de turno, skillsf99).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagente) · verificación=—
 
 ## QA
 
