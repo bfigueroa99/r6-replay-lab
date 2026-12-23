@@ -1,7 +1,7 @@
 # 147. Headshots que recibes por operador rival
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T17:00Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/147-headshots-que-recibes-por-operador-rival
 tipo: funcionalidad
 epica: rivales
@@ -184,6 +184,34 @@ OMC: plan=— · revisión=— · verificación=—
 Revalidado por arquitecto 20261221T2112Z-crmpqE6 contra dev 8bbdb0c: sigue valido (la 137 ya en dev). `Duelos.jsx` libre de ramas abiertas; `views.py` y `aggregates.py` con cambios aditivos de 139, 83, 109 y 140 en otras funciones. Sin freno.
 
 ## Implementacion
+
+(dev 20261223T1646Z-r6it01, sobre dev 2a90e19)
+
+Quedo el diseno completo:
+
+- `aggregates.py`: `headshot_deaths_by_operator(min_deaths, **filters)` despues de `headshot_deaths`: una consulta agrupada por `op_rival` sobre `contra_mi` de `_duelos`; `base` suma todas las filas (operador vacio incluido) y `diff` sale contra ella.
+- `views.py`: clave `headshot_operators` en `/api/duels/`, con `min_duels`.
+- `test_headshot_por_operador.py`: 13 tests: los 11 del diseno, mas el orden (`test_ordena_por_muertes_con_dato_despues_muertes_y_nombre`) y dos rivales con el mismo operador en una fila.
+- `muertesHeadshot.js`: `filasHeadshotPorOperador` y `conPocaMuestraPorOperador`, con 3 vitest.
+- `Duelos.jsx`: tabla «Por operador rival» dentro de «Muertes por headshot», con su CSV, la nota de vacio y la de muestra chica; el texto del panel dice que la muestra minima se cuenta en muertes con dato.
+- `metricas.md`: fila de la metrica y fila en Muestra minima.
+- `humo.spec.js`: e2e nuevo, todas las celdas contra la API; el de la 137 acotado a la primera tabla del panel (sigue exigiendo las 2 filas).
+
+Desvios del diseno: (1) la tabla se esconde cuando `base.with_data` es 0 (tus muertes), no cuando la tabla de arriba esta vacia: con datos solo de tus compañeros la de arriba tiene filas y esta diria «Ningún operador llega a…», que es cierto pero no explica nada. (2) En `seed_demo` los 6 operadores pasan de 10 muertes, asi que el e2e prueba el selector con `?map=bank` (4 de 6 llegan a 10).
+
+TDD: `manage.py test tests.test_headshot_por_operador` en rojo antes del codigo (`AttributeError: ... no attribute 'headshot_deaths_by_operator'` y `KeyError: 'headshot_operators'`), y vitest con 3 fallos (`filasHeadshotPorOperador is not a function`). Despues, verdes.
+
+Numeros con `seed_demo`: base 43 de 173 (24,9 %); Rook 39 muertes, 28,2 %, +3,3. Las filas de «Solo ataque» (Rook 39, Jager 38, Mute 21) suman 98 y las de «Solo defensa» (Ash 29, Thermite 29, Zofia 17) suman 75: 173, el total de *Tú*. Visto en 1280 y 390 px, sin desborde de la pagina (la tabla se desplaza dentro de su caja, como las otras).
+
+Revision ciega (eje de estandares, `revision.md`): pasada propia del lider sobre el diff sin `docs/backlog` (este contexto no lanza subagentes): aprobar, sin hallazgos.
+
+Verificacion: `verificar.sh` VERDE 64a1607d8 en 484s (1511 tests backend, 521 vitest, 168 e2e).
+
+Para el Revisor: la 143 (en revision) toca los mismos `aggregates.py`, `Duelos.jsx`, `humo.spec.js` y `metricas.md` con cambios aditivos; la que entre segunda puede pedir un merge de contexto.
+
+Skills: no aplica (agregado con precedentes `duels_by_operator` y `headshot_deaths`).
+Skills del repo: test-driven-development (rojo visto en backend y vitest), modern-web-guidance (`responsive-table` consultada; sin cambios: la tabla usa el `DataTable` del repo, que ya trae cabeceras semanticas y caja desplazable), ux-copy (la nota de vacio y la de muestra repiten las palabras del panel), verification-before-completion (verde a la vista en este turno); sql-queries no aplica (sigue el patron de `duels_by_operator`, con `assertNumQueries(2)`).
+OMC: plan=— · revisión=0 hallazgos (pasada propia) · verificación=—
 
 ## Revision
 
