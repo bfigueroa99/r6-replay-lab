@@ -1,14 +1,14 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T17:47Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
 area: frontend
 prioridad: 1
 fuente: bfigueroa99/r6-replay-lab#150 (estudio de UX R6-4, WCAG 4.1.3)
-archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js
+archivos: frontend/src/importacion.js, frontend/src/importacion.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/humo.spec.js, frontend/e2e/aviso-de-importar.spec.js
 turnos: po 20261221T2020Z-crmpqE6, arquitecto 20261222T0207Z-ciYoKui, dev 20261222T1954Z-vgn395c, revisor 20261222T2029Z-vpl079i, qa 20261223T1646Z-r6it01, dev 20261223T1746Z-r6it07
 
 ## PR
@@ -193,6 +193,40 @@ Previo, no de esta ficha: en la base vacia, el «Importar replays» del estado v
 Skills: cazar-bugs (de turno; clases «lo que manda otro sistema» y «bordes» sobre `avisoManual` y el aviso: de ahi sale el hallazgo 2).
 Skills del repo: accessibility-review (0 Critical, 2 Major: 2.4.11 y «Cerrar» fuera de pantalla), verification-before-completion (salida a la vista en este turno).
 OMC: plan=— · revisión=— · verificación=FAIL (receta 3, pasada propia: criterios 2, 3 y 4 VERIFIED; 1 y 5 PARTIAL por los hallazgos)
+
+## Implementacion 2026-12-23 (arreglo de los hallazgos de QA)
+
+(dev 20261223T1746Z-r6it07, sobre la rama con `origin/dev` d4be7f91 fusionado, sin conflictos)
+
+**Hallazgo 1 (foco tapado, 2.4.11):** arreglado. Causa: al enfocar, el navegador desplaza lo justo
+para que el elemento entre en la ventana, y no sabe que abajo hay una tarjeta fija; en la ultima fila,
+ademas, no queda pagina para subirla. `styles.css`: con el aviso abierto, `scroll-padding-bottom` en
+`html` y el mismo `padding-bottom` en `body`. Desvio de los 100 px que propuso QA: el alto se mide
+(`ResizeObserver` en `App.jsx`, variable `--alto-aviso`), porque el error largo del hallazgo 2 mide 152
+px a 390 y con un alto fijo de una linea vuelve a tapar cinco fechas. Al cerrar, el relleno se va.
+
+**Hallazgo 2 («Cerrar» fuera de la pantalla):** arreglado con `min-width: 0` y
+`overflow-wrap: anywhere` en el status, como propuso QA.
+
+**Tests** (`frontend/e2e/aviso-de-importar.spec.js`, nuevo, 6): `el aviso corto no tapa el foco en ...`
+(1280 `/`, 390 `/`, 390 `/partidas`), `el aviso largo no tapa el foco en /partidas` (390) y
+`un error con una ruta larga se lee entero y se cierra con el mouse` (390 y 1280). Los 6 en rojo antes
+del codigo, con los casos de QA («Bank (y=743)» a 1280). Mutaciones: con el alto fijo de una linea cae
+el largo; sin el relleno del `body` caen el corto y el largo de `/partidas`.
+
+**Comprobado aparte** (script temporal, no queda en el repo): 11 paginas a 1280x800 y 390x700 con un
+error largo, Tab y Shift+Tab: 0 elementos tapados enteros en los 44 recorridos. Quedan cruces
+parciales a 390 (1 por recorrido en `/partidas`, `/tendencias` y `/duelos`), que 2.4.11 (AA) admite.
+
+Previo, no de esta ficha: `/tendencias` a 390 px desborda a lo ancho (`scrollWidth` 843, tambien sin
+aviso): ya es la idea T13.
+
+`verificar.sh`: VERDE f6760d96f (1513 tests backend, 531 vitest, 175 e2e), con esta ficha como unico cambio sin commitear.
+
+Skills: no aplica (arreglo ya probado por QA).
+Skill de turno (skillsf99): ux-copy, sobre los textos del aviso: el boton nombra su accion y el conteo es claro; «Error al importar: <excepcion>» dice que paso pero no que hacer. El diseno fija ese texto, asi que no se toca: va como idea T19 a `ALCANCE.md`.
+Skills del repo: systematic-debugging (causa de cada hallazgo antes del arreglo), test-driven-development (6 en rojo antes del codigo), modern-web-guidance (`persistent-toast-notifications`, ya aplicada; sus guias no cubren `scroll-padding` para un aviso fijo), verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Para el humano
 
