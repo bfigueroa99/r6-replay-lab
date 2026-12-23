@@ -1,7 +1,7 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T21:31Z
 rama: -
 tipo: funcionalidad
 epica: progreso
