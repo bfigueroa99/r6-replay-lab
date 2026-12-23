@@ -165,6 +165,44 @@ test('Tendencias muestra las rondas perdidas sobreviviendo', async ({ page }) =>
   expect(errores).toEqual([])
 })
 
+test('Tendencias muestra el winrate por mapa y sitio', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const pedir = async (query = '') => (await page.request.get(`/api/rounds/by-site/${query}`)).json()
+  const { min_rounds: minimo, rows } = await pedir()
+  // el seed tiene los dos lados y filas a cada lado del minimo: sin eso la prueba no veria la marca
+  expect(new Set(rows.map((f) => f.side)).size).toBe(2)
+  const chicas = rows.filter((f) => f.rounds < minimo).length
+  expect(chicas).toBeGreaterThan(0)
+  expect(chicas).toBeLessThan(rows.length)
+  await page.goto('/tendencias')
+
+  const panel = page
+    .locator('section.panel')
+    .filter({ has: page.getByRole('heading', { name: 'Por mapa y sitio', exact: true }) })
+  const filas = panel.locator('tbody tr')
+  await expect(filas).toHaveCount(rows.length)
+  for (const [i, f] of rows.entries()) {
+    await expect(filas.nth(i).locator('td')).toHaveText([
+      f.map,
+      f.site,
+      f.side === 'Attack' ? 'Ataque' : 'Defensa',
+      String(f.rounds),
+      String(f.rounds_won),
+      String(f.rounds_lost),
+      `${f.winrate.toFixed(0)}%${f.rounds < minimo ? '*' : ''}`,
+    ])
+  }
+  await expect(panel.getByText(`* menos de ${minimo} rondas: el winrate puede ser varianza.`)).toBeVisible()
+
+  // los filtros de la pagina mandan tambien aca
+  const enDefensa = await pedir('?side=Defense')
+  await page.goto('/tendencias?side=Defense')
+  await expect(filas).toHaveCount(enDefensa.rows.length)
+  await expect(filas.filter({ hasText: 'Ataque' })).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('Tendencias muestra mapas y operadores que cambian', async ({ page }) => {
   const errores = vigilarConsola(page)
   await page.goto('/tendencias')
@@ -1870,6 +1908,29 @@ test('los POST de la UI mandan JSON', async ({ page }) => {
   await page.locator('.topbar').getByRole('button', { name: 'Importar replays' }).click()
   await expect(page.getByText('No había partidas nuevas para importar.')).toBeVisible()
   expect(tipo).toContain('application/json')
+
+  expect(errores).toEqual([])
+})
+
+test('el resultado de importar se ve aunque la pagina este abajo', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  await page.goto('/')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+
+  // la carpeta de replays del e2e no existe: no hay nada que importar
+  const importar = page.locator('.topbar').getByRole('button', { name: 'Importar replays' })
+  await importar.click()
+  const aviso = page.getByRole('status')
+  await expect(aviso).toHaveText('No había partidas nuevas para importar.')
+  await expect(aviso).toBeInViewport()
+  await expect(importar).toBeFocused()
+
+  await page.getByRole('button', { name: 'Cerrar el aviso' }).click()
+  await expect(aviso).toHaveText('')
+  await expect(page.getByRole('button', { name: 'Cerrar el aviso' })).toHaveCount(0)
+  await expect(importar).toBeFocused()
 
   expect(errores).toEqual([])
 })
