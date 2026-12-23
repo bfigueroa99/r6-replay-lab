@@ -1,7 +1,7 @@
 # 160. Que hace tu equipo con la primera baja, por mapa
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-23T21:33Z
 rama: -
 tipo: funcionalidad
 epica: lado-y-marcador
