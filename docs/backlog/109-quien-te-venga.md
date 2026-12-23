@@ -1,7 +1,7 @@
 # 109. Quien te venga
 
-estado: entregado (PR pendiente de merge: 2 preguntas abiertas en ## Para el humano)
-candado: release 2026-12-23T06:32Z
+estado: entregado
+candado: -
 rama: claude/equipo-dev/109-quien-te-venga
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C14 (primer tramo de C2 mirado desde ti)
 archivos: backend/replays/models.py, backend/replays/migrations/0007_roundplayer_avenged_me.py, backend/replays/analytics/metrics.py (annotate_trades traded_by, quien_te_venga), backend/replays/ingest.py (_import_round), backend/replays/recompute.py, backend/replays/management/commands/recompute.py (help), backend/replays/analytics/aggregates.py (teammate_synergy), backend/replays/management/commands/seed_demo.py, backend/tests/test_quien_te_venga.py, backend/tests/test_seed_demo.py, frontend/src/quienTeVenga.js, frontend/src/quienTeVenga.test.js, frontend/src/pages/Teammates.jsx, frontend/e2e/humo.spec.js, docs/metricas.md
-turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6, revisor 20261222T0123Z-ciYoKui, qa 20261222T0210Z-c94dc9R, release 20261222T0210Z-c94dc9R
+turnos: po 20261112T1127Z-cT8M5Vz, arquitecto 20261112T1603Z-cor3JBP, dev 20261221T2046Z-crmpqE6, revisor 20261222T0123Z-ciYoKui, qa 20261222T0210Z-c94dc9R, release 20261222T0210Z-c94dc9R, release 20261223T0631Z-cYFigLx
 
 ## PR
 
@@ -59,9 +59,9 @@ recompute`; en Compañeros, «Quién te venga» con tasas creibles.
 
 ### Para el humano
 
-Dos preguntas abiertas (ver la ficha): una muerte por teamkill o sin autor, ¿cuenta? (hoy no); el
-compañero que mato a tu asesino sin quedarse con el trade, ¿es "no vengo"? (hoy si). Con la
-respuesta (o diciendo que la variante de hoy queda), el Release lo fusiona.
+Respondidas el 2026-12-22 (comentario en el PR y `## Para el equipo`): queda la variante de hoy.
+Una muerte por teamkill o sin autor no cuenta, y el compañero que mato a tu asesino sin quedarse con
+el trade es "no vengo". Queda `Verificar en el PC`.
 
 ### Candidatos descubiertos
 
@@ -110,6 +110,10 @@ Preguntas no bloqueantes (variante conservadora en el diseno): (1) una muerte
 tuya por teamkill vengado o sin autor, ¿deberia contar? Hoy no suma a nadie.
 (2) El compañero que mato a tu asesino pero se quedo sin el trade (otro lo
 mato antes en la ventana), ¿es "no vengó"? Hoy si.
+
+Respuesta del humano (2026-12-22, release 20261223T0631Z-cYFigLx la anota):
+queda la variante de hoy en las dos. (1) No cuenta. (2) Si es "no vengó". Sin
+cambios de diseno ni de codigo.
 
 ## Implementacion
 
