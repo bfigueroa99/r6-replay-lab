@@ -1,15 +1,15 @@
 # 164. Tu tendencia, sin el ruido de cada partida
 
-estado: propuesto
-candado: arquitecto 2026-12-23T21:31Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: progreso
 area: fullstack
 prioridad: 2
 fuente: ALCANCE.md E26 (revision de los graficos con la skill create-viz)
-archivos: -
-turnos: po 20261223T2123Z-r6it21
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_aggregates.py, frontend/src/tendenciaPorPartida.js, frontend/src/tendenciaPorPartida.test.js, frontend/src/components/EvolucionChart.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/Trends.jsx, frontend/e2e/accesibilidad.spec.js, frontend/e2e/humo.spec.js, docs/metricas.md
+turnos: po 20261223T2123Z-r6it21, arquitecto 20261223T2112Z-r6it19
 
 ## PR
 
@@ -50,6 +50,76 @@ aunque juegues igual.
   que ya existen no cambian de lugar ni de valor; si las nuevas van al CSV, van al final.
 
 ## Diseno
+
+(arquitecto 20261223T2112Z-r6it19, sobre dev c0a4d7e9) Filtros duros: pasa (columnas ya guardadas; GET, sin red, dependencias,
+migracion ni `recompute`). Probado en un spike descartado, con capturas a 1280 y 375 px sobre `seed_demo` con tus rondas al azar.
+
+**Decisiones.**
+1. *La partida suelta va como punto, sin linea.* Otra linea tenue por metrica daba seis trazos en Tendencias; punto contra
+   linea se distingue sin color y a 375 px se lee.
+2. *El CSV no cambia.* La ventana es un argumento de `trend_by_match` que solo pasa la vista: `export.py` y `coach.py` lo llaman
+   sin el y reciben las mismas claves.
+3. *El Rating de «Por partida» pasa de `#d29922` a `#4aa8ff`.* Hoy lo separa del naranja del winrate solo el punteado
+   (validador de dataviz: ΔE 8,7 a vista normal y 2,2 en protan), y un punto no puede ir punteado. Con el azul, 26 a vista
+   normal. Naranja y verde (winrate y KST, ya eran asi) dan 5,1 en protan: por eso los puntos del KST son **cuadrados**.
+4. *Un solo componente para los dos graficos*: `EvolucionChart` recibe las metricas y Tendencias lo reusa.
+
+**Regla.** Ventana de una fila = esa partida y las 9 anteriores **con los mismos filtros**, por `played_at` y, a igual fecha, por id
+(hoy el empate no esta fijado: se suma `-round__match_id` al orden). Sobre las rondas juntas: `winrate` = ganadas / rondas,
+`kst_pct` = rondas KST / rondas, `kpr` = bajas / rondas y `rating` = suma de (`rating_points` de la partida × sus rondas) /
+rondas / `rating_baseline()`. Se usan los valores **crudos** de la consulta, antes de `derive`, que ya redondea. El denominador
+del winrate es el de cada partida hoy (una ronda sin ganador cuenta como no ganada).
+
+**Lo que hay que decir (statistical-analysis).** Dos puntos seguidos comparten 9 de 10 partidas: la linea es suave por
+construccion y una racha se nota tarde. Dos puntos solo son independientes a 10 partidas de distancia. Y 10 partidas no son
+siempre 70 rondas: con `side=Attack` son 40 y con un operador, 13. Bajo `MUESTRA_CORTE` (30) la nota dice «pocas rondas».
+
+**API.** `/api/trends/` suma `match_window: 10` y cada fila de `by_match`, `trend`: `null` sin 10 partidas en la ventana, o
+`{"rounds", "winrate", "kst_pct", "kpr", "rating"}`. Tres consultas, como hoy: se piden `limit + 9` partidas y se devuelven `limit`.
+
+**Archivos:**
+- `backend/replays/analytics/aggregates.py`: `VENTANA_TENDENCIA = 10`; `trend_by_match(limit=40, ventana=None, **filters)`; helper
+  `_juntar_partidas(crudas, baseline)`. Sin `ventana`, ni la clave `trend` ni partidas de mas.
+- `backend/replays/views.py`, `trends`: `ventana=agg.VENTANA_TENDENCIA` y `match_window`.
+- `backend/tests/test_aggregates.py`, clase `TendenciaPorPartidaTests`: `test_junta_las_rondas_y_no_promedia_las_partidas` (una
+  partida de 4 rondas ganadas y otra de 12 perdidas, con ventana 2: 25 % y no 50 %; y el rating igual a `totals()` sobre esas
+  partidas); `test_sin_diez_partidas_no_hay_tendencia` (9 y 10); `test_la_ventana_usa_partidas_anteriores_al_limite` (12
+  partidas, `limit=2`: las dos con tendencia); `test_los_filtros_aplican_a_la_ventana` (lado); `test_excluida_no_entra_en_ninguna_ventana`;
+  `test_consultas_constantes` (3 con 10 y con 30 partidas); `test_sin_ventana_la_fila_no_cambia` (claves de hoy: Coach y CSV).
+- `frontend/src/tendenciaPorPartida.js` + `.test.js`, sin React: `conTendencia(series)` (alguna fila con `trend`);
+  `notaTendencia(series, ventana)`: con menos, «Faltan 3 partidas para ver tu tendencia de 10.» (y singular); con tendencia,
+  «Línea: tus últimas 10 partidas juntas (70 rondas en la última). Puntos: cada partida.», mas «, pocas rondas» bajo 30; y
+  `valorTooltip(fila, metrica)`: «44 (esta partida 57)» con tendencia, «57» sin ella, y «— (esta partida 57)» en las 9 primeras.
+- `frontend/src/components/EvolucionChart.jsx`: props `series` y `metricas` (`{key, name, color, eje, dash, digitos, punto}`).
+  Con tendencia, por metrica: una `<Line dataKey="trend.<key>">` con el nombre, color y punteado de hoy, `type="linear"` (el
+  `monotone` dibuja curvas que no estan en los datos), y otra solo de puntos (`strokeWidth={0}`, radio 2, opacidad 0.45,
+  `legendType="none"`, `tooltipType="none"`, `isAnimationActive={false}`). Un punto de radio 4 cierra cada linea en la ultima
+  partida: **sin el, con 10 partidas justas la ventana es un solo valor y no se ve nada** (visto en el spike con `map=bank`). Sin
+  tendencia, el grafico de hoy. El tooltip suma las rondas: «Bank · 08-04 11:00 · 7 rondas», y una fila por metrica (con las
+  seis tapaba medio grafico).
+- `frontend/src/pages/Dashboard.jsx` y `Trends.jsx`: pasan `metricas` y muestran la nota bajo el `hint`. En Trends se va el
+  `<LineChart>` de «Por partida» (los imports de recharts siguen: los usan los otros graficos).
+- `frontend/e2e/accesibilidad.spec.js`, helper `lineas`: mira `path.recharts-line-curve:not([stroke-width="0"])`; si no, los
+  trazos invisibles de los puntos entran en la lista. Las leyendas y los punteados que afirma no cambian.
+- `frontend/e2e/humo.spec.js`: `la tendencia junta diez partidas en Inicio y en Tendencias`: la nota con las rondas que da la API, y
+  un filtro con menos de 10 (Border tiene 9): dice que falta 1. Consola limpia en las dos.
+- `docs/metricas.md`: fila **Tendencia por partida**, con la regla, lo de los puntos que comparten partidas y el aviso de 30.
+
+**Orden:** tests de Django en rojo -> agregado y vista -> vitest -> helper -> componente -> paginas -> e2e -> metricas.
+
+**Puede romperse:** el tamaño del chunk inicial no (recharts ya es perezoso en las dos). 158 y 159 tocan `aggregates.py`, `views.py`,
+`test_aggregates.py`, `humo.spec.js` y `metricas.md`: conflicto de contexto, no de logica.
+
+**Verificacion manual:** la ultima fila de `by_match` contra `/api/overview/` con `since` en la fecha de la decima partida mas nueva: mismo
+winrate, KST, KPR y rating (en el spike, 70 rondas, 47,1 %, 65,7 %, 1,23 y 1,11 por las dos vias). Captura a 375 px.
+
+**Fuera, a `ALCANCE.md` (T31):** los dos ejes y el naranja con verde de los graficos de Tendencias.
+
+Skills: create-viz (de turno, skillsf99: tendencia = linea, precision del numero, leyenda que no tapa; de ahi salen el
+cierre de la linea y no juntar seis trazos).
+Skills del repo: statistical-analysis (ponderar por rondas, solapamiento de ventanas, `n` a la vista), dataviz (forma, y paleta
+validada con su script: el Dev la vuelve a correr si cambia un color), testing-strategy (regla y consultas en Django, textos en vitest, dibujo en e2e)
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
