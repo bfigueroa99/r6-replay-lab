@@ -245,6 +245,22 @@ class AbandonosTests(TestCase):
         frase = self._frase(self.TU_MUERTE(), self._se_va("Seba", 0.0))
         self.assertIn("20s se jugaron", frase)
 
+    def test_cualquier_evento_posterior_delata_la_preparacion(self):
+        """El reloj que sube puede traerlo un evento que no es baja."""
+        cambio = self._se_va(YO, 178.0, "OperatorSwap")
+        frase = self._frase(self._se_va("Seba", 30.0), cambio)
+        self.assertIn("120s se jugaron", frase or "")
+
+    def test_quien_no_esta_en_la_ronda_no_resta_al_irse(self):
+        self.assertIsNone(self._frase(self._se_va("fantasma", 170.0)))
+
+    def test_irse_y_despues_figurar_caido_descuenta_una_vez(self):
+        """Con dos descuentos la baja tuya no alcanzaria a emparejar."""
+        frase = self._frase(
+            self._se_va("Seba", 170.0), self._se_va("Seba", 165.0, "Death"), self.BAJA_TUYA(),
+        )
+        self.assertIn("70s se jugaron", frase)
+
     def test_irse_no_es_la_primera_baja(self):
         r = ronda(
             [jugador(YO, yo=True), jugador("Seba"), jugador("Kaid_", equipo=1)],
