@@ -1,7 +1,7 @@
 # 159. Buscar rondas de un tipo entre todas tus partidas
 
-estado: implementado
-candado: revisor 2026-12-23T20:38Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/159-buscador-de-rondas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md F1 (primer tramo); `replica/features.csv`, «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_buscador_rondas.py, backend/tests/test_excluir_partida.py, frontend/src/App.jsx, frontend/src/api.js, frontend/src/styles.css, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/filtrosUrl.js, frontend/src/filtrosUrl.test.js, frontend/src/titulo.js, frontend/src/titulo.test.js, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/e2e/buscador-rondas.spec.js, frontend/e2e/humo.spec.js, frontend/e2e/navegacion-movil.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12, revisor 20261223T1957Z-r6it15, dev 20261223T2018Z-r6it17
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T1800Z-r6it09, dev 20261223T1906Z-r6it12, revisor 20261223T1957Z-r6it15, dev 20261223T2018Z-r6it17, revisor 20261223T2027Z-r6it18
 
 ## PR
 
@@ -267,6 +267,42 @@ Veredicto: corregir antes de entregar, por el foco perdido.
 
 Skills: validate-data (de turno, skillsf99: recuento por otra via y cruce con los paneles que ya muestran el mismo numero).
 OMC: plan=— · revisión=1 hallazgo (pasadas propias en los dos ejes con `revision.md`, sin subagente) · verificación=—
+
+### Segunda pasada, 2026-12-23 sobre 2ed2a293
+
+(revisor 20261223T2027Z-r6it18, como QA sin `revisado` que pudiera firmar; dev d2b5174e ya incluido)
+
+**El hallazgo del foco esta cerrado.** En Chromium sobre `seed_demo`, con el foco en «Resultado», «Tipo de ronda» y
+«Periodo», elegir algo y volver a «Todas» deja el foco en el mismo select y la cuenta en 203. Mutacion propia: con el
+`loading` de antes en `api.js` caen los dos e2e del foco y los otros cuatro siguen verdes. El hook es comun: las otras diez
+paginas del menu terminan de cargar (ningun «cargando» colgado) y la consola queda limpia.
+
+Dos hallazgos, los dos LOW; no frenan y van a `ALCANCE.md` como una sola idea:
+
+- [bug] [LOW] frontend/src/buscadorRondas.js, `SIEMPRE_PERDIDAS` y `muestraWinrate`
+  Que pasa: «Ganaste un 1vX» muestra un porcentaje que la busqueda ya fija: «2 rondas · ganaste el 100% (2 de 2), pocas
+  rondas.» en `/rondas/clutch-ganado`.
+  Por que es cierto: `one_vx` solo se da al equipo ganador (`metrics.one_vx`; sin ganador conocido la ronda no entra en
+  `decided`), asi que siempre es 100%. El propio modulo y `metricas.md` dicen que un porcentaje fijado no sale.
+  Arreglo sugerido: sumar `clutch-ganado` a los tipos con resultado fijo (y renombrar la lista), un caso en
+  `buscadorRondas.test.js` y nombrarlo en la fila **Buscador de rondas**.
+- [bug] [LOW] frontend/src/pages/Rondas.jsx, botones «Siguientes» y «Anteriores»
+  Que pasa: con el teclado, llegar a la ultima pagina deshabilita «Siguientes» con el foco puesto y el foco cae al `body`.
+  Como reproducirlo: `/rondas`, foco en «Siguientes», Enter hasta «201–203 de 203»: `document.activeElement` es `BODY`.
+  Es el patron que ya usa Partidas (`Matches.jsx`), por eso no frena esta ficha.
+  Arreglo sugerido: `aria-disabled` y sin accion, como «Importar replays» (ficha 153), en las dos paginas.
+
+Lo demas, sin hallazgos: ocho tipos con la cuenta del diseno; «Limpiar» borra tipo y resultado; paginar y cambiar de
+filtro vuelve a la primera; ningun control manda `{}` salvo «Limpiar», asi que vaciar un select no borra el tipo.
+
+`verificar.sh`: VERDE 2ed2a2935 (1603 tests backend, 564 vitest, 188 e2e).
+
+Veredicto: aprobar.
+
+Skills: click-path-audit (de turno, skillsf99: cada control de la pagina hasta su estado final; de ahi sale el foco de
+«Siguientes»).
+Skills del repo: verification-before-completion (salidas de este turno).
+OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasadas propias en los dos ejes con `revision.md`, sin subagente) · verificación=—
 
 ## QA
 
