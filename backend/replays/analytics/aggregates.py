@@ -5292,7 +5292,7 @@ def first_kill_by_map(**filters) -> dict:
             Exists(mias.filter(round_id=OuterRef("round_id"))), id=_PRIMER_EVENTO
         )
         .annotate(eq_autor=_equipo_de("actor_id"), eq_victima=_equipo_de("target_id"))
-        .values("round_id", "kind", "eq_autor", "eq_victima")
+        .values("round_id", "eq_autor", "eq_victima")
     }
 
     aparte = Counter()
@@ -5307,7 +5307,8 @@ def first_kill_by_map(**filters) -> dict:
             aparte["no_kills"] += 1
             continue
         equipos = (primera["eq_autor"], primera["eq_victima"])
-        if primera["kind"] != Event.KILL or None in equipos or equipos[0] == equipos[1]:
+        # un `Death` no trae victima: cae aca igual que un nick sin fila en la ronda
+        if None in equipos or equipos[0] == equipos[1]:
             aparte["other"] += 1
             continue
         grupo = "team" if primera["eq_autor"] == fila["team_index"] else "rival"
