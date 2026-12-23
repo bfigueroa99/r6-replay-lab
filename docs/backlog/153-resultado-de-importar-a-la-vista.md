@@ -202,8 +202,8 @@ OMC: plan=— · revisión=— · verificación=FAIL (receta 3, pasada propia: c
 para que el elemento entre en la ventana, y no sabe que abajo hay una tarjeta fija; en la ultima fila,
 ademas, no queda pagina para subirla. `styles.css`: con el aviso abierto, `scroll-padding-bottom` en
 `html` y el mismo `padding-bottom` en `body`. Desvio de los 100 px que propuso QA: el alto se mide
-(`ResizeObserver` en `App.jsx`, variable `--alto-aviso`), porque el error largo del hallazgo 2 mide 152
-px a 390 y con un alto fijo de una linea vuelve a tapar cinco fechas. Al cerrar, el relleno se va.
+(`ResizeObserver` en `App.jsx`, variable `--alto-aviso`), porque un error largo ocupa varias lineas (152
+px a 390 con uno de 170 letras) y con un alto fijo de una linea el del hallazgo 2 tapa cinco fechas. Al cerrar, el relleno se va.
 
 **Hallazgo 2 («Cerrar» fuera de la pantalla):** arreglado con `min-width: 0` y
 `overflow-wrap: anywhere` en el status, como propuso QA.
