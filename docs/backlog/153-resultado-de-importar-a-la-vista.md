@@ -1,7 +1,7 @@
 # 153. El resultado de importar a la vista y anunciado
 
-estado: revisado
-candado: qa 2026-12-23T16:47Z
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/153-resultado-de-importar-a-la-vista
 tipo: bug
 epica: -
@@ -158,6 +158,41 @@ Ficha: criterio 1 cubierto (status siempre en el DOM dentro de `.aviso-flotante`
 
 Skills del repo: accessibility-review (2.4.11 medido con Tab en dos anchos; 4.1.3 y 2.4.3 cubiertos por el e2e), verification-before-completion (verde a la vista en este turno).
 OMC: plan=— · revisión=1 MEDIUM (0 arreglados, confirmado; pasada propia) · verificación=—
+
+## QA 2026-12-23 sobre 2a32db6
+
+(qa 20261223T1646Z-r6it01; la rama con `origin/dev` 2a90e19 fusionado, que trae la 109, sin conflictos)
+
+Veredicto: `con hallazgos`: dos Major en lo que agrego la ficha. Los dos se arreglan en `styles.css`.
+
+Partida en verde: `verificar.sh` VERDE 2a32db6e2 en 482s (1498 tests backend, 524 vitest, 168 e2e).
+
+Ejercitado en Chromium con `manage.py migrate` + `seed_demo --force` sobre una base temporal, `REPLAY_DIR` inexistente y `runserver`, a 1280x800 y 390x700, en `/`, `/partidas` y `/datos`; y otra vez con la base vacia.
+
+**Hallazgos (para el Dev):**
+
+1. **Major, WCAG 2.4.11 (Focus Not Obscured, AA). El aviso tapa entero el elemento enfocado con Tab.** Es el MEDIUM de la revision, reproducido. Repro: base sembrada, «Importar replays», subir y recorrer con Tab. Tapados enteros: 1280x800 `/`: 1 de 51 («Bank», y=743-767, aviso 730-784); 390x700 `/`: 2 de 54 («Bank» y «desde R1 · Bank · 2026-08-05»); 390x700 `/partidas`: 3 de 45 (las fechas 2026-08-03 11:00, 2026-08-02 05:00 y 2026-08-01 20:00; aviso 616-684). El aviso no se va solo, asi que sigue tapando hasta cerrarlo.
+   Arreglo probado inyectando CSS en la pagina: `html:has(.aviso-flotante .panel) { scroll-padding-bottom: 100px; }` deja 1 caso (390 `/partidas`, la ultima fila: al final de la pagina no queda scroll); sumando `body:has(.aviso-flotante .panel) { padding-bottom: 100px; }` quedan 0 en las seis combinaciones. Un aviso de mas de ~80 px de alto (error largo) pide mas relleno. Cubrirlo con un e2e que recorra con Tab y compare cajas.
+2. **Major. Un error con una ruta larga saca «Cerrar» de la pantalla.** `.aviso-flotante > [role='status']` es `flex: 1` sin `min-width: 0` ni corte de palabra: un tramo sin espacios lo ensancha mas que la tarjeta, el texto queda cortado y el boton no se alcanza con el mouse ni al tacto (con teclado si). `job.error` es `f"{tipo}: {exc}"` (`ingest.py:465`), y un `OSError` de Windows trae la ruta. Repro con el CSS del build: el texto «Error al importar: OSError: [WinError 1117] No se pudo leer: 'D:\\Juegos\\Ubisoft\\Ubisoft_Game_Launcher\\games\\RainbowSixSiege\\MatchReplay\\Match-2026-08-05_20-11-03-123'» (mensaje armado para la prueba, con la forma que da Python) deja «Cerrar» en x=675-731 a 390 px de ancho (fuera) y en x=1019-1075 a 1280 (fuera de la tarjeta, que termina en 920). La ruta por defecto de Steam, con espacios, si cabe.
+   Arreglo probado igual: `min-width: 0; overflow-wrap: anywhere;` en el status; «Cerrar» queda en x=301-357 a 390 px.
+
+**Criterios:**
+
+1. Contenedor fijo, `role="status"` desde el inicio: pasa. Caja 360,730 560x54 a 1280 y 16,616 358x68 a 390, sin scroll horizontal; abajo de todo en las tres paginas. Falla el borde del hallazgo 2.
+2. Progreso: pasa. Con `/api/import/` y `/api/import/progress/` simulados, el boton dice «Importando 3 de 10»; Enter, Espacio y clic mientras importa no mandan otro POST (1 en total) y el foco se queda en el boton.
+3. Conteo: pasa. «Se importó 1 partida nueva.», «Se importaron 3 partidas nuevas. 2 con error: el detalle está en Datos.», «Error al importar: Failed to fetch» con el POST caido; un error con `<b>` sale como texto.
+4. e2e con la pagina abajo: pasa (`el resultado de importar se ve aunque la pagina este abajo`), y el foco no salta en las seis combinaciones.
+5. Cerrar: pasa con teclado (status vacio, foco de vuelta en «Importar replays»), consola limpia, el aviso sigue al navegar y el siguiente lo reemplaza. Falla con mouse en el hallazgo 2.
+
+Accesibilidad: contraste del texto 14,2:1 y de «Cerrar» 12,9:1; «Cerrar» mide 56x28 px (2.5.8 pide 24). API: `GET /api/import/` 405, `POST` sin JSON 415, `matches/?page=-1` y `overview/?until=foo` 200.
+
+Mutacion: sin la rama de `job.error` cae «un error de la importacion manda sobre el conteo»; con el singular roto cae «una partida, en singular». Chunk inicial: 204 347 bytes contra 203 890 de dev (+0,2 %). Sin migracion, parser ni metricas nuevas.
+
+Previo, no de esta ficha: en la base vacia, el «Importar replays» del estado vacio (`ui.jsx`, `disabled`) suelta el foco al `body` al apretarlo; va como idea a `ALCANCE.md`.
+
+Skills: cazar-bugs (de turno; clases «lo que manda otro sistema» y «bordes» sobre `avisoManual` y el aviso: de ahi sale el hallazgo 2).
+Skills del repo: accessibility-review (0 Critical, 2 Major: 2.4.11 y «Cerrar» fuera de pantalla), verification-before-completion (salida a la vista en este turno).
+OMC: plan=— · revisión=— · verificación=FAIL (receta 3, pasada propia: criterios 2, 3 y 4 VERIFIED; 1 y 5 PARTIAL por los hallazgos)
 
 ## Para el humano
 
