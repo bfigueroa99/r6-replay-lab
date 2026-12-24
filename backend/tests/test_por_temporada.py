@@ -92,6 +92,8 @@ class PorTemporadaTests(TestCase):
         _partida(0, "Y11S3", [True, False, True], map_name="Border")
         _partida(1, "Y10S1", [True], map_name="Bank")
         self.assertEqual(self._temporadas(map="border"), ["Y11S3"])
+        por_api = self.client.get("/api/trends/?map=border").json()["by_season"]
+        self.assertEqual([f["season"] for f in por_api], ["Y11S3"])
         [fila] = agg.by_season(side="Defense")
         self.assertEqual((fila["season"], fila["rounds"], fila["rounds_won"]), ("Y11S3", 1, 0))
         self.assertEqual(fila["match_winrate"], 100.0)
