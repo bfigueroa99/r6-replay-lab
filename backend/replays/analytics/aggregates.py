@@ -5295,6 +5295,92 @@ def opening_timing(**filters) -> dict:
     return salida
 
 
+#: Bajo estas rondas del grupo el winrate se avisa con `*`: el minimo de Mapa.
+#: Se mide sobre el grupo y no sobre la fila, porque de ahi sale el porcentaje.
+PRIMERA_BAJA_MIN_RONDAS = 15
+
+
+def _fila_primera_baja(cuenta: Counter) -> dict:
+    fila = {"rounds": cuenta["team_rounds"] + cuenta["rival_rounds"]}
+    for grupo in ("team", "rival"):
+        rondas, ganadas = cuenta[f"{grupo}_rounds"], cuenta[f"{grupo}_won"]
+        fila |= {
+            f"{grupo}_rounds": rondas,
+            f"{grupo}_won": ganadas,
+            f"{grupo}_winrate": _pct(ganadas, rondas),
+            f"{grupo}_low": 0 < rondas < PRIMERA_BAJA_MIN_RONDAS,
+        }
+    return fila
+
+
+def first_kill_by_map(**filters) -> dict:
+    """Cuantas rondas gana tu equipo cuando la primera baja es suya y cuando es del rival.
+
+    Se lee del feed y no de `opening_kill`: esa marca tambien queda puesta
+    cuando la primera baja es un teamkill, que no abre la ronda para nadie. Lo
+    que no es una baja entre rivales va a `apart`, cada ronda a un solo cajon.
+    """
+    mias = base_queryset(**filters)
+    filas = list(
+        mias.filter(side__in=("Attack", "Defense")).values(
+            "round_id", "team_index", "side", "round__my_team_won",
+            "round__match__map_slug", "round__match__map_id",
+        )
+    )
+    # Correlacionada por el tope de parametros de SQLite, como `thrown_advantage`.
+    primeras = {
+        ev["round_id"]: ev
+        for ev in Event.objects.filter(
+            Exists(mias.filter(round_id=OuterRef("round_id"))), id=_PRIMER_EVENTO
+        )
+        .annotate(eq_autor=_equipo_de("actor_id"), eq_victima=_equipo_de("target_id"))
+        .values("round_id", "eq_autor", "eq_victima")
+    }
+
+    aparte = Counter()
+    lados: dict[str, Counter] = {}
+    mapas: dict[tuple[str, int, str], Counter] = {}
+    for fila in filas:
+        if fila["round__my_team_won"] is None:
+            aparte["no_winner"] += 1
+            continue
+        primera = primeras.get(fila["round_id"])
+        if primera is None:
+            aparte["no_kills"] += 1
+            continue
+        equipos = (primera["eq_autor"], primera["eq_victima"])
+        # un `Death` no trae victima: cae aca igual que un nick sin fila en la ronda
+        if None in equipos or equipos[0] == equipos[1]:
+            aparte["other"] += 1
+            continue
+        grupo = "team" if primera["eq_autor"] == fila["team_index"] else "rival"
+        lado = fila["side"]
+        clave = (fila["round__match__map_slug"], fila["round__match__map_id"], lado)
+        for cuenta in (lados.setdefault(lado, Counter()), mapas.setdefault(clave, Counter())):
+            cuenta[f"{grupo}_rounds"] += 1
+            cuenta[f"{grupo}_won"] += fila["round__my_team_won"]
+
+    etiquetas = etiquetas_de_mapas({slug for slug, _, _ in mapas})
+    por_mapa = [
+        {
+            "slug": slug, "map_id": map_id, "map": etiquetas[(slug, map_id)], "side": lado,
+            **_fila_primera_baja(cuenta),
+        }
+        for (slug, map_id, lado), cuenta in mapas.items()
+    ]
+    por_mapa.sort(key=lambda f: (-f["rounds"], f["map"], f["side"]))
+    return {
+        "min_rounds": PRIMERA_BAJA_MIN_RONDAS,
+        "sides": [
+            {"side": lado, **_fila_primera_baja(lados[lado])}
+            for lado in ("Attack", "Defense")
+            if lado in lados
+        ],
+        "maps": por_mapa,
+        "apart": {clave: aparte[clave] for clave in ("no_winner", "no_kills", "other")},
+    }
+
+
 #: Cortes de las fases de la ronda, en segundos jugados de la fase de accion.
 #: 30 es el mismo corte de "sales muy temprano" y de la apertura temprana; 120
 #: deja el ultimo minuto de los 180 s como cierre. No se usa el 90 de
