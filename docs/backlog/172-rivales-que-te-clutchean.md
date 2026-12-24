@@ -20,13 +20,13 @@ vivos de los tuyos y por rival. Hoy los clutches solo se miran de tu lado: no se
 
 ## Criterios de aceptacion
 
-- [ ] Intento rival = ronda tuya en que un jugador del otro equipo quedo como unico vivo del suyo contra al menos uno de los tuyos
+- [x] Intento rival = ronda tuya en que un jugador del otro equipo quedo como unico vivo del suyo contra al menos uno de los tuyos
       (`clutch_vs` de su fila), con ganador conocido. Se te escapo = la gano su equipo. Test con uno que ganas y uno que pierdes.
-- [ ] Total y partido por 1v1, 1v2 y 1v3 o mas, sumando conteos, con el `n` a la vista y aviso de muestra chica. Test.
-- [ ] Por rival, por jugador y no por nick: intentos y ganados, con su perfil enlazado. Un cambio de nick no parte la fila. Test.
-- [ ] El equipo se lee en cada ronda: quien fue compañero en una y rival en otra solo suma en la segunda. Test.
-- [ ] Los filtros globales aplican sobre tu fila, una partida excluida no cuenta y las consultas son constantes.
-- [ ] Panel en Duelos con e2e y consola limpia, y fila en `docs/metricas.md`.
+- [x] Total y partido por 1v1, 1v2 y 1v3 o mas, sumando conteos, con el `n` a la vista y aviso de muestra chica. Test.
+- [x] Por rival, por jugador y no por nick: intentos y ganados, con su perfil enlazado. Un cambio de nick no parte la fila. Test.
+- [x] El equipo se lee en cada ronda: quien fue compañero en una y rival en otra solo suma en la segunda. Test.
+- [x] Los filtros globales aplican sobre tu fila, una partida excluida no cuenta y las consultas son constantes.
+- [x] Panel en Duelos con e2e y consola limpia, y fila en `docs/metricas.md`.
 
 ## Fuera de alcance
 
@@ -99,6 +99,22 @@ Skills del repo: statistical-analysis (mezcla, minimo y error, arriba), testing-
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0252Z-r6it48) Como el diseno: `rival_clutches` (una consulta), `/api/duels/rival-clutches/`, panel despues de *Ventaja tirada* y sus filas en `metricas.md`. Sin migracion ni `recompute`.
+
+- **En rojo antes:** 14 errores y 5 fallas en `test_clutch_rival.py` y `test_excluir_partida.py`; el vitest, sin modulo.
+- **Mutaciones:** sin comparar el equipo caen 2 pruebas; sin exigir ganador, 1; sin los filtros de la barra, 1. Quitar `is_me=False` no tira ninguna: es redundante, tu fila nunca esta en el otro equipo.
+- **Criterios:** intento y escapada, `test_uno_que_ganas_y_uno_que_se_escapa` y `test_sin_ganador_no_es_intento`; tramos, `test_tramos_suman_el_total` y `test_4_avisan_y_5_no`; por rival,
+  `test_un_cambio_de_nick_no_parte_la_fila` y `test_un_solo_intento_no_se_lista_y_se_cuenta`; equipo por ronda, `test_el_equipo_se_lee_en_cada_ronda`; filtros, excluidas y consultas,
+  `test_filtro_de_lado_y_de_mapa`, `test_una_excluida_no_cuenta` y `test_consultas_constantes`; panel, `clutch-rival.spec.js`.
+- **Desvios:** `notaUnSoloIntento` recibe cuantos hay en la lista, para no decir «Otros 12» sin nadie arriba. El `*` lleva ademas una nota al pie, como *A cuántos vengas*. El orden final
+  desempata por `player_id`. En `test_excluir_partida.py` la partida X suma un `clutch_vs` rival y la ruta entra a las que tienen que cambiar al excluirla.
+- **Visto de paso:** `closing`, `defense-opener`, `kill-state`, `spawn-after-result` y `thrown-advantage` estan en `COMPARADAS` pero no en `_rutas()`: ese test no las compara. Va como idea.
+- En Chromium a 1280 y 375 px, con un nick de 15 letras anchas: la pagina no se desplaza de costado y la tabla lo hace dentro de su caja, como las demas.
+
+Skills: react-patterns (de turno, skillsf99: todo derivado en el render, claves por id); create-viz descartada, no hay grafico.
+Skills del repo: test-driven-development (rojo arriba), ux-copy (nota sin lista, estado vacio), modern-web-guidance (responsive-table: cabeceras y caja propias, ya en `DataTable`), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## Revision
 
