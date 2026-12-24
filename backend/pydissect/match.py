@@ -87,6 +87,7 @@ def round_to_dict(reader: Reader, path: Path | None = None) -> dict:
         "recordingPlayerID": h.get("recordingPlayerID", 0),
         "recordingProfileID": h.get("recordingProfileID", ""),
         "recordingPlayer": reader.recording_player().get("username", ""),
+        "winnerSource": h.get("winnerSource", ""),
         "teams": [
             {
                 "name": t.get("name", ""),

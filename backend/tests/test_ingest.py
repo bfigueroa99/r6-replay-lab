@@ -19,6 +19,8 @@ from replays.ingest import (
 )
 from replays.models import Event, ImportLog, Match, Player, Round, RoundPlayer
 
+from .test_pydissect import DEFAULT_PLAYERS, build_rec
+
 
 class FolderDetectionTests(TestCase):
     def setUp(self):
@@ -179,3 +181,79 @@ class ResultadoAlImportarTests(TestCase):
 
     def test_una_ranked_cuatro_a_dos_se_importa_como_victoria(self):
         self.assertIs(self._importar(4, 2).won, True)
+
+
+def _baja(autor: str, victima: str) -> bytes:
+    """Un paquete de baja del feed, con la forma que lee `read_match_feedback`."""
+
+    def nick(texto: str) -> bytes:
+        return bytes([len(texto)]) + texto.encode()
+
+    return (
+        b"\x59\x34\xe5\x8b\x04"
+        + b"\x00" * 38
+        + b"\x00\x22\xd9\x13\x3c\xba"
+        + nick(autor)
+        + b"\x00" * 15
+        + nick(victima)
+        + b"\x00" * 56
+        + b"\x00"
+    )
+
+
+class AvisoDeGanadorTests(TestCase):
+    """De los `.rec` a la base: que rondas no traen un ganador legible."""
+
+    # DEFAULT_PLAYERS: el rival (equipo 0) y vos (equipo 1), uno por lado
+    RIVAL = DEFAULT_PLAYERS[1]["playername"]
+    YO = DEFAULT_PLAYERS[0]["playername"]
+
+    def _importar(self, rondas: list[tuple[tuple[int, int], tuple[int, int], bytes]]) -> Match:
+        """Cada ronda es (marcador antes, marcador despues, feed), con el rival primero."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        carpeta = Path(tmp.name) / "Match-muda"
+        carpeta.mkdir()
+        for n, (antes, despues, feed) in enumerate(rondas):
+            props = {
+                "roundnumber": str(n),
+                "recordingprofileid": DEFAULT_PLAYERS[0]["profileid"],
+                "startingteamscore0": str(antes[0]),
+                "startingteamscore1": str(antes[1]),
+                "teamscore0": str(despues[0]),
+                "teamscore1": str(despues[1]),
+            }
+            rec = build_rec(props, payload=feed + b"relleno")
+            (carpeta / f"Match-muda-R{n + 1:02d}.rec").write_bytes(rec)
+        res = import_match_folder(carpeta)
+        self.assertTrue(res.ok, res.message)
+        return Match.objects.get()
+
+    def test_avisa_que_rondas_no_traen_ganador_legible(self):
+        gano_yo = _baja(self.YO, self.RIVAL)
+        gano_rival = _baja(self.RIVAL, self.YO)
+        partida = self._importar(
+            [
+                ((0, 0), (0, 1), gano_rival),  # manda el marcador, aunque el feed diga otra cosa
+                ((0, 1), (0, 1), gano_rival),  # feed: la regla vieja me la daba a mi
+                ((0, 1), (1, 2), gano_yo),  # feed: la regla vieja se la daba al rival
+                ((1, 2), (1, 2), b""),  # nadie lo dice
+            ]
+        )
+        self.assertEqual(
+            list(partida.rounds.order_by("number").values_list("my_team_won", flat=True)),
+            [True, False, True, True],
+        )
+        self.assertEqual(
+            partida.warnings,
+            [
+                "En R2 y R3 el marcador del replay no dice quién ganó: se tomó la eliminación "
+                "que muestra el feed de bajas.",
+                "En R4 el marcador del replay no dice quién ganó y el feed de bajas tampoco: "
+                "su resultado puede estar mal.",
+            ],
+        )
+
+    def test_sin_rondas_mudas_no_hay_aviso(self):
+        partida = self._importar([((0, 0), (0, 1), b""), ((0, 1), (1, 1), b"")])
+        self.assertEqual(partida.warnings, [])
