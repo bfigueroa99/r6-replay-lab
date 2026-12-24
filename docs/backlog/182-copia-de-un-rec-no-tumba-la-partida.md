@@ -1,7 +1,7 @@
 # 182. Una copia de un `.rec` no tumba la partida
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 02:56 UTC
 rama: -
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: parser
 prioridad: 2
 fuente: ALCANCE.md T49 (arquitecto 20261224T0212Z-r6it44); repetido por el PO sobre dev 37eecd0b
 archivos: -
-turnos: po 20261224T0150Z-r6it42
+turnos: po 20261224T0150Z-r6it42, arquitecto 20261224T0233Z-r6it46
 
 ## PR
 
