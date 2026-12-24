@@ -1,7 +1,7 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T01:38Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -20,12 +20,12 @@ ronda se le da al equipo 1, y si sube para los dos, al equipo 0: sale como ganad
 
 ## Criterios de aceptacion
 
-- [ ] Y9S4+: si sube solo un marcador, gana ese equipo, como hoy. Los tests de `test_round_end.py` siguen verdes sin tocarlos.
+- [x] Y9S4+: si sube solo un marcador, gana ese equipo, como hoy. Los tests de `test_round_end.py` siguen verdes sin tocarlos.
 - (al tramo 2, idea P14; ver `## Diseno`) Si ningun equipo murio entero, la ronda queda sin ganador. En este tramo conserva el ganador de hoy y la partida lo avisa.
-- [ ] En esos dos casos, si el feed muestra a un solo equipo muerto entero, gana el otro por eliminacion. Test.
+- [x] En esos dos casos, si el feed muestra a un solo equipo muerto entero, gana el otro por eliminacion. Test.
 - (al tramo 2, idea P14) Una ronda sin ganador no le da un 1vX a nadie.
-- [ ] La partida guarda en `warnings` que rondas no traen un ganador legible, y el detalle, que ya muestra esos avisos, lo dice con tildes. Test.
-- [ ] Antes de Y9S4 nada cambia. `docs/formato-rec.md` dice cuando el marcador no alcanza.
+- [x] La partida guarda en `warnings` que rondas no traen un ganador legible, y el detalle, que ya muestra esos avisos, lo dice con tildes. Test.
+- [x] Antes de Y9S4 nada cambia. `docs/formato-rec.md` dice cuando el marcador no alcanza.
 
 ## Fuera de alcance
 
@@ -101,6 +101,26 @@ OMC: plan=APPROVE (receta 1 en pasada propia, sin subagentes: planner, architect
 resolvio con el aviso y el tramo 2; la opcion de dejarlas sin ganador ya se descarto por lo de `derive` · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0137Z-r6it41, sobre dev e5d8a1bd, codigo en c8c66558) El tramo 1 completo, como el diseno: `ganador_por_marcador`, `ganador_por_eliminacion` y
+`winnerSource` en el parser, `avisos_de_ganador` en `ingest.py` y el parrafo de `formato-rec.md`. Sin migracion, sin frontend y sin numeros nuevos en la UI.
+
+Visto en rojo antes del arreglo (`manage.py test tests.test_round_end tests.test_ingest`: 3 fallas, 9 errores). Fallaban por el ganador los dos casos de la regla vieja (0-0
+con el equipo 1 muerto y 1-1 con el 0 muerto) y la partida importada con `.rec`. Los tests de antes no se tocaron.
+
+- **Un test mas que el diseno:** plant leido sin autor atribuible (`r.planted` sin `DEFUSER_PLANT_COMPLETE`): tampoco desempata.
+- **Cruce contra el codigo de dev** (skill validate-data: el mismo numero por dos caminos): 20.000 rondas al azar por los dos `round_end`. Las previas a Y9S4 (6.779), las de un solo
+  marcador que sube (5.800) y las `unknown` (4.853) salen iguales. De las 2.568 del feed cambian 1.280, justo las que la regla vieja le daba al equipo muerto. Desde Y9S4, siempre un
+  solo ganador.
+- **Mutaciones:** seis condiciones cambiadas una por una en `events.py` (un solo marcador, un solo caido, bomba, defensa, plant con y sin autor); cada una tira un test.
+
+**Lo que no hace:** una ronda que nadie resuelve conserva el ganador supuesto (tramo 2, idea P14, espera al humano). Lo ya importado no cambia ni avisa hasta releer los `.rec` con
+`import_replays --force`.
+
+Skills: no aplica (el diseno ya resolvio el dominio).
+Skills del repo: systematic-debugging (causa: `round_end` solo miraba el equipo 0), test-driven-development, verification-before-completion. De turno, validate-data (skillsf99);
+data-visualization saltada: no hay graficos en el cambio.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
 
