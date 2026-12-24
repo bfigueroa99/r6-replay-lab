@@ -1,7 +1,7 @@
 # 166. El resumen de la ronda no ve a quien se fue
 
 estado: aprobado
-candado: -
+candado: release 2026-12-24T00:15Z
 rama: claude/equipo-dev/166-resumen-de-ronda-sin-abandonos
 tipo: bug
 epica: -
