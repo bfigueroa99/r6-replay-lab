@@ -1,7 +1,7 @@
 # 170. El CSV de Rondas y Partidas trae todo lo encontrado, no solo la pagina
 
-estado: implementado
-candado: revisor 2026-12-24T00:25Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas
 tipo: funcionalidad
 epica: exportar
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: QA de la 159 (20261223T2127Z-r6it22): con 146 rondas encontradas, «Descargar CSV» baja 50
 archivos: frontend/src/traerTodo.js, frontend/src/traerTodo.test.js, frontend/src/components/ui.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/e2e/csv-completo.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, dev 20261223T2332Z-r6it31
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, dev 20261223T2332Z-r6it31, revisor 20261224T0004Z-r6it32
 
 ## PR
 
@@ -129,7 +129,40 @@ Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (`a
 no el «Descargando…»), ux-copy (que paso, el motivo y que hacer), verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-24 sobre 64aab9e4
+
+(revisor 20261224T0004Z-r6it32) Pasada propia a ciegas con `revision.md`, sin subagentes; la ficha se leyo despues, contra los criterios. dev
+3bcf0b63 fusionado sin conflictos (160 y 166).
+
+- [estilo] [LOW] `README.md`
+  Que pasa: el archivo entero paso de CRLF a LF y el diff muestra 966 lineas por una sola frase; «Desvios» no lo dice.
+  Como reproducirlo: `git show origin/dev:README.md | grep -c $'\r'` da 483 y en la rama 0. No cambia lo que se lee y el resto de los archivos del
+  diff ya esta en LF; el costo es el `git blame` del README. Ninguna rama abierta lo toca.
+  Arreglo sugerido: devolverle el CRLF (`sed -i 's/$/\r/' README.md`) si otro cambio vuelve a abrir la rama. No la frena.
+
+**Lo que se probo,** en Chromium contra la API de verdad: 430 partidas y 842 rondas contables, de a tres con la misma fecha y hora:
+- Rondas: 842 filas en el archivo, iguales y en el mismo orden que la API leida de a 37; con `side=Attack&map=bank`, 141 de 141.
+- Partidas: 430 de 430, iguales a la API; con un resultado elegido, 215 y la pagina dice 215. Un mapa llamado `=HYPERLINK(1)` sale con apostrofo.
+- Paginar mientras baja: el boton sigue en «Descargando…» y sale una sola descarga, con tres pedidos. Consola limpia y ningun traceback.
+- El orden de las dos listas desempata en el backend (`-played_at, -id` y ademas `-number`), asi que las paginas no se pisan.
+
+**Criterios:** los cinco tienen test. El diff sale de `archivos:` solo en `styles.css` y `README.md`, los dos en «Desvios».
+
+**Test agregado** (verde): `una partida borrada a mitad de camino no pasa por completa`. Cubre un hueco: sin comparar el total entre pedidos, no caia
+ningun test y el archivo saldria con una fila de menos.
+
+**Mutaciones** en `traerTodo.js`, cuatro: sin mirar repetidas, sin cortar en la pagina vacia y de a 500 caen; sin comparar el total sobrevivia, y cae con
+el test nuevo.
+
+**Para la QA:** choca con la 168 en `Rondas.jsx` y `metricas.md`: la segunda en llegar lo resuelve.
+
+`verificar.sh`: VERDE 64aab9e42 (1686 tests backend, 622 vitest, 200 e2e). Despues solo cambio esta ficha.
+
+Skills: no aplica.
+Skills del repo: verification-before-completion (salidas de arriba).
+OMC: plan=— · revisión=1 hallazgo (0 arreglados: LOW; pasada propia de los dos ejes, sin subagente) · verificación=—
+
+Veredicto: aprobar
 
 ## QA
 
