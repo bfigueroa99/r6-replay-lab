@@ -1,7 +1,7 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
-estado: implementado
-candado: revisor 2026-12-24T00:11Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/168-recorrer-las-rondas-encontradas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 2
 fuente: ALCANCE.md F32, segundo tramo de la ficha 159; «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
 archivos: frontend/src/recorridoRondas.js, frontend/src/recorridoRondas.test.js, frontend/src/components/BarraRecorrido.jsx, frontend/src/pages/MatchDetail.jsx, frontend/src/pages/Rondas.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/recorrer-rondas.spec.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2249Z-r6it27, dev 20261223T2257Z-r6it28
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2249Z-r6it27, dev 20261223T2257Z-r6it28, revisor 20261223T2331Z-r6it30
 
 ## PR
 
@@ -152,7 +152,35 @@ Skills del repo: test-driven-development (rojo antes del modulo), ux-copy (texto
 (guias locales de foco y scroll miradas por nombre; ninguna aplica a mover el foco tras un cambio de ruta), verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
-## Revision
+## Revision 2026-12-24 sobre d0d8c9e3
+
+(revisor 20261223T2331Z-r6it30) dev ac5dd981 (160 y 165) fusionado sin conflictos. Diff leido con `revision.md` antes que esta ficha.
+
+- [bug] [MEDIUM] `frontend/src/recorridoRondas.js` (`MARGEN`, `ubicar`) y `BarraRecorrido.jsx`
+  Que pasa: si la lista crece mas de 15 rondas con el detalle abierto, la barra dice «Esta ronda ya no está en la lista.», y si esta.
+  Como reproducirlo: tres partidas excluidas (21 rondas), abrir la fila 25 de `/rondas`, devolverlas por la API (como si la vigia las
+  importara) y apretar «Ronda siguiente»: sale ese texto, sin enlaces de paso y con el foco en el `body`. Con 7 y 14 rondas sigue bien.
+  Arreglo sugerido: si no aparece en el tramo, pedir una vez uno mas ancho (la API da hasta 200) antes de decirlo; y mandar el foco al texto.
+- [bug] [LOW] el mismo `ubicar`
+  Que pasa: si la lista se achico justo 15 rondas, la ronda queda primera del tramo y falta «Ronda anterior» aunque no sea la primera.
+  Como reproducirlo: la 21 de 203 con `lugar=36` en la URL muestra solo «Ronda siguiente»; con `lugar=35`, los dos.
+  Arreglo sugerido: el mismo segundo pedido cuando la ronda cae en una punta del tramo que no es punta de la lista.
+
+Ninguno frena: hacen falta dos o tres partidas nuevas entre un paso y el siguiente, nada se pierde y «Volver a la lista» la recupera. Van como
+idea a `ALCANCE.md`.
+
+- **Criterios:** los seis tienen su test. Lo demas aguanta: el orden de la API es total (fecha, partida, numero), asi que la vecina es la de abajo.
+- **Barra fija:** de 599 a 1280 px (nueve anchos), al llegar por el ancla y tras un paso, la barra queda siempre debajo de la cabecera.
+- **Mutaciones** (vitest): lugar tomado de la URL, sin mirar la partida y la cuenta de la pagina corrida en uno: las tres caen.
+- **Archivos y reglas:** el diff no sale de `archivos:`, no toca `backend/`, sin dependencias; UI con tildes, codigo sin tildes.
+
+`verificar.sh`: VERDE d0d8c9e31 (1666 tests backend, 625 vitest, 201 e2e). Despues solo cambio esta ficha.
+
+Veredicto: aprobar.
+
+Skills: cazar-bugs (de turno, skillsf99: la clase «datos que cambian entre dos pedidos» dio los dos hallazgos).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasada propia de los dos ejes, sin subagente) · verificación=—
 
 ## QA
 
