@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useApi } from '../api.js'
+import AQuienVengas from '../components/AQuienVengas.jsx'
 import Filters from '../components/Filters.jsx'
 import {
   Bar,
@@ -227,6 +228,8 @@ export default function Teammates({ filters, setFilters, runImport, importing })
           empty="Ningún compañero estaba vivo cuando caíste con estos filtros."
         />
       </Panel>
+
+      <AQuienVengas datos={data?.avenge_chances} />
 
       {data?.by_stack ? (
         <Panel

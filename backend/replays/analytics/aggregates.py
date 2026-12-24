@@ -40,6 +40,7 @@ from . import reglas_partida
 from .metrics import (
     PLAYER_LEAVE,
     bajas_despues_de_caer,
+    companeros_por_vengar,
     estado_al_matar,
     estado_al_morir,
     trade_window,
@@ -2851,6 +2852,46 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
     ]
 
 
+#: Por debajo la fila lleva `*`. Es el minimo de *Trades*: con una tasa real de
+#: 20 %, 30 oportunidades son +-7 puntos.
+VENGAR_MIN_OPORTUNIDADES = 30
+
+
+def avenge_chances(**filters) -> dict:
+    """De los companeros que un rival mato contigo vivo, a cuantos vengaste, por lado.
+
+    El reverso de `avenge_rate`. Se calcula al consultar sobre el feed, como
+    `death_state`; la regla vive en `metrics.companeros_por_vengar`. Las dos
+    tasas van sobre todas las oportunidades: que vengue otro no es fallo tuyo, y
+    sacarlo del denominador subiria la tuya por jugar con gente que venga.
+    """
+    mias = base_queryset(**filters)
+    filas = list(mias.values("round_id", "player_id", "side"))
+    equipos, feeds = _equipos_y_feeds(mias)
+
+    por_lado = {lado: Counter() for lado in _LADOS}
+    for fila in filas:
+        if fila["side"] in por_lado:
+            feed, equipo = feeds.get(fila["round_id"], []), equipos.get(fila["round_id"], {})
+            por_lado[fila["side"]].update(companeros_por_vengar(feed, equipo, fila["player_id"]))
+
+    salida = []
+    for lado, casos in [*por_lado.items(), ("total", sum(por_lado.values(), Counter()))]:
+        n = casos.total()
+        if n:
+            salida.append({
+                "side": lado,
+                "chances": n,
+                "by_me": casos["me"],
+                "by_other": casos["other"],
+                "nobody": casos["nobody"],
+                "by_me_pct": _pct(casos["me"], n),
+                "nobody_pct": _pct(casos["nobody"], n),
+                "low": n < VENGAR_MIN_OPORTUNIDADES,
+            })
+    return {"min_chances": VENGAR_MIN_OPORTUNIDADES, "rows": salida}
+
+
 #: Clave de cada lado en la respuesta, segun `RoundPlayer.side`.
 _LADOS = {"Attack": "attack", "Defense": "defense"}
 
@@ -3136,7 +3177,8 @@ def _equipos_y_feeds(mias) -> tuple[dict[int, dict[int, int]], dict[int, list[di
     """`team_index` por jugador y feed de salidas (`Kill`, `Death`, `PlayerLeave`) de tus rondas.
 
     Dos consultas correlacionadas por el tope de parametros de SQLite, como
-    first_teammate_death; las comparten Estado al morir y Estado al matar.
+    first_teammate_death; las comparten Estado al morir, Estado al matar y A
+    cuantos vengas, el unico que lee `traded`.
     """
     en_mis_rondas = Exists(mias.filter(round_id=OuterRef("round_id")))
     equipos: dict[int, dict[int, int]] = {}
@@ -3148,11 +3190,12 @@ def _equipos_y_feeds(mias) -> tuple[dict[int, dict[int, int]], dict[int, list[di
     for ev in (
         Event.objects.filter(en_mis_rondas, kind__in=(Event.KILL, Event.DEATH, PLAYER_LEAVE))
         .order_by("round_id", "order")
-        .values("round_id", "kind", "actor_id", "target_id")
+        .values("round_id", "kind", "actor_id", "target_id", "traded")
     ):
-        feeds.setdefault(ev["round_id"], []).append(
-            {"kind": ev["kind"], "actor": ev["actor_id"], "target": ev["target_id"]}
-        )
+        feeds.setdefault(ev["round_id"], []).append({
+            "kind": ev["kind"], "actor": ev["actor_id"], "target": ev["target_id"],
+            "traded": ev["traded"],
+        })
     return equipos, feeds
 
 
