@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { useApi } from '../api.js'
+import { get, useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip, SideChip } from '../components/ui.jsx'
 import {
@@ -17,6 +17,7 @@ import { conFiltros } from '../filtrosUrl.js'
 import { offsetVigente } from '../partidas.js'
 import { ETIQUETAS_LADO, enlaceDeRonda } from '../perdidasVivo.js'
 import { hayFiltros } from '../tipoPartida.js'
+import { traerTodo } from '../traerTodo.js'
 
 const PAGE = 50
 
@@ -64,7 +65,8 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
   const clave = claveDeBusqueda(filters, tipo, resultado)
   const [pagina, setPagina] = useState({ clave, offset: 0 })
   const offset = offsetVigente(pagina, clave)
-  const { data, error, loading } = useApi('/rounds/', { ...filters, kind: tipo, result: resultado, limit: PAGE, offset })
+  const params = (desde, limite) => ({ ...filters, kind: tipo, result: resultado, limit: limite, offset: desde })
+  const { data, error, loading } = useApi('/rounds/', params(offset, PAGE))
 
   // replace, como los selects de la barra: Atras vuelve a la pagina de antes y
   // no a la eleccion anterior
@@ -87,6 +89,15 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
   if (!data?.total && !filtrado && !loading) return <EmptyState onImport={runImport} importing={importing} />
 
   const total = data?.total || 0
+  // las paginas se juntan antes de `filasDeRondas`: su `orden` arranca en 0 en
+  // cada llamada y, de a una, las mezclaria
+  const todasLasFilas = async () =>
+    filasDeRondas(
+      await traerTodo((desde, limite) => get('/rounds/', params(desde, limite)), {
+        lista: 'rounds',
+        clave: (ronda) => `${ronda.match_id}-${ronda.number}`,
+      }),
+    )
 
   return (
     <>
@@ -131,6 +142,7 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
             initialSort={{ key: 'orden', dir: 'asc' }}
             rowKey={(row) => row.clave}
             csvName="rondas"
+            csvTodas={total > PAGE ? todasLasFilas : undefined}
           />
 
           {total > PAGE ? (
