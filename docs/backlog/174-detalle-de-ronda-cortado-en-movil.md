@@ -1,6 +1,6 @@
 # 174. El detalle de la ronda se corta en el telefono
 
-estado: entregado
+estado: entregado (PR pendiente de merge: #191, la sesion no tuvo permiso para fusionar)
 candado: -
 rama: claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil
 tipo: bug
