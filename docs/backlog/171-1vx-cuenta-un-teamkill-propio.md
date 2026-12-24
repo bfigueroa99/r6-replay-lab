@@ -1,7 +1,7 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T00:22Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio
 tipo: bug
 epica: -
@@ -20,12 +20,12 @@ rivales ya muertos aparece un 1v1 que nunca existio y que suma al rating.
 
 ## Criterios de aceptacion
 
-- [ ] 2v2 en que matas a tu compañero con los dos rivales vivos y ganas: `one_vx` da 2, igual que `clutch_vs`; hoy da 3. Test.
-- [ ] El mismo teamkill con los dos rivales ya muertos: `one_vx` da 0; hoy da 1. Test.
-- [ ] Una baja propia a un rival estando solo sigue sumando, y una victima que no figura en la ronda tambien (la regla de `bajas_a_rivales`). Los
+- [x] 2v2 en que matas a tu compañero con los dos rivales vivos y ganas: `one_vx` da 2, igual que `clutch_vs`; hoy da 3. Test.
+- [x] El mismo teamkill con los dos rivales ya muertos: `one_vx` da 0; hoy da 1. Test.
+- [x] Una baja propia a un rival estando solo sigue sumando, y una victima que no figura en la ronda tambien (la regla de `bajas_a_rivales`). Los
       tests de `one_vx` de `test_clutch.py` no cambian; el de paridad con el parser si (ver `## Diseno`).
-- [ ] `manage.py recompute` corrige lo importado antes: test con una fila guardada con el valor viejo. Sin migracion.
-- [ ] El docstring de `one_vx` y la fila **1vX (clutch)** de `docs/metricas.md` nombran esta segunda diferencia con r6-dissect.
+- [x] `manage.py recompute` corrige lo importado antes: test con una fila guardada con el valor viejo. Sin migracion.
+- [x] El docstring de `one_vx` y la fila **1vX (clutch)** de `docs/metricas.md` nombran esta segunda diferencia con r6-dissect.
 
 ## Fuera de alcance
 
@@ -95,6 +95,38 @@ Skills del repo: testing-strategy (casos con nombre para cada borde y un oraculo
 OMC: plan=APPROVE (pasada propia, sin subagentes: tres opciones, descartadas igualar a `clutch_vs` y tocar `pydissect`) · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0021Z-r6it34, sobre dev ac5dd981) Hecho como el diseno, sin desvios.
+
+- **Causa:** el segundo recorrido de `metrics.one_vx` sumaba toda baja del ultimo en pie sin mirar el equipo de la victima; `clutch_vs` y
+  `bajas_a_rivales` si lo miran. El arreglo es esa condicion, con el `equipo` que la funcion ya tenia.
+- **Codigo:** `metrics.py` (condicion y docstring). `recompute.py`, solo el docstring. `metricas.md`, fila **1vX (clutch)**, con las dos diferencias.
+- **Tests vistos en rojo antes del arreglo** (`manage.py test tests.test_clutch tests.test_player_stats tests.test_recompute`, 5 fallas):
+
+| criterio | test | antes -> ahora |
+|---|---|---|
+| teamkill con los dos rivales vivos | `test_matar_a_tu_companero_no_suma_al_x` | 3 -> 2, como `clutch_vs` |
+| teamkill con los rivales muertos | `test_un_teamkill_con_los_rivales_muertos_no_es_un_1vx` | 1 -> 0 |
+| suicidio guardado como `Kill` | `test_un_suicidio_como_kill_no_suma_al_x` | 3 -> 2 |
+| victima desconocida sigue sumando | `test_una_baja_a_un_nick_desconocido_suma_al_x` | 3 -> 3 (guardia: verde desde el principio) |
+| paridad con el parser, 3000 rondas al azar | `test_sin_abandonos_un_teamkill_vale_como_una_muerte_sin_autor` | con diferencias -> 0 |
+| `recompute` corrige lo guardado | `test_recompute_saca_el_1vx_de_un_teamkill` | 0 filas -> 1 fila, y la segunda corrida sin cambios |
+
+- El test de paridad reemplaza a `test_sin_abandonos_da_lo_mismo_que_el_parser`: mismo feed, semilla y piso de 300 rondas con clutch; solo cambia que
+  el parser recibe cada teamkill como una muerte sin autor (`sin_teamkills`). No se borro ninguna comprobacion.
+- **No se hizo:** nada pendiente. No se toco `glosario.js`: «tus bajas» ya significa bajas a rivales.
+- `verificar.sh`: VERDE be0fdf35b (1671 tests backend, 613 vitest, 195 e2e). Despues solo cambio esta ficha.
+
+### Verificar en el PC
+
+`manage.py backup`; `manage.py recompute --dry-run` (cuantas filas cambian: 0 si nunca hubo un teamkill estando solo); `manage.py recompute`; otra vez
+`--dry-run`, que no deje nada por cambiar.
+
+Skills: no aplica (una condicion con su regla ya escrita en el repo).
+Skills del repo: systematic-debugging (causa arriba, contrastada con `clutch_vs`), test-driven-development (5 rojos antes del codigo),
+verification-before-completion (`verificar.sh` de este turno). De turno, code-simplification (skillsf99): condicion en su lugar, sin ayudante nuevo ni
+refactor de `one_vx`, que tiene mas de 50 lineas pero no es de esta ficha.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
 
