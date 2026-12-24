@@ -18,6 +18,7 @@ from replays import backup, ingest, vigilante
 from replays.models import ImportLog, Match
 
 from .factories import make_match
+from .test_ingest import escribir_ronda
 
 
 def _tmp(test) -> Path:
@@ -410,6 +411,19 @@ class VigilanteTests(TestCase):
         _partida(self.raiz, "Match-a")
         match = make_match(index=0)
         Match.objects.filter(pk=match.pk).update(folder="Match-a")
+        self.assertEqual(vigilante.revisar(), 0)
+
+    def test_completa_una_partida_a_medias_una_sola_vez(self):
+        carpeta = self.raiz / "Match-a"
+        escribir_ronda(carpeta, 1)
+        escribir_ronda(carpeta, 2)
+        self.assertEqual(vigilante.revisar(), 1)
+        self.assertEqual(vigilante.revisar(), 0)
+        escribir_ronda(carpeta, 3)
+        self.assertEqual(vigilante.revisar(), 1)
+        self.assertEqual(Match.objects.get().rounds.count(), 3)
+        # al reabrir la app no queda firma: tiene que bastar con la base
+        vigilante._intentadas.clear()
         self.assertEqual(vigilante.revisar(), 0)
 
     def test_estado_dice_si_hay_hilo(self):
