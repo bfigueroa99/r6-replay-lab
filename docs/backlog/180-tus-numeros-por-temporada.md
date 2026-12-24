@@ -1,8 +1,8 @@
 # 180. Tus numeros por temporada
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/180-tus-numeros-por-temporada
 tipo: funcionalidad
 epica: temporada-y-modo
 area: fullstack
