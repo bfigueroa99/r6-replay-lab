@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 02:47 UTC
 rama: -
 tipo: funcionalidad
 epica: impacto
