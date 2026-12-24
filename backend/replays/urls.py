@@ -49,4 +49,5 @@ urlpatterns = [
     path("import/", views.run_import, name="import"),
     path("import/status/", views.import_status, name="import-status"),
     path("import/progress/", views.import_progress, name="import-progress"),
+    path("import/missing-rounds/", views.missing_rounds, name="missing-rounds"),
 ]

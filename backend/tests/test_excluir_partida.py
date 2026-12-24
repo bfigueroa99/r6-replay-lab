@@ -84,6 +84,7 @@ NO_AGREGADOS = {
     "settings",  # configuracion (GET y POST)
     "import-status",  # inventario del job de importacion
     "import-progress",  # estado del job de importacion
+    "missing-rounds",  # inventario: partidas sin alguno de sus .rec, con las excluidas marcadas
 }
 
 #: Rutas que solo aceptan POST.
