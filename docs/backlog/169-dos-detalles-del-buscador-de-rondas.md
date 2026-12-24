@@ -1,7 +1,7 @@
 # 169. El buscador de rondas no suelta el foco ni dice un 100 % obvio
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T01:57Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas
 tipo: bug
 epica: -
@@ -104,7 +104,7 @@ OMC: plan=— · revisión=— · verificación=—
 - **Partidas, a mano:** en Chromium con `/api/matches/` interceptado a 79 partidas (el seed tiene 29, una pagina): Enter y Espacio en los dos bordes dejan el foco
   en el boton, que se anuncia como no disponible, y no mueven el rango. Botones de 28 px de alto. `/rondas/clutch-ganado` dice «2 rondas.».
 - **No se hizo:** nada pendiente. Un e2e propio de Partidas no: usa el mismo componente (lo dice el diseno).
-- `verificar.sh`: pendiente (corriendo).
+- `verificar.sh`: VERDE a153a92a8 (1711 tests backend, 640 vitest, 212 e2e). Despues solo cambio esta ficha.
 
 Skills: no aplica (dos arreglos con precedente en el repo: la 153 y «Perdiste un 1vX»).
 Skills del repo: systematic-debugging, test-driven-development (rojo arriba), modern-web-guidance (guia `accessibility`, «Be deliberate about disabled vs
