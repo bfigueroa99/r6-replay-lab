@@ -1,8 +1,8 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
-estado: disenado
+estado: en curso 2026-12-24
 candado: -
-rama: -
+rama: claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio
 tipo: bug
 epica: -
 area: backend
