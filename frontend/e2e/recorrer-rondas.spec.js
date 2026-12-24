@@ -84,6 +84,32 @@ test('en la primera y en la ultima el enlace que sobra no esta y el foco va al t
   expect(errores).toEqual([])
 })
 
+test('recargar y Atras no mueven el foco a la barra', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { rounds, total } = await rondas(page, { kind: 'apertura-perdida' })
+  // el paso va a otra partida: asi Atras vuelve a montar el detalle, como al recargar
+  const i = rounds.findIndex((r, k) => k > 0 && rounds[k + 1] && rounds[k + 1].match_id !== r.match_id)
+  const enBody = () => page.evaluate(() => document.activeElement === document.body)
+
+  await page.goto('/rondas/apertura-perdida')
+  await page.locator('tbody tr').nth(i - 1).getByRole('link').click()
+  for (const lugar of [i + 1, i + 2]) {
+    await enlace(page, 'Ronda siguiente').click()
+    await expect(texto(page)).toContainText(`· ${lugar} de ${total}:`)
+    await expect(enlace(page, 'Ronda siguiente')).toBeFocused()
+  }
+
+  // las dos entradas del historial guardan el paso con que se llego
+  await page.reload()
+  await expect(texto(page)).toContainText(`· ${i + 2} de ${total}:`)
+  expect(await enBody()).toBe(true)
+  await page.goBack()
+  await expect(texto(page)).toContainText(`· ${i + 1} de ${total}:`)
+  expect(await enBody()).toBe(true)
+
+  expect(errores).toEqual([])
+})
+
 test('pasa de la 50 a la 51 y vuelve a la segunda pagina con lo elegido', async ({ page }) => {
   const errores = vigilarConsola(page)
   const { rounds, total } = await rondas(page, { side: 'Attack', result: 'ganada' })

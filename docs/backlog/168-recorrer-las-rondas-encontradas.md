@@ -1,6 +1,6 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
-estado: revisado
+estado: aprobado
 candado: qa 2026-12-24T00:27Z
 rama: claude/equipo-dev/168-recorrer-las-rondas-encontradas
 tipo: funcionalidad
@@ -182,7 +182,32 @@ Skills: cazar-bugs (de turno, skillsf99: la clase «datos que cambian entre dos 
 Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasada propia de los dos ejes, sin subagente) · verificación=—
 
-## QA
+## QA 2026-12-24 sobre 57d68916
+
+(qa 20261224T0026Z-r6it35) dev 3bcf0b63 (166) fusionado sin conflictos. `runserver` en Chromium y con `curl`, sobre tres bases: vacia, de
+borde (hecha con `factories.py`: dos partidas a la misma hora, una de una sola ronda, una sin rondas, una ronda sin ganador) y `seed_demo`.
+
+- **Barra, lugar y vecinas (1 y 2):** en las 108 busquedas posibles (9 tipos, 3 resultados, 4 juegos de filtros), las 2724 rondas de
+  `seed_demo` y las 45 de borde dan el lugar, el total, la anterior y la siguiente que da un SQL aparte. En el navegador, de la 1 a la 27
+  y de la 27 a la 1 solo con Enter: 26 de 26 pasos en cada sentido, con la ronda abierta y el foco bien. Con una sola ronda no hay enlaces de paso.
+- **Misma lista (3):** un sitio con coma, tilde y ñ se recorre y vuelve puesto; pestaña nueva y Atras y Adelante siguen la lista.
+- **Otro camino (4):** `lugar=-1`, `lugar=1e3` y `rondas=` vacio: sin barra. `lugar=999999` y sin ancla: «Esta ronda ya no está en la lista.»
+- **A mano, lista corrida, API caida (5):** `/rounds/` en 500 deja el detalle entero; con la API a 400 ms, seis Enter seguidos terminan en una
+  ronda que coincide con su lugar. Partida inexistente con la query puesta: la pagina de siempre.
+- **e2e, teclado y consola (6):** consola limpia. `curl` con `offset=-1`, `abc` y `999998`, `limit=0`, `until=foo`, filtros vacios y `page=-1`: 200.
+- **Mutaciones:** cinco. Caen «todas» sin traducir, offset negativo, lugar de la anterior y foco del borde. Sin la guarda de `POP` pasaba todo: sumado el
+  e2e «recargar y Atras no mueven el foco a la barra», que sin ella cae.
+- **Consultas:** 3 por paso, sin importar cuantas rondas traiga. Con 8120 rondas tuyas, 5 ms al principio de la lista y 8 ms al final.
+- **Chunk inicial:** 205,99 -> 206,09 kB. `MatchDetail` 22,66 -> 24,01 kB.
+- **Accesibilidad:** contraste 12,9 a 14,2; foco visible de 2 px; botones de 32 px; sin desborde a 1280, 768, 375 y 320. Minor (WCAG 4.1.3): al pasar a otra
+  ronda de la misma partida el foco no cambia y un lector no anuncia el lugar nuevo. Va a `ALCANCE.md`.
+
+`verificar.sh`: VERDE 751240c13 (1666 tests backend, 625 vitest, 201 e2e), antes de fusionar dev. La del commit de entrega, en el PR.
+
+Skills: query-discipline (de turno, skillsf99: consultas por paso, plan y offset hondo con volumen).
+Skills del repo: accessibility-review (0 Critical, 0 Major, 1 Minor); validate-data («N de M»: 2769 lugares recalculados con SQL, 0 distintos);
+verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con la receta 3, sin subagente: los seis criterios con evidencia)
 
 ## Para el humano
 
