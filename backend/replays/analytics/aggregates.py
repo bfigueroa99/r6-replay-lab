@@ -3678,6 +3678,85 @@ def teammate_clutches(**filters) -> dict:
     }
 
 
+# propio y no CLUTCH_COMPANERO_MIN: se calibran por separado. Por debajo la fila
+# sale marcada (no oculta)
+CLUTCH_RIVAL_MIN = 5
+#: Desde aca los tramos se agrupan: un rival solo contra 3 o mas se escapa poco
+#: y partirlo en 1v3, 1v4 y 1v5 deja filas de uno o dos intentos.
+CLUTCH_RIVAL_X_MAX = 3
+#: Con un solo intento la tasa es 0 o 100 y la lista tendria cientos de rivales.
+CLUTCH_RIVAL_MIN_INTENTOS = 2
+
+
+def rival_clutches(**filters) -> dict:
+    """Rondas en que un rival quedo solo contra tu equipo, y cuantas gano igual.
+
+    Mismo intento que `clutch_conversion`, leido de la fila del rival. El equipo
+    se compara fila a fila con el tuyo en esa ronda: quien un dia fue companero
+    y otro rival solo suma en la segunda.
+    """
+    # Los filtros de la barra van sobre tu fila de la ronda (el lado es el
+    # tuyo); correlacionada por el tope de parametros de SQLite, como
+    # teammate_clutches.
+    mia = (
+        base_queryset(**filters)
+        .filter(round_id=OuterRef("round_id"))
+        .exclude(team_index=OuterRef("team_index"))
+    )
+    # sin ganador conocido no es intento (mismo motivo que clutch_conversion)
+    grupos = (
+        RoundPlayer.objects.filter(
+            is_me=False, clutch_vs__gt=0, round__my_team_won__isnull=False
+        )
+        .filter(Exists(mia))
+        .order_by()
+        .values("player_id", "player__username", "clutch_vs")
+        .annotate(
+            attempts=Count("id"), escaped=Count("id", filter=Q(round__my_team_won=False))
+        )
+    )
+
+    # El total, los tramos y los rivales salen de las mismas filas: no pueden
+    # descuadrar entre si.
+    total: Counter = Counter()
+    por_vs: dict[int, Counter] = {}
+    por_rival: dict[int, Counter] = {}
+    nicks: dict[int, str] = {}
+    for g in grupos:
+        conteo = {"attempts": g["attempts"], "escaped": g["escaped"]}
+        vs = min(g["clutch_vs"], CLUTCH_RIVAL_X_MAX)
+        nicks[g["player_id"]] = g["player__username"]
+        total.update(conteo)
+        por_vs.setdefault(vs, Counter()).update(conteo)
+        por_rival.setdefault(g["player_id"], Counter()).update(conteo)
+
+    def caso(conteo: Counter) -> dict:
+        return {
+            "attempts": conteo["attempts"],
+            "escaped": conteo["escaped"],
+            "pct": _pct(conteo["escaped"], conteo["attempts"]),
+            "low_sample": conteo["attempts"] < CLUTCH_RIVAL_MIN,
+        }
+
+    rivales = [
+        {"player_id": pid, "username": nicks[pid], **caso(conteo)}
+        for pid, conteo in por_rival.items()
+        if conteo["attempts"] >= CLUTCH_RIVAL_MIN_INTENTOS
+    ]
+    rivales.sort(key=lambda f: (-f["attempts"], -f["escaped"], f["username"], f["player_id"]))
+    return {
+        "min_attempts": CLUTCH_RIVAL_MIN,
+        "total": caso(total),
+        "by_vs": [
+            {"vs": vs, "label": f"1v{vs}+" if vs == CLUTCH_RIVAL_X_MAX else f"1v{vs}",
+             **caso(por_vs[vs])}
+            for vs in sorted(por_vs)
+        ],
+        "rivals": rivales,
+        "single_attempt": len(por_rival) - len(rivales),
+    }
+
+
 # la de CLUTCH_COMPANERO_MIN: misma pagina y misma marca `*`, asi un companero
 # no sale marcado en una tabla y limpio en la de al lado con el mismo n
 GANADA_SIN_TI_MIN = 5
