@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
-estado: implementado
-candado: revisor 2026-12-24T01:06Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
@@ -21,15 +21,15 @@ archivo aparece. Hoy esos calculos la dejan afuera sin decir cual es.
 
 ## Criterios de aceptacion
 
-- [ ] Un endpoint GET local lista las partidas con rondas que faltan, de la mas nueva a la mas vieja: fecha, mapa con
+- [x] Un endpoint GET local lista las partidas con rondas que faltan, de la mas nueva a la mas vieja: fecha, mapa con
       su version, marcador, resultado, carpeta, rondas importadas y cuales faltan. Una partida completa no aparece. Test.
-- [ ] Detecta huecos en el medio: con R1, R2 y R4 importadas falta la R3. Test.
-- [ ] Detecta las que faltan al principio desde Y9S4: si la ronda de numero mas bajo no arranca 0-0, faltan tantas como
+- [x] Detecta huecos en el medio: con R1, R2 y R4 importadas falta la R3. Test.
+- [x] Detecta las que faltan al principio desde Y9S4: si la ronda de numero mas bajo no arranca 0-0, faltan tantas como
       suma su `score_before`. En una partida anterior a Y9S4 el marcador no es fiable y ese caso no se afirma. Test de
       los dos.
-- [ ] Detecta las que faltan al final solo donde hay regla de partida (`reglas_partida`): el marcador final no cierra la
+- [x] Detecta las que faltan al final solo donde hay regla de partida (`reglas_partida`): el marcador final no cierra la
       partida. Se dice «puede faltar el final, o alguien abandonó», sin numero, porque el `.rec` no distingue. Test.
-- [ ] Panel en Datos con esa tabla y una frase que dice en que numeros no entran esas partidas; sin ninguna, una nota.
+- [x] Panel en Datos con esa tabla y una frase que dice en que numeros no entran esas partidas; sin ninguna, una nota.
       Muestra tambien las excluidas, marcadas: es inventario, no una metrica (`NO_AGREGADOS` en
       `test_excluir_partida.py`). e2e del panel, con consola limpia.
 
@@ -142,6 +142,27 @@ verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-24 sobre 5d1fc7f5 (revisor 20261224T0034Z-r6it36), con dev b17f188d adentro (la 168 y la 170). A ciegas primero, despues la ficha. Sin hallazgos.
+
+**Que se probo:**
+- 49.960 partidas Ranked simuladas ronda a ronda (primero a 4, prorroga a 5, numeradas desde 0 o desde 1), sacando rondas al azar: lo que dicen `huecos`,
+  `faltan_al_principio` y `puede_faltar_el_final` coincide con lo que se saco en todas. 9.073 completas: ninguna señal de mas.
+- Seis mutaciones de `faltantes.py`, las seis con un test que cae (version, `True` como puntos, hueco desde 0, sin rondas, excluidas, `-id` en el orden). La
+  ultima, que en `## Implementacion` figura como que sobrevive, es otra: cambiar `-id` por `id` si cae; quitarlo no.
+- La frase «No entran en Remontadas y derrumbes» contra `comebacks`: sus tres motivos (sin resultado, numeros con hueco, no arranca 0-0) son las tres señales.
+- La ayuda del panel contra `ingest.py`: `import_replays "<carpeta>"` rehace la partida si trae mas rondas, e «Importar replays» la salta por nombre. No
+  habia prueba: sumo `test_al_releer_la_carpeta_completa_sale_de_la_lista` (dos rondas, tres y las seis).
+- Un `.rec` corrupto no se confunde con uno que falta: tumba la carpeta entera y queda en el registro de importacion, no en esta lista.
+- Los cinco criterios, cubiertos por un test. El diff no sale de `archivos:`. Textos de la UI con tildes; sin `print` ni `console.log`.
+- `verificar.sh`: VERDE 5d1fc7f53 (1705 tests backend, 640 vitest, 211 e2e). Despues solo cambio esta ficha.
+
+**Visto, no es hallazgo:** la lista no se rehace sola si importas estando en Datos; hay que volver a entrar, igual que en los otros paneles de la pagina.
+
+Veredicto: aprobar.
+
+Skills: no aplica. Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## QA
 
