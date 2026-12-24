@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 
 import { vigilarConsola } from './consola.js'
@@ -53,6 +55,20 @@ test('dice qué rondas faltan y marca la excluida', async ({ page }) => {
   await expect(filas.nth(2)).toContainText('No quedó ninguna ronda')
   await expect(panelDe(page).locator('.chip', { hasText: 'excluida' })).toHaveCount(1)
   await expect(filas.nth(2)).toContainText('excluida')
+
+  // «Qué falta» se arma en el navegador: sin su `csv` la columna saldria vacia
+  const [descarga] = await Promise.all([
+    page.waitForEvent('download'),
+    panelDe(page).getByRole('button', { name: 'Descargar CSV' }).click(),
+  ])
+  expect(descarga.suggestedFilename()).toMatch(/^rondas-que-faltan-/)
+  const [cabecera, ...lineas] = fs.readFileSync(await descarga.path(), 'utf-8').split('\r\n')
+  const columna = cabecera.split(';').indexOf('Qué falta')
+  expect(lineas.map((linea) => linea.split(';')[columna])).toEqual([
+    'Faltan R3 y R5',
+    'Faltan las 2 primeras',
+    'No quedó ninguna ronda',
+  ])
 
   expect(errores).toEqual([])
 })
