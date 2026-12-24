@@ -1,8 +1,8 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
 area: fullstack
