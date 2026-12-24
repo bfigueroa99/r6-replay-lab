@@ -1,15 +1,15 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
-estado: propuesto
-candado: arquitecto 2026-12-24 01:34 (20261224T0128Z-r6it39)
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas
 area: frontend
 prioridad: 3
 fuente: ALCANCE.md F13; `replica/features.csv`, «Como cambia la ventaja numerica dentro de la ronda» (should, partial)
-archivos: frontend/src/lineaDeVivos.js, frontend/src/lineaDeVivos.test.js, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/linea-de-vivos.spec.js, docs/metricas.md
-turnos: po 20261224T0123Z-r6it38
+archivos: frontend/src/lineaDeVivos.js, frontend/src/lineaDeVivos.test.js, frontend/src/casosLineaDeVivos.json, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/linea-de-vivos.spec.js, backend/tests/test_casos_linea_de_vivos.py, docs/metricas.md
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39
 
 ## PR
 
@@ -20,8 +20,8 @@ cuando se dio vuelta sin leer el feed baja por baja ni contar vivos de memoria.
 
 ## Criterios de aceptacion
 
-- [ ] La tira empieza con los jugadores de cada equipo en esa ronda (tu equipo primero) y suma un paso por cada salida: baja, muerte sin autor, teamkill o
-      abandono. Un jugador sale una sola vez. Casos en vitest.
+- [ ] La tira empieza con los jugadores de cada equipo en esa ronda (tu equipo primero) y suma un paso por cada momento con salidas (baja, muerte sin autor,
+      teamkill o abandono); las del mismo segundo van en un solo paso, como en la marca de ventaja tirada. Un jugador sale una sola vez. Casos en vitest.
 - [ ] Cada paso dice los vivos en texto («4v5») y el segundo jugado. El color (ventaja, parejo, desventaja) solo acompaña al texto.
 - [ ] Una salida sin reloj, o de alguien que no figura en la ronda, no rompe la tira ni inventa un segundo. Casos en vitest.
 - [ ] En una ronda sin bajas ni abandonos no hay tira. Una sin tu fila usa el equipo marcado como tuyo, como el feed.
@@ -44,6 +44,53 @@ cuando se dio vuelta sin leer el feed baja por baja ni contar vivos de memoria.
 - La 174 (en cola) cambia el ancho del detalle de ronda en `styles.css`: disenar mirando su rama.
 
 ## Diseno
+
+(arquitecto 20261224T0128Z-r6it39, sobre dev b17f188d) Implementar despues de #161, #167 y #174: las dos primeras comparten `metricas.md` y la 174, `styles.css`. Filtros
+duros: pasa. Solo frontend: `/api/matches/<id>/` ya trae todo. No es un grafico (sin escala ni ejes): es una lista de estados en texto, con el color de refuerzo.
+
+**La regla es la de `ventaja_maxima`** (`metrics.py`), que decide el +N de la pestaña. Por eso se ajusta un criterio: **un paso por momento y no por salida**. Las salidas seguidas con el
+mismo reloj van juntas (un trade en el mismo segundo pasa de 5v5 a 4v4). Con un paso por baja, la tira mostraria un 5v4 que la pestaña niega. Spike: el mayor +N de
+la tira contra `ventaja_maxima` en 20.203 rondas (203 de `seed_demo` y 20.000 al azar con relojes repetidos, en 0, abandonos y nicks ajenos), 0 diferencias.
+
+**`frontend/src/lineaDeVivos.js`**, `lineaDeVivos(ronda, miEquipo) -> [{ mios, suyos, segundo }]`:
+1. `miEquipo` que no es un numero >= 0, o un equipo sin jugadores en `players`: `[]`. El primer paso es el arranque, con `segundo: null`.
+2. Eventos por `order` (no por reloj: en `seed_demo` no va ordenado, idea T7). Salen `Kill` (el `target`), `Death` y `PlayerLeave` (el `actor`). Un nick ajeno a la ronda o que ya salio
+   se ignora.
+3. `relojFinal` = el `clock` de la ultima salida del feed con reloj (se busca antes de filtrar nicks, como en Python). Una salida con `clock` 0 o igual a `relojFinal` siempre
+   abre paso: tras un plant el reloj queda quieto y ya no dice que fueran simultaneas. Las demas se suman al paso anterior si tienen su mismo `clock`.
+4. `segundo` = `Math.round(elapsed)`. `null` sin reloj, y tambien desde la segunda salida con `relojFinal`: el reloj ya no avanzaba y repetirlo seria inventar. `0` para un `PlayerLeave`
+   en la preparacion (algun evento posterior tiene un `clock` mayor, la regla de `_salidas` en `narrative.py`): `elapsed` ahi da un segundo falso.
+5. Con un solo paso (nadie salio), `[]`.
+Y `estadoDe({ mios, suyos }) -> 'ventaja' | 'parejo' | 'desventaja'`.
+
+**`MatchDetail.jsx`**, `<LineaDeVivos round={round} />` entre el `summary` y `<Timeline>`; llama a `lineaDeVivos(round, myTeam(round))` y con `[]` devuelve `null`:
+- una nota visible «Vivos, tu equipo primero» con `id`, y `<ol className="linea-vivos" aria-labelledby=...>`;
+- cada `<li className={estadoDe(paso)}>`: `<b>4v5</b>` y, si hay `segundo`, ` <span>32 s</span>`. Con `segundo` nulo no se pone nada (ni «0 s» ni guion).
+
+**`styles.css`**, junto a `.timeline`: `.linea-vivos` flex con `flex-wrap: wrap`, `gap: 6px`, sin viñetas ni padding. El texto queda en `--text` y el segundo en `--muted`; el estado es un borde
+inferior de 3 px (`--good`, `--bad`, `--muted`), como el `.dot` de las pestañas. Envuelve en vez de desplazarse: a 375 px se lee entera.
+
+**Tests (skill de turno testing-with-discernment: la regla una sola vez, contra la de Python; nada de probar el CSS en vitest).**
+- `frontend/src/casosLineaDeVivos.json`, casos con `nombre`, `jugadores`, `eventos`, `equipo`, `pasos` y `max_advantage`, leidos de los dos lados como `casosApertura.json`: bajas sueltas;
+  trade en el mismo segundo; teamkill; `Death` sin autor; quien se fue y despues figura muerto; abandono en la preparacion; salida sin reloj; tres salidas con el reloj final; nick ajeno;
+  ronda sin bajas; eliminacion entera (el Xv0 se muestra y no cuenta como ventaja).
+- `lineaDeVivos.test.js`: `pasos` de cada caso; sin equipo, `[]`; `players` o `events` ausentes no rompen; `estadoDe`.
+- `backend/tests/test_casos_linea_de_vivos.py`: `ventaja_maxima` de cada caso es el `max_advantage` del JSON; y el del JSON es el mayor `mios - suyos` de `pasos` sin contar el arranque y
+  hasta el primer equipo en cero. Si una de las dos reglas cambia, cae uno.
+- `frontend/e2e/linea-de-vivos.spec.js`, consola limpia: en una partida de `seed_demo`, el primer paso cuenta los jugadores que da la API; en una ronda con marca de ventaja tirada, el mayor
+  +N de la tira es el de la pestaña; a 375 px la pagina no se desplaza de costado y el ultimo paso queda dentro del ancho; con la ruta interceptada y una ronda sin eventos, no hay tira.
+
+**`docs/metricas.md`**, fila **Línea de vivos** junto a *Fases de la ronda*: jugadores de cada equipo que siguen en la ronda tras cada momento con salidas; misma regla que *Ventaja numérica tirada*
+(mismo segundo junto; abandono y teamkill restan); cuando no se pone el segundo; y el limite: desde Y9S1 el `.rec` no trae los abandonos, asi que quien se fue figura vivo.
+
+**Orden:** JSON y los dos tests en rojo -> `lineaDeVivos.js` -> componente y estilo -> e2e -> `metricas.md`.
+
+**Puede romperse:** los e2e del detalle que buscan «s» o «v» sueltos sin acotar, o `ol`/`li` fuera de `.timeline`. `summary` no choca: habla de segundos en inferioridad, no de pasos.
+
+**Verificacion manual:** una ronda propia con un trade rapido y una con plant: contar vivos en el feed y comparar.
+
+Skills: no aplica. Skills del repo: ninguna (dataviz no: no hay grafico). Skill de turno: testing-with-discernment.
+OMC: plan=— (chica y de una forma obvia) · revisión=— · verificación=—
 
 ## Implementacion
 
