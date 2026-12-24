@@ -1,7 +1,7 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
 estado: aprobado
-candado: -
+candado: release 2026-12-24T01:14Z
 rama: claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: backend
 prioridad: 1
 fuente: ALCANCE.md T38 (revision de la 163, 20261223T2215Z-r6it25)
 archivos: backend/replays/analytics/metrics.py, backend/replays/recompute.py, backend/tests/test_clutch.py, backend/tests/test_player_stats.py, backend/tests/test_recompute.py, docs/metricas.md
-turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33, dev 20261224T0021Z-r6it34, revisor 20261224T0034Z-r6it36, qa 20261224T0103Z-r6it37
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33, dev 20261224T0021Z-r6it34, revisor 20261224T0034Z-r6it36, qa 20261224T0103Z-r6it37, release 20261224T0103Z-r6it37
 
 ## PR
 
