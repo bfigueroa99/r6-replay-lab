@@ -289,6 +289,30 @@ class RecomputeOneVxTests(TestCase):
         self.assertEqual(RoundPlayer.objects.get(username="A4").one_vx, 2)
 
 
+class RecomputeOneVxTeamkillTests(TestCase):
+    """Importada antes de la ficha 171: el teamkill del final quedo como un 1v1."""
+
+    def setUp(self):
+        rnd = make_round(make_match(index=0), 0)
+        # como lo guarda el import; las factories no ponen `won`
+        rnd.teams = [{"name": "YOUR TEAM", "won": True}, {"name": "ENEMY TEAM", "won": False}]
+        rnd.save(update_fields=["teams"])
+        make_round_player(rnd, username=ME, kills=2, died=False)
+        make_round_player(rnd, username="amigo", is_me=False, team_index=0, kills=0, died=True)
+        for nick in ("r1", "r2"):
+            make_round_player(rnd, username=nick, is_me=False, team_index=1, kills=0, died=True)
+        for orden, victima in enumerate(("r1", "r2", "amigo")):
+            make_event(rnd, orden, ME, victima, clock=150.0 - 10 * orden)
+        # el resto ya al dia: solo cambia el 1vX
+        recompute(window=3.0)
+        RoundPlayer.objects.filter(username=ME).update(one_vx=1)
+
+    def test_recompute_saca_el_1vx_de_un_teamkill(self):
+        self.assertEqual(recompute(window=3.0).players_changed, 1)
+        self.assertEqual(RoundPlayer.objects.get(username=ME).one_vx, 0)
+        self.assertFalse(recompute(window=3.0).changed)
+
+
 class RecomputeBajasTests(TestCase):
     """Lo importado antes de la ficha 67 cuenta los teamkills como bajas."""
 

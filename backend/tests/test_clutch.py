@@ -37,6 +37,9 @@ def death(actor: str) -> dict:
 #: 5v5: el equipo 0 (A0..A4) gana la ronda
 CINCO = {f"{letra}{n}": i for i, letra in enumerate("AB") for n in range(5)}
 
+#: 2v2: "yo" y "a1" ganan la ronda
+DOS = {"yo": 0, "a1": 0, "r1": 1, "r2": 1}
+
 
 def con_valor(valores: dict[str, int]) -> dict[str, int]:
     return {nick: v for nick, v in valores.items() if v}
@@ -199,6 +202,30 @@ class OneVxTests(TestCase):
         self.assertEqual(one_vx(eventos, CINCO, None), one_vx(eventos, CINCO, 0))
         # con el equipo 1 como ganador el ultimo en pie es B4, frente a A4
         self.assertEqual(con_valor(one_vx(eventos, CINCO, 1)), {"B4": 1})
+
+    def test_matar_a_tu_companero_no_suma_al_x(self):
+        eventos = [kill("yo", "a1"), kill("yo", "r1"), kill("yo", "r2")]
+        # antes daba 3: el teamkill llega con "yo" ya solo y sumaba como baja
+        self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {"yo": 2})
+        self.assertEqual(clutch_vs(eventos, DOS)["yo"], 2)
+
+    def test_un_teamkill_con_los_rivales_muertos_no_es_un_1vx(self):
+        eventos = [kill("yo", "r1"), kill("yo", "r2"), kill("yo", "a1")]
+        self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {})
+
+    def test_un_abandono_y_un_teamkill_en_la_misma_ronda(self):
+        # las dos diferencias con r6-dissect juntas: a2 se va, matas a a1 y cae uno de los tres
+        eventos = [leave("a2"), kill("yo", "a1"), kill("yo", "r1")]
+        self.assertEqual(con_valor(one_vx(eventos, EQUIPOS, 0)), {"yo": 3})
+
+    def test_un_suicidio_como_kill_no_suma_al_x(self):
+        eventos = [kill("r1", "a1"), kill("yo", "r1"), kill("yo", "r2"), kill("yo", "yo")]
+        self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {"yo": 2})
+
+    def test_una_baja_a_un_nick_desconocido_suma_al_x(self):
+        # no hay como saber de que equipo es: suma, como en `bajas_a_rivales`
+        eventos = [kill("r1", "a1"), kill("yo", "nadie"), kill("yo", "r1"), kill("yo", "r2")]
+        self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {"yo": 3})
 
     def test_el_ganador_es_el_ultimo_equipo_con_won(self):
         self.assertEqual(equipo_ganador([{"won": True}, {"won": False}]), 0)
