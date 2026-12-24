@@ -31,7 +31,9 @@ test('elegir un tipo lista sus rondas y la primera abre esa ronda', async ({ pag
 
   const [primera] = datos.rounds
   await page.locator('tbody tr').first().getByRole('link').click()
-  await expect(page).toHaveURL(new RegExp(`/partidas/${primera.match_id}#ronda-${primera.number + 1}$`))
+  await expect(page).toHaveURL(
+    new RegExp(`/partidas/${primera.match_id}\\?rondas=apertura-perdida&lugar=1#ronda-${primera.number + 1}$`),
+  )
   await expect(page.locator('#rondas .round-tab.active .n')).toHaveText(`R${primera.number + 1}`)
 
   expect(errores).toEqual([])
@@ -71,7 +73,7 @@ test('las paginas avanzan y cambiar de busqueda vuelve a la primera', async ({ p
   const [fila] = segunda.rounds
   await expect(page.locator('tbody tr').first().getByRole('link')).toHaveAttribute(
     'href',
-    `/partidas/${fila.match_id}#ronda-${fila.number + 1}`,
+    `/partidas/${fila.match_id}?rondas=todas&lugar=51#ronda-${fila.number + 1}`,
   )
 
   // el lado no filtra partidas, pero si rondas: tiene que reiniciar la pagina igual

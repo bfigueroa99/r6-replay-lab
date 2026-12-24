@@ -253,6 +253,7 @@ input:not([type='checkbox']) {
 .btn.small { padding: 4px 9px; font-size: 12px; }
 /* el de importar mientras importa (aria-disabled, ficha 153): el hover no lo hace parecer activo */
 .btn.primary[aria-disabled='true']:hover { filter: none; }
+.btn:not(.primary)[aria-disabled='true']:hover { border-color: var(--border); color: var(--text); }
 
 /* ------------------------------------------------------------------ paneles */
 
@@ -323,7 +324,7 @@ input:not([type='checkbox']) {
 .table-wrap { overflow-x: auto; }
 /* solo la que desborda es enfocable (ficha 152); el contorno de 2 px es la regla global de la 150 */
 .table-wrap:focus-visible, .matriz-scroll:focus-visible { border-radius: 4px; }
-.table-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.table-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
@@ -460,6 +461,21 @@ a.chip { min-height: 24px; }
 .insight .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--muted); }
 
 /* ------------------------------------------------------------------ timeline */
+
+/* la barra de arriba es fija y taparia el principio del panel al llegar por #ronda-N */
+#rondas { scroll-margin-top: 96px; }
+
+/* las rondas del buscador, una tras otra (ficha 168) */
+.recorrido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.recorrido p { margin: 0 4px 0 0; }
+.recorrido .btn { display: inline-flex; align-items: center; min-height: 32px; }
 
 .round-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .round-tab {

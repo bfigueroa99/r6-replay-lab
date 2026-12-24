@@ -155,10 +155,52 @@ export function descargarCsv(columns, rows, nombre) {
 }
 
 /**
+ * El boton de una tabla que muestra una pagina de una lista mas larga:
+ * `traerFilas` promete todas las filas, ya ordenadas. Si algo falla no baja un
+ * archivo a medias y lo dice al lado; la region del aviso esta siempre, como en
+ * `Aviso`. `aria-disabled` y no `disabled`, que suelta el foco del teclado.
+ */
+function DescargarTodas({ columns, traerFilas, nombre }) {
+  const [bajando, setBajando] = useState(false)
+  const [falla, setFalla] = useState('')
+
+  const descargar = async () => {
+    if (bajando) return
+    setBajando(true)
+    setFalla('')
+    try {
+      descargarCsv(columns, await traerFilas(), nombre)
+    } catch (error) {
+      setFalla(`No se pudo descargar: ${error.message}`)
+    } finally {
+      setBajando(false)
+    }
+  }
+
+  return (
+    <>
+      <span role="status" className="note">
+        {falla}
+      </span>
+      <button
+        className="btn small"
+        onClick={descargar}
+        aria-disabled={bajando}
+        title="Baja todas las filas encontradas, no solo esta página, para abrirlas en Excel"
+      >
+        {bajando ? 'Descargando…' : 'Descargar CSV'}
+      </button>
+    </>
+  )
+}
+
+/**
  * Tabla ordenable. `columns` = [{ key, label, render?, digits?, suffix?, help?, align? }]
  *
  * Con `csvName` aparece el boton de descarga, que exporta exactamente lo que se
- * ve: las mismas columnas, en el orden en que estan ordenadas.
+ * ve: las mismas columnas, en el orden en que estan ordenadas. Si `rows` es una
+ * pagina de algo mas largo, `csvTodas` promete las filas de todas las paginas y
+ * el archivo las trae enteras, con ese mismo orden.
  *
  * La cabecera que ordena es un boton dentro del `th` y no el `th` con un
  * onClick: asi se llega con Tab, se aprieta con Enter o Espacio y el lector de
@@ -201,6 +243,7 @@ export function DataTable({
   rowKey,
   rowClass,
   csvName,
+  csvTodas,
   empty = 'Sin datos.',
 }) {
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' })
@@ -224,13 +267,21 @@ export function DataTable({
     <div className="table-wrap" ref={caja} {...region}>
       {csvName ? (
         <div className="table-tools">
-          <button
-            className="btn small"
-            onClick={() => descargarCsv(columns, sorted, csvName)}
-            title="Baja esta tabla tal como se ve, para abrirla en Excel"
-          >
-            Descargar CSV
-          </button>
+          {csvTodas ? (
+            <DescargarTodas
+              columns={columns}
+              traerFilas={async () => ordenarFilas(await csvTodas(), sort)}
+              nombre={csvName}
+            />
+          ) : (
+            <button
+              className="btn small"
+              onClick={() => descargarCsv(columns, sorted, csvName)}
+              title="Baja esta tabla tal como se ve, para abrirla en Excel"
+            >
+              Descargar CSV
+            </button>
+          )}
         </div>
       ) : null}
       <table>
