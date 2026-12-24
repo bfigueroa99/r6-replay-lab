@@ -1,7 +1,7 @@
 # 174. El detalle de la ronda se corta en el telefono
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24T00:23Z
 rama: -
 tipo: bug
 epica: -
