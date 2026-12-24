@@ -1,7 +1,7 @@
 # 167. A cuantos compañeros vengas
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24T01:55Z
 rama: claude/equipo-dev/167-a-cuantos-companeros-vengas
 tipo: funcionalidad
 epica: escuadra
