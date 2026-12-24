@@ -54,6 +54,14 @@ describe('traerTodo', () => {
     await expect(traer()).rejects.toThrow(CAMBIO)
   })
 
+  it('una partida borrada a mitad de camino no pasa por completa', async () => {
+    // las filas cuadran con el total nuevo y ninguna se repite: falta la 50, que se corrio a la pagina ya leida
+    const { traer } = api(filas(450), (r, pedido) =>
+      pedido === 3 ? { ...r, total: 449, matches: r.matches.slice(1) } : r,
+    )
+    await expect(traer()).rejects.toThrow(CAMBIO)
+  })
+
   it('no entrega filas repetidas: las paginas se corrieron', async () => {
     const { traer } = api(filas(300), (r, pedido) =>
       pedido === 2 ? { ...r, matches: [{ id: 101, map: 'Mapa 101' }, ...r.matches.slice(0, -1)] } : r,
