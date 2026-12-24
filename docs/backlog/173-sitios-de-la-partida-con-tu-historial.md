@@ -1,15 +1,15 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
-estado: propuesto
-candado: arquitecto 2026-12-24T00:58Z
+estado: disenado
+candado: -
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas
 area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F20 y R8 ([matchanalytics.eu](https://matchanalytics.eu/), «Best Site (with winrate)»)
-archivos: -
-turnos: po 20261223T2302Z-r6it29
+archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_sitios_de_partida.py, frontend/src/sitiosDePartida.js, frontend/src/sitiosDePartida.test.js, frontend/src/components/SitiosDePartida.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/sitios-de-partida.spec.js, docs/metricas.md
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32
 
 ## PR
 
@@ -43,6 +43,54 @@ Implementar despues de #165 (el mismo archivo y la misma regla de dejar afuera l
   `by_site_side`. En `seed_demo` la ultima partida (Bank) tiene dos sitios y los dos lados.
 
 ## Diseno
+
+(arquitecto 20261224T0004Z-r6it32, sobre dev con la 166 y la 168; la 165 ya esta en dev) Implementar despues de #161 y #167: comparten `views.py` y `aggregates.py`, en otros
+bloques. Con la 174 (en papel) comparte `MatchDetail.jsx`, aca solo un import y una linea. Filtros duros: pasa (texto y una consulta; sin migracion, `recompute`, red ni
+dependencias). Una forma obvia, la de `media_del_mapa`. La consulta se probo en un spike.
+
+**Una sola regla para las dos pantallas.** De `by_site_side` se saca `_por_sitio_y_lado(qs, *campos)`: excluye sitio y lado vacios, agrupa por `campos`, `round__site` y
+`round__my_side` y anota `rounds`, `rounds_won`, `rounds_lost`. `by_site_side` le pasa `*_MAPA` y no cambia lo que devuelve (sus tests pasan sin tocarlos).
+
+**Agregado**, debajo de `media_del_mapa`: `sitios_de_partida(match, rondas) -> dict`.
+- `rondas` son las que la vista ya armo (`site`, `my_side`, `my_team_won`): no se consultan de nuevo. Una sin sitio o sin lado no entra.
+- Historial: `_por_sitio_y_lado` sobre el mismo `resto` de `media_del_mapa` (mismo `map_slug` y `map_id`, sin esta partida, sin excluidas). Ese filtro se extrae a
+  `_resto_del_mapa(match)` y lo usan los dos.
+- Devuelve `{"min_rounds": MAPA_SITIO_MIN_RONDAS, "rows": [...]}`, en el orden en que se jugo cada sitio y lado por primera vez. Fila: `site`, `side`, `rounds`, `won`, `lost` y
+  `history` = `{"rounds", "winrate", "low_sample"}`. Sin historial: `rounds: 0`, `winrate: null`, `low_sample: true`.
+- Una sola consulta, y ninguna si no hay filas. `match_detail` suma la clave `sites`.
+
+**Numeros (statistical-analysis).** El winrate del historial es ganadas / rondas, con las sin ganador en el denominador: la regla de *Por mapa y sitio*, para que un mismo sitio no diga
+dos cosas en dos paginas. Difiere de esa tabla solo en que aca falta esta partida. De la partida se muestran conteos y **no** un porcentaje: con una a tres
+rondas seria 0, 50 o 100. Sin diferencia, color ni veredicto.
+
+**Frontend:**
+- `sitiosDePartida.js`: `filasSitios(sites)` (con `clave` y `orden`), `textoHistorial(history)`: «53 % de 40», «0 % de 12*» o «—»; `hayPocas(filas)`, que no cuenta las de «—».
+- `components/SitiosDePartida.jsx` recibe `sites` y `mapa`; sin filas devuelve `null`. En `MatchDetail.jsx` va despues de `<ContraTuMedia>`. Titulo «Sitios de esta partida». Hint: «Cuántas ganaste en
+  cada sitio y, al lado, tu winrate de siempre ahí en <mapa>, sin contar esta partida.» Columnas: Sitio (`wrap`), Lado (`SideChip`), Rondas, Ganadas, Perdidas, «De siempre» (`help`: «Tu
+  winrate en ese sitio y lado, y de cuántas rondas sale. Un * marca menos de 15.»). Sin `csvName`: el CSV por sitio ya esta en Tendencias. Pie con el `*` si hay pocas, y «— es la primera vez que
+  juegas ese sitio de ese lado, sin contar las excluidas.» si hay alguna.
+
+**Tests (testing-strategy: la regla en Django, los textos en vitest, la pantalla en e2e).** `test_sitios_de_partida.py`:
+- `test_una_fila_por_sitio_y_lado` (en el orden jugado; una sin ganador suma en `rounds` y en ninguna otra) y `test_las_filas_suman_las_rondas_con_sitio_y_lado`.
+- `test_la_propia_partida_no_entra_en_el_historial`: falla si entra. `test_las_excluidas_no_entran` y `test_una_excluida_se_compara_con_las_que_cuentan`.
+- `test_no_mezcla_versiones_del_mapa_ni_lados`; `test_14_avisan_y_15_no`; `test_sin_historial`; `test_sin_sitio_en_ninguna_ronda` (`rows` vacia y 0 consultas).
+- `test_mismo_winrate_que_por_mapa_y_sitio`: con otra partida como unica diferencia, los dos agregados dan lo mismo, tambien con una ronda sin ganador.
+- `test_una_consulta_mas`: `assertNumQueries(1)`.
+- e2e `sitios-de-partida.spec.js`, consola limpia. La ultima partida de `seed_demo` (Bank) trae los tres casos, comprobado: «A Executive, A Archives» en ataque, 2 ganadas y 100 % de
+  15 sin `*`; en defensa, 1 perdida y 0 % de 12 con `*`; «A Vault, A Gold Partition», sin historial en los dos lados.
+
+**`docs/metricas.md`**: fila **Sitios de esta partida** debajo de *Por mapa y sitio*, y la linea de esa en `## Muestra minima` nombra las dos pantallas.
+
+**Orden:** extraer `_por_sitio_y_lado` y `_resto_del_mapa` con los tests de hoy en verde -> tests nuevos en rojo -> agregado y vista -> vitest -> panel -> e2e -> `metricas.md`.
+
+**Puede romperse:** un test que fije cuantas consultas hace `/api/matches/<id>/` (sube en 1) y los e2e del detalle que cuentan `tbody tr` o buscan un sitio por texto sin acotar al
+panel de Rondas. `NO_AGREGADOS` de `test_excluir_partida.py` ya cubre `match-detail`: su comentario pasa a nombrar tambien `sites`.
+
+**Verificacion manual:** abrir una partida propia y comparar «De siempre» con *Por mapa y sitio* de Tendencias filtrado por ese mapa, restando las rondas de esta.
+
+Skills: no aplica (tabla con precedente en el repo).
+Skills del repo: statistical-analysis (denominador compartido y conteos en vez de tasas, arriba), testing-strategy (reparto de arriba).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
