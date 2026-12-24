@@ -1,7 +1,7 @@
 # 167. A cuantos compañeros vengas
 
-estado: implementado
-candado: revisor 2026-12-24T01:36Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/167-a-cuantos-companeros-vengas
 tipo: funcionalidad
 epica: escuadra
@@ -163,6 +163,22 @@ ninguna guia), ux-copy (textos del diseno, sin cambios), verification-before-com
 OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
+
+2026-12-24 sobre f481c1f8 (revisor 20261224T0103Z-r6it37), con dev e5d8a1bd adentro (la 170 y la 171). A ciegas primero, despues la ficha.
+
+Sin hallazgos. Veredicto: aprobar.
+
+- Oraculo aparte, escrito desde `metricas.md`, con el reloj y la ventana y sin leer `traded`: 60.000 feeds al azar (teamkills, suicidios, nicks sin fila,
+  autor vacio, bajas repetidas, `Death` y `PlayerLeave`), 34.297 oportunidades (184 tuyas, 738 de otro), **0 diferencias**.
+- Lo mismo por la base: 300 partidas de una ronda, una de cada diez excluida, `recompute` y `avenge_chances()`: conteos y % iguales por lado y en total.
+- Mutaciones, todas con un test que cae: tu `Death` o tu abandono no cortan, tu muerte no corta, vengador rival, autor sin fila, feed sin `traded`, borde en 30.
+- Limite de lo probado: relojes siempre hacia abajo. Con un reloj que sube, el vengador puede no ser el que marco `annotate_trades`; es la regla
+  de la migracion 0007, ya aceptada.
+- Criterios: los seis cubiertos por un test, el e2e o el texto. El diff no sale de `archivos:`; la fila de `metricas.md` y la de Muestra minima estan.
+- `verificar.sh`: VERDE f481c1f83 (1712 tests backend, 638 vitest, 209 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
