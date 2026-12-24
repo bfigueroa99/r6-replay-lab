@@ -110,6 +110,15 @@ modo o hay uno elegido (un enlace con `?gamemode=`).
 |---|---|
 | **Por modo** | Tus partidas agrupadas por el modo de la cabecera del `.rec` (Bomba, Rehén, Área segura, Bomba rápida; un id que el parser no conoce sale como `Unknown(<id>)`, y una partida sin modo como "Sin modo"). Partidas = partidas con alguna ronda tuya que pasa los filtros. Ganadas = partidas ganadas sobre las que tienen resultado; se lee de la partida entera, como "Lado inicial". Rondas ganadas, K/D y rating: las de siempre sobre las rondas de ese modo. |
 
+## Temporada
+
+En Tendencias. Es la temporada del juego que grabo el replay; el rango y los
+numeros de la cuenta estan en "Temporada en Ubisoft", que es otra cosa.
+
+| Metrica | Definicion |
+|---|---|
+| **Por temporada** | Tus partidas agrupadas por la temporada de `Match.game_version` (`Y11S3`, `Y11S3_Test` y `Y11S3.1` son la misma fila), de la mas nueva a la mas vieja. Una version vacia o con otra forma va a "Sin temporada", al final. Es la version con que se grabo, no la fecha: una partida del dia del cambio puede quedar en la anterior. Partidas = partidas con alguna ronda tuya que pasa los filtros. Ganadas = partidas ganadas sobre las que tienen resultado; se lee de la partida entera, asi que el filtro de lado no la cambia. Rondas ganadas, K/D y rating: los de siempre sobre todas las rondas de la temporada, sin promediar partidas. El rating usa el mismo 1.00 (todo tu historial) en todas las filas. No dice si mejoraste: entre dos temporadas cambian tambien los mapas, los operadores y los rivales. |
+
 ## Mapas por semana
 
 | Metrica | Definicion |
@@ -482,7 +491,7 @@ opinar:
 | Repetir el sitio tras perderlo | 8 pares por caso (`REPETIR_SITIO_MIN_RONDAS`): no se oculta, se avisa |
 | El sitio con el que abres la defensa | 5 partidas por apertura (`APERTURA_DEFENSA_MIN_PARTIDAS`): no se oculta, se avisa |
 | Repetir o cambiar el spawn | 8 rondas por caso (`REPETIR_SITIO_MIN_RONDAS`): no se oculta, se avisa |
-| Cortes de Tendencias (última ronda antes del cambio de lado, ronda anterior, marcador, como se cierran, hora, dia) | 30 rondas por fila: no se oculta, se avisa |
+| Cortes de Tendencias (última ronda antes del cambio de lado, ronda anterior, marcador, como se cierran, temporada, hora, dia) | 30 rondas por fila: no se oculta, se avisa |
 | Rondas perdidas sobreviviendo | 30 rondas perdidas por fila (`MUESTRA_CORTE`): no se oculta, se avisa |
 | Tendencia por partida | 10 partidas: con menos no hay linea. Si la ultima ventana junta menos de 30 rondas (`MUESTRA_CORTE`) la nota dice "pocas rondas" |
 | Buscador de rondas | 30 rondas con ganador (`MUESTRA_CORTE`): el porcentaje no se oculta, dice "pocas rondas" |

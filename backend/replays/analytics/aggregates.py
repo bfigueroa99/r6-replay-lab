@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from itertools import combinations
 
@@ -2443,30 +2444,28 @@ def by_start_side(**filters) -> list[dict]:
     return filas
 
 
-def by_gamemode(**filters) -> list[dict]:
-    """Tus partidas agrupadas por el modo de juego de la cabecera del `.rec`.
+def _por_dato_de_partida(campo: str, clave_de: Callable, **filters) -> dict:
+    """Tus partidas agrupadas por `clave_de` de una columna de `Match`, con sus numeros.
 
-    El modo es de la partida: con filtro de lado, el winrate de partida sigue
-    siendo el de la partida entera, como `by_start_side`. Una partida sin modo
-    (cabeceras viejas) queda en su propia fila con `gamemode` vacio.
+    El dato es de la partida: con filtro de lado, el winrate de partida sigue
+    siendo el de la partida entera, como `by_start_side`.
     """
     por_partida = _por_partida(**filters)
     datos = {
-        mid: (modo, won)
-        for mid, modo, won in Match.objects.filter(id__in=list(por_partida))
-        .values_list("id", "gamemode", "won")
+        mid: (clave_de(valor), won)
+        for mid, valor, won in Match.objects.filter(id__in=list(por_partida))
+        .values_list("id", campo, "won")
     }
     baseline = rating_baseline()
-    grupos: dict[str, list[int]] = {}
+    grupos: dict = {}
     for mid in por_partida:
-        grupos.setdefault(datos[mid][0] or "", []).append(mid)
+        grupos.setdefault(datos[mid][0], []).append(mid)
 
-    filas = []
-    for modo, mids in grupos.items():
+    filas = {}
+    for clave, mids in grupos.items():
         t = _fold([por_partida[m] for m in mids], baseline)
         decididas = [datos[m][1] for m in mids if datos[m][1] is not None]
-        filas.append({
-            "gamemode": modo,
+        filas[clave] = {
             "matches": len(mids),
             "matches_decided": len(decididas),
             "matches_won": sum(decididas),
@@ -2476,9 +2475,43 @@ def by_gamemode(**filters) -> list[dict]:
             "winrate": t["winrate"],
             "kd": t["kd"],
             "rating": t["rating"],
-        })
+        }
+    return filas
+
+
+def by_gamemode(**filters) -> list[dict]:
+    """Tus partidas agrupadas por el modo de juego de la cabecera del `.rec`.
+
+    Una partida sin modo (cabeceras viejas) queda en su propia fila con
+    `gamemode` vacio.
+    """
+    grupos = _por_dato_de_partida("gamemode", lambda modo: modo or "", **filters)
+    filas = [{"gamemode": modo, **fila} for modo, fila in grupos.items()]
     filas.sort(key=lambda f: (-f["matches"], f["gamemode"]))
     return filas
+
+
+# Sin el corte del final, un "Y11S123" se leeria como la temporada 12
+_TEMPORADA = re.compile(r"Y([0-9]{1,3})S([0-9]{1,2})(?![0-9])")
+
+
+def temporada_de(version: str | None) -> tuple[int, int] | None:
+    """Anio y temporada de `Match.game_version`: `Y11S3_Test` da `(11, 3)`. `None` si no lo dice."""
+    m = _TEMPORADA.match(version or "")
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def by_season(**filters) -> list[dict]:
+    """Tus partidas por temporada del juego, de la mas nueva a la mas vieja.
+
+    Se ordena por la tupla: como texto, `Y9S4` queda despues de `Y10S1`. Las
+    que no dicen de que temporada son van al final, con `season` vacio.
+    """
+    grupos = _por_dato_de_partida("game_version", temporada_de, **filters)
+    return [
+        {"season": f"Y{clave[0]}S{clave[1]}" if clave else "", **grupos[clave]}
+        for clave in sorted(grupos, key=lambda c: c or (-1, -1), reverse=True)
+    ]
 
 
 #: Partidas decididas por lado inicial para que un mapa de veredicto. Es el
