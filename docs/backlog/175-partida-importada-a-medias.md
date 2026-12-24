@@ -1,7 +1,7 @@
 # 175. Una partida importada a medias se completa cuando llegan sus otras rondas
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T02:23Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/175-partida-importada-a-medias
 tipo: bug
 epica: -
@@ -20,13 +20,13 @@ marcador cortado, la app no lo dice y la app instalada no tiene ningun boton que
 
 ## Criterios de aceptacion
 
-- [ ] Con R1 y R2 importadas, llega la R3 a la carpeta: «Importar replays» la toma, y quedan 3 rondas, el marcador y el resultado de la R3, y una sola
+- [x] Con R1 y R2 importadas, llega la R3 a la carpeta: «Importar replays» la toma, y quedan 3 rondas, el marcador y el resultado de la R3, y una sola
       partida. Test que falla con el codigo de hoy.
-- [ ] La importacion automatica (`vigilante.revisar`) hace lo mismo en la pasada siguiente. Test.
-- [ ] Una carpeta importada que no cambio no se vuelve a leer: ni con el boton ni en cada pasada del vigilante. Test.
-- [ ] Si la carpeta tiene **menos** `.rec` que las rondas guardadas (Siege los rota), no se toca nada. Test.
-- [ ] Una partida excluida sigue excluida despues de completarse. Test.
-- [ ] `/api/import/status/` la cuenta como pendiente mientras le falten rondas por leer, y no como importada. Test.
+- [x] La importacion automatica (`vigilante.revisar`) hace lo mismo en la pasada siguiente. Test.
+- [x] Una carpeta importada que no cambio no se vuelve a leer: ni con el boton ni en cada pasada del vigilante. Test.
+- [x] Si la carpeta tiene **menos** `.rec` que las rondas guardadas (Siege los rota), no se toca nada. Test.
+- [x] Una partida excluida sigue excluida despues de completarse. Test.
+- [x] `/api/import/status/` la cuenta como pendiente mientras le falten rondas por leer, y no como importada. Test.
 
 ## Fuera de alcance
 
@@ -106,11 +106,42 @@ OMC: plan=— (chica y de una forma obvia) · revisión=— · verificación=—
 
 ## Implementacion
 
+(dev 20261224T0222Z-r6it45) La regla del diseno, en `ingest.esta_al_dia`: la usan el boton, el vigilante, `import/status` y `watch_replays`. `_import` no cambio.
+
+**Causa.** `pending_folders` saltaba toda carpeta cuyo nombre ya estaba en `Match`, sin mirar cuantos `.rec` tenia; `watch_replays` repetia la misma cuenta.
+
+**Rojo antes del arreglo** (`manage.py test tests.test_ingest tests.test_ajustes`, `FAILED (failures=7)`): llega tarde, excluida, `status`, los dos de `watch_replays`, `.rec`
+ilegible y vigilante. Los demas son guardas, y pasaban antes. Con el arreglo puesto se rompio a mano cada pieza (`Max`, `is_file`, `<=` por `==` y por `<`, la firma de
+`watch_replays`): cada una tira al menos un test.
+
+**Desvios del diseno:**
+- Sin `order_by()` en `rondas_guardadas`: Django 5 ya no mete el orden del modelo en el GROUP BY (mirado en el SQL), y ningun test caia al sacarlo.
+- Tres tests de mas: una carpeta llamada `x.rec`, dos partidas con el mismo nombre de carpeta y el reintento de `watch_replays`. A los de `watch_replays` se les tapa
+  `signal.signal`, o el comando se queda con el Ctrl+C de la suite.
+
+**Lo que mostro el perfil de la base** (skill de turno `explore-data`; 5 partidas sinteticas, 14 rondas y despues 15): al completarse no hay `match_id` ni rondas repetidas,
+`rounds_count` es igual a las rondas en todas, y el unico `won` nulo desaparece. Dos limites:
+- Con una **copia** de una ronda (`... - copia.rec`) en una carpeta ya importada, la partida pasa a pendiente y «Importar replays» da `IntegrityError` en cada clic. Antes de
+  este cambio esa carpeta se saltaba sin decir nada. Lo guardado no se toca. El arreglo es la idea T49 (ficha 182): al disenarla, contar los archivos que se ignoran, o
+  quedaria pendiente siempre.
+- Una carpeta entera copiada con otro nombre sigue pendiente siempre, igual que antes de este cambio.
+
+El aviso dice «1 partida nueva» tambien cuando una se completa; no estaba en la ficha y no se toco. Sin probar con `.rec` de Siege: los de aca son sinteticos.
+
+verificar.sh: VERDE 51d285a86 (1743 tests backend, 644 vitest, 213 e2e).
+
+Skills: no aplica.
+Skills del repo: systematic-debugging (causa y repro), test-driven-development (7 en rojo), ux-copy (la nota del panel), verification-before-completion (verificar.sh). modern-web-guidance: no aplica, solo cambia una frase. Skill de turno: explore-data.
+OMC: plan=— · revisión=0 CRITICAL/HIGH, 1 LOW (el aviso «partida nueva», sin arreglar) (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
+
 ## Revision
 
 ## QA
 
 ## Verificar en el PC
+
+Con la importacion automatica apagada: sacar de una partida sin importar su ultimo `.rec`, importarla, devolver el archivo. Datos dice 1 pendiente, «Importar replays» la
+completa y Pendientes vuelve a 0.
 
 ## Pendiente
 
