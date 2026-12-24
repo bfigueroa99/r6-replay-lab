@@ -308,6 +308,15 @@ class PartidaAMediasTests(TestCase):
             call_command("watch_replays", "--once", stdout=io.StringIO())
         self.assertEqual(self._numeros(), [1, 2, 3])
 
+    def test_watch_replays_espera_a_que_la_partida_termine(self):
+        self._importar(1, 2)
+        escribir_ronda(self.carpeta, 3, hace=5)
+        salida = io.StringIO()
+        with mock.patch(f"{WATCH}.signal.signal"):
+            call_command("watch_replays", "--once", stdout=salida)
+        self.assertIn("partida en curso", salida.getvalue())
+        self.assertEqual(self._numeros(), [1, 2])
+
     def test_watch_replays_no_reintenta_en_cada_vuelta_lo_que_no_pudo_leer(self):
         self._importar(1, 2)
         escribir_ronda(self.carpeta, 3).write_bytes(b"")
