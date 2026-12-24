@@ -1,7 +1,7 @@
 # 169. El buscador de rondas no suelta el foco ni dice un 100 % obvio
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-24T02:18Z
 rama: claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas
 tipo: bug
 epica: -
