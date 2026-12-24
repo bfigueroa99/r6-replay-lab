@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 02:21 UTC por arquitecto (sesion 20261224T0212Z-r6it44; motivo: pedido)
+actualizado: 2026-12-24 02:32 UTC por release, qa, revisor, po (sesion 20261224T0150Z-r6it42; motivo: por estado: 1 entregado)
 playbook: origin/dev@37eecd0b
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,29 +11,29 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas | docs/backlog/169-dos-detalles-del-buscador-de-rondas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas?expand=1) |
-| claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil | docs/backlog/174-detalle-de-ronda-cortado-en-movil.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil?expand=1) |
+| claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas | docs/backlog/169-dos-detalles-del-buscador-de-rondas.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas?expand=1) |
+| claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil | docs/backlog/174-detalle-de-ronda-cortado-en-movil.md | entregado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil?expand=1) |
+| claude/equipo-dev/175-partida-importada-a-medias | docs/backlog/175-partida-importada-a-medias.md | en curso 2026-12-24 | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/175-partida-importada-a-medias?expand=1) |
 | claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice | docs/backlog/176-ganador-inventado-si-el-marcador-no-lo-dice.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice?expand=1) |
 
-COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=0 disenado=3 en_curso=0 huerfanas=0 implementado=1 revisado=2 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=145 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
+COLA=4 (tope 4)  TOTAL=4 (tope 6)
+RESUMEN propuesto=2 disenado=2 en_curso=1 huerfanas=0 implementado=0 revisado=1 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=145 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` de cada una con dev y por pares: ninguna choca.
+`git merge-tree --write-tree` de cada una con dev y por pares: ninguna choca con dev; entre ellas, solo la 175 con la 176.
 
-1. `claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil`: revisado; libera a la 177.
-2. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: revisado; con la 175 libera a la 178. Su pregunta para el humano es del tramo 2 (P14), no de este.
-3. `claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas`: implementado; libera a la 180.
-
-Siguiente Dev: la 175 (bug, prioridad 1) ya es tomable, y libera a la 178 y la 179.
+1. `claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil`: entregada; la fusiona el turno que la entrego. Libera a la 177.
+2. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: en QA de otro turno. Con la 175 libera a la 178.
+3. `claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas`: revisada, espera QA de otro contexto. Libera a la 180.
+4. `claude/equipo-dev/175-partida-importada-a-medias`: en curso. Choca con la 176: la que llegue segunda fusiona dev.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 26 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 161, 164, 165, 167, 168, 170).
-- Epicas en curso: revision-de-rondas: 159 y 168 en dev, 173 y 177 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 y 170 en dev; escuadra: 109, 141 y 144 en dev, 167 en dev; lado-y-marcador: 145 y 160 en dev; datos: 161 en dev, 179 en papel; temporada-y-modo: 180 en papel.
-- Papel: PAPEL_TIPOS=funcionalidad:5 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:0 de 3 ramas de trabajo.
-- `ALCANCE.md`: 146 ideas libres. Nuevas de este turno: T49 (una copia de un `.rec` en la carpeta tumba la partida).
+- Epicas en curso: revision-de-rondas: 159 y 168 en dev, 173 y 177 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 y 170 en dev; escuadra: 109, 141 y 144 en dev, 167 en dev; lado-y-marcador: 145 y 160 en dev; datos: 161 en dev, 179 en papel; temporada-y-modo: 180 en papel; impacto: 181 en papel.
+- Papel: PAPEL_TIPOS=funcionalidad:6 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:0 de 4 ramas de trabajo.
+- `ALCANCE.md`: 145 ideas libres. Nuevas de este turno: C24 (volver a ver las veces que nadie vengó a tu compañero) y K20 (de la celda de la 181 a sus rondas). E15 se tacha: ya existe.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 167:1 161:1 170:1 168:1 160:1 165:1 164:0 149:1 158:1 159:2)
@@ -44,17 +44,18 @@ Siguiente Dev: la 175 (bug, prioridad 1) ya es tomable, y libera a la 178 y la 1
 |---|---|---|---|---|---|---|
 | 49-mapas-rehechos-mezclan-lados | descartado (premisa falsa: las versiones de un mapa ya comparten slug y nombre; separarlas es decision de producto P10) | bug | temporada-y-modo | 2 | backend | - |
 | 108-rivales-que-te-abren | descartado (premisa falsa: Duelos, tabla Por rival, ya tiene la columna De apertura con le abriste-te abrió por rival, con el mismo criterio de nemesis, sin teamkills y con los filtros globales) | funcionalidad | rivales | 3 | fullstack | - |
-| 167-a-cuantos-companeros-vengas | en curso | funcionalidad | escuadra | 3 | fullstack | - |
 | 169-dos-detalles-del-buscador-de-rondas | en curso | bug | - | 4 | frontend | - |
 | 172-rivales-que-te-clutchean | disenado | funcionalidad | rivales | 3 | fullstack | - |
 | 173-sitios-de-la-partida-con-tu-historial | disenado | funcionalidad | revision-de-rondas | 3 | fullstack | - |
 | 174-detalle-de-ronda-cortado-en-movil | en curso | bug | - | 2 | frontend | - |
-| 175-partida-importada-a-medias | disenado | bug | - | 1 | fullstack | - |
+| 175-partida-importada-a-medias | en curso | bug | - | 1 | fullstack | - |
 | 176-ganador-inventado-si-el-marcador-no-lo-dice | en curso | bug | datos-nuevos-del-parser | 1 | parser | - |
 | 177-linea-de-vivos-de-la-ronda | disenado | funcionalidad | revision-de-rondas | 3 | frontend | - |
 | 178-rec-ilegible-no-tumba-la-partida | disenado | bug | - | 1 | parser | - |
 | 179-rondas-que-faltan-en-el-detalle | disenado | funcionalidad | datos | 3 | fullstack | - |
 | 180-tus-numeros-por-temporada | disenado | funcionalidad | temporada-y-modo | 2 | fullstack | - |
+| 181-cuanto-ganas-segun-los-vivos | propuesto | funcionalidad | impacto | 2 | fullstack | - |
+| 182-copia-de-un-rec-no-tumba-la-partida | propuesto | bug | - | 2 | parser | - |
 
 FRENADAS=4 (la 177 espera a la 174; la 178 espera a la 175, la 176; la 179 espera a la 173, la 175, la 177; la 180 espera a la 169) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
@@ -62,13 +63,13 @@ FRENADAS=4 (la 177 espera a la 174; la 178 espera a la 175, la 176; la 179 esper
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-24 02:12 | (sesion 20261224T0103Z-r6it37) 171 `aprobado` -> `entregado` -> en dev: [PR #188](https://github.com/bfigueroa99/r6-replay-lab/pull/188) (e5d8a1bd), VERDE 3e11e6327 (1692, 634, 207). Pruebas del playbook ok (29). Antes, (sesion 20261224T0129Z-r6it40) 161 `aprobado` -> `entregado` -> en dev: [PR #189](https://github.com/bfigueroa99/r6-replay-lab/pull/189) (cf3ce3e8), VERDE a5502e056 (1711, 640, 211). La 171, que estaba `entregado` al arrancar, la fusiono otro turno (PR #188). Pruebas del playbook ok (29). |
-| qa | 2026-12-24 02:12 | (sesion 20261224T0103Z-r6it37) 171 `revisado` -> `aprobado`: importada con el codigo de dev y corregida con `recompute`, 8 filas, igual que importar de nuevo; rating y clutch recalculados a mano. Antes, (sesion 20261224T0129Z-r6it40) 161 `revisado` -> `aprobado`: 15 partidas a las que se les borraron archivos, importadas con el comando de verdad, 0 diferencias; el e2e suma el CSV del panel, que podia salir con una columna vacia sin que nada lo viera. |
-| revisor | 2026-12-24 02:12 | (sesion 20261224T0103Z-r6it37) 167 y 174 `implementado` -> `revisado`, sin hallazgos. 167: 60.000 rondas al azar contra un oraculo sobre el reloj, 0 diferencias; VERDE f481c1f83 (1712, 638, 209). 174: medida de 320 a 1280 px contra la regla vieja; VERDE 4d9f8bdf5 (1692, 634, 210). Antes, (sesion 20261224T0129Z-r6it40) 176 `implementado` -> `revisado`, con un MEDIUM que no frena (P15): 60.000 rondas al azar contra un oraculo aparte, 0 diferencias; dos pruebas nuevas por mutaciones que sobrevivian. VERDE 8a707d072 (1724, 640, 211). |
+| release | 2026-12-24 02:32 | (sesion 20261224T0150Z-r6it42) 167 `aprobado` -> `entregado` -> en dev: [PR #190](https://github.com/bfigueroa99/r6-replay-lab/pull/190) (37eecd0b), VERDE 277d2d5db (1731, 644, 213). La 161, `entregado` al arrancar, la fusiono el turno que la entrego (PR #189). Pruebas del playbook ok (29). Antes, (sesion 20261224T0103Z-r6it37) 171 `aprobado` -> `entregado` -> en dev: [PR #188](https://github.com/bfigueroa99/r6-replay-lab/pull/188) (e5d8a1bd), VERDE 3e11e6327 (1692, 634, 207). Pruebas del playbook ok (29). |
+| qa | 2026-12-24 02:32 | (sesion 20261224T0150Z-r6it42) 167 `revisado` -> `aprobado`: 40 partidas al azar importadas con el comando de verdad, 318 oportunidades, iguales a una cuenta aparte y a *Quién te venga* visto desde cada compañero; el e2e suma el CSV, que podia decir `Attack` sin que nada lo viera. La 174 y la 176 tenian candado vivo de otra QA. Antes, (sesion 20261224T0103Z-r6it37) 171 `revisado` -> `aprobado`: importada con el codigo de dev y corregida con `recompute`, 8 filas, igual que importar de nuevo; rating y clutch recalculados a mano. |
+| revisor | 2026-12-24 02:32 | (sesion 20261224T0150Z-r6it42) 169 `implementado` -> `revisado`, sin hallazgos: 25 Enter seguidos en Partidas (80) y Rondas (480) no sueltan el foco ni se pasan del borde. VERDE ec733d779 (1731, 644, 214). Antes, (sesion 20261224T0103Z-r6it37) 167 y 174 `implementado` -> `revisado`, sin hallazgos. 167: 60.000 rondas al azar contra un oraculo sobre el reloj, 0 diferencias; VERDE f481c1f83 (1712, 638, 209). 174: medida de 320 a 1280 px contra la regla vieja; VERDE 4d9f8bdf5 (1692, 634, 210). |
 | dev | 2026-12-24 02:12 | (sesion 20261224T0103Z-r6it37) 169 `disenado` -> `implementado`: paginar Rondas y Partidas con el teclado no suelta el foco, y «Ganaste un 1vX» no dice un 100 % obvio. VERDE a153a92a8 (1711, 640, 212); los tests en rojo antes. Antes, (sesion 20261224T0137Z-r6it41, rol pedido) 176 (tramo 1) `disenado` -> `implementado`: si el marcador no dice quien gano, desempata el feed y la partida avisa en que rondas. VERDE c8c66558c (1703, 634, 207); tests en rojo antes; 20.000 rondas al azar contra el codigo de dev: solo cambian las que la regla vieja le daba al equipo muerto. |
 | arquitecto | 2026-12-24 02:21 | (sesion 20261224T0212Z-r6it44, rol pedido) 178, 179 y 180 `propuesto` -> `disenado`. 178, plan por consenso (pasada propia) y spike con `.rec` sinteticos, 1724 tests en verde: se salta el archivo ilegible, una ronda guardada nunca se pierde y una firma de la carpeta evita releerla; agrega la migracion 0008, sin `recompute`. 179: la regla de la 161 en una sola funcion y sin consultas nuevas. 180: comparte el agregado de «Por modo», probado en el spike. Antes, (sesion 20261224T0128Z-r6it39, rol pedido) 175, 176 y 177 `propuesto` -> `disenado`, las tres probadas en un spike. 175: tambien `watch_replays`; espera a la 161 y la 167. 176, en dos tramos: el feed desempata y la partida avisa, tomable ya; dejar rondas sin ganador bajaria el winrate principal, que divide por todas, y espera al humano. 177: un paso por segundo con salidas, igual a `ventaja_maxima` en 20.203 rondas; espera a la 161, la 167 y la 174. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
-| po | 2026-12-24 02:10 | (sesion 20261224T0129Z-r6it40) propone 178 (un `.rec` ilegible tumba la partida entera, reproducido), 179 (el detalle dice que rondas faltan) y 180 (tus numeros por temporada); ideas A15 y G12. Antes, (sesion 20261224T0123Z-r6it38, rol pedido) propone 175 (una partida importada a medias no se completa nunca, reproducido), 176 (con un marcador que no sube para nadie, o sube para los dos, la ronda sale con un ganador inventado, reproducido) y 177 (linea de vivos de la ronda); ideas F36, G11, T46 y T47. |
+| po | 2026-12-24 02:32 | (sesion 20261224T0150Z-r6it42) propone 181 (cuanto ganas segun los vivos de cada equipo, con el calculo probado) y 182 (una copia de un `.rec` tumba la partida, reproducido); ideas C24 y K20; E15 tachada porque ya existe. Antes, (sesion 20261224T0129Z-r6it40) propone 178 (un `.rec` ilegible tumba la partida entera, reproducido), 179 (el detalle dice que rondas faltan) y 180 (tus numeros por temporada); ideas A15 y G12. |
 
 ## Para el humano
 
@@ -88,6 +89,7 @@ FRENADAS=4 (la 177 espera a la 174; la 178 espera a la 175, la 176; la 179 esper
 - Verificar en el PC (149, ya en dev): en la app de escritorio, «Descargar tus rondas (CSV)» de Datos abre el dialogo de guardar; en Excel en español, Datos > Desde texto/CSV, `death_elapsed` tiene que quedar bajo 200 (41,5 y no 415).
 - Verificar en el PC (171, ya en dev): `manage.py backup`, `recompute --dry-run` (0 filas si nunca hubo un teamkill estando solo), `recompute`.
 - Verificar en el PC (161, ya en dev): en Datos, «Rondas que faltan»: abrir una de la lista y comprobar en su carpeta que ese `.rec` no esta.
+- Verificar en el PC (167, ya en dev): en Compañeros, «A cuántos vengas», con una partida corta filtrada por fecha: las *Oportunidades* son las bajas de compañeros antes de la tuya en el feed.
 
 ## Para el equipo
 
