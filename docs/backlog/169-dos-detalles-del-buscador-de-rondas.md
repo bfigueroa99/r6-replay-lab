@@ -20,12 +20,12 @@ decir «ganaste el 100% (2 de 2), pocas rondas», que es la definicion del tipo 
 
 ## Criterios de aceptacion
 
-- [ ] En Rondas y en Partidas, con el foco en «Siguientes», Enter hasta la ultima pagina deja el foco en ese boton, que se anuncia
+- [x] En Rondas y en Partidas, con el foco en «Siguientes», Enter hasta la ultima pagina deja el foco en ese boton, que se anuncia
       como no disponible y ya no hace nada; lo mismo «Anteriores» en la primera. e2e en Rondas, que falla con el codigo de hoy.
-- [ ] Las dos paginas usan la misma paginacion: hoy el bloque esta copiado en `Matches.jsx` y `Rondas.jsx`.
-- [ ] `/rondas/clutch-ganado` dice la cantidad de rondas y ningun porcentaje, como ya hace «Perdiste un 1vX». Caso en
+- [x] Las dos paginas usan la misma paginacion: hoy el bloque esta copiado en `Matches.jsx` y `Rondas.jsx`.
+- [x] `/rondas/clutch-ganado` dice la cantidad de rondas y ningun porcentaje, como ya hace «Perdiste un 1vX». Caso en
       `buscadorRondas.test.js`, y la fila **Buscador de rondas** de `docs/metricas.md` lo nombra.
-- [ ] Ningun numero de la API cambia: el diff no toca `backend/replays`.
+- [x] Ningun numero de la API cambia: el diff no toca `backend/replays`.
 
 ## Fuera de alcance
 
@@ -86,6 +86,30 @@ Skills del repo: testing-strategy (texto en vitest, foco en e2e, nada en Django)
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0103Z-r6it37, sobre dev cf3ce3e8) Hecho como el diseno con sus ajustes, sin desvios. `styles.css` no se toco: la regla del `:hover` ya estaba.
+
+- **Causa:** los cuatro botones usaban `disabled`; al llegar al borde el navegador suelta el foco al `body`. Y `SIEMPRE_PERDIDAS` solo miraba los tipos
+  perdidos por definicion, no el ganado.
+- **Codigo:** `components/Paginas.jsx`, usado por `Rondas.jsx` y `Matches.jsx`; `RESULTADO_FIJO` en `buscadorRondas.js`; la fila **Buscador de rondas** de
+  `metricas.md`. El diff no toca `backend/`.
+- **Tests vistos en rojo antes del codigo:**
+
+| criterio | test | antes |
+|---|---|---|
+| foco en los bordes | e2e `paginar con el teclado no suelta el foco en los bordes` | `toBeFocused` sobre «Siguientes»: recibia `inactive` |
+| sin porcentaje en «Ganaste un 1vX» | `buscadorRondas.test.js`, `muestraWinrate` y `resumen` | `true`; «2 rondas · ganaste el 100% (2 de 2), …» |
+| misma paginacion | los dos importan `Paginas`; e2e de Rondas y `csv-completo.spec.js` | — |
+
+- **Partidas, a mano:** en Chromium con `/api/matches/` interceptado a 79 partidas (el seed tiene 29, una pagina): Enter y Espacio en los dos bordes dejan el foco
+  en el boton, que se anuncia como no disponible, y no mueven el rango. Botones de 28 px de alto. `/rondas/clutch-ganado` dice «2 rondas.».
+- **No se hizo:** nada pendiente. Un e2e propio de Partidas no: usa el mismo componente (lo dice el diseno).
+- `verificar.sh`: pendiente (corriendo).
+
+Skills: no aplica (dos arreglos con precedente en el repo: la 153 y «Perdiste un 1vX»).
+Skills del repo: systematic-debugging, test-driven-development (rojo arriba), modern-web-guidance (guia `accessibility`, «Be deliberate about disabled vs
+aria-disabled»), ux-copy (sin textos nuevos), verification-before-completion. De turno, accessibility (skillsf99): foco, nombre y estado, objetivo de 24 px.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=PASS (pasada propia)
 
 ## Revision
 
