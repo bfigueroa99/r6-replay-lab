@@ -88,6 +88,8 @@ desvios: la regla de dos columnas no se toca.
 **Mirado en Chromium** en todas las rondas de tres partidas de `seed_demo`: a 320, 375, 430, 600, 768, 900, 901, 920 y 1280 px nada de `#rondas` pasa el borde
 interior del panel. La tabla se desplaza solo a 320, 375 y 430 (444 px en 262, 317 y 372). La barra de recorrido de la 168 tambien entra.
 
+`verificar.sh`: VERDE 8a80eb7e6 (1686 tests backend, 634 vitest, 210 e2e). Despues solo cambio esta ficha.
+
 Skills: ninguna de afuera.
 Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (buscada; la guia `css-layout` recomienda `fr` y
 `minmax`, sin tratar este caso), verification-before-completion.
