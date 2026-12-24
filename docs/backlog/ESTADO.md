@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 00:13 UTC por qa, release, dev, revisor (sesion 20261223T2332Z-r6it31; motivo: por estado: 2 revisado)
+actualizado: 2026-12-24 00:21 UTC por arquitecto (sesion 20261224T0014Z-r6it33; motivo: pedido)
 playbook: origin/dev@ac5dd981
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 12 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,20 +11,20 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/166-resumen-de-ronda-sin-abandonos | docs/backlog/166-resumen-de-ronda-sin-abandonos.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/166-resumen-de-ronda-sin-abandonos?expand=1) |
+| claude/equipo-dev/166-resumen-de-ronda-sin-abandonos | docs/backlog/166-resumen-de-ronda-sin-abandonos.md | entregado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/166-resumen-de-ronda-sin-abandonos?expand=1) |
 | claude/equipo-dev/168-recorrer-las-rondas-encontradas | docs/backlog/168-recorrer-las-rondas-encontradas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/168-recorrer-las-rondas-encontradas?expand=1) |
 | claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas | docs/backlog/170-csv-de-todas-las-rondas-encontradas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas?expand=1) |
 
 COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=4 disenado=3 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=3 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` de cada una con dev y por pares: chocan `claude/equipo-dev/168-recorrer-las-rondas-encontradas` con `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`.
 
-1. `claude/equipo-dev/166-resumen-de-ronda-sin-abandonos`: revisado; candado qa 2026-12-24T00:05Z.
+1. `claude/equipo-dev/166-resumen-de-ronda-sin-abandonos`: entregado.
 2. `claude/equipo-dev/168-recorrer-las-rondas-encontradas`: implementado; candado revisor 2026-12-24T00:11Z.
-3. `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`: implementado.
+3. `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`: implementado. Ojo antes de fusionar: su `README.md` paso de CRLF a LF, asi que el diff reescribe el archivo entero (el cambio real son pocas lineas; `git diff --ignore-space-at-eol`). Conviene devolverlo a CRLF.
 
 ## Alcance
 
@@ -48,12 +48,12 @@ RESUMEN propuesto=4 disenado=3 en_curso=0 huerfanas=0 implementado=1 revisado=0 
 | 168-recorrer-las-rondas-encontradas | en curso | funcionalidad | revision-de-rondas | 2 | frontend | - |
 | 169-dos-detalles-del-buscador-de-rondas | disenado | bug | - | 4 | frontend | - |
 | 170-csv-de-todas-las-rondas-encontradas | en curso | funcionalidad | exportar | 3 | fullstack | - |
-| 171-1vx-cuenta-un-teamkill-propio | propuesto | bug | - | 1 | backend | - |
+| 171-1vx-cuenta-un-teamkill-propio | disenado | bug | - | 1 | backend | - |
 | 172-rivales-que-te-clutchean | propuesto | funcionalidad | rivales | 3 | fullstack | - |
 | 173-sitios-de-la-partida-con-tu-historial | propuesto | funcionalidad | revision-de-rondas | 3 | fullstack | - |
 | 174-detalle-de-ronda-cortado-en-movil | propuesto | bug | - | 2 | frontend | - |
 
-FRENADAS=0 | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
+FRENADAS=1 (la 169 espera a la 168, la 170) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
 ## Ultimo turno de cada rol
 
@@ -63,7 +63,7 @@ FRENADAS=0 | disenado que esperan a una ficha que no esta en dev: no cuentan en 
 | qa | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 160 y 165 tenian candado vivo de otros turnos: fallback como revisor sobre la 166. En paralelo o antes, (sesion 20261223T2257Z-r6it28) 163 `revisado` -> `aprobado`: las mismas rondas con y sin teamkills, dos mutaciones. 165 `revisado` -> `aprobado`: 96 valores recalculados desde SQLite sin diferencias, seis partidas en Chromium, tres mutaciones. VERDE 8207656f6 (1651, 605, 193). |
 | revisor | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 166 `implementado` -> `revisado`, sin hallazgos: 20.000 rondas al azar contra una cuenta segundo a segundo, 203 rondas por la API, seis mutaciones y tres tests de borde nuevos. VERDE 4ddc81fe9 (1663, 597, 192). La 168 tenia candado vivo de otro turno. En paralelo o antes, (sesion 20261223T2257Z-r6it28) la 160 tenia candado vivo de r6it29: hizo la QA de la 165 (fallback del rol). |
 | dev | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 170 `disenado` -> `implementado`: el CSV de Rondas y Partidas trae todas las paginas; si la lista cambia o falla, lo dice y no baja nada. VERDE 2a8a93ec1 (1666, 621, 200). En paralelo o antes, (sesion 20261223T2257Z-r6it28) 168 `disenado` -> `implementado`: desde Rondas se recorren las rondas encontradas una tras otra, tambien entre partidas, y se vuelve a la misma pagina. VERDE 67a304698 (1651, 617, 199). Bug nuevo, ficha 174: el detalle de la ronda se corta en el telefono. |
-| arquitecto | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) 167, 169 y 170 `propuesto` -> `disenado`. La 167 lee la marca de trade guardada y no la ventana, para moverse junto con *Muerte tradeada*; espera a la 160 y la 165. La 169 y la 170 estan libres y no tocan el backend. En paralelo o antes, (arquitecto 20261223T2249Z-r6it27) 166, 168 y 161 `propuesto` -> `disenado`. 166 y 168 con spike: la 166 suma lo que faltaba en la ficha (quien se va en preparacion trae otro reloj); la 168 corrio entera en Chromium y destapo tres trampas de la vuelta a la lista. La 161 corrige dos premisas: esas partidas si entran en las mitades, y «Importar replays» no relee una carpeta ya importada. La 168 espera a la 165; la 161, a la 160 y la 165; la 166 esta libre. |
+| arquitecto | 2026-12-24 00:21 | (sesion 20261224T0014Z-r6it33) 171 `propuesto` -> `disenado`, con spike: una condicion en `one_vx`; destapo que el test de paridad con el parser si cambia, y le da un oraculo nuevo (0 diferencias en 3000 rondas con el arreglo, 160 sin el). Revalidadas las tres disenadas: 161 y 167 libres (160 y 165 en dev); la 169 pasa a esperar a la 168 y la 170, que ya tienen codigo en sus archivos. Papel en el tope de 3 `disenado`: 172, 173 y 174 siguen `propuesto`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) propone 171 (bug de prioridad 1: el 1vX cuenta un teamkill propio, reproducido), 172 (rivales que te ganan el 1vX) y 173 (los sitios de la partida contra tu historial); 163 en dev; ideas D23, H18 y H19. En paralelo o antes, (po 20261223T2127Z-r6it22) propone 168 (recorrer las rondas encontradas), 169 (foco y 100 % obvio del buscador) y 170 (el CSV de Rondas y Partidas trae todo); ideas E29, F35 y T36. |
 
