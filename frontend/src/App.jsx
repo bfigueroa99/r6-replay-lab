@@ -141,20 +141,21 @@ export default function App() {
   // La URL manda cuando la trae el navegador (carga, recarga, Atras, URL
   // pegada) o cuando viene con filtros; un Link interno sin query ("Ver en
   // Duelos") hereda los del estado, que es lo que mantiene los filtros al
-  // cambiar de pagina. Solo se navega si la query difiere: sin eso, bucle.
+  // cambiar de pagina, salvo que pida los suyos exactos (volver a la lista de
+  // Rondas, que puede no tener ninguno). Solo se navega si la query difiere: sin eso, bucle.
   useEffect(() => {
     if (!usaFiltros(location.pathname)) return
     const actual = location.search.replace(/^\?/, '')
     const desdeUrl = filtrosDeUrl(actual)
     const canonica = queryDeFiltros(desdeUrl)
-    if (navigationType === 'POP' || canonica !== '' || actual !== '') {
+    if (navigationType === 'POP' || canonica !== '' || actual !== '' || location.state?.filtrosExactos) {
       if (!mismosFiltros(desdeUrl, filtrosActuales.current)) setFilters(desdeUrl)
       // ?days=abc&x=1: la barra de direcciones no puede decir algo que la pagina no hace
       if (canonica !== actual) navigate(conFiltros(location.pathname, desdeUrl), { replace: true })
     } else if (queryDeFiltros(filtrosActuales.current) !== '') {
       navigate(conFiltros(location.pathname, filtrosActuales.current), { replace: true })
     }
-  }, [location.pathname, location.search, navigationType, navigate])
+  }, [location.pathname, location.search, location.state, navigationType, navigate])
 
   // El aviso no se va solo: un error tiene que poder leerse entero (WCAG
   // 2.2.1). Al cerrarlo el boton Cerrar desaparece, y el foco vuelve al de

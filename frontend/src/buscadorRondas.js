@@ -3,8 +3,11 @@
  * Los numeros salen de `/api/rounds/`.
  */
 
-import { qs } from './api.js'
+import { queryDeFiltros } from './filtrosUrl.js'
 import { MUESTRA_CORTE } from './muestra.js'
+
+/** Rondas por pagina: el detalle la necesita para volver a la que tiene su ronda. */
+export const POR_PAGINA = 50
 
 /** Las claves son las de `TIPOS_DE_RONDA` del backend y van en la URL. */
 export const TIPOS = [
@@ -56,10 +59,11 @@ export function resumen(data, tipo, resultado) {
 
 /**
  * Para `offsetVigente`: con otra busqueda se vuelve a la primera pagina. No es
- * la clave de Partidas, que ignora lado, operador y sitio.
+ * la clave de Partidas, que ignora lado, operador y sitio. Con la query
+ * canonica y no con `qs`, que depende del orden en que se eligieron.
  */
 export function claveDeBusqueda(filtros, tipo, resultado) {
-  return `${qs(filtros)}|${tipo}|${resultado}`
+  return `${queryDeFiltros(filtros)}|${tipo}|${resultado}`
 }
 
 /** `number` es el de la base (0 = R1); `orden` fija el de la API en la tabla. */
