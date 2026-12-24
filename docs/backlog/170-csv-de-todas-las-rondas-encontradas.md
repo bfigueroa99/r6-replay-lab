@@ -1,7 +1,7 @@
 # 170. El CSV de Rondas y Partidas trae todo lo encontrado, no solo la pagina
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24T00:52Z
 rama: claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas
 tipo: funcionalidad
 epica: exportar
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: QA de la 159 (20261223T2127Z-r6it22): con 146 rondas encontradas, «Descargar CSV» baja 50
 archivos: frontend/src/traerTodo.js, frontend/src/traerTodo.test.js, frontend/src/components/ui.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/e2e/csv-completo.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, dev 20261223T2332Z-r6it31, revisor 20261224T0004Z-r6it32
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, dev 20261223T2332Z-r6it31, revisor 20261224T0004Z-r6it32, qa 20261224T0026Z-r6it35
 
 ## PR
 
