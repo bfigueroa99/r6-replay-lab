@@ -1,7 +1,7 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24T00:19Z
 rama: -
 tipo: bug
 epica: -
