@@ -1,7 +1,7 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
-estado: implementado
-candado: revisor 2026-12-24T00:34Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio
 tipo: bug
 epica: -
@@ -129,6 +129,31 @@ refactor de `one_vx`, que tiene mas de 50 lineas pero no es de esta ficha.
 OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
+
+2026-12-24 sobre a907209c (revisor 20261224T0034Z-r6it36), con dev 3bcf0b63 adentro. A ciegas primero, despues la ficha.
+
+- [estilo] [LOW] `backend/replays/analytics/metrics.py:23`
+  Que pasa: la tabla de definiciones del modulo todavia nombra una sola diferencia de `one_vx` con r6-dissect (el abandono).
+  Por que es cierto: el docstring de la funcion y `metricas.md` ya dicen dos; esa linea no se toco.
+  Arreglo sugerido: «... quien se fue (PlayerLeave) esta fuera de la ronda y un teamkill no suma». No frena; se puede hacer con la proxima ficha
+  que toque el archivo.
+
+**Que se probo:**
+- Oraculo aparte, escrito desde `metricas.md` y sin mirar el diseno (indice del evento que te deja solo, mas rivales en pie al final), con abandonos,
+  muertes sin autor, teamkills, suicidios y victimas desconocidas: 58.210 rondas al azar, 21.625 con 1vX, **0 diferencias**. Con el codigo de dev, 9.278.
+  Quedaron afuera 1.790 en que el ultimo del ganador se fue en vez de caer: esa regla es de la ficha 69 y no cambia.
+- Dev contra la rama en otras 60.000 rondas: cambian 474 y todas tienen un teamkill o un suicidio; en las 53.282 sin ninguno, nada. El `X` solo baja.
+- Mutaciones: sin la condicion caen 5 tests; comparando con «es rival» cae el del nick desconocido; mirando solo el suicidio caen 4.
+- Faltaba una prueba con las dos diferencias juntas: sumo `test_un_abandono_y_un_teamkill_en_la_misma_ronda` (3; con el codigo de dev, 4).
+- Criterios: los cinco cubiertos por un test o por el texto (`one_vx` y la fila **1vX (clutch)** de `metricas.md`). El import y `recompute` llaman a la
+  misma funcion. El diff no sale de `archivos:`. El texto del glosario sigue valiendo.
+- `verificar.sh`: VERDE a907209ce (1692 tests backend, 613 vitest, 195 e2e). Despues solo cambio esta ficha.
+
+Veredicto: aprobar.
+
+Skills: statistical-analysis (de turno, skillsf99: separar las rondas con y sin teamkill y contar cuantas sostienen cada numero).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados; pasada propia, sin subagente) · verificación=—
 
 ## QA
 
