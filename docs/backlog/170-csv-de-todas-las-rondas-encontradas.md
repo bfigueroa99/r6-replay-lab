@@ -1,7 +1,7 @@
 # 170. El CSV de Rondas y Partidas trae todo lo encontrado, no solo la pagina
 
-estado: en curso 2026-12-23
-candado: dev 2026-12-23T23:59Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas
 tipo: funcionalidad
 epica: exportar
@@ -93,6 +93,41 @@ Skills del repo: testing-strategy (el armado y sus fallas en vitest; la descarga
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261223T2332Z-r6it31, sobre dev ac5dd981, con la 160 y la 165) El diseno completo. No toca `backend/`; sin dependencias.
+
+**Quedo:** `traerTodo.js` junta las paginas de a 200, una detras de otra; `DataTable` acepta `csvTodas` y, con ella, dibuja `DescargarTodas` (el boton
+con espera y aviso); `Rondas.jsx` y `Matches.jsx` la pasan solo con mas de 50.
+
+**Criterio -> test:**
+- Todas las filas, en orden, con tipo, resultado y filtros: `csv-completo.spec.js`, «el CSV de Rondas trae todas las encontradas…» (203, bajadas
+  desde la segunda pagina, contra la API) y «lleva el tipo, el resultado y los filtros puestos» (70 filas y los parametros del pedido).
+- Mismo formato y escape: pasa por el mismo `csvText`; `traerTodo.test.js`, «con 120 partidas el CSV trae las 120…», y el BOM en el e2e.
+- 50 o menos, como hoy: «con una sola pagina baja lo que se ve, sin volver a pedir la lista».
+- Excluida fuera de Rondas: `find_rounds` sale de `base_queryset`, que ya cubre `test_excluir_partida.py`; sin test nuevo. En Partidas sigue saliendo.
+- Partidas: «el CSV de Partidas sale entero y con el orden de la tabla» (120 repartidas por una API interceptada, ordenadas por Bajas).
+- Falla o tarda: «si la descarga falla lo dice, no baja nada y se puede reintentar» y los cuatro casos de `traerTodo.test.js`.
+
+**Rojo antes del codigo:** 7 de los 8 de vitest contra un `traerTodo` que pedia una sola pagina (el octavo, un pedido por vez, pasaba) y 4 de los
+5 e2e (el quinto fija lo de hoy). Dos de esos e2e fallaban ademas por la prueba misma: en `seed_demo` no hay rondas de ataque perdidas y
+la cabecera se busca por `th`. Corregidos los dos, sin volver a verlos en rojo con el codigo viejo: los respaldan las mutaciones.
+**Mutaciones** (cuatro, cada una hace caer su e2e): sin el freno al segundo Enter, sin ordenar el conjunto, `filasDeRondas` pagina por pagina y
+`csvTodas` tambien con una sola pagina.
+
+**Desvios:** el `title` suma «para abrirlas en Excel», como el del boton de siempre; `.table-tools` envuelve para que el aviso entre en 375 px (mirado
+en Chromium); una regla de `:hover` para que el boton en espera no parezca activo; una frase en el README. La regla de `:hover` es la misma
+que pide la 169: la segunda en llegar la encuentra hecha.
+
+**Limites:** si la busqueda cambia mientras baja, el archivo es el de la busqueda del clic. El aviso de una falla queda hasta volver a apretar.
+
+**Para fusionar con la 168:** las dos tocan `Rondas.jsx` (alli, el enlace de cada fila); aca cambian la llamada a `useApi` y las props de `DataTable`.
+
+`verificar.sh`: VERDE 2a8a93ec1 (1666 tests backend, 621 vitest, 200 e2e). Despues solo cambio esta ficha.
+
+Skills: no aplica.
+Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (`accessibility`: `aria-disabled` conserva el foco y la region anuncia la falla,
+no el «Descargando…»), ux-copy (que paso, el motivo y que hacer), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
