@@ -86,6 +86,14 @@ describe('claveDeBusqueda', () => {
   })
 })
 
+describe('claveDeBusqueda y el orden', () => {
+  it('no depende del orden en que se eligieron los filtros', () => {
+    expect(claveDeBusqueda({ side: 'Attack', map: 'bank' }, '', '')).toBe(
+      claveDeBusqueda({ map: 'bank', side: 'Attack' }, '', ''),
+    )
+  })
+})
+
 describe('filasDeRondas', () => {
   it('conserva el orden de la API y arma lo que se lee', () => {
     const api = { match_id: 7, number: 0, played_at: '2026-09-01T20:05:33', map: 'Bank', died: true, won: null }
