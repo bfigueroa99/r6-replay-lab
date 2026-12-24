@@ -43,6 +43,7 @@ from .metrics import (
     companeros_por_vengar,
     estado_al_matar,
     estado_al_morir,
+    recorrido_de_vivos,
     trade_window,
     ventaja_maxima,
 )
@@ -3177,8 +3178,9 @@ def _equipos_y_feeds(mias) -> tuple[dict[int, dict[int, int]], dict[int, list[di
     """`team_index` por jugador y feed de salidas (`Kill`, `Death`, `PlayerLeave`) de tus rondas.
 
     Dos consultas correlacionadas por el tope de parametros de SQLite, como
-    first_teammate_death; las comparten Estado al morir, Estado al matar y A
-    cuantos vengas, el unico que lee `traded`.
+    first_teammate_death; las comparten Estado al morir, Estado al matar, A
+    cuantos vengas (el unico que lee `traded`), Ventaja tirada y Cuanto ganas
+    segun los vivos (los dos que leen `clock`).
     """
     en_mis_rondas = Exists(mias.filter(round_id=OuterRef("round_id")))
     equipos: dict[int, dict[int, int]] = {}
@@ -3190,11 +3192,11 @@ def _equipos_y_feeds(mias) -> tuple[dict[int, dict[int, int]], dict[int, list[di
     for ev in (
         Event.objects.filter(en_mis_rondas, kind__in=(Event.KILL, Event.DEATH, PLAYER_LEAVE))
         .order_by("round_id", "order")
-        .values("round_id", "kind", "actor_id", "target_id", "traded")
+        .values("round_id", "kind", "actor_id", "target_id", "traded", "clock")
     ):
         feeds.setdefault(ev["round_id"], []).append({
             "kind": ev["kind"], "actor": ev["actor_id"], "target": ev["target_id"],
-            "traded": ev["traded"],
+            "traded": ev["traded"], "clock": ev["clock"],
         })
     return equipos, feeds
 
@@ -3340,23 +3342,7 @@ def thrown_advantage(**filters) -> dict:
     # y un renombre en Datos no parte la fila.
     etiquetas = etiquetas_de_mapas({f["round__match__map_slug"] for f in filas})
 
-    # Correlacionadas por el tope de parametros de SQLite, como death_state.
-    en_mis_rondas = Exists(mias.filter(round_id=OuterRef("round_id")))
-    equipos: dict[int, dict[int, int]] = {}
-    for fila in RoundPlayer.objects.filter(en_mis_rondas).values(
-        "round_id", "player_id", "team_index"
-    ):
-        equipos.setdefault(fila["round_id"], {})[fila["player_id"]] = fila["team_index"]
-    feeds: dict[int, list[dict]] = {}
-    for ev in (
-        Event.objects.filter(en_mis_rondas, kind__in=(Event.KILL, Event.DEATH, PLAYER_LEAVE))
-        .order_by("round_id", "order")
-        .values("round_id", "kind", "actor_id", "target_id", "clock")
-    ):
-        feeds.setdefault(ev["round_id"], []).append(
-            {"kind": ev["kind"], "actor": ev["actor_id"], "target": ev["target_id"],
-             "clock": ev["clock"]}
-        )
+    equipos, feeds = _equipos_y_feeds(mias)
 
     total = _fila_tirada()
     grupos = {g: _fila_tirada() for g in ("one", "two_plus")}
@@ -3410,6 +3396,49 @@ def thrown_advantage(**filters) -> dict:
             key=lambda f: (-f["thrown"], -f["rounds"], f["map"]),
         ),
         "recent": recientes,
+    }
+
+
+def _estados_de_vivos(cuenta: dict[tuple[int, int], list[int]]) -> list[dict]:
+    """Los estados de `cuenta` ({(tus vivos, rivales): [rondas, ganadas]}), de mas vivos a menos."""
+    return [
+        {"allies": mios, "enemies": suyos, "rounds": rondas, "won": ganadas,
+         "winrate": _pct(ganadas, rondas)}
+        for (mios, suyos), (rondas, ganadas) in sorted(cuenta.items(), reverse=True)
+    ]
+
+
+def win_by_alive(**filters) -> dict:
+    """Cuantas rondas ganas de las que pasaron por cada estado de vivos (5v4, 4v4...), y por lado.
+
+    El recorrido es el de `thrown_advantage`, pero aca el estado de arranque si
+    cuenta y una ronda suma en cada estado por el que paso: las celdas no se
+    suman entre si, y `rounds` son rondas distintas.
+    """
+    mias = base_queryset(**filters)
+    equipos, feeds = _equipos_y_feeds(mias)
+    # el lado `None` es el total
+    rondas: Counter = Counter()
+    cuentas: dict[str | None, dict[tuple[int, int], list[int]]] = {}
+    for round_id, equipo, lado, gano in mias.filter(round__my_team_won__isnull=False).values_list(
+        "round_id", "team_index", "side", "round__my_team_won"
+    ):
+        # sin repetidos: en cada estado hay menos vivos que en el anterior
+        estados = recorrido_de_vivos(feeds.get(round_id, []), equipos.get(round_id, {}), equipo)
+        for grupo in (None, lado) if lado in ("Attack", "Defense") else (None,):
+            rondas[grupo] += 1
+            cuenta = cuentas.setdefault(grupo, {})
+            for estado in estados:
+                celda = cuenta.setdefault(estado, [0, 0])
+                celda[0] += 1
+                celda[1] += gano
+    return {
+        "rounds": rondas[None],
+        "states": _estados_de_vivos(cuentas.get(None, {})),
+        "sides": [
+            {"side": lado, "rounds": rondas[lado], "states": _estados_de_vivos(cuentas[lado])}
+            for lado in ("Attack", "Defense") if rondas[lado]
+        ],
     }
 
 

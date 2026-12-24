@@ -557,6 +557,11 @@ def thrown_advantage(request: HttpRequest) -> JsonResponse:
     return _ok(agg.thrown_advantage(**_filters(request)))
 
 
+@require_GET
+def win_by_alive(request: HttpRequest) -> JsonResponse:
+    return _ok(agg.win_by_alive(**_filters(request)))
+
+
 # --------------------------------------------------------------------- partidas
 
 

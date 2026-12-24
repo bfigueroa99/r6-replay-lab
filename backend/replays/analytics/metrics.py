@@ -352,22 +352,19 @@ def bajas_despues_de_caer(eventos: list[dict], team_of: dict) -> dict:
     return bajas
 
 
-def ventaja_maxima(eventos: list[dict], team_of: dict, equipo: int) -> int | None:
-    """Mayor diferencia de vivos de `equipo` contra el resto tras cada salida del feed.
+def recorrido_de_vivos(eventos: list[dict], team_of: dict, equipo: int) -> list[tuple[int, int]]:
+    """Estados `(vivos de equipo, vivos rivales)` por los que paso la ronda, con el de arranque primero.
 
     Mismo recorrido que `estado_al_morir`, pero aca un `PlayerLeave` y un
-    teamkill tambien restan: quien se fue no ayuda a convertir la ventaja. La
-    diferencia de arranque (un 5v4 de entrada) no cuenta sola: se mide recien
-    despues de la primera salida, asi la ventaja es algo que paso en la ronda.
+    teamkill tambien restan: quien se fue no ayuda a convertir la ventaja.
 
     Las salidas con el mismo `clock` se miden juntas: un trade en el mismo
     segundo no dejo a nadie con uno mas. Sin reloj (0 o ausente) cada salida
     se mide sola, y tambien las del ultimo reloj del feed: al plantar el juego
     deja de emitir el reloj y todo el post-plant hereda el mismo valor
     (`pydissect/events.py`, `_track_clock`), asi que ahi el reloj igual no dice
-    que fueran simultaneas. Con un equipo sin vivos ya no hay duelo que medir:
-    esa diferencia no cuenta, si no toda eliminacion ganada seria "ventaja".
-    `None` si el feed no saca a nadie.
+    que fueran simultaneas. Con un equipo sin vivos ya no hay duelo: ese estado
+    no va y el recorrido termina ahi (vacio si uno arranca sin jugadores).
     """
     reloj_final = next(
         (e.get("clock") for e in reversed(eventos)
@@ -375,20 +372,20 @@ def ventaja_maxima(eventos: list[dict], team_of: dict, equipo: int) -> int | Non
         None,
     )
     vivos = set(team_of)
-    maxima = None
-    pendiente = False
-    reloj_pendiente = None
+    estados: list[tuple[int, int]] = []
 
     def medir() -> bool:
-        nonlocal maxima
         mios = sum(1 for j in vivos if team_of[j] == equipo)
         suyos = len(vivos) - mios
         if mios == 0 or suyos == 0:
             return False
-        diferencia = mios - suyos
-        maxima = diferencia if maxima is None else max(maxima, diferencia)
+        estados.append((mios, suyos))
         return True
 
+    if not medir():
+        return estados
+    pendiente = False
+    reloj_pendiente = None
     for e in eventos:
         kind = e.get("kind")
         if kind == KILL:
@@ -404,13 +401,26 @@ def ventaja_maxima(eventos: list[dict], team_of: dict, equipo: int) -> int | Non
             reloj = None
         if pendiente and (reloj is None or reloj != reloj_pendiente):
             if not medir():
-                return maxima
+                return estados
         vivos.discard(muerto)
         pendiente = True
         reloj_pendiente = reloj
     if pendiente:
         medir()
-    return maxima
+    return estados
+
+
+def ventaja_maxima(eventos: list[dict], team_of: dict, equipo: int) -> int | None:
+    """Mayor diferencia de vivos de `equipo` contra el resto tras cada salida del feed.
+
+    La diferencia de arranque (un 5v4 de entrada) no cuenta sola: se mide
+    recien despues de la primera salida, asi la ventaja es algo que paso en la
+    ronda. La que deja a un equipo sin vivos tampoco, si no toda eliminacion
+    ganada seria "ventaja". `None` si no queda ningun estado que medir.
+    """
+    # el primero es siempre el arranque: sin el, el recorrido viene vacio
+    tras_salidas = recorrido_de_vivos(eventos, team_of, equipo)[1:]
+    return max((mios - suyos for mios, suyos in tras_salidas), default=None)
 
 
 def clutch_vs(eventos: list[dict], team_of: dict[str, int]) -> dict[str, int]:
