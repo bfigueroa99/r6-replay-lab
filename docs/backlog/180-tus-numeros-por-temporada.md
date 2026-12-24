@@ -1,7 +1,7 @@
 # 180. Tus numeros por temporada
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 02:13
 rama: -
 tipo: funcionalidad
 epica: temporada-y-modo
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md A3, tramo 1
 archivos: -
-turnos: po 20261224T0129Z-r6it40
+turnos: po 20261224T0129Z-r6it40, arquitecto 20261224T0212Z-r6it44
 
 ## PR
 

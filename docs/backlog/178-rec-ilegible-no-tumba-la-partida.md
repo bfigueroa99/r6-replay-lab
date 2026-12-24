@@ -1,7 +1,7 @@
 # 178. Un `.rec` ilegible no tumba la partida entera
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 02:13
 rama: -
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: parser
 prioridad: 1
 fuente: ALCANCE.md T46 y T47; repro del PO sobre dev cf3ce3e8
 archivos: -
-turnos: po 20261224T0129Z-r6it40
+turnos: po 20261224T0129Z-r6it40, arquitecto 20261224T0212Z-r6it44
 
 ## PR
 

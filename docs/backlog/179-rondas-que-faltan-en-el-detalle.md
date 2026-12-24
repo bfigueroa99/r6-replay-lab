@@ -1,7 +1,7 @@
 # 179. El detalle de la partida dice que rondas le faltan
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 02:13
 rama: -
 tipo: funcionalidad
 epica: datos
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md G10, el tramo siguiente de la ficha 161
 archivos: -
-turnos: po 20261224T0129Z-r6it40
+turnos: po 20261224T0129Z-r6it40, arquitecto 20261224T0212Z-r6it44
 
 ## PR
 
