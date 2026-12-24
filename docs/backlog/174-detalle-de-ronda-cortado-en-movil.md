@@ -1,7 +1,7 @@
 # 174. El detalle de la ronda se corta en el telefono
 
-estado: implementado
-candado: revisor 2026-12-24T01:46Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil
 tipo: bug
 epica: -
@@ -96,6 +96,21 @@ Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (bu
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-24 sobre 4d9f8bdf (revisor 20261224T0103Z-r6it37), con dev e5d8a1bd adentro. A ciegas primero, despues la ficha.
+
+Sin hallazgos. Veredicto: aprobar.
+
+- Medido aparte en Chromium con `seed_demo`, el build de la rama y la regla vieja inyectada encima, cuanto se pasan del panel `.resumen`, la nota y el feed:
+  a 320, 375 y 430 px, 176, 121 y 66 px antes y nada ahora. De 600 a 1280 px (con 900 y 901, los dos lados del corte) las columnas miden lo mismo que antes.
+- A 375 px, 261 mediciones recorriendo las pestañas de ronda de las 29 partidas del seed: nunca se pasa. La pagina no se desplaza de costado en ningun ancho.
+- El e2e nuevo prueba lo que dice: mide el borde derecho en los dos anchos (con la regla vieja daria 121 y 66), que la tabla se desplaza con el teclado
+  sin cambiar de ronda, y las dos columnas a 1280 px.
+- Criterios: los tres cubiertos. El diff no sale de `archivos:` y no hay numeros nuevos.
+- `verificar.sh`: VERDE 4d9f8bdf5 (1692 tests backend, 634 vitest, 210 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion. De turno, accessibility (skillsf99): reflujo a 320 px (WCAG 1.4.10).
+OMC: plan=— · revisión=0 hallazgos (pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
