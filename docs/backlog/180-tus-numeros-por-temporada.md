@@ -1,7 +1,7 @@
 # 180. Tus numeros por temporada
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24 03:28 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/180-tus-numeros-por-temporada
 tipo: funcionalidad
 epica: temporada-y-modo
@@ -20,13 +20,13 @@ temporada a otra, que es como se piensa el rango y hoy solo se aproxima eligiend
 
 ## Criterios de aceptacion
 
-- [ ] Un endpoint da una fila por temporada, de la mas nueva a la mas vieja, con partidas, ganadas sobre las que tienen resultado, rondas, winrate de ronda, K/D y rating.
+- [x] Un endpoint da una fila por temporada, de la mas nueva a la mas vieja, con partidas, ganadas sobre las que tienen resultado, rondas, winrate de ronda, K/D y rating.
       Test con dos temporadas y dos versiones de la misma, que suman en una fila.
-- [ ] La temporada sale de `Match.game_version` (`Y11S3...` da `Y11S3`). Una version vacia o con otra forma va a «Sin temporada», no se descarta. Test.
-- [ ] Orden por año y temporada, no alfabetico: `Y9S4` va antes que `Y10S1`. Test.
-- [ ] Respeta los filtros globales y deja fuera las partidas excluidas (`test_excluir_partida.py`). Test.
-- [ ] Panel «Por temporada» en Tendencias, con el aviso de muestra chica que usan las otras tablas y su nota de vacio. e2e.
-- [ ] Fila en `docs/metricas.md`.
+- [x] La temporada sale de `Match.game_version` (`Y11S3...` da `Y11S3`). Una version vacia o con otra forma va a «Sin temporada», no se descarta. Test.
+- [x] Orden por año y temporada, no alfabetico: `Y9S4` va antes que `Y10S1`. Test.
+- [x] Respeta los filtros globales y deja fuera las partidas excluidas (`test_excluir_partida.py`). Test.
+- [x] Panel «Por temporada» en Tendencias, con el aviso de muestra chica que usan las otras tablas y su nota de vacio. e2e.
+- [x] Fila en `docs/metricas.md`.
 
 ## Fuera de alcance
 
@@ -92,13 +92,28 @@ OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
+(dev 20261224T0235Z-r6it47, sobre dev 0d6f42f1, con la 169 adentro) Como el diseno: `_por_dato_de_partida` sale de `by_gamemode` (sus tests pasan sin tocarlos), `temporada_de`, `by_season`, la clave en
+`/api/trends/`, `temporadas.js`, el panel antes de «Por modo» y la seccion «Temporada» de `metricas.md`. Sin migracion, `recompute` ni dependencias.
+
+- **En rojo antes:** 23 errores en `test_por_temporada.py` (no existia `by_season`); el vitest, sin modulo. El e2e se escribio junto con el panel y no se vio en rojo.
+- **Criterios:** una fila por temporada, `test_dos_versiones_de_una_temporada_suman_en_una_fila` y `test_las_filas_suman_las_rondas_del_resumen`; de donde sale, `TemporadaDeTests` y
+  `test_versiones_raras_van_a_sin_temporada`; orden, `test_ordena_por_anio_y_temporada_y_no_por_texto`; filtros y excluidas, `test_respeta_los_filtros`, `test_una_excluida_no_entra` y
+  `test_excluir_partida.py`; panel, `por-temporada.spec.js`.
+- **Mutaciones:** ordenar por texto, sacar el corte del final de la expresion y buscarla en cualquier parte de la version tiran cada una su prueba.
+- **A mano:** `seed_demo` con siete versiones repartidas. `Y11S3` da 63 rondas, 36 ganadas (57,1 %) y K/D 0,56, igual que sumando las filas de la base. Con `?map=bank` la tabla se filtra. Consola limpia.
+- **Desvios:** la nota de una sola fila no sale con filtros puestos: con un filtro de fechas las otras temporadas existen y no se ven, y «cuando tengas partidas de otra temporada» seria falso
+  (`notaDeTemporadas`). La otra dice «Estas partidas» y no «Tus partidas», que vale tambien filtrando. `ano` en el nombre de la prueba quedo `anio`.
+- **Visto de paso:** a 320 y 375 px Tendencias se desplaza de costado (843 px), con el panel y sin el: es la idea T13, de antes.
+
+`verificar.sh`: VERDE 6b8d2212a (1742 tests backend, 650 vitest, 220 e2e); despues solo cambio esta ficha.
+
+Skills: no aplica (tabla con precedente en el repo). De turno, react-patterns (skillsf99): filas y nota derivadas en el render, claves por temporada.
+Skills del repo: test-driven-development (rojo arriba), ux-copy (la nota que mentia con filtros), verification-before-completion. modern-web-guidance leida, sin buscar guias: la tabla es la de los paneles vecinos.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
+
 ## Revision
 
 ## QA
-
-## Verificar en el PC
-
-## Pendiente
 
 ## Para el humano
 
