@@ -1,7 +1,7 @@
 # 172. Rivales que te ganan el 1vX
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24T00:58Z
 rama: -
 tipo: funcionalidad
 epica: rivales

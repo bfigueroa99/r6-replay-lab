@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24T00:58Z
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas
