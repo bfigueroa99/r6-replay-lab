@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { useApi } from '../api.js'
+import { get, useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip } from '../components/ui.jsx'
 import { conFiltros } from '../filtrosUrl.js'
@@ -15,6 +15,7 @@ import {
 } from '../partidas.js'
 import { celdasDeTira, textoDeTira } from '../tiraRondas.js'
 import { hayFiltros } from '../tipoPartida.js'
+import { traerTodo } from '../traerTodo.js'
 
 const PAGE = 50
 
@@ -40,6 +41,11 @@ export default function Matches({ filters, setFilters, runImport, importing }) {
   if (!data?.total && !filtrado) return <EmptyState onImport={runImport} importing={importing} />
 
   const total = data?.total || 0
+  const todasLasPartidas = () =>
+    traerTodo((desde, limite) => get('/matches/', paramsDePartidas(filters, resultado, desde, limite)), {
+      lista: 'matches',
+      clave: (partida) => partida.id,
+    })
 
   const cabecera = (
     <>
@@ -140,6 +146,7 @@ export default function Matches({ filters, setFilters, runImport, importing }) {
           initialSort={{ key: 'played_at', dir: 'desc' }}
           rowKey={(row) => row.id}
           csvName="partidas"
+          csvTodas={total > PAGE ? todasLasPartidas : undefined}
         />
 
         {data.total > PAGE ? (

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom'
 
-import { useApi } from '../api.js'
+import { get, useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip, SideChip } from '../components/ui.jsx'
 import {
@@ -19,6 +19,7 @@ import { offsetVigente } from '../partidas.js'
 import { ETIQUETAS_LADO } from '../perdidasVivo.js'
 import { enlaceDeRecorrido } from '../recorridoRondas.js'
 import { hayFiltros } from '../tipoPartida.js'
+import { traerTodo } from '../traerTodo.js'
 
 const COLUMNAS = [
   {
@@ -73,7 +74,8 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
     offset: vuelta?.offset ?? 0,
   }))
   const offset = offsetVigente(pagina, clave)
-  const { data, error, loading } = useApi('/rounds/', { ...filters, kind: tipo, result: resultado, limit: POR_PAGINA, offset })
+  const params = (desde, limite) => ({ ...filters, kind: tipo, result: resultado, limit: limite, offset: desde })
+  const { data, error, loading } = useApi('/rounds/', params(offset, POR_PAGINA))
 
   // replace, como los selects de la barra: Atras vuelve a la pagina de antes y
   // no a la eleccion anterior
@@ -101,6 +103,15 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
     ...fila,
     enlace: enlaceDeRecorrido(fila, busqueda, data.offset + fila.orden + 1),
   }))
+  // las paginas se juntan antes de `filasDeRondas`: su `orden` arranca en 0 en
+  // cada llamada y, de a una, las mezclaria
+  const todasLasFilas = async () =>
+    filasDeRondas(
+      await traerTodo((desde, limite) => get('/rounds/', params(desde, limite)), {
+        lista: 'rounds',
+        clave: (ronda) => `${ronda.match_id}-${ronda.number}`,
+      }),
+    )
 
   return (
     <>
@@ -145,6 +156,7 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
             initialSort={{ key: 'orden', dir: 'asc' }}
             rowKey={(row) => row.clave}
             csvName="rondas"
+            csvTodas={total > POR_PAGINA ? todasLasFilas : undefined}
           />
 
           {total > POR_PAGINA ? (

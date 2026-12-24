@@ -253,6 +253,7 @@ input:not([type='checkbox']) {
 .btn.small { padding: 4px 9px; font-size: 12px; }
 /* el de importar mientras importa (aria-disabled, ficha 153): el hover no lo hace parecer activo */
 .btn.primary[aria-disabled='true']:hover { filter: none; }
+.btn:not(.primary)[aria-disabled='true']:hover { border-color: var(--border); color: var(--text); }
 
 /* ------------------------------------------------------------------ paneles */
 
@@ -323,7 +324,7 @@ input:not([type='checkbox']) {
 .table-wrap { overflow-x: auto; }
 /* solo la que desborda es enfocable (ficha 152); el contorno de 2 px es la regla global de la 150 */
 .table-wrap:focus-visible, .matriz-scroll:focus-visible { border-radius: 4px; }
-.table-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.table-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
