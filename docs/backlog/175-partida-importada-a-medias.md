@@ -1,7 +1,7 @@
 # 175. Una partida importada a medias se completa cuando llegan sus otras rondas
 
-estado: implementado
-candado: revisor 2026-12-24 02:42 UTC
+estado: revisado
+candado: -
 rama: claude/equipo-dev/175-partida-importada-a-medias
 tipo: bug
 epica: -
@@ -135,6 +135,27 @@ Skills del repo: systematic-debugging (causa y repro), test-driven-development (
 OMC: plan=— · revisión=0 CRITICAL/HIGH, 1 LOW (el aviso «partida nueva», sin arreglar) (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
+
+2026-12-24 sobre 044b4e17 (revisor 20261224T0233Z-r6it46), con dev 37eecd0b adentro. Aprobar: ningun CRITICAL ni HIGH. El diff se leyo con la ficha ya a la vista: no
+fue a ciegas.
+
+- 300 casos al azar de 12 pasos sobre tres carpetas con `.rec` sinteticos (llegan, se borran, llegan rotos, se sanan, recien escritos, exclusion que va y viene) por el
+  boton, `vigilante.revisar` y `watch_replays --once`, contra una cuenta aparte: 1529 lecturas, 450 partidas completadas, 448 con error, **0 diferencias** en rondas, marcador, `pk`,
+  exclusion, `import/status` y cantidad de lecturas. En 2 de las 450 se perdio una ronda ya borrada del disco: es el limite que acepta el diseno.
+- Costo de contar los archivos de cada carpeta, con 1000 carpetas de 9 `.rec`: `import/status` 84 ms y una pasada del vigilante 66 ms (disco de la nube, no Windows).
+- Mutaciones propias, cada una tira al menos una prueba: `import/status` por nombre, `Min` por `Max`, `excluded` pisado al rehacer y `watch_replays` por nombre.
+- Los seis criterios, cubiertos por test. El diff no sale de `archivos:`; sin numero nuevo en la UI, asi que sin fila en `metricas.md`.
+- Seguridad (lee nombres de archivo): sin rutas ni entrada nueva; solo cuenta dentro de `REPLAY_DIR`. Nada que anotar.
+
+Hallazgos, ninguno frena:
+- [bug] [MEDIUM] `ingest.py`, `esta_al_dia`: la cuenta no ve un archivo que **crece**. Si la ultima ronda entra cortada (60 s sin escribir) y el `.rec` se termina despues, el numero de
+  archivos no cambia y queda cortada para siempre. Repro: R2 sin sus ultimos 10 bytes, importar (`ok`), completarla: el boton da `[]` y el vigilante 0. En dev pasa igual y la ficha
+  pide rondas que llegan, no archivos que crecen. Va a `ALCANCE.md` (T51).
+- [bug] [MEDIUM] La copia de un `.rec` en una carpeta importada da error en cada clic: ya esta dicho en Implementacion y es la 182. Conviene que no llegue mucho despues.
+- `verificar.sh`: VERDE 044b4e177 (1743 tests backend, 644 vitest, 213 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion. De turno, ux-copy (skillsf99, reserva): la nota del panel dice que hacer y que pasa, con el nombre exacto del boton; sin cambios.
+OMC: plan=— · revisión=2 hallazgos MEDIUM (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
