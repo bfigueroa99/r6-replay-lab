@@ -1,7 +1,7 @@
 # 169. El buscador de rondas no suelta el foco ni dice un 100 % obvio
 
-estado: implementado
-candado: revisor 2026-12-24T02:18Z
+estado: revisado
+candado: -
 rama: claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 4
 fuente: ALCANCE.md T28 (revision de la 159, 20261223T2027Z-r6it18)
 archivos: frontend/src/components/Paginas.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0103Z-r6it37
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0103Z-r6it37, revisor 20261224T0150Z-r6it42
 
 ## PR
 
@@ -112,6 +112,24 @@ aria-disabled»), ux-copy (sin textos nuevos), verification-before-completion. D
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=PASS (pasada propia)
 
 ## Revision
+
+2026-12-24 sobre ec733d77 (revisor 20261224T0150Z-r6it42), con dev 37eecd0b adentro (la 161 y la 167). El diff se leyo antes de comprobar cada criterio, pero la
+ficha ya estaba a la vista: no fue a ciegas del todo.
+
+Sin hallazgos. Veredicto: aprobar.
+
+- En Chromium, sobre una base de 80 partidas y 480 rondas (Partidas con dos paginas de verdad, sin interceptar): 25 Enter seguidos sin esperar la respuesta
+  llegan a 51–80 de 80 y 451–480 de 480, con el foco en «Siguientes» y las filas que corresponden; un clic en el borde no mueve nada; Mayus+Tab y otros 25
+  vuelven a 1–50 con el foco en «Anteriores». Volver del detalle abre la ultima pagina y cambiar el resultado, la primera. Consola limpia.
+- «Ganaste un 1vX»: «28 rondas.», sin porcentaje; «Moriste sin trade» lo sigue diciendo. En esa base, 0 de 28 rondas con `one_vx` no son ganadas: las dos
+  cosas salen del mismo ganador (`metrics.equipo_ganador`), asi que el 100 % es fijo tambien con datos que no son del seed.
+- Mutaciones: con `disabled`, o sin la guarda del borde, el e2e cae.
+- Limite: un total multiplo exacto de 50 no tiene prueba (`>=` contra `>` sobrevive). El codigo es correcto y la condicion es la que ya habia.
+- Criterios: los cuatro cubiertos. El diff no sale de `archivos:` y no toca `backend/`.
+- `verificar.sh`: VERDE ec733d779 (1731 tests backend, 644 vitest, 214 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## QA
 
