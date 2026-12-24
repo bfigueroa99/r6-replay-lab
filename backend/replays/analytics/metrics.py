@@ -152,6 +152,50 @@ def quien_te_venga(eventos: list[dict], team_of: dict, yo: str | None) -> dict[s
     return {}
 
 
+def companeros_por_vengar(eventos: list[dict], team_of: dict, yo) -> list[str]:
+    """Quien vengo a cada companero que un rival mato contigo en la ronda.
+
+    El reverso de `quien_te_venga`. Una entrada por oportunidad, en el orden del
+    feed: `"me"`, `"other"` o `"nobody"`. Es una oportunidad de tiempo, no de
+    distancia: el `.rec` no trae posiciones.
+
+    No aplica la ventana: lee `traded`, que ya la trae del import o del ultimo
+    `recompute`; con la de Ajustes, este panel se moveria y *Muerte tradeada*
+    no. El vengador es el primer companero que mata despues a ese rival, la
+    regla de la migracion 0007. Las claves son las de `team_of` (nick o id).
+    """
+    if yo is None or yo not in team_of:
+        return []
+    equipo = team_of[yo]
+    oportunidades = []
+    for i, e in enumerate(eventos):
+        kind = e.get("kind")
+        if kind in (DEATH, PLAYER_LEAVE):
+            if e.get("actor") == yo:
+                break
+            continue
+        if kind != KILL:
+            continue
+        asesino, victima = e.get("actor"), e.get("target")
+        if victima == yo:
+            break
+        if team_of.get(victima) != equipo or team_of.get(asesino) in (None, equipo):
+            continue
+        if not e.get("traded"):
+            oportunidades.append("nobody")
+            continue
+        vengador = next(
+            (
+                v.get("actor") for v in eventos[i + 1:]
+                if v.get("kind") == KILL and v.get("target") == asesino
+                and team_of.get(v.get("actor")) == equipo
+            ),
+            None,
+        )
+        oportunidades.append("me" if vengador == yo else "other")
+    return oportunidades
+
+
 def bajas_a_rivales(eventos: list[dict], team_of: dict[str, int]) -> dict[str, dict]:
     """Bajas y headshots de cada jugador contando solo rivales.
 

@@ -401,6 +401,7 @@ def teammates(request: HttpRequest) -> JsonResponse:
         {
             "synergy": agg.teammate_synergy(min_rounds=min_rounds, **filters),
             "synergy_by_side": agg.teammate_synergy_by_side(min_rounds=min_rounds, **filters),
+            "avenge_chances": agg.avenge_chances(**filters),
             "clutches": agg.clutch_detail(**filters),
             "clutch_conversion": agg.clutch_conversion(**filters),
             "clutch_silent": agg.clutch_silent(**filters),
