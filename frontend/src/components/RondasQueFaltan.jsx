@@ -71,9 +71,8 @@ export default function RondasQueFaltan() {
           csvName="rondas-que-faltan"
         />
         <p className="note">
-          Si el archivo aparece, ponlo en su carpeta y corre{' '}
-          <code>python manage.py import_replays &quot;ruta de la carpeta&quot;</code> desde{' '}
-          <code>backend</code>. «Importar replays» se salta las carpetas ya importadas.
+          Si el archivo aparece, ponlo en su carpeta y dale a «Importar replays»: la partida se
+          completa sola.
         </p>
       </>
     )

@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
 import pydissect
@@ -58,6 +59,26 @@ def folder_is_settled(folder: Path, quiet_seconds: float = 60.0) -> bool:
     """
     newest = max((p.stat().st_mtime for p in folder.glob("*.rec")), default=0)
     return (time.time() - newest) >= quiet_seconds
+
+
+def rondas_en_disco(folder: Path) -> int:
+    """Cuantos `.rec` leeria el importador: una carpeta llamada `x.rec` no cuenta."""
+    return sum(1 for p in folder.glob("*.rec") if p.is_file())
+
+
+def rondas_guardadas() -> dict[str, int]:
+    """Carpeta -> rondas en la base; con nombres repetidos, la mas completa."""
+    return dict(Match.objects.values_list("folder").annotate(Max("rounds_count")))
+
+
+def esta_al_dia(folder: Path, guardadas: dict[str, int]) -> bool:
+    """Ya se importo y no le llegaron rondas nuevas.
+
+    Con menos archivos que rondas tambien lo esta: Siege rota los viejos, y
+    releerla solo perderia lo que ya se guardo.
+    """
+    rondas = guardadas.get(folder.name)
+    return rondas is not None and rondas_en_disco(folder) <= rondas
 
 
 def _profile_key(player: dict) -> str:
@@ -347,10 +368,10 @@ def pending_folders(
     `skip` deja afuera carpetas por otra razon (el vigilante, las que ya
     intento y no cambiaron).
     """
-    known = set(Match.objects.values_list("folder", flat=True))
+    guardadas = rondas_guardadas()
     out: list[Path] = []
     for folder in find_match_folders(root):
-        if folder.name in known and not force:
+        if not force and esta_al_dia(folder, guardadas):
             continue
         if skip and skip(folder):
             continue
@@ -392,7 +413,7 @@ def scan_and_import(
     limit: int | None = None,
     on_progress: Callable[[int, int, str], None] | None = None,
 ) -> list[ImportResult]:
-    """Importa todas las carpetas nuevas de `root`.
+    """Importa las carpetas nuevas de `root` y las que sumaron rondas.
 
     `on_progress(hechas, total, carpeta)` se llama **antes** de cada carpeta, que
     es lo que permite mostrar cual se esta leyendo y no solo cuantas van.

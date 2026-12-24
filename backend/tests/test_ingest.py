@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import os
 import tempfile
 import time
 from pathlib import Path
 from unittest import mock
 
+from django.core.management import call_command
 from django.test import TestCase
 
 from pydissect.constants import Y9S4
@@ -18,6 +20,29 @@ from replays.ingest import (
     scan_and_import,
 )
 from replays.models import Event, ImportLog, Match, Player, Round, RoundPlayer
+
+from .test_pydissect import build_rec
+
+
+def escribir_ronda(carpeta: Path, numero: int, *, hace: float = 3600) -> Path:
+    """Un `.rec` que el parser lee de verdad; gano todas y la 3 cierra 4-0."""
+    carpeta.mkdir(parents=True, exist_ok=True)
+    rec = carpeta / f"{carpeta.name}-R{numero:02d}.rec"
+    rec.write_bytes(
+        build_rec(
+            {
+                "id": carpeta.name,
+                "roundnumber": str(numero),
+                "startingteamscore0": "0",
+                "startingteamscore1": str(numero),
+                "teamscore0": "0",
+                "teamscore1": str(numero + 1),
+            }
+        )
+    )
+    escrito = time.time() - hace
+    os.utime(rec, (escrito, escrito))
+    return rec
 
 
 class FolderDetectionTests(TestCase):
@@ -179,3 +204,127 @@ class ResultadoAlImportarTests(TestCase):
 
     def test_una_ranked_cuatro_a_dos_se_importa_como_victoria(self):
         self.assertIs(self._importar(4, 2).won, True)
+
+
+#: Se le tapa `signal`: si no, el comando se queda con el Ctrl+C de la suite.
+WATCH = "replays.management.commands.watch_replays"
+
+
+class PartidaAMediasTests(TestCase):
+    """Una partida que entro sin todas sus rondas se completa cuando llegan."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.raiz = Path(tmp.name)
+        self.carpeta = self.raiz / "Match-a"
+        ctx = self.settings(REPLAY_DIR=str(self.raiz), IMPORT_QUIET_SECONDS=60)
+        ctx.enable()
+        self.addCleanup(ctx.disable)
+
+    def _importar(self, *numeros: int) -> Match:
+        for numero in numeros:
+            escribir_ronda(self.carpeta, numero)
+        self.assertEqual([r.message for r in scan_and_import(self.raiz)], ["ok"])
+        return Match.objects.get()
+
+    def _numeros(self) -> list[int]:
+        return list(Round.objects.order_by("number").values_list("number", flat=True))
+
+    def test_la_ronda_que_llega_tarde_se_suma(self):
+        a_medias = self._importar(1, 2)
+        self.assertIsNone(a_medias.won)
+
+        completa = self._importar(3)
+        self.assertEqual(completa.pk, a_medias.pk)
+        self.assertEqual(self._numeros(), [1, 2, 3])
+        self.assertEqual(completa.rounds_count, 3)
+        self.assertEqual((completa.my_score, completa.opponent_score), (4, 0))
+        self.assertIs(completa.won, True)
+
+    def test_una_carpeta_sin_cambios_no_se_vuelve_a_leer(self):
+        self._importar(1, 2)
+        self.assertEqual(scan_and_import(self.raiz), [])
+        self.assertEqual(ImportLog.objects.count(), 1)
+
+    def test_una_carpeta_con_nombre_de_rec_no_la_deja_pendiente(self):
+        self._importar(1, 2)
+        (self.carpeta / "copia.rec").mkdir()
+        self.assertEqual(scan_and_import(self.raiz, quiet_seconds=0), [])
+
+    def test_con_menos_rec_que_rondas_no_se_toca_nada(self):
+        self._importar(1, 2, 3)
+        next(self.carpeta.glob("*-R01.rec")).unlink()
+        self.assertEqual(scan_and_import(self.raiz), [])
+        self.assertEqual(self._numeros(), [1, 2, 3])
+
+    def test_una_excluida_sigue_excluida_al_completarse(self):
+        self._importar(1, 2)
+        Match.objects.update(excluded=True)
+        self.assertTrue(self._importar(3).excluded)
+        self.assertEqual(self._numeros(), [1, 2, 3])
+
+    def test_un_rec_nuevo_ilegible_no_borra_lo_guardado(self):
+        self._importar(1, 2)
+        escribir_ronda(self.carpeta, 3).write_bytes(b"")
+        with self.assertLogs("replays.ingest", level="ERROR"):
+            resultados = scan_and_import(self.raiz, quiet_seconds=0)
+        self.assertEqual([r.ok for r in resultados], [False])
+        self.assertEqual(self._numeros(), [1, 2])
+
+    def test_con_la_partida_en_juego_no_entra(self):
+        self._importar(1, 2)
+        escribir_ronda(self.carpeta, 3, hace=5)
+        self.assertEqual(scan_and_import(self.raiz, quiet_seconds=60), [])
+        self.assertEqual(self._numeros(), [1, 2])
+
+    def test_dos_carpetas_con_el_mismo_nombre_no_se_pisan(self):
+        """La misma carpeta puede venir de dos raices: vale la mas completa."""
+        self._importar(1, 2)
+        Match.objects.create(
+            match_id="otra",
+            folder="Match-a",
+            played_at=Match.objects.get().played_at,
+            rounds_count=1,
+        )
+        self.assertEqual(scan_and_import(self.raiz), [])
+
+    def test_status_la_cuenta_como_pendiente_hasta_completarla(self):
+        def status():
+            data = self.client.get("/api/import/status/").json()
+            return data["folders_on_disk"], data["folders_imported"], data["pending"]
+
+        self._importar(1, 2)
+        self.assertEqual(status(), (1, 1, []))
+        escribir_ronda(self.carpeta, 3)
+        self.assertEqual(status(), (1, 0, ["Match-a"]))
+        scan_and_import(self.raiz)
+        self.assertEqual(status(), (1, 1, []))
+
+    def test_watch_replays_tambien_la_completa(self):
+        self._importar(1, 2)
+        escribir_ronda(self.carpeta, 3)
+        with mock.patch(f"{WATCH}.signal.signal"):
+            call_command("watch_replays", "--once", stdout=io.StringIO())
+        self.assertEqual(self._numeros(), [1, 2, 3])
+
+    def test_watch_replays_no_reintenta_en_cada_vuelta_lo_que_no_pudo_leer(self):
+        self._importar(1, 2)
+        escribir_ronda(self.carpeta, 3).write_bytes(b"")
+        vueltas = 0
+
+        def dormir(_segundos):
+            nonlocal vueltas
+            vueltas += 1
+            if vueltas == 3:
+                raise KeyboardInterrupt
+
+        with (
+            self.settings(IMPORT_QUIET_SECONDS=0),
+            mock.patch(f"{WATCH}.signal.signal"),
+            mock.patch(f"{WATCH}.time.sleep", dormir),
+            self.assertLogs("replays.ingest", level="ERROR"),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            call_command("watch_replays", "--interval", "1", stdout=io.StringIO())
+        self.assertEqual(ImportLog.objects.filter(ok=False).count(), 1)
