@@ -140,10 +140,28 @@ def planos(feed: list[dict]) -> list[dict]:
     ]
 
 
-class OneVxParidadTests(SimpleTestCase):
-    """`metrics.one_vx` es el 1vX de r6-dissect salvo con abandonos (ficha 69)."""
+def sin_teamkills(feed: list[dict]) -> list[dict]:
+    """El feed con cada baja entre dos del mismo equipo como una muerte sin autor.
 
-    def test_sin_abandonos_da_lo_mismo_que_el_parser(self):
+    Asi el parser descuenta al muerto sin sumarle la baja a nadie, que es la
+    regla de la app para un teamkill.
+    """
+    equipo = {nombre: i // 5 for i, nombre in enumerate(NOMBRES)}
+    return [
+        {"type": DEATH, "username": u["target"]}
+        if u["type"] == KILL and equipo[u["username"]] == equipo[u["target"]]
+        else u
+        for u in feed
+    ]
+
+
+class OneVxParidadTests(SimpleTestCase):
+    """`metrics.one_vx` es el 1vX de r6-dissect salvo con abandonos y teamkills.
+
+    Las dos diferencias las decidio el humano (fichas 69 y 67).
+    """
+
+    def test_sin_abandonos_un_teamkill_vale_como_una_muerte_sin_autor(self):
         azar = random.Random(69)
         diferencias = []
         con_1vx_mayor_a_cero = 0
@@ -163,7 +181,7 @@ class OneVxParidadTests(SimpleTestCase):
                     feed.append({"type": DEATH, "username": azar.choice([*NOMBRES, "nadie"])})
                 else:
                     feed.append({"type": OPERATOR_SWAP, "username": azar.choice(NOMBRES)})
-            r.match_feedback = feed
+            r.match_feedback = sin_teamkills(feed)
 
             parser = {f["username"]: f["1vX"] for f in stats.player_round_stats(r)}
             team_of = {p["username"]: p["teamIndex"] for p in r.players}
