@@ -1,7 +1,7 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 01:34 (20261224T0128Z-r6it39)
 rama: -
 tipo: funcionalidad
 epica: revision-de-rondas
