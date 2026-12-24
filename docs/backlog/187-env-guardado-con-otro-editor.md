@@ -1,7 +1,7 @@
 # 187. Un .env guardado con el Bloc de notas no frena la app
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 22:28 UTC
 rama: -
 tipo: bug
 epica: -

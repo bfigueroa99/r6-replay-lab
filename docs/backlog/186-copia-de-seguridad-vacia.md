@@ -1,7 +1,7 @@
 # 186. La copia de seguridad nunca queda vacia ni borra las buenas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 22:28 UTC
 rama: -
 tipo: bug
 epica: -
