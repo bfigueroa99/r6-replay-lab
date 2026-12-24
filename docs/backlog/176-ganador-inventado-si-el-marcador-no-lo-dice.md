@@ -1,6 +1,6 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
-estado: entregado (PR pendiente de merge: la sesion no tuvo permiso para fusionar)
+estado: entregado (PR pendiente de merge: #192, condicion c: pregunta abierta en Para el humano)
 candado: -
 rama: claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice
 tipo: bug
@@ -9,7 +9,7 @@ area: parser
 prioridad: 1
 fuente: ALCANCE.md P2 y P11 (issues #130, #133 y #134 de r6-dissect); repro del PO sobre dev b17f188d en `round_end`
 archivos: backend/pydissect/events.py, backend/pydissect/match.py, backend/replays/ingest.py, backend/tests/test_round_end.py, backend/tests/test_ingest.py, docs/formato-rec.md
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41, revisor 20261224T0129Z-r6it40, qa 20261224T0210Z-r6it43, release 20261224T0210Z-r6it43
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41, revisor 20261224T0129Z-r6it40, qa 20261224T0210Z-r6it43, release 20261224T0210Z-r6it43, release 20261224T0252Z-r6it48
 
 ## PR
 
@@ -98,3 +98,5 @@ cambiar de ganador las rondas con aviso. Si no sale ninguno, el problema no pasa
 
 - (arquitecto 20261224T0128Z-r6it39, P10, no frena este tramo) Si una ronda no tiene ganador legible, ¿sale del winrate de rondas (ganadas / rondas **con ganador**) o cuenta como no ganada, que es lo que hoy dice
   `metricas.md`? Propuesta: que salga, como decidiste con las partidas que el marcador no cierra (fichas 50 y 68). Ningun numero de hoy cambia: toda ronda importada tiene ganador. Con el si, se hace la idea P14.
+- (release 20261224T0252Z-r6it48) La pregunta de arriba sigue sin respuesta de Benjamin y la condicion c de la puerta pide que no haya ninguna abierta, como paso con la 109 y la 162.
+  La decision provisional del coordinador no la responde. b y d pasan sobre 0c66b832. No se intento la fusion. Basta con que Benjamin conteste, o que diga que este tramo entra sin esperar.
