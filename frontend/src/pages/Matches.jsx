@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { get, useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
+import Paginas from '../components/Paginas.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip } from '../components/ui.jsx'
 import { conFiltros } from '../filtrosUrl.js'
 import {
@@ -149,23 +150,7 @@ export default function Matches({ filters, setFilters, runImport, importing }) {
           csvTodas={total > PAGE ? todasLasPartidas : undefined}
         />
 
-        {data.total > PAGE ? (
-          <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
-            <button className="btn small" disabled={offset === 0} onClick={() => setPagina({ clave, offset: Math.max(0, offset - PAGE) })}>
-              Anteriores
-            </button>
-            <button
-              className="btn small"
-              disabled={offset + PAGE >= data.total}
-              onClick={() => setPagina({ clave, offset: offset + PAGE })}
-            >
-              Siguientes
-            </button>
-            <span className="note">
-              {offset + 1}–{Math.min(offset + PAGE, data.total)} de {data.total}
-            </span>
-          </div>
-        ) : null}
+        <Paginas offset={offset} total={total} porPagina={PAGE} onCambio={(o) => setPagina({ clave, offset: o })} />
       </Panel>
     </>
   )
