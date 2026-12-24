@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T00:46Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
@@ -104,6 +104,42 @@ en vitest, el panel en e2e)
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0004Z-r6it32, sobre dev 3bcf0b63) El diseno completo. Sin migracion, `recompute` ni dependencias.
+
+**Quedo:** `analytics/faltantes.py` con la regla y la lista; `GET /api/import/missing-rounds/`; panel «Rondas que faltan» en Datos, con su consulta
+propia; fila en `metricas.md`.
+
+**Criterio -> test:**
+- Endpoint, orden, version del mapa y completas fuera: `test_un_hueco_en_el_medio` (la fila entera), `test_orden_y_version_del_mapa`,
+  `test_una_completa_no_aparece`, `test_consultas_constantes` (3 con 2 y con 12 partidas), `test_solo_get`.
+- Hueco del medio: `test_huecos` y `test_un_hueco_en_el_medio` (falta `R3`).
+- Principio: `test_faltan_las_primeras`, `test_antes_de_y9s4_no_se_afirma_el_principio`, `test_antes_de_y9s4_el_hueco_del_medio_si_se_ve`,
+  `test_un_marcador_ilegible_no_se_afirma`, `test_numerada_desde_uno_no_falta_nada`.
+- Final: `test_el_final`, `test_sin_final_en_ranked`, `test_sin_regla_no_se_afirma_el_final`, `test_no_lee_el_resultado_guardado`.
+- Panel: `rondas-que-faltan.spec.js` (4), `rondasQueFaltan.test.js` (6), `test_una_excluida_aparece_marcada`; `missing-rounds` en `NO_AGREGADOS`.
+
+**Rojo antes del codigo:** 33 fallas en Django contra funciones vacias y la ruta sin crear; vitest, contra el modulo que no existia. El e2e se
+escribio con el panel hecho: no se vio en rojo.
+
+**Mutaciones** en `faltantes.py`, seis: caen tomar la ronda mas alta, no mirar Y9S4, aceptar `True` como puntos y hablar del final sin rondas. Etiquetar sin las
+excluidas sobrevivia: se agrego `test_dos_excluidas_no_pierden_la_version_del_mapa`, que la hace caer. Sobrevive quitar `-id` del orden: con la misma
+fecha, SQLite devuelve ese orden igual.
+
+**Desvios:**
+- La fila de la API suma `won`: lo pide el chip de Resultado.
+- «Qué falta» y «Carpeta» sin `wrap`: en 375 px cada fila media 118 px de alto. La tabla se desplaza dentro de su caja, como las otras.
+- La frase del panel dice «salvo las excluidas» (sus rondas no cuentan en ningun lado) y «si puede faltar el final», porque es una sospecha.
+- Un e2e mas: si la ruta falla, el resto de Datos sigue.
+- `metricas.md` dice que no estar en la lista no asegura que la partida este completa: fuera de Ranked el final no se puede juzgar.
+
+`verificar.sh`: VERDE 661c6fc77 (1704 tests backend, 619 vitest, 199 e2e). Despues solo cambio esta ficha.
+
+Skills: no aplica. De turno, choose-metrics (skillsf99): que queda afuera de la lista y con que certeza, dicho en la fila y en el panel.
+Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (`responsive-table`: tabla semantica dentro de su caja, que ya trae
+`DataTable`; las tarjetas en movil no, seria otra tabla distinta de las demas), ux-copy (la nota vacia, la falla y el comando dicen que hacer),
+verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
