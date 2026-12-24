@@ -1,8 +1,8 @@
 # 161. Partidas con rondas que faltan, en Datos
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
 area: fullstack
