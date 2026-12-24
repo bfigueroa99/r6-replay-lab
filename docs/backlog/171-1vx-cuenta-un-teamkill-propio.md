@@ -1,7 +1,7 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
-estado: revisado
-candado: qa 2026-12-24T01:03Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio
 tipo: bug
 epica: -
@@ -156,6 +156,35 @@ Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados; pasada propia, sin subagente) · verificación=—
 
 ## QA
+
+2026-12-24 sobre f0505b6e (qa 20261224T0103Z-r6it37). Veredicto: aprobado.
+
+Tres partidas sinteticas (14 rondas) importadas con `ingest.import_match_folder` de verdad y el codigo de **dev** (solo se reemplazo el lector del
+`.rec`); despues, `recompute` de la rama sobre esa misma base y una importacion aparte con la rama.
+
+| criterio | evidencia |
+|---|---|
+| teamkill con los dos rivales vivos | R1: 3 -> 2, igual que su `clutch_vs`; la ronda dice «cerraste un 1v2» y el chip `1v2` |
+| teamkill con los rivales muertos | R2: 1 -> 0; sin chip ni frase de 1vX, y fuera de Rondas («Ganaste un 1vX», 10 -> 9) y de la lista de Compañeros |
+| rival solo y victima desconocida | R3 (nick sin fila): 3 -> 3; partida de un solo jugador en tu equipo, 2 -> 2; tests de `one_vx` viejos sin tocar |
+| `recompute` | `--dry-run`: 8 filas, 0 eventos, 0 partidas; aplicado: 8; otra vez `--dry-run`: «Nada que recalcular». Base == importar de nuevo |
+| textos | docstring de `one_vx` y fila **1vX (clutch)** con las dos diferencias; `migrate --check` 0, sin migracion |
+
+- Tambien 3 -> 2 el suicidio como `Kill`, el teamkill con un rival vivo al final, el compañero que hace el clutch y la ronda sin ganador conocido (que
+  sigue contando el equipo 0, como dice `metricas.md`). Un rival que mata al suyo con los tuyos ya muertos: 1 -> 0.
+- API antes y despues, 27 rutas con bordes (`until=foo`, `page=-1`, `limit=-1`, filtros vacios, `kind` inventado, partida inexistente): 200 salvo el 404
+  de la partida que no existe; con la base vacia igual; 0 trazas. Duelos, cierres y la conversion (`rounds/?kind=clutch-perdido`) no cambian.
+- A mano contra la API: `rating_points` = (14 + 17 bajas + 0,3x10 + 0,5x8 - 0,5x2 - 0,4x4 + 0,7x9) / 14 = 2,979 (antes 3,029 = +0,7/14); `clutch_pct`
+  9/14 = 64,3 (antes 71,4). El 1,00 de base se mueve con eso y el rating de las otras partidas sube 0,01 o 0,02: es lo esperado.
+- Mutaciones: sin la condicion caen 6 tests; solo rivales conocidos, 1; solo el suicidio, 5; `recompute` sin rehacer `one_vx`, 4.
+- Chromium (el diff no toca `frontend/src`; se miraron las pantallas que muestran el numero): chip a 8,26:1, foco visible de 2 px en pestañas y enlace,
+  Enter abre la ronda y la partida, 320 px sin scroll de la pagina, consola limpia. Critical 0, Major 0.
+- [LOW] La tabla de cabecera de `metrics.py` y el docstring de `manage.py recompute` nombran solo el abandono. No frena: va a `ALCANCE.md` (T43).
+- `verificar.sh`: VERDE f0505b6ef (1692 tests backend, 613 vitest, 195 e2e).
+
+Skills del repo: validate-data (listo para compartir: tres cifras recalculadas a mano, sin tasas sin `n` nuevas), accessibility-review (arriba),
+verification-before-completion. De turno, accessibility (skillsf99): nombre y rol, contraste, foco, objetivo y reflujo de las pantallas del 1vX.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
