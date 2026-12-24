@@ -1,7 +1,7 @@
 # 174. El detalle de la ronda se corta en el telefono
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T01:09Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil
 tipo: bug
 epica: -
@@ -20,10 +20,10 @@ derecho del panel y no hay forma de desplazarlo: a 375 px se pierden 111 px de c
 
 ## Criterios de aceptacion
 
-- [ ] A 375 y a 430 px, `.resumen`, la linea de sitio y el feed de `#rondas` terminan dentro del panel. e2e que mide el borde derecho y
+- [x] A 375 y a 430 px, `.resumen`, la linea de sitio y el feed de `#rondas` terminan dentro del panel. e2e que mide el borde derecho y
       falla hoy.
-- [ ] La tabla «Jugadores de la ronda» se sigue desplazando dentro de su propio contenedor, tambien con el teclado.
-- [ ] A 1280 px el detalle se ve igual que hoy (dos columnas).
+- [x] La tabla «Jugadores de la ronda» se sigue desplazando dentro de su propio contenedor, tambien con el teclado.
+- [x] A 1280 px el detalle se ve igual que hoy (dos columnas).
 
 ## Fuera de alcance
 
@@ -74,6 +74,24 @@ Skills del repo: testing-strategy (es geometria: solo e2e).
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0026Z-r6it35, sobre dev b17f188d, con la 168 y la 170) El diseno completo: una linea en `styles.css` y `e2e/detalle-ronda-movil.spec.js`. Sin
+desvios: la regla de dos columnas no se toca.
+
+**Criterio -> test:**
+- Resumen, sitio y feed adentro, y la tabla con su propio desplazamiento, tambien con teclado: «a 375 px…» y «a 430 px el detalle de la ronda entra y solo la
+  tabla se desplaza».
+- 1280 px como hoy: «a 1280 px el detalle de la ronda sigue en dos columnas».
+
+**Rojo antes del arreglo:** los dos primeros caen en la medida del borde (121 px afuera a 375, 66 a 430, en la ultima partida de `seed_demo`); el de 1280 pasa antes y despues, porque fija lo de hoy.
+
+**Mirado en Chromium** en todas las rondas de tres partidas de `seed_demo`: a 320, 375, 430, 600, 768, 900, 901, 920 y 1280 px nada de `#rondas` pasa el borde
+interior del panel. La tabla se desplaza solo a 320, 375 y 430 (444 px en 262, 317 y 372). La barra de recorrido de la 168 tambien entra.
+
+Skills: ninguna de afuera.
+Skills del repo: test-driven-development (rojo, arriba), modern-web-guidance (buscada; la guia `css-layout` recomienda `fr` y
+`minmax`, sin tratar este caso), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 
