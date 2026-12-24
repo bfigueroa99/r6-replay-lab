@@ -20,12 +20,11 @@ RESUMEN propuesto=3 disenado=3 en_curso=0 huerfanas=0 implementado=0 revisado=0 
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` por pares: entre la 172, la 175, la 176 y la 180 solo chocan la 175 y la 176, en `test_ingest.py`: la que llegue segunda fusiona dev y quedan los dos bloques.
+`git merge-tree --write-tree` por pares: la 172, la 176 y la 180 no chocan entre si. La 175 ya esta en dev: la 176 choca con ella en `test_ingest.py`, quien la entregue fusiona dev y quedan los dos bloques.
 
-1. `claude/equipo-dev/175-partida-importada-a-medias`: ya `entregado` por otro turno. Libera, con la 176, a la 178, y sola a la 181.
-2. `claude/equipo-dev/172-rivales-que-te-clutchean`: en QA de otro turno. Libera a la 183.
-3. `claude/equipo-dev/180-tus-numeros-por-temporada`: implementada, espera un revisor de otro turno.
-4. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192), espera la respuesta de `## Para el humano`.
+1. `claude/equipo-dev/172-rivales-que-te-clutchean`: en QA de otro turno. Libera a la 183.
+2. `claude/equipo-dev/180-tus-numeros-por-temporada`: implementada, espera un revisor de otro turno.
+3. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192), espera la respuesta de `## Para el humano`.
 
 ## Alcance
 
