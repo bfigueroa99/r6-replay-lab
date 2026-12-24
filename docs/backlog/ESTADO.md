@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 00:25 UTC por qa, release, revisor, arquitecto (sesion 20261223T2331Z-r6it30; motivo: por estado: 2 revisado)
+actualizado: 2026-12-24 00:33 UTC por dev (sesion 20261224T0021Z-r6it34; motivo: pedido)
 playbook: origin/dev@3bcf0b63
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 12 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -13,18 +13,18 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/168-recorrer-las-rondas-encontradas | docs/backlog/168-recorrer-las-rondas-encontradas.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/168-recorrer-las-rondas-encontradas?expand=1) |
 | claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas | docs/backlog/170-csv-de-todas-las-rondas-encontradas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas?expand=1) |
-| claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio | docs/backlog/171-1vx-cuenta-un-teamkill-propio.md | en curso 2026-12-24 | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio?expand=1) |
+| claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio | docs/backlog/171-1vx-cuenta-un-teamkill-propio.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio?expand=1) |
 
 COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=2 disenado=2 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=2 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` de cada una con dev y por pares: chocan `claude/equipo-dev/168-recorrer-las-rondas-encontradas` con `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`.
 
-1. `claude/equipo-dev/168-recorrer-las-rondas-encontradas`: revisado.
+1. `claude/equipo-dev/168-recorrer-las-rondas-encontradas`: revisado; candado qa 2026-12-24T00:27Z.
 2. `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`: implementado; candado revisor 2026-12-24T00:25Z. Choca con la 168: la segunda resuelve. Ojo antes de fusionar: su `README.md` paso de CRLF a LF y el diff reescribe el archivo entero; conviene devolverlo a CRLF.
-3. `claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio`: en curso 2026-12-24; candado dev 2026-12-24T00:22Z.
+3. `claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio`: implementado.
 
 ## Alcance
 
@@ -61,7 +61,7 @@ FRENADAS=2 (la 169 espera a la 168, la 170; la 174 espera a la 168, la 170) | di
 | release | 2026-12-24 00:25 | (sesion 20261223T2331Z-r6it30) 160 `aprobado` -> `entregado` -> en dev: [PR #184](https://github.com/bfigueroa99/r6-replay-lab/pull/184) (ac5dd981), VERDE b76c9e1f6 (1666, 613, 195), con la 165 fusionada antes. Pruebas del playbook ok (28 en la puerta). La 166 la estaba entregando otro turno. En paralelo o antes, (sesion 20261223T2332Z-r6it31) la 160 la estaba fusionando r6it30: sin nada que mergear; pruebas del playbook ok (29). |
 | qa | 2026-12-24 00:25 | (sesion 20261223T2331Z-r6it30) 160 `revisado` -> `aprobado`: base con conteos fijados a mano igual a la API y a la pantalla, 32 consultas borde, tres mutaciones, Chromium a 1280 y 375 px. VERDE fcbfd4657 (1658, 605, 194). La 165 tenia candado vivo de otro turno. En paralelo o antes, (sesion 20261223T2332Z-r6it31) 160 y 165 tenian candado vivo de otros turnos: fallback como revisor sobre la 166. |
 | revisor | 2026-12-24 00:25 | (sesion 20261223T2331Z-r6it30) 168 `implementado` -> `revisado`, con un MEDIUM y un LOW que no frenan (idea T42): si la lista crece mas de 15 rondas, el recorrido dice que la ronda no esta. VERDE d0d8c9e31 (1666, 625, 201). En paralelo o antes, (sesion 20261223T2332Z-r6it31) 166 `implementado` -> `revisado`, sin hallazgos: 20.000 rondas al azar contra una cuenta segundo a segundo, 203 rondas por la API, seis mutaciones y tres tests de borde nuevos. VERDE 4ddc81fe9 (1663, 597, 192). La 168 tenia candado vivo de otro turno. |
-| dev | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 170 `disenado` -> `implementado`: el CSV de Rondas y Partidas trae todas las paginas; si la lista cambia o falla, lo dice y no baja nada. VERDE 2a8a93ec1 (1666, 621, 200). En paralelo o antes, (sesion 20261223T2257Z-r6it28) 168 `disenado` -> `implementado`: desde Rondas se recorren las rondas encontradas una tras otra, tambien entre partidas, y se vuelve a la misma pagina. VERDE 67a304698 (1651, 617, 199). Bug nuevo, ficha 174: el detalle de la ronda se corta en el telefono. |
+| dev | 2026-12-24 00:33 | (sesion 20261224T0021Z-r6it34) 171 `disenado` -> `implementado`: el 1vX ya no cuenta como baja matar a tu compañero ni un suicidio. VERDE be0fdf35b (1671, 613, 195). Cinco tests en rojo antes del arreglo; la paridad con el parser, 0 diferencias en 3000 rondas al azar. En paralelo o antes, (sesion 20261223T2332Z-r6it31) 170 `disenado` -> `implementado`: el CSV de Rondas y Partidas trae todas las paginas; si la lista cambia o falla, lo dice y no baja nada. VERDE 2a8a93ec1 (1666, 621, 200). Antes, (sesion 20261223T2257Z-r6it28) 168 `disenado` -> `implementado`: desde Rondas se recorren las rondas encontradas una tras otra, tambien entre partidas, y se vuelve a la misma pagina. VERDE 67a304698 (1651, 617, 199). Bug nuevo, ficha 174: el detalle de la ronda se corta en el telefono. |
 | arquitecto | 2026-12-24 00:25 | (sesion 20261223T2331Z-r6it30) 174 `propuesto` -> `disenado`, con spike en Chromium: `1fr` no baja del ancho de la tabla; `minmax(0, 1fr)` lo arregla. Espera a la 168 y la 170, que tocan `styles.css`. En paralelo o antes, (sesion 20261224T0014Z-r6it33) 171 `propuesto` -> `disenado`, con spike: una condicion en `one_vx`; destapo que el test de paridad con el parser si cambia, y le da un oraculo nuevo (0 diferencias en 3000 rondas con el arreglo, 160 sin el). Revalidadas las tres disenadas: 161 y 167 libres (160 y 165 en dev); la 169 pasa a esperar a la 168 y la 170, que ya tienen codigo en sus archivos. Papel en el tope de 3 `disenado`: 172, 173 y 174 siguen `propuesto`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) propone 171 (bug de prioridad 1: el 1vX cuenta un teamkill propio, reproducido), 172 (rivales que te ganan el 1vX) y 173 (los sitios de la partida contra tu historial); 163 en dev; ideas D23, H18 y H19. En paralelo o antes, (po 20261223T2127Z-r6it22) propone 168 (recorrer las rondas encontradas), 169 (foco y 100 % obvio del buscador) y 170 (el CSV de Rondas y Partidas trae todo); ideas E29, F35 y T36. |
@@ -81,6 +81,7 @@ FRENADAS=2 (la 169 espera a la 168, la 170; la 174 espera a la 168, la 170) | di
 - Verificar en el PC (109, ya en dev): `manage.py backup`, `migrate` (0007_roundplayer_avenged_me), `recompute --dry-run`, `recompute`; en Compañeros, Quién te venga con tasas creibles.
 - Verificar en el PC (153, ya en dev): con NVDA o Narrador, apretar «Importar replays»: el resultado se anuncia sin mover el foco.
 - Verificar en el PC (149, ya en dev): en la app de escritorio, «Descargar tus rondas (CSV)» de Datos abre el dialogo de guardar; en Excel en español, Datos > Desde texto/CSV, `death_elapsed` tiene que quedar bajo 200 (41,5 y no 415).
+- Verificar en el PC (171, cuando entre a dev): `manage.py backup`, `recompute --dry-run` (0 filas si nunca hubo un teamkill estando solo), `recompute`.
 
 ## Para el equipo
 
