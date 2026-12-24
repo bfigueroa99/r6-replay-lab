@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 
 import { vigilarConsola } from './consola.js'
@@ -40,5 +42,14 @@ test('Compañeros muestra a cuántos vengas por lado', async ({ page }) => {
   await expect(filas.nth(1).locator('td')).toHaveText(['Defensa', '12', '3', '25%*', '0', '9', '75%*'])
   await expect(filas.nth(2).locator('td')).toHaveText(['Total', '52', '12', '23%', '6', '34', '65%'])
   await expect(panel).toContainText('* menos de 30 oportunidades: puede ser varianza.')
+
+  // «Lado» se pinta con un chip: sin su `csv` el archivo diria Attack y total
+  const [descarga] = await Promise.all([
+    page.waitForEvent('download'),
+    panel.getByRole('button', { name: 'Descargar CSV' }).click(),
+  ])
+  expect(descarga.suggestedFilename()).toMatch(/^a-cuantos-vengas-/)
+  const lineas = fs.readFileSync(await descarga.path(), 'utf-8').split('\r\n').slice(1)
+  expect(lineas).toEqual(['Ataque;40;9;22,5;6;25;62,5', 'Defensa;12;3;25;0;9;75', 'Total;52;12;23,1;6;34;65,4'])
   expect(errores).toEqual([])
 })
