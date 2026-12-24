@@ -25,7 +25,13 @@ from .analytics.faltantes import partidas_con_rondas_que_faltan
 from .analytics.metrics import PLAYER_LEAVE, ventaja_maxima
 from .analytics.narrative import describe_round
 from .backup import backup_database
-from .ingest import find_match_folders, import_job, start_import
+from .ingest import (
+    esta_al_dia,
+    find_match_folders,
+    import_job,
+    rondas_guardadas,
+    start_import,
+)
 from .models import Event, ImportLog, Match, Player, Round, RoundPlayer, filtro_resultado
 from .retag import retag
 
@@ -1062,7 +1068,8 @@ def import_progress(request: HttpRequest) -> JsonResponse:
 @require_GET
 def import_status(request: HttpRequest) -> JsonResponse:
     folders = find_match_folders(settings.REPLAY_DIR)
-    known = set(Match.objects.values_list("folder", flat=True))
+    guardadas = rondas_guardadas()
+    pendientes = [f.name for f in folders if not esta_al_dia(f, guardadas)]
     # inventario, no agregado: las excluidas se listan para poder volver a contarlas
     excluidas = list(Match.objects.filter(excluded=True).order_by("-played_at"))
     etiquetas = agg.etiquetas_de_mapas({m.map_slug for m in excluidas}, incluir_excluidas=True)
@@ -1071,8 +1078,8 @@ def import_status(request: HttpRequest) -> JsonResponse:
             "replay_dir": settings.REPLAY_DIR,
             "replay_dir_exists": Path(settings.REPLAY_DIR).is_dir(),
             "folders_on_disk": len(folders),
-            "folders_imported": len([f for f in folders if f.name in known]),
-            "pending": [f.name for f in folders if f.name not in known][:50],
+            "folders_imported": len(folders) - len(pendientes),
+            "pending": pendientes[:50],
             "excluded": [
                 {
                     "id": m.pk,

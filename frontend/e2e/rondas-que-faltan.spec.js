@@ -55,6 +55,8 @@ test('dice qué rondas faltan y marca la excluida', async ({ page }) => {
   await expect(filas.nth(2)).toContainText('No quedó ninguna ronda')
   await expect(panelDe(page).locator('.chip', { hasText: 'excluida' })).toHaveCount(1)
   await expect(filas.nth(2)).toContainText('excluida')
+  await expect(panelDe(page)).toContainText('dale a «Importar replays»: la partida se completa sola')
+  await expect(panelDe(page)).not.toContainText('manage.py')
 
   // «Qué falta» se arma en el navegador: sin su `csv` la columna saldria vacia
   const [descarga] = await Promise.all([
