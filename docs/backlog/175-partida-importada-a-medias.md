@@ -1,7 +1,7 @@
 # 175. Una partida importada a medias se completa cuando llegan sus otras rondas
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 01:29 (20261224T0128Z-r6it39)
 rama: -
 tipo: bug
 epica: -

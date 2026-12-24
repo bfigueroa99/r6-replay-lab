@@ -1,7 +1,7 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 01:29 (20261224T0128Z-r6it39)
 rama: -
 tipo: bug
 epica: -
