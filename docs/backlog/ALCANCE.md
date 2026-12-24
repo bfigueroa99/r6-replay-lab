@@ -136,6 +136,7 @@ Release, QA, revisor y po 2026-12-24 (sesion 20261224T0150Z-r6it42) contra `dev`
 Revisor y arquitecto 2026-12-24 (sesion 20261224T0233Z-r6it46) contra `dev` 37eecd0b: nueva T51.
 Po 2026-12-24 (sesion 20261224T2223Z-r6v02) contra `dev` e233e4e6: G12 -> ficha 188, y fichas 186 y 187 (bugs, sin idea); nuevas G14, T53 y T54.
 Release, dev y po 2026-12-24 (sesion 20261224T0252Z-r6it48) contra `dev` f1d7104c: 174 (PR #191) en dev; D23 -> ficha 183, H16 -> ficha 184, T27 -> ficha 185; nuevas T52 y D24.
+Arquitecto 2026-12-24 (sesion 20261224T2227Z-r6v03) contra `dev` e233e4e6: ficha 186 partida (su tramo 2 es la 189); nueva T55.
 
 ## Epicas
 
@@ -554,6 +555,7 @@ esperando en el papel) o como bug si lo son. Su estado es `idea (tests)` o
 | T52 | Comparar de verdad cinco rutas de Duelos y Tendencias al excluir una partida | Pruebas: `closing`, `defense-opener`, `kill-state`, `spawn-after-result` y `thrown-advantage` estan en `COMPARADAS` de `test_excluir_partida.py` pero no en `_rutas()`: el test las da por comparadas y nunca las pide. Sumarlas, y que un test falle si una ruta de `COMPARADAS` no se pide. Visto por el dev de la 172 (20261224T0252Z-r6it48) | sumar las cinco a `_rutas()` y un test que cruce `COMPARADAS` con lo pedido | S | idea |
 | T53 | La copia de seguridad no espera para siempre | `Connection.backup` reintenta sin limite si otra conexion tiene la base tomada: con un programa que la abre en exclusiva, el boton de Ajustes y el arranque de la app quedarian colgados. Un tope de tiempo con su mensaje. Implementar despues de #186. Idea del po 20261224T2223Z-r6v02 | `progress`, `pages` y `sleep` de `sqlite3.Connection.backup` en `replays/backup.py` | S | idea |
 | T54 | «Reetiquetadas» cuenta bien si habia dos nombres viejos | Si un mapa u operador tenia dos nombres viejos, `retag` anota el total de filas en cada cambio y la suma dice el doble. Leido, sin reproducir. Idea del po 20261224T2223Z-r6v02 | `_retag_maps` y `_retag_operators` (`replays/retag.py`): contar por nombre viejo antes del `update` | S | idea |
+| T55 | Un numero mal escrito en el `.env` no frena la app | Bug: `TRADE_WINDOW_SECONDS=3,0` (coma decimal) da `ValueError` al importar `config/settings.py` y la app no abre; los otros numeros caen al valor por defecto. Reproducido en dev e233e4e6 por el arquitecto 20261224T2227Z-r6v03 | un `env_float` como `env_int` en `config/settings.py`, y decidir que hacer con negativos y `nan` | S | idea |
 
 ## Cubierto por PRs abiertos que no son del equipo
 
