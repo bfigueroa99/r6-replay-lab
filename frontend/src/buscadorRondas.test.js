@@ -29,6 +29,7 @@ describe('muestraWinrate', () => {
   it('se esconde donde la definicion ya fija el resultado', () => {
     expect(muestraWinrate('', '')).toBe(true)
     expect(muestraWinrate('apertura-perdida', '')).toBe(true)
+    expect(muestraWinrate('clutch-ganado', '')).toBe(false)
     expect(muestraWinrate('clutch-perdido', '')).toBe(false)
     expect(muestraWinrate('perdida-vivo', '')).toBe(false)
     expect(muestraWinrate('apertura-perdida', 'ganada')).toBe(false)
@@ -62,6 +63,10 @@ describe('resumen', () => {
   })
 
   it('sin winrate que mostrar queda solo la cuenta', () => {
+    expect(resumen(datos({ total: 2, decided: 2, won: 2, winrate: 100 }), 'clutch-ganado', '')).toBe('2 rondas.')
+    expect(resumen(datos({ total: 3, decided: 2, won: 2, winrate: 100 }), 'clutch-ganado', '')).toBe(
+      '3 rondas · 1 sin ganador.',
+    )
     expect(resumen(datos({ won: 0, winrate: 0 }), 'clutch-perdido', '')).toBe('40 rondas.')
     expect(resumen(datos(), '', 'ganada')).toBe('40 rondas.')
     expect(resumen(datos({ total: 2, decided: 0, won: 0, winrate: null }), '', '')).toBe('2 rondas · 2 sin ganador.')
