@@ -1,7 +1,7 @@
 # 172. Rivales que te ganan el 1vX
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24 03:38 UTC
 rama: claude/equipo-dev/172-rivales-que-te-clutchean
 tipo: funcionalidad
 epica: rivales
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md D12
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_clutch_rival.py, backend/tests/test_excluir_partida.py, frontend/src/clutchRival.js, frontend/src/clutchRival.test.js, frontend/src/components/ClutchRival.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/clutch-rival.spec.js, docs/metricas.md
-turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0252Z-r6it48, revisor 20261224T0235Z-r6it47
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0252Z-r6it48, revisor 20261224T0235Z-r6it47, qa 20261224T0333Z-r6it50
 
 ## PR
 
