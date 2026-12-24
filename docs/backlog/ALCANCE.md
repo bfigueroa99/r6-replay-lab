@@ -131,6 +131,7 @@ QA, release y dev 2026-12-24 (sesion 20261224T0026Z-r6it35) contra `dev` b17f188
 Po 2026-12-24 (sesion 20261224T0123Z-r6it38) contra `dev` b17f188d: F13 -> ficha 177, P2 y P11 -> ficha 176, y ficha 175 (bug, sin idea); nuevas F36, G11, T46 y T47.
 Arquitecto 2026-12-24 (sesion 20261224T0128Z-r6it39) contra `dev` b17f188d: nueva P14 (tramo 2 de la 176, espera al humano).
 QA, release, revisor y po 2026-12-24 (sesion 20261224T0129Z-r6it40) contra `dev` cf3ce3e8: G6 (161, PR #189) en dev; T46 -> ficha 178, G10 -> ficha 179, A3 -> ficha 180; nuevas A15, G12, P15 y T48.
+Arquitecto 2026-12-24 (sesion 20261224T0212Z-r6it44) contra `dev` cf3ce3e8: nueva T49.
 
 ## Epicas
 
@@ -538,6 +539,7 @@ esperando en el papel) o como bug si lo son. Su estado es `idea (tests)` o
 | T46 | Un `.rec` ilegible no tumba la partida entera | Bug: con un `.rec` vacio o cortado al principio, las demas rondas sanas de la partida tampoco entran y en el registro queda un error de un archivo sin decir cual. Que entren las legibles y la partida avise que ronda no se pudo leer. Repro del po 20261224T0123Z-r6it38 con tres `.rec` sinteticos, el del medio de 0 bytes: `InvalidFile` y ninguna partida. No llego a ficha: el turno ya proponia tres. Implementar despues de #175, para que la carpeta no se relea en cada importacion | `MatchReader.read` (`pydissect/match.py`) no atrapa por archivo; `Match.warnings` para el aviso | S | ficha 178 |
 | T47 | Una ronda sin telemetria no cuenta como sobrevivida | Bug: de un `.rec` cortado justo despues de la cabecera entra la ronda sin reloj ni feed, y sus jugadores figuran vivos y con aporte: sube Sobrevives y el KST con una ronda que nadie pudo leer. Distinguir «no murio nadie» de «no se leyo nada» (sin reloj y sin eventos). Repro del po 20261224T0123Z-r6it38 con la skill error-handling-as-design. No se sabe si Siege deja archivos asi: mirar en el PC cuantas rondas tienen `clock_start` 0 | `Reader.clock_max` y `match_feedback` (`pydissect/reader.py`), `analyse_round` (`metrics.py`), `Match.warnings` | S | idea |
 | T48 | El CSV dice que partida esta excluida | En «Rondas que faltan» (Datos) la partida excluida lleva un chip junto al mapa, pero el archivo que baja no lo dice: quien lo abre en Excel no distingue las que no cuentan. Mirar si pasa lo mismo con el CSV de Partidas. LOW de la QA de la 161 (20261224T0129Z-r6it40) | columna Mapa de `frontend/src/components/RondasQueFaltan.jsx` y `Matches.jsx`: `csv` con «(excluida)» o una columna solo para el archivo | S | idea (deuda) |
+| T49 | Una copia de un `.rec` no tumba la partida | Bug: con dos archivos de la misma ronda en la carpeta (`...R02.rec` y `...R02 - copia.rec`) la partida entera no entra y el registro dice `IntegrityError: UNIQUE constraint failed`, sin nombrar ninguno. Que entre una y el aviso diga cual se ignoro. Repro del arquitecto 20261224T0212Z-r6it44 con `.rec` sinteticos. Implementar despues de #178 | `MatchReader.to_dict` (`pydissect/match.py`) o `_import` (`ingest.py`): dos rondas con el mismo `roundNumber`; el aviso, como el de los ilegibles de la 178 | S | idea (bug) |
 
 ## Cubierto por PRs abiertos que no son del equipo
 
