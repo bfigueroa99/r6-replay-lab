@@ -1,8 +1,8 @@
 # 172. Rivales que te ganan el 1vX
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/172-rivales-que-te-clutchean
 tipo: funcionalidad
 epica: rivales
 area: fullstack
