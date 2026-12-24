@@ -33,6 +33,7 @@ urlpatterns = [
     path("duels/death-state/", views.death_state, name="death-state"),
     path("duels/kill-state/", views.kill_state, name="kill-state"),
     path("duels/closing/", views.closing_kills, name="closing"),
+    path("duels/rival-clutches/", views.rival_clutches, name="rival-clutches"),
     path("duels/thrown-advantage/", views.thrown_advantage, name="thrown-advantage"),
     path("sessions/", views.sessions, name="sessions"),
     path("compare/", views.compare, name="compare"),

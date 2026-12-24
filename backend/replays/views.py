@@ -542,6 +542,11 @@ def closing_kills(request: HttpRequest) -> JsonResponse:
 
 
 @require_GET
+def rival_clutches(request: HttpRequest) -> JsonResponse:
+    return _ok(agg.rival_clutches(**_filters(request)))
+
+
+@require_GET
 def thrown_advantage(request: HttpRequest) -> JsonResponse:
     return _ok(agg.thrown_advantage(**_filters(request)))
 
