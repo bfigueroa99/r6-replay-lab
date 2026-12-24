@@ -1,7 +1,7 @@
 # 175. Una partida importada a medias se completa cuando llegan sus otras rondas
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24 03:07 UTC
 rama: claude/equipo-dev/175-partida-importada-a-medias
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 1
 fuente: repro del PO sobre dev b17f188d; `pending_folders` en `backend/replays/ingest.py`
 archivos: backend/replays/ingest.py, backend/replays/views.py, backend/replays/management/commands/watch_replays.py, backend/tests/test_ingest.py, backend/tests/test_ajustes.py, frontend/src/components/RondasQueFaltan.jsx, frontend/e2e/rondas-que-faltan.spec.js
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0222Z-r6it45, revisor 20261224T0233Z-r6it46
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0222Z-r6it45, revisor 20261224T0233Z-r6it46, qa 20261224T0259Z-r6it49
 
 ## PR
 
