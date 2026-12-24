@@ -1,7 +1,7 @@
 # 169. El buscador de rondas no suelta el foco ni dice un 100 % obvio
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24 02:40 UTC
 rama: claude/equipo-dev/169-dos-detalles-del-buscador-de-rondas
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 4
 fuente: ALCANCE.md T28 (revision de la 159, 20261223T2027Z-r6it18)
 archivos: frontend/src/components/Paginas.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0103Z-r6it37, revisor 20261224T0150Z-r6it42
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0103Z-r6it37, revisor 20261224T0150Z-r6it42, qa 20261224T0235Z-r6it47
 
 ## PR
 
