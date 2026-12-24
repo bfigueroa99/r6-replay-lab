@@ -1,8 +1,8 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
 area: fullstack
