@@ -1,8 +1,8 @@
 # 167. A cuantos compañeros vengas
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/167-a-cuantos-companeros-vengas
 tipo: funcionalidad
 epica: escuadra
 area: fullstack
