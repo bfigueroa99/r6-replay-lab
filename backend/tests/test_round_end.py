@@ -225,6 +225,18 @@ class RoundEndTests(SimpleTestCase):
                     self.assertTrue(r.teams[caido ^ 1]["won"])
                     self.assertEqual(r.teams[caido ^ 1]["winCondition"], KILLED_OPPONENTS)
 
+    def test_y9s4_marcador_mudo_cuenta_tambien_las_muertes_sin_autor(self):
+        # el feed trae como `Death` al que cae sin que nadie lo mate
+        solo = {"type": DEATH, "username": "A4"}
+        r = self._mudo([*(kill("B0", f"A{n}") for n in range(4)), solo], score=(1, 1))
+        self.assertEqual((r.teams[1]["won"], r.header["winnerSource"]), (True, "feed"))
+
+    def test_y9s4_marcador_mudo_un_equipo_sin_jugadores_no_esta_muerto(self):
+        r = LectorFalso(version=Y9S4)
+        r.header["players"] = [p for p in r.header["players"] if p["teamIndex"] == 1]
+        events.round_end(r)
+        self.assertEqual(r.header["winnerSource"], "unknown")
+
     def test_y9s4_marcador_mudo_y_los_dos_muertos_no_desempata(self):
         muertes = [{"type": DEATH, "username": f"{letra}{n}"} for letra in "AB" for n in range(5)]
         self.assertEqual(self._mudo(muertes).header["winnerSource"], "unknown")
