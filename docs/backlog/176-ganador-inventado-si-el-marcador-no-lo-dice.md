@@ -1,7 +1,7 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
-estado: revisado
-candado: qa 2026-12-24 02:16 UTC
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: parser
 prioridad: 1
 fuente: ALCANCE.md P2 y P11 (issues #130, #133 y #134 de r6-dissect); repro del PO sobre dev b17f188d en `round_end`
 archivos: backend/pydissect/events.py, backend/pydissect/match.py, backend/replays/ingest.py, backend/tests/test_round_end.py, backend/tests/test_ingest.py, docs/formato-rec.md
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41, revisor 20261224T0129Z-r6it40
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41, revisor 20261224T0129Z-r6it40, qa 20261224T0210Z-r6it43
 
 ## PR
 
@@ -152,9 +152,36 @@ OMC: plan=— · revisión=1 hallazgo MEDIUM (0 arreglados; pasada propia en los
 
 ## QA
 
+2026-12-24 sobre 6b745a26 (qa 20261224T0210Z-r6it43). Veredicto: aprobado.
+
+120 partidas al azar, 911 archivos `.rec` sinteticos de verdad (cabecera, zstd y paquetes de bajas), importadas con `manage.py import_replays` en esta rama y en dev.
+Equipos de 5, 3 y 1; Y9S3, Y9S4 y Y11S3; bomba y zona; con teamkills, muertes sin autor, victimas repetidas y nicks ajenos. El ganador y los avisos se
+comparan con una cuenta aparte, hecha al generar.
+
+| criterio | evidencia |
+|---|---|
+| sube un solo marcador | 369 rondas, identicas a dev |
+| desempata el feed | 51 rondas: 28 cambian de ganador, 23 ya coincidian; todas como la cuenta aparte |
+| nadie lo dice | 307 rondas con el ganador de dev, y todas avisadas |
+| antes de Y9S4 | 184 rondas, identicas a dev |
+| avisos | texto exacto en las 120 partidas (94 con aviso); las 24 partidas que cambian lo llevan |
+
+- 0 diferencias. El resultado de la **partida** no cambia en ninguna, y el `won` de cada jugador propio sigue al de la ronda.
+- Lo ya importado (base hecha con dev): `import_replays` a secas importa 0 y no cambia nada; `recompute` tampoco cambia ganadores; con `--force` queda igual a la base de esta
+  rama y la partida excluida sigue excluida. De turno, content-hash-cache-pattern (skillsf99): la clave para no releer es `match_id` y el conteo de rondas,
+  sin la version del parser, que sigue en 0.1.0; la app no sabe que partidas quedaron leidas con la regla vieja. Va a `ALCANCE.md` (G13).
+- Aviso mas largo (R1, R2, R3, R4, R9, R10 y R11) en Chromium a 320 y 1280 px: entra, sin correr la pagina, consola limpia.
+- API: partida que no existe 404; `until=foo`, `page=-1`, `map=` vacio, overview, trends, rounds y coach 200; sin trazas.
+- Mutaciones: etiqueta corrida en uno, aviso sin sumar, `winnerSource` vacio y ganador invertido; cada una tira al menos una prueba.
+- Limite: ningun `.rec` real, y ningun plant leido en estas partidas (lo cubren las pruebas de `test_round_end.py`).
+
+Skills del repo: verification-before-completion. validate-data no aplica: ningun numero nuevo en la UI.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
+
 ## Verificar en el PC
 
-(QA lo completa.) Con `.rec` reales de Y9S4+: `import_replays --force` sobre una copia de la base y comparar que solo cambian las rondas con aviso.
+`manage.py backup`, `python manage.py import_replays --force` y mirar en el detalle si alguna partida avisa «el marcador del replay no dice quién ganó». Solo pueden
+cambiar de ganador las rondas con aviso. Si no sale ninguno, el problema no pasa en tus replays.
 
 ## Pendiente
 
