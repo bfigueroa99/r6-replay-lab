@@ -29,7 +29,7 @@ RESUMEN propuesto=3 disenado=3 en_curso=1 huerfanas=0 implementado=0 revisado=1 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 22 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 164, 165).
-- Epicas en curso: revision-de-rondas: 159 en dev, 168 en cola, 173 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 en dev, 170 en cola; escuadra: 109, 141 y 144 en dev, 167 en papel; lado-y-marcador: 145 en dev, 160 en cola; datos: 161 en papel.
+- Epicas en curso: revision-de-rondas: 159 en dev, 168 en cola, 173 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 en dev, 170 en cola; escuadra: 109, 141 y 144 en dev, 167 en papel; lado-y-marcador: 145 y 160 en dev; datos: 161 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:4 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
 - `ALCANCE.md`: 141 ideas libres. Ideas nuevas de este turno: T39 (notas sin palabra suelta), T40 (tablas angostas) y T41 (docstring de teamkills).
 - Investigacion: ultima entrada: 2026-12-21.
