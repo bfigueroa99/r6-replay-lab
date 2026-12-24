@@ -1,7 +1,7 @@
 # 180. Tus numeros por temporada
 
-estado: implementado
-candado: revisor 2026-12-24 03:42 UTC
+estado: revisado
+candado: -
 rama: claude/equipo-dev/180-tus-numeros-por-temporada
 tipo: funcionalidad
 epica: temporada-y-modo
@@ -112,6 +112,25 @@ Skills del repo: test-driven-development (rojo arriba), ux-copy (la nota que men
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-24 sobre e615c1ee (revisor 20261224T0259Z-r6it49), con dev 6b6c9451 (la 175) adentro. Aprobar, sin CRITICAL, HIGH ni MEDIUM. La ficha se leyo antes que el diff: no fue a ciegas.
+
+- 60 bases al azar (0 a 12 partidas, 14 formas de version, excluidas, sin resultado) por cinco juegos de filtros, contra una cuenta aparte hecha fila por fila: 300 consultas, 634 filas,
+  **0 diferencias** en temporada, orden, partidas, con resultado, ganadas, rondas, K/D y winrate.
+- `by_gamemode` se reescribio por dentro: en las mismas 300 consultas da identico al de `dev`.
+- Mutaciones propias: «Sin temporada» primero y las partidas sin resultado en el denominador tiran cada una su prueba. Que la vista llamara a `by_season` **sin los filtros** no tiraba
+  ninguna: se agrego a `test_respeta_los_filtros`, que ahora cae.
+- Los seis criterios, cubiertos. El diff no sale de `archivos:`; fila en `metricas.md`, que dice lo mismo que el codigo.
+- El rating no entro en la cuenta aparte: lo cubre la prueba que lo compara con el del Resumen.
+
+Hallazgo, no frena:
+- [estilo] [LOW] `Trends.jsx`, columna Temporada (`sortable: false`): despues de ordenar por K/D no hay forma de volver al orden por temporada sin recargar. Pasa igual en las otras tablas con
+  `orden` (Cierre de ronda, Primera baja), asi que no es de esta ficha.
+
+`verificar.sh`: VERDE e615c1ee6 (1755 tests backend, 650 vitest, 220 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
