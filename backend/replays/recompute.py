@@ -4,9 +4,10 @@ Los trades se guardan calculados al importar, asi que cambiar
 `TRADE_WINDOW_SECONDS` no mueve nada por si solo. `clutch_vs` y `clutch_kills`
 tambien se rehacen aca: las partidas importadas antes de que existieran las
 columnas las tienen en 0. `one_vx` se rehace porque quien se fue (`PlayerLeave`) ya no
-cuenta como vivo (ficha 69); `Round.teams` guarda quien gano. Todo lo que hace falta para
-rehacer el calculo esta en la base: los eventos con su reloj y los jugadores con
-su equipo. No hay que abrir un solo `.rec`.
+cuenta como vivo (ficha 69) ni un teamkill como baja (ficha 171); `Round.teams`
+guarda quien gano. Todo lo que hace falta para rehacer el calculo esta en la
+base: los eventos con su reloj y los jugadores con su equipo. No hay que abrir
+un solo `.rec`.
 
 Tambien rehace `Match.won` con la regla del tipo de partida: una partida
 importada con un `.rec` faltante pudo quedar como victoria o derrota con un

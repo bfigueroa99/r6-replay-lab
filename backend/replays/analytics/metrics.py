@@ -465,14 +465,20 @@ def one_vx(eventos: list[dict], team_of: dict[str, int], ganador: int | None) ->
     """1vX del ultimo en pie del equipo ganador.
 
     Unica implementacion: la usan el import y `recompute`. Sigue a
-    `pydissect.stats.player_round_stats` (r6-dissect) con una diferencia,
-    decidida por el humano (ficha 69): quien se fue de la partida
-    (`PlayerLeave`), compañero o rival, esta fuera de la ronda, como en
-    `clutch_vs`. r6-dissect solo mira `died`, que un abandono no marca, y el
-    que se fue seguia "vivo": te quitaba el clutch o sumaba al X.
+    `pydissect.stats.player_round_stats` (r6-dissect) con dos diferencias,
+    decididas por el humano:
 
-    Sin abandonos da exactamente lo de r6-dissect, incluidas sus rarezas: una
-    baja repetida descuenta dos veces y sin ganador conocido cuenta el equipo 0.
+    - Quien se fue de la partida (`PlayerLeave`), compañero o rival, esta fuera
+      de la ronda, como en `clutch_vs` (ficha 69). r6-dissect solo mira `died`,
+      que un abandono no marca, y el que se fue seguia "vivo": te quitaba el
+      clutch o sumaba al X.
+    - Un teamkill no es una baja (ficha 67) y no suma al X, con la regla de
+      `bajas_a_rivales`. r6-dissect lo suma: matar a tu ultimo compañero con
+      los rivales ya muertos daba un 1v1 que nunca existio.
+
+    Sin abandonos ni teamkills da exactamente lo de r6-dissect, incluidas sus
+    rarezas: una baja repetida descuenta dos veces y sin ganador conocido
+    cuenta el equipo 0.
     """
     valor = dict.fromkeys(team_of, 0)
     equipo = 0 if ganador is None else ganador
@@ -522,7 +528,8 @@ def one_vx(eventos: list[dict], team_of: dict[str, int], ganador: int | None) ->
     for i, e in enumerate(eventos):
         if i in descuentos:
             quedan -= 1
-        if e.get("kind") == KILL and e.get("actor") == ultimo and quedan < 2:
+        if (e.get("kind") == KILL and e.get("actor") == ultimo and quedan < 2
+                and team_of.get(e.get("target")) != equipo):
             x += 1
     x += sum(1 for nick, t in team_of.items() if t != equipo and nick not in salida)
     valor[ultimo] = x
