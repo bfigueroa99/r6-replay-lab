@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
+from unittest import mock
+
 from django.test import TestCase
 
 from pydissect.constants import Y9S1, Y9S4
 from replays.analytics.faltantes import faltan_al_principio, huecos, puede_faltar_el_final
+from replays.ingest import import_match_folder
 
 from .factories import make_match, make_round
 
@@ -146,3 +151,47 @@ class EndpointTests(TestCase):
 
     def test_solo_get(self):
         self.assertEqual(self.client.post(URL).status_code, 405)
+
+
+class AlImportarTests(TestCase):
+    """Lo que el panel promete: con el archivo de vuelta, releer la carpeta la saca de la lista."""
+
+    def _releer(self, numeros) -> list[dict]:
+        # Ranked 4-2: (0-0, 1-0, 1-1, 2-1, 2-2, 3-2) antes de cada ronda
+        marcadores = [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2), (3, 2), (4, 2)]
+        rondas = [
+            {
+                "matchID": "sintetica",
+                "roundNumber": n,
+                "recordingPlayer": "yo",
+                "matchType": {"name": "Ranked"},
+                "codeVersion": Y9S4,
+                "teams": [
+                    {"startingScore": marcadores[n][i], "score": marcadores[n + 1][i], "role": rol}
+                    for i, rol in enumerate(("Attack", "Defense"))
+                ],
+                "players": [],
+                "matchFeedback": [],
+            }
+            for n in numeros
+        ]
+        lector = mock.Mock()
+        lector.read.return_value.to_dict.return_value = {"rounds": rondas}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch("replays.ingest.MatchReader", return_value=lector),
+        ):
+            resultado = import_match_folder(Path(tmp) / "Match-sintetica")
+        self.assertTrue(resultado.ok, resultado.message)
+        return self.client.get(URL).json()["matches"]
+
+    def test_al_releer_la_carpeta_completa_sale_de_la_lista(self):
+        [fila] = self._releer([2, 4])
+        self.assertEqual(
+            (fila["score"], fila["missing_start"], fila["missing_middle"], fila["maybe_end"]),
+            ("3-2", 2, ["R4"], True),
+        )
+        # con un archivo mas pero no todos sigue, con lo que falta al dia
+        [fila] = self._releer([2, 3, 4])
+        self.assertEqual((fila["missing_start"], fila["missing_middle"]), (2, []))
+        self.assertEqual(self._releer(range(6)), [])
