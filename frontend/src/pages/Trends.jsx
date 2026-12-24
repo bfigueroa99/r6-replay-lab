@@ -19,6 +19,7 @@ import EvolucionChart from '../components/EvolucionChart.jsx'
 import Filters from '../components/Filters.jsx'
 import MapaYSitio from '../components/MapaYSitio.jsx'
 import MapasPorSemana from '../components/MapasPorSemana.jsx'
+import PrimeraBaja from '../components/PrimeraBaja.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, SideChip, SinRondasFiltradas, Stat, fmt, pct } from '../components/ui.jsx'
 import { MUESTRA_CORTE, filasConPocaMuestra } from '../muestra.js'
 import { PARTIDAS_CORTE, conPocasPartidas, filasProrrogaPorLado } from '../prorrogaPorLado.js'
@@ -748,6 +749,8 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
           />
         </Panel>
       ) : null}
+
+      <PrimeraBaja filters={filters} />
 
       {porMitad.length ? (
         <Panel
