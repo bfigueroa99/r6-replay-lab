@@ -1,7 +1,7 @@
 # 172. Rivales que te ganan el 1vX
 
-estado: implementado
-candado: revisor 2026-12-24 03:17 UTC
+estado: revisado
+candado: -
 rama: claude/equipo-dev/172-rivales-que-te-clutchean
 tipo: funcionalidad
 epica: rivales
@@ -119,6 +119,26 @@ Skills del repo: test-driven-development (rojo arriba), ux-copy (nota sin lista,
 OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## Revision
+
+2026-12-24 sobre 18b0594b (revisor 20261224T0235Z-r6it47), con dev 0d6f42f1 adentro (la 174 y la 169). Primero el diff a ciegas, despues la ficha. Veredicto: aprobar.
+
+- **Contra un calculo aparte:** 480 rondas al azar armadas evento por evento (teamkills no, abandonos, muertes sin autor, equipos incompletos, jugadores que un dia son compañeros y otro
+  rivales, tu fila en los dos equipos, rondas sin ganador, partidas excluidas), con `clutch_vs` escrito por `recompute`. El conteo a mano y la API coinciden en 72 de 72 combinaciones de lado, mapa,
+  operador y rankeds: total, tramos, rivales con su orden y los de un solo intento (145 intentos).
+- Bordes: `until=foo`, `side=x`, `map=`, `session=foo`, `operator='` en 200; POST en 405. 5760 rondas: 41 ms, una consulta (`teammate_clutches`, 136 ms).
+- Chromium: 1280 y 320 px sin que la pagina se corra de costado, consola limpia, los filtros llegan. *Total* se ordena con las demas filas, igual que en *Cómo se cierra la ronda* y *Ventaja tirada*.
+- Mutaciones: agrupar mal los tramos, pisar en vez de sumar, subir el minimo a 3 e invertir el desempate caen, cada una con su prueba.
+- **Criterios:** los seis cubiertos. El diff no sale de `archivos:`; la fila de `metricas.md` esta.
+
+Hallazgos:
+
+- [regla | LOW] `docs/metricas.md`, fila *Rivales que te ganan el 1vX*. Que pasa: dice que son rondas distintas de tus clutches «salvo un 1v1», y no es exacto. Por que es cierto: si el queda solo
+  contra dos y mata a tu compañero, la misma ronda es 1v2 aca y 1v1 en tu tabla; y si vos remontas un 1v3, es 1v3 en la tuya y 1v1 aca. En la base de arriba pasa. Arreglo sugerido: «casi
+  siempre son rondas distintas; las que terminan mano a mano cuentan en las dos, cada una con su situación». No frena: ningun numero cambia. Lo puede ajustar quien entregue.
+- `verificar.sh`: VERDE 18b0594be (1746 tests backend, 650 vitest, 220 e2e). Despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo LOW (pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
