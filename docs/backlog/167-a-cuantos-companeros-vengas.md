@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C9 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
 archivos: backend/replays/analytics/metrics.py, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_a_quien_vengas.py, frontend/src/aQuienVengas.js, frontend/src/aQuienVengas.test.js, frontend/src/components/AQuienVengas.jsx, frontend/src/pages/Teammates.jsx, frontend/e2e/a-quien-vengas.spec.js, docs/metricas.md
-turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2302Z-r6it29
+turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida)
 
 ## PR
 
@@ -49,7 +49,7 @@ nadie, por lado. Hoy ves cuantos trades hiciste, pero no cuantos dejaste pasar; 
 
 ## Diseno
 
-(arquitecto 20261223T2302Z-r6it29, sobre dev 4d4ed48d) Implementar despues de #160 y #165 (las tres tocan `aggregates.py` y `views.py`). Filtros duros: pasa
+(arquitecto 20261223T2302Z-r6it29, sobre dev 4d4ed48d) Se puede tomar ya: la 160 y la 165 estan en dev. Filtros duros: pasa
 (GET local, sin migracion, `recompute`, red ni dependencias). Una forma obvia, la de *Quién te venga*. La regla se probo en un spike.
 
 **Premisas revisadas.**
@@ -105,6 +105,15 @@ vivo cuando cayo el compañero.
 - vitest: filas y etiquetas, sin datos, `hayPocas`.
 - e2e `a-quien-vengas.spec.js`, consola limpia: con el seed, la nota y ninguna tabla; con `/api/teammates/` interceptado (la respuesta real mas
   `avenge_chances` con 40 y 12 oportunidades), las filas, el `*` solo donde toca y el pie.
+
+**Ajustes** (arquitecto 20261224T0014Z-r6it33, sobre dev ac5dd981). El resto del diseno sigue valido: `_equipos_y_feeds` no cambio y `/api/teammates/` no gano claves.
+Dos limites que la fila de `metricas.md` tiene que decir, porque los dos inflan *Nadie* sin que sea culpa tuya:
+- *La ronda puede terminar antes que la ventana.* Si un compañero cae a menos de 3 s del final, la oportunidad cuenta y no hubo tiempo de vengarla. No se saca:
+  `Event.traded` no distingue ese caso y *Muerte tradeada* tiene el mismo borde. Se dice.
+- *Desde Y9S1 el `.rec` no trae el abandono* (`PlayerLeave`): si te fuiste, figuras vivo y las bajas de tus compañeros siguen sumando oportunidades. El caso
+  `PlayerLeave` del test vale solo para replays anteriores.
+
+El hint del panel no cambia: con el de las posiciones alcanza en pantalla.
 
 **Orden:** tests de Django en rojo -> `metrics.py` -> agregado y vista -> vitest -> panel -> e2e -> `metricas.md`.
 

@@ -8,8 +8,8 @@ epica: -
 area: frontend
 prioridad: 4
 fuente: ALCANCE.md T28 (revision de la 159, 20261223T2027Z-r6it18)
-archivos: frontend/src/components/Paginas.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/styles.css, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29
+archivos: frontend/src/components/Paginas.jsx, frontend/src/pages/Rondas.jsx, frontend/src/pages/Matches.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida)
 
 ## PR
 
@@ -40,7 +40,7 @@ decir «ganaste el 100% (2 de 2), pocas rondas», que es la definicion del tipo 
 
 ## Diseno
 
-(arquitecto 20261223T2302Z-r6it29, sobre dev 4d4ed48d) Se puede tomar ya: con las ramas abiertas solo comparte `metricas.md`, en otra fila. Filtros duros: pasa.
+(arquitecto 20261223T2302Z-r6it29, sobre dev 4d4ed48d) Implementar despues de #168 y #170. Filtros duros: pasa.
 Premisas ciertas: los cuatro botones usan `disabled`, y Chromium suelta el foco al `body` cuando el boton enfocado se deshabilita.
 
 **Archivos:**
@@ -64,7 +64,17 @@ Premisas ciertas: los cuatro botones usan `disabled`, y Chromium suelta el foco 
   «Anteriores», cuatro Enter hasta «1–50», y lo mismo. Consola limpia. Total y rangos salen de la API. Verlo en rojo con el codigo de hoy.
 - Partidas usa el mismo componente y en el seed tiene una sola pagina: no se le hace un e2e aparte.
 
-**Orden:** e2e y vitest en rojo -> componente -> las dos paginas -> texto -> estilo -> `metricas.md`.
+**Ajustes** (arquitecto 20261224T0014Z-r6it33, sobre dev ac5dd981, y las ramas de la 168 y la 170). Ya no es papel contra papel: la 168 y la 170 tienen codigo en
+`Rondas.jsx`, `styles.css` y la fila **Buscador de rondas**; la 168, ademas en `buscadorRondas.js` y su e2e, y la 170 en `Matches.jsx`. Por eso espera a las dos.
+Sobre ellas:
+- La constante de `Rondas.jsx` ya no es `PAGE`: la 168 la pasa a `POR_PAGINA` de `buscadorRondas.js`. `Matches.jsx` sigue con su `PAGE`. Cada pagina le
+  pasa la suya a `<Paginas>`; no se unifican.
+- La 168 entra a Rondas con un offset guardado (`vuelta?.offset`), que puede ser el de la ultima pagina: el boton nace con `aria-disabled` y sin foco, que
+  esta bien.
+- La regla de `:hover` para `.btn:not(.primary)[aria-disabled='true']` **ya la agrega la 170**: no repetirla. `styles.css` sale del cambio.
+- La fila de `metricas.md` la tocan las dos: editar la version que quede en dev, solo la ultima frase.
+
+**Orden:** e2e y vitest en rojo -> componente -> las dos paginas -> texto -> `metricas.md`.
 
 **Puede romperse:** un e2e que espere `toBeDisabled()` sigue pasando (Playwright lee `aria-disabled`), pero `click()` sobre el boton del borde ahora
 espera hasta el timeout: usar el teclado. La 168 y la 170 (en papel) tambien tocan `Rondas.jsx`, en otros bloques: la segunda se adapta.

@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md G6
 archivos: backend/replays/analytics/faltantes.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_rondas_que_faltan.py, backend/tests/test_excluir_partida.py, backend/tests/test_api.py, frontend/src/rondasQueFaltan.js, frontend/src/rondasQueFaltan.test.js, frontend/src/components/RondasQueFaltan.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/rondas-que-faltan.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27, arquitecto 20261224T0014Z-r6it33 (revalida)
 
 ## PR
 
@@ -42,8 +42,9 @@ archivo aparece. Hoy esos calculos la dejan afuera sin decir cual es.
 
 ## Diseno
 
-(arquitecto 20261223T2249Z-r6it27, sobre dev 1b33c231) Implementar despues de #160 y #165 (las tres tocan `views.py` y `test_excluir_partida.py`; la 160,
-tambien `urls.py`). Filtros duros: pasa (GET local, columnas ya guardadas, sin migracion ni `recompute`). Una forma obvia; la regla se
+(arquitecto 20261223T2249Z-r6it27, sobre dev 1b33c231) Se puede tomar ya: la 160 y la 165 estan en dev.
+Revalidado por el arquitecto 20261224T0014Z-r6it33 sobre dev ac5dd981: las firmas que usa (`regla_para`, `resultado`, `etiquetas_de_mapas`), `NO_AGREGADOS` y los
+paneles de Datos siguen igual, y ninguna rama abierta toca sus archivos (salvo otras filas de `metricas.md`). Filtros duros: pasa (GET local, columnas ya guardadas, sin migracion ni `recompute`). Una forma obvia; la regla se
 probo suelta en un spike.
 
 **Dos premisas corregidas:**
