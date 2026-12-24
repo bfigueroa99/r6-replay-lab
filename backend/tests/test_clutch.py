@@ -213,6 +213,11 @@ class OneVxTests(TestCase):
         eventos = [kill("yo", "r1"), kill("yo", "r2"), kill("yo", "a1")]
         self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {})
 
+    def test_un_abandono_y_un_teamkill_en_la_misma_ronda(self):
+        # las dos diferencias con r6-dissect juntas: a2 se va, matas a a1 y cae uno de los tres
+        eventos = [leave("a2"), kill("yo", "a1"), kill("yo", "r1")]
+        self.assertEqual(con_valor(one_vx(eventos, EQUIPOS, 0)), {"yo": 3})
+
     def test_un_suicidio_como_kill_no_suma_al_x(self):
         eventos = [kill("r1", "a1"), kill("yo", "r1"), kill("yo", "r2"), kill("yo", "yo")]
         self.assertEqual(con_valor(one_vx(eventos, DOS, 0)), {"yo": 2})
