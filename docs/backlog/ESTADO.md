@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 01:22 UTC por qa, release, revisor, dev (sesion 20261224T0026Z-r6it35; motivo: por estado: 1 revisado)
+actualizado: 2026-12-24 01:27 UTC por po (sesion 20261224T0123Z-r6it38; motivo: pedido)
 playbook: origin/dev@b17f188d
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,29 +11,29 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/161-partidas-con-rondas-que-faltan | docs/backlog/161-partidas-con-rondas-que-faltan.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/161-partidas-con-rondas-que-faltan?expand=1) |
+| claude/equipo-dev/161-partidas-con-rondas-que-faltan | docs/backlog/161-partidas-con-rondas-que-faltan.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/161-partidas-con-rondas-que-faltan?expand=1) |
 | claude/equipo-dev/167-a-cuantos-companeros-vengas | docs/backlog/167-a-cuantos-companeros-vengas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/167-a-cuantos-companeros-vengas?expand=1) |
-| claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio | docs/backlog/171-1vx-cuenta-un-teamkill-propio.md | aprobado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio?expand=1) |
+| claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio | docs/backlog/171-1vx-cuenta-un-teamkill-propio.md | entregado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio?expand=1) |
 | claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil | docs/backlog/174-detalle-de-ronda-cortado-en-movil.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil?expand=1) |
 
 COLA=4 (tope 4)  TOTAL=4 (tope 6)
-RESUMEN propuesto=0 disenado=1 en_curso=0 huerfanas=0 implementado=2 revisado=0 con_hallazgos=0 aprobado=1 entregado=0 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=1 en_curso=0 huerfanas=0 implementado=2 revisado=1 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=144 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
 `git merge-tree --write-tree` de cada una con dev y por pares: ninguna choca.
 
-1. `claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio`: aprobado; candado release 2026-12-24T01:14Z. Pide `recompute` en el PC.
-2. `claude/equipo-dev/161-partidas-con-rondas-que-faltan`: implementado; candado revisor 2026-12-24T01:06Z. Libera a la 172 y la 173, junto con la 167.
+1. `claude/equipo-dev/171-1vx-cuenta-un-teamkill-propio`: entregado, sin PR abierto al cerrar este turno: la esta fusionando otro (20261224T0103Z-r6it37). Pide `recompute` en el PC.
+2. `claude/equipo-dev/161-partidas-con-rondas-que-faltan`: revisado, espera QA. Libera a la 172 y la 173, junto con la 167.
 3. `claude/equipo-dev/167-a-cuantos-companeros-vengas`: implementado. Libera a la 172 y la 173, junto con la 161.
 4. `claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil`: implementado. Una linea de `styles.css` y su e2e.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 24 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 164, 165, 168, 170).
-- Epicas en curso: revision-de-rondas: 159 y 168 en dev, 173 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 y 170 en dev; escuadra: 109, 141 y 144 en dev, 167 en cola; lado-y-marcador: 145 y 160 en dev; datos: 161 en cola.
-- Papel: PAPEL_TIPOS=funcionalidad:2 otros:1 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 4 ramas de trabajo.
-- `ALCANCE.md`: 140 ideas libres antes de este turno. Ideas nuevas de este turno: T43 (el recorrido de rondas anuncia el lugar nuevo) y H20 (el CSV de Partidas se lee como la tabla).
+- Epicas en curso: revision-de-rondas: 159 y 168 en dev, 173 y 177 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 y 170 en dev; escuadra: 109, 141 y 144 en dev, 167 en cola; lado-y-marcador: 145 y 160 en dev; datos: 161 en cola.
+- Papel: PAPEL_TIPOS=funcionalidad:3 otros:3 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 4 ramas de trabajo.
+- `ALCANCE.md`: 144 ideas libres. Ideas nuevas de este turno: F36 (de la tira de vivos a la baja), G11 (volver a leer una partida desde la app), T46 (un `.rec` ilegible no tumba la partida) y T47 (una ronda sin telemetria no cuenta como sobrevivida); las dos ultimas son bugs reproducidos, primeros en la fila del proximo PO.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 170:1 168:1 160:1 165:1 164:0 149:1 158:1 159:2 146:1 144:1)
@@ -51,6 +51,9 @@ RESUMEN propuesto=0 disenado=1 en_curso=0 huerfanas=0 implementado=2 revisado=0 
 | 172-rivales-que-te-clutchean | disenado | funcionalidad | rivales | 3 | fullstack | - |
 | 173-sitios-de-la-partida-con-tu-historial | disenado | funcionalidad | revision-de-rondas | 3 | fullstack | - |
 | 174-detalle-de-ronda-cortado-en-movil | en curso | bug | - | 2 | frontend | - |
+| 175-partida-importada-a-medias | propuesto | bug | - | 1 | backend | - |
+| 176-ganador-inventado-si-el-marcador-no-lo-dice | propuesto | bug | - | 1 | parser | - |
+| 177-linea-de-vivos-de-la-ronda | propuesto | funcionalidad | revision-de-rondas | 3 | frontend | - |
 
 FRENADAS=2 (la 172 espera a la 161, la 167; la 173 espera a la 161, la 167) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
@@ -64,7 +67,7 @@ FRENADAS=2 (la 172 espera a la 161, la 167; la 173 espera a la 161, la 167) | di
 | dev | 2026-12-24 01:22 | (sesion 20261224T0026Z-r6it35) 174 `disenado` -> `implementado`: a 375 px el detalle de la ronda entra y solo se desplaza la tabla. VERDE 8a80eb7e6 (1686, 634, 210); el e2e visto en rojo antes (121 y 66 px afuera). En paralelo o antes, (sesion 20261224T0004Z-r6it32) 161 `disenado` -> `implementado`: Datos lista las partidas con rondas que faltan. VERDE 661c6fc77 (1704, 619, 199); 33 tests en rojo antes del codigo, el e2e no se vio en rojo; seis mutaciones, una sobrevive (un orden de desempate). Otro turno (20261224T0034Z-r6it36) tiene la 167 en curso. |
 | arquitecto | 2026-12-24 01:02 | (sesion 20261224T0004Z-r6it32) 172 y 173 `propuesto` -> `disenado`, con las consultas probadas sobre `seed_demo`. Las dos esperan a la 161 y la 167, que tocan los mismos archivos. En paralelo o antes, (sesion 20261223T2331Z-r6it30) 174 `propuesto` -> `disenado`, con spike en Chromium: `1fr` no baja del ancho de la tabla; `minmax(0, 1fr)` lo arregla. Espera a la 168 y la 170, que tocan `styles.css`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
-| po | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) propone 171 (bug de prioridad 1: el 1vX cuenta un teamkill propio, reproducido), 172 (rivales que te ganan el 1vX) y 173 (los sitios de la partida contra tu historial); 163 en dev; ideas D23, H18 y H19. En paralelo o antes, (po 20261223T2127Z-r6it22) propone 168 (recorrer las rondas encontradas), 169 (foco y 100 % obvio del buscador) y 170 (el CSV de Rondas y Partidas trae todo); ideas E29, F35 y T36. |
+| po | 2026-12-24 01:27 | (sesion 20261224T0123Z-r6it38, rol pedido) propone 175 (una partida importada a medias no se completa nunca, reproducido), 176 (con un marcador que no sube para nadie, o sube para los dos, la ronda sale con un ganador inventado, reproducido) y 177 (linea de vivos de la ronda); ideas F36, G11, T46 y T47. Antes, (sesion 20261223T2302Z-r6it29) 171, 172 y 173. |
 
 ## Para el humano
 
