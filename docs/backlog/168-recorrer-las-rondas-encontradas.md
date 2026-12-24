@@ -1,7 +1,7 @@
 # 168. Recorrer las rondas encontradas una tras otra
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24T00:27Z
 rama: claude/equipo-dev/168-recorrer-las-rondas-encontradas
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 2
 fuente: ALCANCE.md F32, segundo tramo de la ficha 159; «Playlists de rondas para revisar» ([r6-replay.com](https://r6-replay.com/roadmap))
 archivos: frontend/src/recorridoRondas.js, frontend/src/recorridoRondas.test.js, frontend/src/components/BarraRecorrido.jsx, frontend/src/pages/MatchDetail.jsx, frontend/src/pages/Rondas.jsx, frontend/src/buscadorRondas.js, frontend/src/buscadorRondas.test.js, frontend/src/App.jsx, frontend/src/styles.css, frontend/e2e/recorrer-rondas.spec.js, frontend/e2e/buscador-rondas.spec.js, docs/metricas.md
-turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2249Z-r6it27, dev 20261223T2257Z-r6it28, revisor 20261223T2331Z-r6it30
+turnos: po 20261223T2127Z-r6it22, arquitecto 20261223T2249Z-r6it27, dev 20261223T2257Z-r6it28, revisor 20261223T2331Z-r6it30, qa 20261224T0026Z-r6it35
 
 ## PR
 
