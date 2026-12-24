@@ -1,7 +1,7 @@
 # 167. A cuantos compañeros vengas
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24T00:53Z
+estado: implementado
+candado: -
 rama: claude/equipo-dev/167-a-cuantos-companeros-vengas
 tipo: funcionalidad
 epica: escuadra
@@ -20,17 +20,17 @@ nadie, por lado. Hoy ves cuantos trades hiciste, pero no cuantos dejaste pasar; 
 
 ## Criterios de aceptacion
 
-- [ ] Oportunidad = un rival mata a un compañero tuyo mientras tu sigues vivo y no te fuiste. Se parte en tres que suman el
+- [x] Oportunidad = un rival mata a un compañero tuyo mientras tu sigues vivo y no te fuiste. Se parte en tres que suman el
       total: *la vengaste tú*, *la vengó otro* y *nadie*, dentro de la ventana de trade configurada (el borde cuenta, como en
       *Muerte tradeada*). Test con una de cada una.
-- [ ] No es oportunidad un teamkill, una muerte sin autor, ni la baja de un compañero cuando tu ya habias caido o te habias ido.
+- [x] No es oportunidad un teamkill, una muerte sin autor, ni la baja de un compañero cuando tu ya habias caido o te habias ido.
       Test de los tres.
-- [ ] Si el rival mato a dos compañeros y lo matas a tiempo, son dos oportunidades vengadas y un solo *Trade kill*: la fila de
+- [x] Si el rival mato a dos compañeros y lo matas a tiempo, son dos oportunidades vengadas y un solo *Trade kill*: la fila de
       `docs/metricas.md` lo dice y un test lo fija.
-- [ ] Por lado y total, con los filtros globales; una partida excluida no cuenta. Test.
-- [ ] Panel en Compañeros junto a la tabla de «Quién te venga», con el `n` a la vista y aviso de muestra chica; sin
+- [x] Por lado y total, con los filtros globales; una partida excluida no cuenta. Test.
+- [x] Panel en Compañeros junto a la tabla de «Quién te venga», con el `n` a la vista y aviso de muestra chica; sin
       oportunidades, una nota. e2e con consola limpia.
-- [ ] Fila en `docs/metricas.md`: la oportunidad es de tiempo, no de distancia. El `.rec` no trae posiciones, asi que no
+- [x] Fila en `docs/metricas.md`: la oportunidad es de tiempo, no de distancia. El `.rec` no trae posiciones, asi que no
       vengar no siempre es culpa tuya, y el panel tambien lo dice.
 
 ## Fuera de alcance
@@ -128,6 +128,39 @@ Skills del repo: statistical-analysis (denominador, minimo y dependencia, arriba
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0034Z-r6it36, sobre dev 3bcf0b63) Hecho como el diseno.
+
+- **Regla:** `metrics.companeros_por_vengar`, debajo de `quien_te_venga`. **Agregado:** `aggregates.avenge_chances`, tres consultas;
+  `_equipos_y_feeds` suma `traded`. **API:** `avenge_chances` en `/api/teammates/`. **Pantalla:** `AQuienVengas.jsx`, despues de «Quién te venga».
+- **Tests vistos en rojo** con las dos funciones vacias (`manage.py test tests.test_a_quien_vengas`: 7 fallas y 9 errores de 20; los otros 4 esperan una
+  lista vacia y son guardias). El de vitest fallo por el modulo que no existia.
+
+| criterio | test |
+|---|---|
+| tres grupos que suman, borde de la ventana | `test_una_de_cada_una`, `test_tu_otro_o_nadie` |
+| teamkill, sin autor, ya caido o ido | `test_teamkill_y_muerte_sin_autor_no_son_oportunidad`, `test_si_ya_caiste_o_te_fuiste_no_es_oportunidad` |
+| dos vengados, un trade kill | `test_dos_vengados_con_una_baja_son_un_trade_kill` |
+| lado, total, filtros, excluida | `test_por_lado_y_total`, `test_filtro_de_lado_y_de_mapa`, `test_una_excluida_no_cuenta` |
+| panel, `n`, aviso y nota | `e2e/a-quien-vengas.spec.js` (dos pruebas, consola limpia), `test_29_avisan_y_30_no` |
+| fila en `metricas.md` | **A cuántos vengas** en Trades y su fila en Muestra minima |
+
+- **De mas:** la fila dice un tercer caso que infla *Nadie*: el rival ya habia caido cuando su trampa mato al compañero.
+- **Comprobado aparte:** 40.000 rondas al azar contra una cuenta por fuerza bruta sobre el reloj, sin leer `traded`: 36.512 oportunidades, 0 diferencias.
+  Cinco mutaciones de la regla (abandono, tu muerte, autor sin fila, vengador rival, `traded`), las cinco con un test que cae.
+- **Mirado** en Chromium a 1280 y 375 px con la respuesta armada: sin desborde de pagina; en el movil la tabla se desplaza sola, como las demas.
+- **Lo que no se probo:** ningun replay real. `seed_demo` no tiene ninguna baja de un compañero, asi que la tabla solo se vio con datos armados.
+- `verificar.sh`: VERDE 5f2e2b8fc (1706 tests backend, 629 vitest, 204 e2e). Despues solo cambio esta ficha. Dev avanzo con la 170: se fusiona sin
+  conflicto (`git merge-tree`), y esa union la corre el Revisor.
+
+### Verificar en el PC
+
+En Compañeros, elegir una partida propia corta y contar en el feed del detalle las bajas de compañeros antes de la tuya: tienen que ser las *Oportunidades*.
+
+Skills: no aplica (tabla con precedente en el repo).
+Skills del repo: test-driven-development (rojo antes del codigo), modern-web-guidance (busqueda hecha: solo `accessibility`, 0,42 de parecido; no se aplico
+ninguna guia), ux-copy (textos del diseno, sin cambios), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
 
