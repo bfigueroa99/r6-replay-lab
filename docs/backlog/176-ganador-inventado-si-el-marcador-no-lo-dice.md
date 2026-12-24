@@ -1,7 +1,7 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
-estado: implementado
-candado: revisor 2026-12-24 01:56 (20261224T0129Z-r6it40)
+estado: revisado
+candado: -
 rama: claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: parser
 prioridad: 1
 fuente: ALCANCE.md P2 y P11 (issues #130, #133 y #134 de r6-dissect); repro del PO sobre dev b17f188d en `round_end`
 archivos: backend/pydissect/events.py, backend/pydissect/match.py, backend/replays/ingest.py, backend/tests/test_round_end.py, backend/tests/test_ingest.py, docs/formato-rec.md
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0137Z-r6it41, revisor 20261224T0129Z-r6it40
 
 ## PR
 
@@ -123,6 +123,32 @@ data-visualization saltada: no hay graficos en el cambio.
 OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verificación=PASS (pasada propia)
 
 ## Revision
+
+2026-12-24 sobre 8a707d07 (revisor 20261224T0129Z-r6it40), con dev cf3ce3e8 adentro (la 161). A ciegas primero, despues la ficha. Sin CRITICAL ni HIGH.
+
+- [bug] [MEDIUM] `backend/pydissect/events.py`, `round_end`, rama Y9S4+
+  Que pasa: con el marcador mudo, una desactivacion leida en el feed no desempata, aunque prueba que gano la defensa.
+  Como reproducirlo: defensa en el equipo 0, marcador 0-0 sin subir, plant de `B0`, los cinco `B` muertos y `DEFUSER_DISABLE_COMPLETE` de `A0`: sale
+  `unknown` y gana el equipo 1, con `DefusedBomb`. Antes de Y9S4 esa misma desactivacion decide.
+  Arreglo sugerido: mirar la desactivacion antes que la eliminacion.
+  No frena: en dev sale el mismo ganador, la partida ahora avisa que puede estar mal y los criterios solo piden la eliminacion. Va a `ALCANCE.md` (P15).
+
+**Que se probo:**
+- Oraculo aparte (vivos y muertos por nick): 60.000 rondas al azar con equipos de 1 a 5, victimas ajenas, abandonos y plants, 0 diferencias en ganador y origen
+  (30.159 por marcador, 7.126 por feed, 22.715 supuestas).
+- Cinco mutaciones mias mas. Dos sobrevivian: ignorar los `Death` sin autor y dar por muerto a un equipo sin jugadores. Sumo
+  `test_y9s4_marcador_mudo_cuenta_tambien_las_muertes_sin_autor` y `test_y9s4_marcador_mudo_un_equipo_sin_jugadores_no_esta_muerto`, vistas en rojo con
+  cada mutacion. No poner `won` en falso en el perdedor no cambia nada: ya nace en falso.
+- Quitar la asignacion previa de `won` no afecta a nadie: el recorrido no la lee. La etiqueta `R{roundNumber + 1}` es la de las pestañas.
+- Los criterios del tramo 1, cubiertos; el diff no sale de `archivos:`; `pydissect/` sigue sin Django.
+- `verificar.sh`: VERDE 8a707d072 (1724 tests backend, 640 vitest, 211 e2e). Despues solo cambio esta ficha.
+
+Para el Release: la pregunta de `## Para el humano` es del tramo 2 (P14) y la respuesta que hay en `ESTADO.md` es del coordinador, no de Benjamin.
+
+Veredicto: aprobar.
+
+Skills: testing-with-discernment (de turno, skillsf99). Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo MEDIUM (0 arreglados; pasada propia en los ejes de estandares, intencion y seguridad, sin subagente) · verificación=—
 
 ## QA
 
