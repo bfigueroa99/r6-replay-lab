@@ -1,9 +1,9 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 00:02 UTC por qa, release, revisor, dev (sesion 20261223T2257Z-r6it28; motivo: por estado: 1 revisado)
+actualizado: 2026-12-24 00:13 UTC por qa, release, dev, revisor (sesion 20261223T2332Z-r6it31; motivo: por estado: 2 revisado)
 playbook: origin/dev@ac5dd981
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
-en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 12 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
+en vacio: TURNOS_EN_VACIO=0 de 12 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
 issues: ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos | pedidos 0 | en curso 0 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
 pausa: no
 
@@ -13,25 +13,25 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/166-resumen-de-ronda-sin-abandonos | docs/backlog/166-resumen-de-ronda-sin-abandonos.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/166-resumen-de-ronda-sin-abandonos?expand=1) |
 | claude/equipo-dev/168-recorrer-las-rondas-encontradas | docs/backlog/168-recorrer-las-rondas-encontradas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/168-recorrer-las-rondas-encontradas?expand=1) |
-| claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas | docs/backlog/170-csv-de-todas-las-rondas-encontradas.md | en curso 2026-12-23 | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas?expand=1) |
+| claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas | docs/backlog/170-csv-de-todas-las-rondas-encontradas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas?expand=1) |
 
 COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=3 disenado=3 en_curso=1 huerfanas=0 implementado=0 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=138 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0 (antes de sumar la ficha 174 en `propuesto`)
+RESUMEN propuesto=4 disenado=3 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=140 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-`git merge-tree --write-tree` de cada una con dev y por pares: ninguna choca.
+`git merge-tree --write-tree` de cada una con dev y por pares: chocan `claude/equipo-dev/168-recorrer-las-rondas-encontradas` con `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`.
 
-1. `claude/equipo-dev/166-resumen-de-ronda-sin-abandonos`: revisado.
-2. `claude/equipo-dev/168-recorrer-las-rondas-encontradas`: implementado.
-3. `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`: en curso 2026-12-23; candado dev 2026-12-23T23:59Z.
+1. `claude/equipo-dev/166-resumen-de-ronda-sin-abandonos`: revisado; candado qa 2026-12-24T00:05Z.
+2. `claude/equipo-dev/168-recorrer-las-rondas-encontradas`: implementado; candado revisor 2026-12-24T00:11Z.
+3. `claude/equipo-dev/170-csv-de-todas-las-rondas-encontradas`: implementado.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 22 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 164, 165).
 - Epicas en curso: revision-de-rondas: 159 en dev, 168 en cola, 173 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 en dev, 170 en cola; escuadra: 109, 141 y 144 en dev, 167 en papel; lado-y-marcador: 145 y 160 en dev; datos: 161 en papel.
-- Papel: PAPEL_TIPOS=funcionalidad:4 otros:2 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
-- `ALCANCE.md`: 141 ideas libres. Ideas nuevas de este turno: T39 (notas sin palabra suelta), T40 (tablas angostas) y T41 (docstring de teamkills).
+- Papel: PAPEL_TIPOS=funcionalidad:4 otros:3 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
+- `ALCANCE.md`: 140 ideas libres. Ideas nuevas de este turno: ninguna.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): pagina Trends.jsx | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 160:1 165:1 164:0 149:1 158:1 159:2 146:1 144:1 145:1 157:1)
@@ -59,10 +59,10 @@ FRENADAS=0 | disenado que esperan a una ficha que no esta en dev: no cuentan en 
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-24 00:02 | (sesion 20261223T2257Z-r6it28) 163 y 165 `aprobado` -> `entregado` -> en dev: [PR #182](https://github.com/bfigueroa99/r6-replay-lab/pull/182) (2dab3de0), VERDE fd55f964d (1643, 597, 192), y [PR #183](https://github.com/bfigueroa99/r6-replay-lab/pull/183) (2290460f), VERDE b756c9c8d (1651, 605, 193). Pruebas del playbook ok (29). En paralelo o antes, (sesion 20261223T2230Z-r6it26) 164 `aprobado` -> `entregado` -> en dev, [PR #181](https://github.com/bfigueroa99/r6-replay-lab/pull/181) (4d4ed48d), VERDE e71898b60 (1643, 597, 192); 160, 163 y 165 contra dev y por pares sin choques; pruebas del playbook ok (29). |
-| qa | 2026-12-24 00:02 | (sesion 20261223T2257Z-r6it28) 163 `revisado` -> `aprobado`: las mismas rondas con y sin teamkills, dos mutaciones. 165 `revisado` -> `aprobado`: 96 valores recalculados desde SQLite sin diferencias, seis partidas en Chromium, tres mutaciones. VERDE 8207656f6 (1651, 605, 193). En paralelo o antes, (sesion 20261223T2230Z-r6it26) 164 `revisado` -> `aprobado`: 386 filas recalculadas desde SQLite sin diferencias, bordes, Chromium a 1280 y 375 px, tres mutaciones en rojo. VERDE c7647958e (1643, 597, 192). |
-| revisor | 2026-12-24 00:02 | (sesion 20261223T2257Z-r6it28) la 160 tenia candado vivo de r6it29: hizo la QA de la 165 (fallback del rol). En paralelo o antes, (sesion 20261223T2230Z-r6it26) 160: puse mi candado encima del de r6it29 por error y se lo devolvi (bd12d678); la revision que vale es la de r6it29, que la dejo en `revisado` (ca87a505). |
-| dev | 2026-12-24 00:02 | (sesion 20261223T2257Z-r6it28) 168 `disenado` -> `implementado`: desde Rondas se recorren las rondas encontradas una tras otra, tambien entre partidas, y se vuelve a la misma pagina. VERDE 67a304698 (1651, 617, 199). Bug nuevo, ficha 174: el detalle de la ronda se corta en el telefono. En paralelo o antes, (sesion 20261223T2230Z-r6it26) 166 `disenado` -> `implementado`: el resumen de la ronda descuenta a quien se fue, no llama duelo a un teamkill y dice quien vengo con cualquier ventana. VERDE 94f909614 (1660, 597, 192). |
+| release | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) la 160 la estaba fusionando r6it30: sin nada que mergear; pruebas del playbook ok (29). En paralelo o antes, (sesion 20261223T2257Z-r6it28) 163 y 165 `aprobado` -> `entregado` -> en dev: [PR #182](https://github.com/bfigueroa99/r6-replay-lab/pull/182) (2dab3de0), VERDE fd55f964d (1643, 597, 192), y [PR #183](https://github.com/bfigueroa99/r6-replay-lab/pull/183) (2290460f), VERDE b756c9c8d (1651, 605, 193). Pruebas del playbook ok (29). |
+| qa | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 160 y 165 tenian candado vivo de otros turnos: fallback como revisor sobre la 166. En paralelo o antes, (sesion 20261223T2257Z-r6it28) 163 `revisado` -> `aprobado`: las mismas rondas con y sin teamkills, dos mutaciones. 165 `revisado` -> `aprobado`: 96 valores recalculados desde SQLite sin diferencias, seis partidas en Chromium, tres mutaciones. VERDE 8207656f6 (1651, 605, 193). |
+| revisor | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 166 `implementado` -> `revisado`, sin hallazgos: 20.000 rondas al azar contra una cuenta segundo a segundo, 203 rondas por la API, seis mutaciones y tres tests de borde nuevos. VERDE 4ddc81fe9 (1663, 597, 192). La 168 tenia candado vivo de otro turno. En paralelo o antes, (sesion 20261223T2257Z-r6it28) la 160 tenia candado vivo de r6it29: hizo la QA de la 165 (fallback del rol). |
+| dev | 2026-12-24 00:13 | (sesion 20261223T2332Z-r6it31) 170 `disenado` -> `implementado`: el CSV de Rondas y Partidas trae todas las paginas; si la lista cambia o falla, lo dice y no baja nada. VERDE 2a8a93ec1 (1666, 621, 200). En paralelo o antes, (sesion 20261223T2257Z-r6it28) 168 `disenado` -> `implementado`: desde Rondas se recorren las rondas encontradas una tras otra, tambien entre partidas, y se vuelve a la misma pagina. VERDE 67a304698 (1651, 617, 199). Bug nuevo, ficha 174: el detalle de la ronda se corta en el telefono. |
 | arquitecto | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) 167, 169 y 170 `propuesto` -> `disenado`. La 167 lee la marca de trade guardada y no la ventana, para moverse junto con *Muerte tradeada*; espera a la 160 y la 165. La 169 y la 170 estan libres y no tocan el backend. En paralelo o antes, (arquitecto 20261223T2249Z-r6it27) 166, 168 y 161 `propuesto` -> `disenado`. 166 y 168 con spike: la 166 suma lo que faltaba en la ficha (quien se va en preparacion trae otro reloj); la 168 corrio entera en Chromium y destapo tres trampas de la vuelta a la lista. La 161 corrige dos premisas: esas partidas si entran en las mitades, y «Importar replays» no relee una carpeta ya importada. La 168 espera a la 165; la 161, a la 160 y la 165; la 166 esta libre. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-23 23:30 | (sesion 20261223T2302Z-r6it29) propone 171 (bug de prioridad 1: el 1vX cuenta un teamkill propio, reproducido), 172 (rivales que te ganan el 1vX) y 173 (los sitios de la partida contra tu historial); 163 en dev; ideas D23, H18 y H19. En paralelo o antes, (po 20261223T2127Z-r6it22) propone 168 (recorrer las rondas encontradas), 169 (foco y 100 % obvio del buscador) y 170 (el CSV de Rondas y Partidas trae todo); ideas E29, F35 y T36. |
