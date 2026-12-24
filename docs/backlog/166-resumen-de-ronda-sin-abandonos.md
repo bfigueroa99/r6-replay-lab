@@ -1,7 +1,7 @@
 # 166. El resumen de la ronda no ve a quien se fue
 
-estado: revisado
-candado: qa 2026-12-24T00:05Z
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/166-resumen-de-ronda-sin-abandonos
 tipo: bug
 epica: -
@@ -9,7 +9,7 @@ area: backend
 prioridad: 2
 fuente: lectura de `backend/replays/analytics/narrative.py` (po 20261223T2121Z-r6it20), reproducido sobre dev c0a4d7e9
 archivos: backend/replays/analytics/narrative.py, backend/tests/test_narrative.py, docs/metricas.md
-turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2249Z-r6it27, dev 20261223T2230Z-r6it26, revisor 20261223T2332Z-r6it31
+turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2249Z-r6it27, dev 20261223T2230Z-r6it26, revisor 20261223T2332Z-r6it31, qa 20261224T0004Z-r6it32
 
 ## PR
 
@@ -21,15 +21,15 @@ eso explica.
 
 ## Criterios de aceptacion
 
-- [ ] Con 3 contra 3 y un compañero que se va a los 10 s, la frase de inferioridad suma desde ese momento: el mismo numero que
+- [x] Con 3 contra 3 y un compañero que se va a los 10 s, la frase de inferioridad suma desde ese momento: el mismo numero que
       si hubiera muerto ahi. Test con el caso de las notas (hoy no sale ninguna frase; tienen que ser 90 s de 120).
-- [ ] Si se va un rival, tu equipo no queda en inferioridad por eso. Quien ya cayo y despues se va no se descuenta dos veces.
+- [x] Si se va un rival, tu equipo no queda en inferioridad por eso. Quien ya cayo y despues se va no se descuenta dos veces.
       Test de los dos.
-- [ ] Una ronda que abre un teamkill no dice «perdió el primer duelo» ni «Nadie la vengó»: dice que fue un teamkill, de quien
+- [x] Una ronda que abre un teamkill no dice «perdió el primer duelo» ni «Nadie la vengó»: dice que fue un teamkill, de quien
       a quien, en segunda persona si fuiste tu. Test con un teamkill tuyo, uno sufrido y uno del rival.
-- [ ] Con `TRADE_WINDOW_SECONDS=5`, una apertura vengada a los 4 s dice quien la vengo y cuando, igual que con la ventana de 3 y
+- [x] Con `TRADE_WINDOW_SECONDS=5`, una apertura vengada a los 4 s dice quien la vengo y cuando, igual que con la ventana de 3 y
       un trade a los 2 s. Test.
-- [ ] Una ronda sin abandonos, sin teamkill y con la ventana de 3 s da las mismas frases que hoy (`test_narrative.py` pasa sin
+- [x] Una ronda sin abandonos, sin teamkill y con la ventana de 3 s da las mismas frases que hoy (`test_narrative.py` pasa sin
       cambiar sus asserts).
 
 ## Fuera de alcance
@@ -173,7 +173,35 @@ OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verific
 
 Veredicto: aprobar
 
-## QA
+## QA 2026-12-24 sobre c79c8c93
+
+(qa 20261224T0004Z-r6it32) dev ac5dd981 (con la 160 y la 165) fusionado sin conflictos. Los cinco criterios pasan.
+
+- **Base sembrada con `factories.py`** (script temporal; 3 contra 3, reloj 180 a 60, segundos calculados a mano) y leida por `/api/matches/1/`:
+
+  | ronda | a mano | resumen |
+  |---|---|---|
+  | compañero se va en 170, baja tuya en 100, mueres en 80 | 70 + 20 | 90 s de 120 |
+  | lo mismo con `Death` en vez del abandono | 90 | 90 s |
+  | se va en preparacion (reloj 30) | 80 + 20 | 100 s |
+  | se va un rival y despues mueres | 0 | sin frase |
+  | cae en 170 y se va en 160 | 90 | 90 s |
+  | se van los tres tuyos (150, 140, 130) | 90 | 90 s |
+  | teamkill tuyo, sufrido y del rival | | la frase del diseno, sin duelo ni venganza |
+- **Ventana de trade, de punta a punta con `recompute`:** con 5 s, «Seba la vengó 4s después»; al volver a 3 s sin `recompute`, la misma
+  frase; con `recompute`, «Nadie la vengó».
+- **Lo de hoy no cambia:** las 203 rondas de `seed_demo` dan el mismo texto que el modulo de dev.
+- **Bordes,** con esa base y con una vacia: `page=-1`, `page=foo`, `until=foo`, `map=`, partida inexistente (404), partida de un jugador, ronda
+  sin bajas, nick repetido en los dos equipos, suicidio; `overview` y `duels`, 200. Ningun traceback en el log.
+- **Mutaciones:** sin `PlayerLeave` (8 fallas), lado del teamkill invertido (2) y tope de 3 s de vuelta (2). Sin mutar, 38 tests en verde.
+
+`verificar.sh`: VERDE c79c8c934 (1686 tests backend, 613 vitest, 195 e2e).
+
+Skills: choose-metrics (de turno, skillsf99: las partes de una metrica contra la fila de `metricas.md`: lleva su denominador, dice que cuenta,
+que deja afuera y desde que temporada falta el dato).
+Skills del repo: validate-data (tabla de arriba; duracion minima 1, sin division por cero), verification-before-completion. Sin
+accessibility-review: no toca `frontend/src`.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
