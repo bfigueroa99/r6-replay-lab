@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
-estado: revisado
-candado: qa 2026-12-24 01:35 (20261224T0129Z-r6it40)
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md G6
 archivos: backend/replays/analytics/faltantes.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_rondas_que_faltan.py, backend/tests/test_excluir_partida.py, backend/tests/test_api.py, frontend/src/rondasQueFaltan.js, frontend/src/rondasQueFaltan.test.js, frontend/src/components/RondasQueFaltan.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/rondas-que-faltan.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0004Z-r6it32, revisor 20261224T0034Z-r6it36
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0004Z-r6it32, revisor 20261224T0034Z-r6it36, qa 20261224T0129Z-r6it40
 
 ## PR
 
@@ -165,6 +165,34 @@ Skills: no aplica. Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagente) · verificación=—
 
 ## QA
+
+2026-12-24 sobre 4d1935c4 (qa 20261224T0129Z-r6it40), con la 171 de dev adentro. Veredicto: aprobado.
+
+Quince partidas en carpetas `Match-*` con un archivo por ronda; se borraron archivos y se importaron con `manage.py import_replays` de verdad (solo se
+reemplazo el lector del `.rec`). El oraculo es lo que se borro: 0 diferencias de 15.
+
+| criterio | evidencia |
+|---|---|
+| lista, orden, completas fuera | 11 filas, de la mas nueva a la mas vieja; fuera la completa, la prorroga 5-3, el Custom 3-2 y una de Y9S1 sin la primera |
+| hueco del medio | sin `02.rec`: `R3`; numerada desde 1 y grabada desde el otro equipo: falta la primera, `R4` y quizas el final |
+| principio | sin las dos primeras: 2; con una sola ronda, la sexta: 5; en Y9S1: 0, y su hueco si se ve |
+| final | 3-2 y 4-3 de Ranked: sospecha, `won` nulo; una sin rondas: 0 importadas y nada del final |
+| panel | excluida con su chip; vacia, cargando y fallando, cada una con su mensaje; consola limpia |
+
+- El archivo de vuelta en su carpeta: «Importar replays» no la toma (0 pendientes); el comando del panel si (6 rondas), y sale de la lista.
+- «No entran en Remontadas y derrumbes»: `/api/trends/` cuenta 3 partidas conocidas, justo las completas (la de Y9S1 no llega por version).
+- API: base vacia `[]`; con `until=foo`, `page=-1`, `limit=-1` y filtros vacios, 200, igual que cinco rutas vecinas; POST 405; sin trazas. Sin migracion.
+- Chromium a 1280, 375 y 320 px: la pagina no se desplaza de lado, solo la tabla, enfocable y con nombre; foco de 2 px en boton, orden y enlaces; Enter
+  ordena y abre la partida; contraste minimo 5,71:1. Critical 0, Major 0. Chunk inicial igual que en dev (206,69 kB).
+- Mutaciones del panel, cuatro: sin chip, nota de vacia mientras carga y sin mensaje de falla caen; **sin el `csv` de «Qué falta» sobrevivia** (el archivo
+  salia con esa columna vacia). Lo cubre ahora el e2e, visto en rojo con la mutacion.
+- [LOW] El CSV no dice cual esta excluida: el chip solo se ve en pantalla. No frena: va a `ALCANCE.md` (T48).
+- `verificar.sh`: VERDE 4d1935c4f (1711 tests backend, 640 vitest, 211 e2e).
+
+Skills del repo: accessibility-review (arriba), validate-data (listo para compartir: es un inventario, sin tasas; las 15 recontadas aparte),
+design-critique (la frase de arriba y el comando de abajo alcanzan para saber que hacer), verification-before-completion. De turno,
+testing-with-discernment (skillsf99): «si la funcion se rompe, ¿cae la prueba?», de ahi la del CSV.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente)
 
 ## Para el humano
 
