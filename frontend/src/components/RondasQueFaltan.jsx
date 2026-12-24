@@ -40,12 +40,11 @@ const COLUMNAS = [
     key: 'falta',
     label: 'Qué falta',
     left: true,
-    wrap: true,
     sortable: false,
     render: textoFaltantes,
     csv: textoFaltantes,
   },
-  { key: 'folder', label: 'Carpeta', left: true, dim: true, wrap: true },
+  { key: 'folder', label: 'Carpeta', left: true, dim: true },
 ]
 
 /** Panel aparte, con su propia consulta: si falla, el resto de Datos sigue. */

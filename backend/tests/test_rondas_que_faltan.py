@@ -132,6 +132,11 @@ class EndpointTests(TestCase):
         self.assertEqual(filas[0]["map"], filas[1]["map"])
         self.assertNotEqual(filas[1]["map"], filas[2]["map"])
 
+    def test_dos_excluidas_no_pierden_la_version_del_mapa(self):
+        for i in (0, 1):
+            partida([0, 2], index=i, map_id=i + 1, excluded=True)
+        self.assertEqual(len({f["map"] for f in self.filas()}), 2)
+
     def test_consultas_constantes(self):
         for desde, hasta in ((0, 2), (2, 12)):
             for i in range(desde, hasta):
