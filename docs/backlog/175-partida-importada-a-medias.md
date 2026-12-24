@@ -1,6 +1,6 @@
 # 175. Una partida importada a medias se completa cuando llegan sus otras rondas
 
-estado: aprobado
+estado: entregado
 candado: -
 rama: claude/equipo-dev/175-partida-importada-a-medias
 tipo: bug
