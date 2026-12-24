@@ -1,7 +1,7 @@
 # 185. Excluir una partida no te cambia de ronda
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 22:20 UTC
 rama: -
 tipo: bug
 epica: -

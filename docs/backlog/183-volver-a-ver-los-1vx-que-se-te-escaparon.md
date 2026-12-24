@@ -1,7 +1,7 @@
 # 183. Volver a ver los 1vX que se te escaparon
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 22:20 UTC
 rama: -
 tipo: funcionalidad
 epica: rivales

@@ -1,7 +1,7 @@
 # 184. Bajar una sola partida en CSV
 
 estado: propuesto
-candado: -
+candado: arquitecto 2026-12-24 22:20 UTC
 rama: -
 tipo: funcionalidad
 epica: exportar
