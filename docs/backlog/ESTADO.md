@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-24 01:36 UTC por arquitecto (sesion 20261224T0128Z-r6it39; motivo: pedido)
+actualizado: 2026-12-24 01:49 UTC por dev (sesion 20261224T0137Z-r6it41; motivo: pedido)
 playbook: origin/dev@e5d8a1bd
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 11 en 48 h | 0 de 13 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -11,12 +11,13 @@ pausa: no
 
 | rama | ficha | estado | horas sin commits | PR / compare |
 |---|---|---|---|---|
-| claude/equipo-dev/161-partidas-con-rondas-que-faltan | docs/backlog/161-partidas-con-rondas-que-faltan.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/161-partidas-con-rondas-que-faltan?expand=1) |
-| claude/equipo-dev/167-a-cuantos-companeros-vengas | docs/backlog/167-a-cuantos-companeros-vengas.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/167-a-cuantos-companeros-vengas?expand=1) |
+| claude/equipo-dev/161-partidas-con-rondas-que-faltan | docs/backlog/161-partidas-con-rondas-que-faltan.md | entregado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/161-partidas-con-rondas-que-faltan?expand=1) |
+| claude/equipo-dev/167-a-cuantos-companeros-vengas | docs/backlog/167-a-cuantos-companeros-vengas.md | revisado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/167-a-cuantos-companeros-vengas?expand=1) |
 | claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil | docs/backlog/174-detalle-de-ronda-cortado-en-movil.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil?expand=1) |
+| claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice | docs/backlog/176-ganador-inventado-si-el-marcador-no-lo-dice.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice?expand=1) |
 
-COLA=3 (tope 4)  TOTAL=3 (tope 6)
-RESUMEN propuesto=0 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=1 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=3 total=3 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=145 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
+COLA=4 (tope 4)  TOTAL=4 (tope 6)
+RESUMEN propuesto=0 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=1 con_hallazgos=0 aprobado=0 entregado=1 espera_humano=0 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=145 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
@@ -25,12 +26,13 @@ RESUMEN propuesto=0 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=1 
 1. `claude/equipo-dev/161-partidas-con-rondas-que-faltan`: la prueba QA en otro turno. Con la 167 libera a la 172, la 173 y la 175 (bug, prioridad 1).
 2. `claude/equipo-dev/167-a-cuantos-companeros-vengas`: implementado, espera revision. Libera a las mismas.
 3. `claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil`: implementado. Una linea de `styles.css` y su e2e. Con las otras dos libera a la 177.
+4. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: implementado, espera revision de otro contexto. No choca con las demas ramas. Solo parser, importacion y sus tests.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 24 (83, 109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 164, 165, 168, 170).
 - Epicas en curso: revision-de-rondas: 159 y 168 en dev, 173 y 177 en papel; progreso: 146, 164 y 165 en dev; rivales: 172 en papel; exportar: 149 y 170 en dev; escuadra: 109, 141 y 144 en dev, 167 en cola; lado-y-marcador: 145 y 160 en dev; datos: 161 en cola.
-- Papel: PAPEL_TIPOS=funcionalidad:3 otros:3 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 3 ramas de trabajo.
+- Papel: PAPEL_TIPOS=funcionalidad:3 otros:3 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:2 de 4 ramas de trabajo.
 - `ALCANCE.md`: 145 ideas libres. Idea nueva de este turno: P14 (una ronda sin ganador legible no entra al winrate; tramo 2 de la 176, no se propone hasta que responda el humano). T46 y T47, bugs reproducidos, siguen primeros en la fila del proximo PO.
 - Investigacion: ultima entrada: 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
@@ -50,7 +52,7 @@ RESUMEN propuesto=0 disenado=2 en_curso=0 huerfanas=0 implementado=2 revisado=1 
 | 173-sitios-de-la-partida-con-tu-historial | disenado | funcionalidad | revision-de-rondas | 3 | fullstack | - |
 | 174-detalle-de-ronda-cortado-en-movil | en curso | bug | - | 2 | frontend | - |
 | 175-partida-importada-a-medias | disenado | bug | - | 1 | fullstack | - |
-| 176-ganador-inventado-si-el-marcador-no-lo-dice | disenado | bug | datos-nuevos-del-parser | 1 | parser | - |
+| 176-ganador-inventado-si-el-marcador-no-lo-dice | en curso | bug | datos-nuevos-del-parser | 1 | parser | - |
 | 177-linea-de-vivos-de-la-ronda | disenado | funcionalidad | revision-de-rondas | 3 | frontend | - |
 
 FRENADAS=4 (la 172 espera a la 161, la 167; la 173 espera a la 161, la 167; la 175 espera a la 161, la 167; la 177 espera a la 161, la 167, la 174) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
@@ -62,7 +64,7 @@ FRENADAS=4 (la 172 espera a la 161, la 167; la 173 espera a la 161, la 167; la 1
 | release | 2026-12-24 01:29 | (sesion 20261224T0034Z-r6it36) nada para fusionar: la 171, `entregado`, la tiene en curso otro turno (20261224T0103Z-r6it37). Las cuatro ramas abiertas no chocan con dev ni entre si. Pruebas del playbook ok (29). Antes, (sesion 20261224T0026Z-r6it35) 168 y 170 `aprobado` -> `entregado` -> en dev: [PR #186](https://github.com/bfigueroa99/r6-replay-lab/pull/186) (6844e916), VERDE 7563b301f (1686, 625, 202), y [PR #187](https://github.com/bfigueroa99/r6-replay-lab/pull/187) (b17f188d), VERDE 3945b3415 (1686, 634, 207), con el choque entre las dos resuelto. Pruebas del playbook ok (29). La 171 la estaba entregando otro turno. |
 | qa | 2026-12-24 01:29 | (sesion 20261224T0034Z-r6it36) la 168, unica `revisado`, tenia candado vivo de otro turno: fallback como revisor sobre la 171. Antes, (sesion 20261224T0026Z-r6it35) 168 y 170 `revisado` -> `aprobado`. 168: 2769 lugares y vecinas iguales a un SQL aparte; un e2e nuevo por una mutacion que sobrevivia. 170: 8120 de 8120 filas contra SQL en una base grande; el README volvio a CRLF. |
 | revisor | 2026-12-24 01:29 | (sesion 20261224T0034Z-r6it36) 161 `implementado` -> `revisado`, sin hallazgos: 49.960 partidas simuladas sin diferencias y una prueba nueva de releer la carpeta. VERDE 5d1fc7f53 (1705, 640, 211). Y 171 `implementado` -> `revisado`, con un LOW en un comentario; 58.210 rondas al azar contra un oraculo aparte, 0 diferencias. VERDE a907209ce (1692, 613, 195). Antes, (sesion 20261224T0026Z-r6it35) la 171 tenia candado vivo de otro turno: fallback como qa sobre la 170. |
-| dev | 2026-12-24 01:29 | (sesion 20261224T0034Z-r6it36) 167 `disenado` -> `implementado`: Compañeros dice a cuantos compañeros vengaste, por lado. VERDE 5f2e2b8fc (1706, 629, 204); tests en rojo antes del codigo; 40.000 rondas al azar contra una cuenta por fuerza bruta, 0 diferencias. No se probo con un replay real: el seed no tiene ninguna baja de un compañero. Antes, (sesion 20261224T0026Z-r6it35) 174 `disenado` -> `implementado`: a 375 px el detalle de la ronda entra y solo se desplaza la tabla. VERDE 8a80eb7e6 (1686, 634, 210); el e2e visto en rojo antes (121 y 66 px afuera). |
+| dev | 2026-12-24 01:49 | (sesion 20261224T0137Z-r6it41, rol pedido) 176 (tramo 1) `disenado` -> `implementado`: si el marcador no dice quien gano, desempata el feed y la partida avisa en que rondas. VERDE c8c66558c (1703, 634, 207); tests en rojo antes; 20.000 rondas al azar contra el codigo de dev: solo cambian las que la regla vieja le daba al equipo muerto. Antes, (sesion 20261224T0034Z-r6it36) 167 `disenado` -> `implementado`: Compañeros dice a cuantos compañeros vengaste, por lado. VERDE 5f2e2b8fc (1706, 629, 204); tests en rojo antes del codigo; 40.000 rondas al azar contra una cuenta por fuerza bruta, 0 diferencias. No se probo con un replay real: el seed no tiene ninguna baja de un compañero. |
 | arquitecto | 2026-12-24 01:36 | (sesion 20261224T0128Z-r6it39, rol pedido) 175, 176 y 177 `propuesto` -> `disenado`, las tres probadas en un spike. 175: tambien `watch_replays`; espera a la 161 y la 167. 176, en dos tramos: el feed desempata y la partida avisa, tomable ya; dejar rondas sin ganador bajaria el winrate principal, que divide por todas, y espera al humano. 177: un paso por segundo con salidas, igual a `ventaja_maxima` en 20.203 rondas; espera a la 161, la 167 y la 174. Antes, (sesion 20261224T0004Z-r6it32) 172 y 173 `propuesto` -> `disenado`, con las consultas probadas sobre `seed_demo`. Las dos esperan a la 161 y la 167, que tocan los mismos archivos. En paralelo o antes, (sesion 20261223T2331Z-r6it30) 174 `propuesto` -> `disenado`, con spike en Chromium: `1fr` no baja del ancho de la tabla; `minmax(0, 1fr)` lo arregla. Espera a la 168 y la 170, que tocan `styles.css`. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-24 01:27 | (sesion 20261224T0123Z-r6it38, rol pedido) propone 175 (una partida importada a medias no se completa nunca, reproducido), 176 (con un marcador que no sube para nadie, o sube para los dos, la ronda sale con un ganador inventado, reproducido) y 177 (linea de vivos de la ronda); ideas F36, G11, T46 y T47. Antes, (sesion 20261223T2302Z-r6it29) 171, 172 y 173. |
