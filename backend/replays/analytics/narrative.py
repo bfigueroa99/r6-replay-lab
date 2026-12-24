@@ -10,9 +10,11 @@ No se guarda en la base: es texto derivado y cambia si cambian las metricas.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 KILL = "Kill"
 DEATH = "Death"
-TRADE_WINDOW = 3.0
+PLAYER_LEAVE = "PlayerLeave"
 
 
 def _segundos(valor) -> str:
@@ -34,6 +36,49 @@ def _bajas(events: list[dict]) -> list[dict]:
     return [e for e in events if e.get("kind") in (KILL, DEATH)]
 
 
+def _salidas(
+    events: list[dict], equipos: dict[str, int], inicio: float, fin: float
+) -> Iterator[tuple[float, str]]:
+    """El reloj en que cada jugador deja de estar vivo, en el orden del feed.
+
+    Quien se va resta igual que quien muere, y cada uno sale una sola vez.
+    """
+    afuera: set[str] = set()
+    for i, evento in enumerate(events):
+        kind = evento.get("kind")
+        if kind not in (KILL, DEATH, PLAYER_LEAVE):
+            continue
+        nick = evento.get("target") if kind == KILL else evento.get("actor")
+        if nick not in equipos or nick in afuera:
+            continue
+        afuera.add(nick)
+        reloj = float(evento.get("clock") or 0)
+        # El reloj solo baja, salvo al pasar de la preparacion (45 a 0) a la
+        # accion: si despues sube, quien se fue nunca llego a jugarla.
+        if kind == PLAYER_LEAVE and any(
+            float(e.get("clock") or 0) > reloj for e in events[i + 1:]
+        ):
+            reloj = inicio
+        yield max(reloj, fin), nick
+
+
+def _teamkill_que_abre(
+    primera: dict, equipos: dict[str, int], mio: int, yo: str | None, cuando: str
+) -> str | None:
+    """La frase si la primera baja fue entre companeros: ahi nadie gano un duelo."""
+    asesino, victima = primera.get("actor"), primera.get("target")
+    if primera.get("kind") != KILL or asesino == victima:
+        return None
+    if asesino not in equipos or equipos[asesino] != equipos.get(victima):
+        return None
+    if asesino == yo:
+        return f"La primera baja fue un teamkill: a los {cuando} mataste a {victima}."
+    if victima == yo:
+        return f"La primera baja fue un teamkill: a los {cuando} te mató {asesino}."
+    lado = "de tu equipo" if equipos[victima] == mio else "del rival"
+    return f"La primera baja fue un teamkill {lado}: a los {cuando} {asesino} mató a {victima}."
+
+
 def _apertura(rnd: dict, players: list[dict], events: list[dict]) -> str | None:
     """Quien se llevo el primer duelo, y si alguien lo vengo."""
     bajas = _bajas(events)
@@ -52,6 +97,10 @@ def _apertura(rnd: dict, players: list[dict], events: list[dict]) -> str | None:
 
     if equipo_victima is None or mio is None:
         return None
+
+    teamkill = _teamkill_que_abre(primera, equipos, mio, yo, cuando)
+    if teamkill:
+        return teamkill
 
     perdio_mi_equipo = equipo_victima == mio
     if not asesino:
@@ -74,7 +123,9 @@ def _trade_de_la_apertura(primera: dict, bajas: list[dict], perdio_mi_equipo: bo
     """Si la apertura se vengo, con cuanto margen.
 
     La frase cambia segun quien perdio el duelo: que nadie vengue una muerte
-    propia es un problema, que el rival no vengue la suya es una ventaja.
+    propia es un problema, que el rival no vengue la suya es una ventaja. Que
+    hubo trade lo dice `traded`, calculado al importar: medirlo otra vez con la
+    ventana de hoy lo contradiria si cambio sin correr `recompute`.
     """
     if not primera.get("traded"):
         return " Nadie la vengó." if perdio_mi_equipo else " El rival no la vengó."
@@ -86,7 +137,7 @@ def _trade_de_la_apertura(primera: dict, bajas: list[dict], perdio_mi_equipo: bo
         if evento.get("target") != asesino:
             continue
         margen = (primera.get("clock") or 0) - (evento.get("clock") or 0)
-        if 0 <= margen <= TRADE_WINDOW:
+        if margen >= 0:
             quien = evento.get("actor") if perdio_mi_equipo else "El rival"
             return f" {quien} la vengó {_segundos(margen)} después."
     return " Se vengó enseguida."
@@ -115,17 +166,12 @@ def _desventaja(rnd: dict, players: list[dict], events: list[dict]) -> str | Non
         return None
 
     segundos_abajo = 0.0
-    for evento in _bajas(events):
-        siguiente = float(evento.get("clock") or 0)
+    for siguiente, nick in _salidas(events, equipos, reloj, fin):
         rival = 1 - mio if mio in (0, 1) else None
         if vivos.get(mio, 0) < vivos.get(rival, 0):
             segundos_abajo += max(reloj - siguiente, 0)
         reloj = siguiente
-
-        victima = evento.get("target") if evento.get("kind") == KILL else evento.get("actor")
-        equipo = equipos.get(victima)
-        if equipo is not None:
-            vivos[equipo] = max(vivos[equipo] - 1, 0)
+        vivos[equipos[nick]] -= 1
 
     rival = 1 - mio if mio in (0, 1) else None
     if rival is not None and vivos.get(mio, 0) < vivos.get(rival, 0):
