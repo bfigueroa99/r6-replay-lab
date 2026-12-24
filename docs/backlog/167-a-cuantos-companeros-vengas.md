@@ -1,7 +1,7 @@
 # 167. A cuantos compañeros vengas
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-24T01:36Z
 rama: claude/equipo-dev/167-a-cuantos-companeros-vengas
 tipo: funcionalidad
 epica: escuadra
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md C9 ([Refrag, rating explicado](https://refrag.gg/blog/refrag-rating-explained/))
 archivos: backend/replays/analytics/metrics.py, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_a_quien_vengas.py, frontend/src/aQuienVengas.js, frontend/src/aQuienVengas.test.js, frontend/src/components/AQuienVengas.jsx, frontend/src/pages/Teammates.jsx, frontend/e2e/a-quien-vengas.spec.js, docs/metricas.md
-turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0034Z-r6it36
+turnos: po 20261223T2121Z-r6it20, arquitecto 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0034Z-r6it36, revisor 20261224T0103Z-r6it37
 
 ## PR
 
