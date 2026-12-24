@@ -1,15 +1,15 @@
 # 174. El detalle de la ronda se corta en el telefono
 
-estado: propuesto
-candado: arquitecto 2026-12-24T00:23Z
+estado: disenado
+candado: -
 rama: -
 tipo: bug
 epica: -
 area: frontend
 prioridad: 2
 fuente: visto por el dev de la 168 (sesion 20261223T2257Z-r6it28)
-archivos: frontend/src/styles.css, frontend/e2e/humo.spec.js
-turnos: po 20261223T2257Z-r6it28
+archivos: frontend/src/styles.css, frontend/e2e/detalle-ronda-movil.spec.js
+turnos: po 20261223T2257Z-r6it28, arquitecto 20261223T2331Z-r6it30
 
 ## PR
 
@@ -37,6 +37,41 @@ derecho del panel y no hay forma de desplazarlo: a 375 px se pierden 111 px de c
   contenido, y la tabla de jugadores lo lleva a 444 px. `minmax(0, 1fr)` lo dejaria achicarse; lo confirma el Arquitecto.
 
 ## Diseno
+
+(arquitecto 20261223T2331Z-r6it30, sobre dev ac5dd981) Implementar despues de que #168 y #170 se mergeen: las dos tocan `styles.css`.
+Filtros duros: pasa. Una linea de CSS y su e2e, sin numeros nuevos: ni `metricas.md`, ni migracion, ni `recompute`.
+
+**Causa confirmada** en Chromium con `seed_demo`, `/partidas/27#ronda-1`: `1fr` es `minmax(auto, 1fr)`, asi que la columna no baja del ancho
+minimo de la tabla «Jugadores de la ronda» (444 px). Como la columna crece con ella, `.table-wrap` nunca desborda por dentro: por eso
+tampoco se vuelve la region desplazable con teclado de la ficha 152, y el panel corta todo.
+
+| ancho | `.resumen` y feed, contra el borde interior del panel | caja de la tabla |
+|---|---|---|
+| 320 / 375 / 430 hoy | 181 / 126 / 71 px afuera | 444 de 444, sin scroll |
+| 320 / 375 / 430 con el cambio | adentro | 444 en 262 / 317 / 372, `role="region"` y `tabindex="0"` |
+| 600 a 1280 | igual que hoy | igual que hoy |
+
+**Cambio:** `frontend/src/styles.css`, la regla de 900 px: `.round-detail { grid-template-columns: minmax(0, 1fr); }`, con un comentario que diga
+por que (la tabla se desplaza sola; con `1fr` empuja la columna). **No tocar** la regla de dos columnas: entre 901 y 920 px la primera
+columna se angosta un poco para que la tabla entre entera, y con `minmax(0, 1fr)` ahi la tabla pasaria a desplazarse 17 px sin necesidad.
+Tampoco `overflow` del panel ni `min-width: 0` en los hijos: arreglan lo mismo con mas reglas.
+
+**Test:** `frontend/e2e/detalle-ronda-movil.spec.js` (nuevo; `humo.spec.js` lo tocan todas las ramas), con `vigilarConsola`:
+- `el detalle de la ronda entra en el telefono`: a 375 y 430 px, el borde derecho de `.resumen`, de la linea de sitio (`.round-detail .note`) y de
+  `.timeline` no pasa el borde interior de `#rondas` (borde del panel menos su `padding-right`). Hoy falla con 126 y 71 px.
+- En el mismo, la tabla: una `region` con nombre que contiene «Jugadores de la ronda», `scrollWidth > clientWidth`, y tras enfocarla `ArrowRight` sube
+  su `scrollLeft` y **no** cambia la pestaña activa (la flecha tambien pasa de ronda; `navegacionRondas.js` ya lo exceptua en `.table-wrap`).
+- `a 1280 px sigue en dos columnas`: los dos hijos de `.round-detail` tienen el mismo `top` y distinto `left`.
+
+**Orden:** e2e en rojo -> la linea -> suite entera.
+
+**Puede romperse:** `tablas-con-teclado.spec.js`, que recorre tablas anchas: a 375 px esta pasa a ser una mas con foco. El ancla `#ronda-N` no cambia.
+
+**Verificacion manual:** `/partidas/27#ronda-1` a 375 px: el resumen se lee entero y la tabla se desplaza con el dedo.
+
+Skills: no aplica (CSS de una regla, con la causa medida).
+Skills del repo: testing-strategy (es geometria: solo e2e).
+OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
 
