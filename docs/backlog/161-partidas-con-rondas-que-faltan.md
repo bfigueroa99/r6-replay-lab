@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
 estado: revisado
-candado: -
+candado: qa 2026-12-24 01:35 (20261224T0129Z-r6it40)
 rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
