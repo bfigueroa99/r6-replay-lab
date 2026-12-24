@@ -21,6 +21,7 @@ from . import ajustes, perfil_externo, unknowns
 from . import export as exportador
 from .analytics import aggregates as agg
 from .analytics.coach import build_insights
+from .analytics.faltantes import partidas_con_rondas_que_faltan
 from .analytics.metrics import PLAYER_LEAVE, ventaja_maxima
 from .analytics.narrative import describe_round
 from .backup import backup_database
@@ -1085,6 +1086,12 @@ def import_status(request: HttpRequest) -> JsonResponse:
             "versions": unknowns.partidas_por_version(),
         }
     )
+
+
+@require_GET
+def missing_rounds(request: HttpRequest) -> JsonResponse:
+    # aparte de `import_status`, que lee el disco y que la pagina espera
+    return _ok({"matches": partidas_con_rondas_que_faltan()})
 
 
 def _import_log_row(entry: ImportLog | None) -> dict | None:

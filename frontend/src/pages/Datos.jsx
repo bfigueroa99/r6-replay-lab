@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { post, useApi } from '../api.js'
+import RondasQueFaltan from '../components/RondasQueFaltan.jsx'
 import { Aviso, DataTable, ErrorBox, Loading, Panel, SideChip } from '../components/ui.jsx'
 import { enlaceRondas, textoFiltros } from '../exportarRondas.js'
 
@@ -311,6 +312,8 @@ export default function Datos({ filters }) {
           empty="Todavía no hay partidas importadas."
         />
       </Panel>
+
+      <RondasQueFaltan />
 
       <Panel
         title="Tus rondas en CSV"

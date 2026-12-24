@@ -28,6 +28,7 @@ class EmptyApiTests(TestCase):
         "/api/teammates/",
         "/api/matches/",
         "/api/import/status/",
+        "/api/import/missing-rounds/",
     ]
 
     def test_todos_responden(self):
