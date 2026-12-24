@@ -124,6 +124,29 @@ test('paginar con el teclado no suelta el foco en los bordes', async ({ page }) 
   expect(errores).toEqual([])
 })
 
+test('un total multiplo de la pagina no deja una pagina vacia', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  let total = 100
+  await page.route('**/api/rounds/?*', async (ruta) => {
+    const respuesta = await ruta.fetch()
+    await ruta.fulfill({ response: respuesta, json: { ...(await respuesta.json()), total } })
+  })
+  const siguientes = page.getByRole('button', { name: 'Siguientes' })
+
+  await page.goto('/rondas')
+  await siguientes.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('51–100 de 100', { exact: true })).toBeVisible()
+  await expect(siguientes).toHaveAttribute('aria-disabled', 'true')
+
+  total = 50
+  await page.goto('/rondas')
+  await expect(page.locator('tbody tr')).toHaveCount(50)
+  await expect(siguientes).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('un tipo inventado muestra todas y uno sin rondas lo dice', async ({ page }) => {
   const errores = vigilarConsola(page)
   const todas = await rondas(page)
