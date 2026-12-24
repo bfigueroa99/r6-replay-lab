@@ -1,7 +1,7 @@
 # 172. Rivales que te ganan el 1vX
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-24 03:01 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/172-rivales-que-te-clutchean
 tipo: funcionalidad
 epica: rivales
@@ -111,6 +111,8 @@ OMC: plan=— · revisión=— · verificación=—
   desempata por `player_id`. En `test_excluir_partida.py` la partida X suma un `clutch_vs` rival y la ruta entra a las que tienen que cambiar al excluirla.
 - **Visto de paso:** `closing`, `defense-opener`, `kill-state`, `spawn-after-result` y `thrown-advantage` estan en `COMPARADAS` pero no en `_rutas()`: ese test no las compara. Va como idea.
 - En Chromium a 1280 y 375 px, con un nick de 15 letras anchas: la pagina no se desplaza de costado y la tabla lo hace dentro de su caja, como las demas.
+
+`verificar.sh`: VERDE 104b7c173 (1746 tests backend, 650 vitest, 218 e2e); despues solo cambio esta ficha.
 
 Skills: react-patterns (de turno, skillsf99: todo derivado en el render, claves por id); create-viz descartada, no hay grafico.
 Skills del repo: test-driven-development (rojo arriba), ux-copy (nota sin lista, estado vacio), modern-web-guidance (responsive-table: cabeceras y caja propias, ya en `DataTable`), verification-before-completion.
