@@ -1,7 +1,7 @@
 # 161. Partidas con rondas que faltan, en Datos
 
 estado: implementado
-candado: -
+candado: revisor 2026-12-24T01:06Z
 rama: claude/equipo-dev/161-partidas-con-rondas-que-faltan
 tipo: funcionalidad
 epica: datos
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md G6
 archivos: backend/replays/analytics/faltantes.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_rondas_que_faltan.py, backend/tests/test_excluir_partida.py, backend/tests/test_api.py, frontend/src/rondasQueFaltan.js, frontend/src/rondasQueFaltan.test.js, frontend/src/components/RondasQueFaltan.jsx, frontend/src/pages/Datos.jsx, frontend/e2e/rondas-que-faltan.spec.js, docs/metricas.md
-turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0004Z-r6it32
+turnos: po 20261223T1732Z-r6it06, arquitecto 20261223T2249Z-r6it27, arquitecto 20261224T0014Z-r6it33 (revalida), dev 20261224T0004Z-r6it32, revisor 20261224T0034Z-r6it36
 
 ## PR
 
