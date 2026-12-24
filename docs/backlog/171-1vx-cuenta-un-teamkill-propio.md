@@ -67,7 +67,7 @@ OMC: plan=— · revisión=0 hallazgos (pasada propia, sin subagentes) · verifi
 ## Revision
 
 2026-12-24 sobre a907209c (revisor 20261224T0034Z-r6it36). Aprobar. Un LOW sin arreglar: la tabla de cabecera de `metrics.py` nombra solo el abandono
-(T43 de `ALCANCE.md`). Oraculo aparte desde `metricas.md`: 58.210 rondas al azar, 0 diferencias (con el codigo de dev, 9.278); en las rondas sin teamkill
+(T44 de `ALCANCE.md`). Oraculo aparte desde `metricas.md`: 58.210 rondas al azar, 0 diferencias (con el codigo de dev, 9.278); en las rondas sin teamkill
 ni suicidio nada cambia. Sumo `test_un_abandono_y_un_teamkill_en_la_misma_ronda`.
 
 Skills: statistical-analysis (de turno, skillsf99). Skills del repo: verification-before-completion.
@@ -97,7 +97,7 @@ Tres partidas sinteticas (14 rondas) importadas con `ingest.import_match_folder`
 - Mutaciones: sin la condicion caen 6 tests; solo rivales conocidos, 1; solo el suicidio, 5; `recompute` sin rehacer `one_vx`, 4.
 - Chromium (el diff no toca `frontend/src`; se miraron las pantallas que muestran el numero): chip a 8,26:1, foco visible de 2 px en pestañas y enlace,
   Enter abre la ronda y la partida, 320 px sin scroll de la pagina, consola limpia. Critical 0, Major 0.
-- [LOW] La tabla de cabecera de `metrics.py` y el docstring de `manage.py recompute` nombran solo el abandono. No frena: va a `ALCANCE.md` (T43).
+- [LOW] La tabla de cabecera de `metrics.py` y el docstring de `manage.py recompute` nombran solo el abandono. No frena: va a `ALCANCE.md` (T44).
 - `verificar.sh`: VERDE f0505b6ef (1692 tests backend, 613 vitest, 195 e2e).
 
 Skills del repo: validate-data (listo para compartir: tres cifras recalculadas a mano, sin tasas sin `n` nuevas), accessibility-review (arriba),
