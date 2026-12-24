@@ -221,6 +221,7 @@ quien muere lo pierde. Si la primera muerte no tiene asesino registrado (evento
 | **Quién sigue vivo en las perdidas** | Tus rondas que tu equipo perdio (`Round.my_team_won` falso; sin ganador no cuentan), con los filtros de la barra sobre tu fila. *Tú* (la nota de arriba): en cuantas de todas esas tu fila tiene `survived`. Por compañero habitual (la regla de *Clutches de tus compañeros*: 5 partidas en tu equipo, todo el historial, por `Player`): *Perdidas juntos* = sus filas en esas rondas con tu `team_index` (en una ronda en que fue rival no suma); *Seguía vivo* = las de `survived`; *%* = seguia vivo / perdidas juntos. *Tú, en esas* = de **esas mismas** rondas, en que % terminaste vivo tu: la comparacion es pareada, no contra tu promedio general. Conteos sumados, nunca promedio de partidas. Vivo es sin baja en el feed: `survived` solo es falso con un `Kill` que lo tiene de victima o un `Death` suyo. Por eso quien se fue de la partida sin caer (`PLAYER_LEAVE`) figura vivo y suma a *Seguía vivo* o a *Tú, en esas*, al reves que en *1vX* y en los intentos de clutch, que lo cuentan fuera de la ronda; desde Y9S1 el `.rec` no trae el abandono y no se puede distinguir. Tampoco dice si se guardo o si peleo: no hay posicion ni daño. Un * marca menos de 10 rondas (`VIVO_EN_PERDIDAS_MIN`): sale igual. Página Compañeros, panel *Quién sigue vivo en las perdidas*. |
 | **Winrate cuando caes primero / cuando cae un compañero / sin bajas** | Rondas ganadas sobre rondas de cada grupo de la fila anterior. El lado es el de tu fila de la ronda. |
 | **Cuando llega la apertura** | El segundo de fase de accion (`Event.elapsed`) del primer `Kill` o `Death` de la ronda por `order`, el mismo evento que define el duelo de apertura, sea de quien sea. Tramos: *Temprano* < 30 s, *Medio* 30 a 90 s (29.9 es temprano, 30 es medio), *Tarde* >= 90 s, y *Sin bajas* si la ronda no tiene ningun evento de baja. Un evento sin reloj (`elapsed` 0) cae en *Temprano*. Por lado (el de tu fila de la ronda), *Winrate* = rondas ganadas / rondas del tramo; *Primera baja tuya* = rondas donde algun jugador de tu equipo tiene `opening_kill` / rondas del tramo (cuadra con *Duelos de apertura*). En *Sin bajas* no hay primera baja y la columna queda vacia. Rondas sin ganador conocido quedan afuera. Página Tendencias, tabla *Cuándo llega la apertura*; los cortes 30 y 90 son `APERTURA_TEMPRANA` y `APERTURA_TARDIA` en `aggregates.py`. |
+| **Primera baja de tu equipo, por mapa** | Panel *Qué hace tu equipo con la primera baja* de Tendencias (`/api/rounds/first-kill/`), por lado y por version de mapa y lado. Universo: tus rondas con los filtros globales, con lado y ganador conocido, cuya primera baja (el primer `Kill` o `Death` del feed por `order`) es un `Kill` entre rivales. *Abre tu equipo*: el autor esta en tu equipo de esa ronda, seas tu o un compañero (el `team_index` de cada uno en esa ronda, contra el de tu fila); *Abre el rival*: al reves. *Rondas* = las dos juntas. *Ganas si abre...* = ganadas / rondas de ese grupo; el total del lado suma conteos, no promedia mapas. Lo que queda fuera se cuenta al pie, cada ronda en un solo motivo y en este orden: sin ganador, sin bajas, y abierta por un teamkill, un `Death` o alguien sin fila en la ronda. Difiere de *Primera baja tuya* de la tabla de arriba, que mira `opening_kill` y si cuenta un teamkill. |
 
 ## Trades
 
@@ -377,6 +378,12 @@ No calcula metricas nuevas; solo suma la columna **Diferencia**:
 Una partida sin tu fila (no jugaste ninguna ronda) o un rating sin dato dan
 `—` y la diferencia queda vacia.
 
+### Contra tu media en el mapa
+
+| Metrica | Definicion |
+|---|---|
+| **Contra tu media en el mapa** | Panel del detalle de una partida (clave `map_average` de `/api/matches/<id>/`). *Esta* = tus **Winrate** de rondas, **KST**, **KPR** y **Rating** en ella (`my_totals`). *Media* = las mismas cifras sobre todas tus rondas en ese mapa y esa version (`map_slug` y `map_id`), **sin contar la partida que miras**: son rondas juntas, no un promedio de partidas. Las excluidas no entran en la media; una partida excluida se compara igual contra las que cuentan. No lleva los filtros de la barra. *Diferencia* = esta partida menos tu media, con signo, sobre lo que se ve ya redondeado: puntos en los porcentajes, dos decimales en KPR y Rating. El 1.00 del Rating es el mismo en los dos lados. Muestra minima: 15 rondas **de la media** (`MEDIA_MAPA_MIN_RONDAS`); con menos no hay tabla y la nota dice cuantas hay. Una sola partida es siempre muestra chica (en 7 rondas el azar solo mueve el winrate unos 19 puntos): la diferencia describe esa partida, no una tendencia, y por eso no lleva color. |
+
 ## Sobre la granularidad espacial
 
 El `.rec` **no expone coordenadas** de las bajas, asi que no hay heatmap de
@@ -462,10 +469,12 @@ opinar:
 | Duelos de apertura | 20 duelos (15 por lado) |
 | Trades / KST / aim | 30 muertes / 40 rondas / 40 bajas |
 | Mapa | 15 rondas en ese mapa |
+| Contra tu media en el mapa | 15 rondas de la media, sin la partida (`MEDIA_MAPA_MIN_RONDAS`): no sale la diferencia y una nota dice cuantas hay |
 | Operador | 12 rondas con ese operador |
 | Participación en aperturas | 12 rondas con ese operador (`OPERADOR_MIN_RONDAS`): no se oculta, se avisa con * |
 | Sitio / spawn | 8 rondas |
 | Por mapa y sitio | 15 rondas por fila (`MAPA_SITIO_MIN_RONDAS`): no se oculta, se avisa con * |
+| Primera baja por mapa | 15 rondas del grupo (`PRIMERA_BAJA_MIN_RONDAS`), no de la fila: no se oculta, se avisa con * |
 | Zona fuera de posición | 5 rondas en la tabla, 8 para la señal del Coach |
 | Salida del spawn | 5 rondas de ataque por spawn (`POSICION_MIN_RONDAS`) |
 | Repetir el sitio tras perderlo | 8 pares por caso (`REPETIR_SITIO_MIN_RONDAS`): no se oculta, se avisa |

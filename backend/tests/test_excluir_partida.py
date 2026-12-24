@@ -69,7 +69,7 @@ COMPARADAS = {
     "duels", "sessions", "compare", "player-detail", "export", "operators-by-site",
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
     "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
-    "rounds-by-site", "round-search", "maps-weekly",
+    "rounds-by-site", "round-search", "maps-weekly", "first-kill",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -77,7 +77,9 @@ NO_AGREGADOS = {
     "health",  # inventario: cuenta todas las importadas
     "operator-catalog",  # catalogo del parser mas lo visto, para la ruleta
     "match-list",  # muestra la partida, marcada
-    "match-detail",  # muestra la partida completa
+    # muestra la partida completa; su unico agregado, `map_average`, se prueba
+    # con excluidas en test_media_del_mapa.py
+    "match-detail",
     "unknown",  # etiquetado de mapas y operadores desconocidos
     "settings",  # configuracion (GET y POST)
     "import-status",  # inventario del job de importacion
@@ -166,6 +168,7 @@ class _ConPartidaX(TestCase):
             "trends mapa": "/api/trends/?map=club-house&side=Attack",
             "lost-alive": "/api/rounds/lost-alive/",
             "rounds-by-site": "/api/rounds/by-site/",
+            "first-kill": "/api/rounds/first-kill/",
             "round-search": "/api/rounds/",
             "maps-weekly": "/api/maps/weekly/",
             "teammates": "/api/teammates/",
