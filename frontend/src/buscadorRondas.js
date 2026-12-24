@@ -27,8 +27,8 @@ export const RESULTADOS = [
   { value: 'perdida', label: 'Perdidas' },
 ]
 
-/** Tipos que ya son rondas perdidas por definicion: su winrate siempre es 0. */
-const SIEMPRE_PERDIDAS = ['clutch-perdido', 'perdida-vivo']
+/** Tipos cuyo resultado ya fija la definicion: su winrate siempre es 100 (el primero) o 0. */
+const RESULTADO_FIJO = ['clutch-ganado', 'clutch-perdido', 'perdida-vivo']
 
 /** El tipo del segmento de la ruta; uno inventado se lee como "todas" (`''`). */
 export function tipoDeRuta(param) {
@@ -41,7 +41,7 @@ export function rutaDeTipo(tipo) {
 
 /** Un winrate que la busqueda ya fijo (0% o 100%) no dice nada. */
 export function muestraWinrate(tipo, resultado) {
-  return !resultado && !SIEMPRE_PERDIDAS.includes(tipo)
+  return !resultado && !RESULTADO_FIJO.includes(tipo)
 }
 
 /** "27 rondas · ganaste el 48% (12 de 25), pocas rondas · 2 sin ganador." */
