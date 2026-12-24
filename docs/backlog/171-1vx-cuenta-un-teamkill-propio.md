@@ -1,15 +1,15 @@
 # 171. El 1vX cuenta como baja un teamkill propio
 
-estado: propuesto
-candado: arquitecto 2026-12-24T00:19Z
+estado: disenado
+candado: -
 rama: -
 tipo: bug
 epica: -
 area: backend
 prioridad: 1
 fuente: ALCANCE.md T38 (revision de la 163, 20261223T2215Z-r6it25)
-archivos: -
-turnos: po 20261223T2302Z-r6it29
+archivos: backend/replays/analytics/metrics.py, backend/replays/recompute.py, backend/tests/test_clutch.py, backend/tests/test_player_stats.py, backend/tests/test_recompute.py, docs/metricas.md
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0014Z-r6it33
 
 ## PR
 
@@ -23,7 +23,7 @@ rivales ya muertos aparece un 1v1 que nunca existio y que suma al rating.
 - [ ] 2v2 en que matas a tu compañero con los dos rivales vivos y ganas: `one_vx` da 2, igual que `clutch_vs`; hoy da 3. Test.
 - [ ] El mismo teamkill con los dos rivales ya muertos: `one_vx` da 0; hoy da 1. Test.
 - [ ] Una baja propia a un rival estando solo sigue sumando, y una victima que no figura en la ronda tambien (la regla de `bajas_a_rivales`). Los
-      tests de `one_vx` que ya existen no cambian.
+      tests de `one_vx` de `test_clutch.py` no cambian; el de paridad con el parser si (ver `## Diseno`).
 - [ ] `manage.py recompute` corrige lo importado antes: test con una fila guardada con el valor viejo. Sin migracion.
 - [ ] El docstring de `one_vx` y la fila **1vX (clutch)** de `docs/metricas.md` nombran esta segunda diferencia con r6-dissect.
 
@@ -39,6 +39,60 @@ rivales ya muertos aparece un 1v1 que nunca existio y que suma al rating.
 - El `x += 1` de `one_vx` no mira el equipo de la victima. QA: va con `## Verificar en el PC` por el `recompute`.
 
 ## Diseno
+
+(arquitecto 20261224T0014Z-r6it33, sobre dev ac5dd981) Se puede tomar ya: ninguna rama abierta toca estos archivos, salvo `metricas.md` en otras filas.
+Filtros duros: pasa (sin migracion, red ni dependencias). Probado en un spike con la suite entera de Django.
+
+**Una premisa corregida:** la ficha decia que ningun test de `one_vx` cambia. Uno si: `test_sin_abandonos_da_lo_mismo_que_el_parser`
+(`test_player_stats.py`) compara 3000 rondas al azar contra `pydissect.stats`, con teamkills incluidos, y se pone rojo con el arreglo (es el
+unico de los 1666). No se borra ni se achica: cambia contra que se compara (abajo).
+
+**La regla.** En el segundo recorrido de `metrics.one_vx`, una baja del ultimo en pie suma solo si la victima no es de su equipo:
+
+```python
+if (e.get("kind") == KILL and e.get("actor") == ultimo and quedan < 2
+        and team_of.get(e.get("target")) != equipo):
+```
+
+`equipo` ya es el del ultimo en pie. Una victima que no figura da `None` y sigue sumando, como en `bajas_a_rivales`. Un suicidio guardado como `Kill`
+tambien deja de sumar: es la misma regla y hoy un 1v2 ganado asi sale 1v3. Lo demas no se toca: quien es el ultimo, cuando quedo solo (el teamkill
+sigue descontando a su victima) y los rivales vivos al final. No se reemplaza por `clutch_vs`: cambiaria la definicion (P10).
+
+**Resultado del spike** (hoy -> con el arreglo): teamkill con los dos rivales vivos y los matas, 3 -> 2; teamkill con uno vivo al final, 3 -> 2; teamkill
+con los dos ya muertos, 1 -> 0; victima desconocida, 3 -> 3; suicidio como `Kill` despues de un 1v2, 3 -> 2.
+
+**Archivos:**
+- `metrics.py`: la condicion y el docstring de `one_vx`: pasa a «con dos diferencias» (abandonos, ficha 69; una baja a un compañero no suma, por la
+  decision de la ficha 67), y «sin abandonos da exactamente lo de r6-dissect» a «sin abandonos ni teamkills».
+- `recompute.py`: solo el docstring del modulo, donde dice por que se rehace `one_vx`. El codigo ya lo recalcula.
+- `docs/metricas.md`, fila **1vX (clutch)**: «Una diferencia con r6-dissect» pasa a dos; la segunda: «tus bajas son solo a rivales (la regla de *Bajas /
+  muertes*): matar a un compañero o a ti mismo no suma al `X`, aunque te deje solo; si los rivales ya habian caido, no hay 1vX». La frase de `recompute`
+  que ya esta vale para las dos.
+
+**Tests** (todos en Django: no hay pantalla nueva):
+- `test_clutch.py`, `OneVxTests`, con un 2v2 propio: `test_matar_a_tu_companero_no_suma_al_x` (da 2, igual que `clutch_vs`);
+  `test_un_teamkill_con_los_rivales_muertos_no_es_un_1vx` (nadie cobra); `test_un_suicidio_como_kill_no_suma_al_x` (2);
+  `test_una_baja_a_un_nick_desconocido_suma_al_x` (3, la que se rompe si se compara con «es rival»).
+- `test_player_stats.py`, `OneVxParidadTests`: el test al azar conserva su feed, su semilla y su piso de 300 rondas con clutch. Lo que cambia es el feed
+  que recibe el **parser**: cada `kill` entre dos del mismo equipo se pasa como `DEATH` de la victima. Asi el parser descuenta al muerto sin sumar la baja,
+  que es justo la regla. Nombre: `test_sin_abandonos_un_teamkill_vale_como_una_muerte_sin_autor`. En el spike: 0 diferencias en 3000 con el arreglo y 160
+  sin el, 523 rondas con clutch. Verlo en rojo con el codigo de hoy.
+- `test_recompute.py`, `RecomputeOneVxTests` o una clase al lado: una ronda con el teamkill y los rivales ya muertos, `recompute`, `one_vx` forzado a 1;
+  `test_recompute_saca_el_1vx_de_un_teamkill` (queda 0 y `players_changed` 1) y la segunda corrida sin cambios.
+
+**Orden:** los cuatro casos y la paridad en rojo -> la condicion -> `recompute` -> docstrings y `metricas.md`.
+
+**Que mueve y que no.** El rating suma 0,7 por `one_vx > 0`: baja solo en las rondas del segundo caso, tambien en Records, el buscador («Ganaste un 1vX»), el
+resumen de la ronda y la lista de clutches. En el primero cambia el `X` que se muestra y no el rating. `clutch_vs`, `clutch_kills` y la conversion no se mueven.
+
+**Puede romperse:** nada en `seed_demo` (guarda `one_vx` a mano, sin teamkills). Lo ya importado queda con el valor viejo hasta correr `recompute`.
+
+**Verificacion manual (en el PC):** `manage.py backup`; `recompute --dry-run` dice cuantas filas cambian (0 si nunca hubo un teamkill estando solo);
+`recompute`; otra vez `--dry-run`, «Nada que recalcular».
+
+Skills: no aplica (una condicion con su regla ya escrita en el repo).
+Skills del repo: testing-strategy (casos con nombre para cada borde y un oraculo independiente al azar; nada en vitest ni e2e)
+OMC: plan=APPROVE (pasada propia, sin subagentes: tres opciones, descartadas igualar a `clutch_vs` y tocar `pydissect`) · revisión=— · verificación=—
 
 ## Implementacion
 
