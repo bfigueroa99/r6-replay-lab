@@ -83,6 +83,70 @@ test('las paginas avanzan y cambiar de busqueda vuelve a la primera', async ({ p
   expect(errores).toEqual([])
 })
 
+test('paginar con el teclado no suelta el foco en los bordes', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  const { total } = await rondas(page)
+  const ultima = Math.ceil(total / 50) - 1
+  expect(ultima).toBeGreaterThan(1)
+  const rango = (n) => page.getByText(`${n * 50 + 1}–${Math.min((n + 1) * 50, total)} de ${total}`, { exact: true })
+  const filas = page.locator('tbody tr')
+  const enLaUltima = total - ultima * 50
+
+  await page.goto('/rondas')
+  await expect(rango(0)).toBeVisible()
+  const anteriores = page.getByRole('button', { name: 'Anteriores' })
+  const siguientes = page.getByRole('button', { name: 'Siguientes' })
+
+  await siguientes.focus()
+  for (let n = 1; n <= ultima; n++) {
+    await page.keyboard.press('Enter')
+    await expect(rango(n)).toBeVisible()
+  }
+  await expect(filas).toHaveCount(enLaUltima)
+  await expect(siguientes).toBeFocused()
+  await expect(siguientes).toHaveAttribute('aria-disabled', 'true')
+  await page.keyboard.press('Enter')
+  await expect(rango(ultima)).toBeVisible()
+  await expect(filas).toHaveCount(enLaUltima)
+
+  await anteriores.focus()
+  for (let n = ultima - 1; n >= 0; n--) {
+    await page.keyboard.press('Enter')
+    await expect(rango(n)).toBeVisible()
+  }
+  await expect(filas).toHaveCount(50)
+  await expect(anteriores).toBeFocused()
+  await expect(anteriores).toHaveAttribute('aria-disabled', 'true')
+  await page.keyboard.press('Enter')
+  await expect(rango(0)).toBeVisible()
+  await expect(siguientes).toHaveAttribute('aria-disabled', 'false')
+
+  expect(errores).toEqual([])
+})
+
+test('un total multiplo de la pagina no deja una pagina vacia', async ({ page }) => {
+  const errores = vigilarConsola(page)
+  let total = 100
+  await page.route('**/api/rounds/?*', async (ruta) => {
+    const respuesta = await ruta.fetch()
+    await ruta.fulfill({ response: respuesta, json: { ...(await respuesta.json()), total } })
+  })
+  const siguientes = page.getByRole('button', { name: 'Siguientes' })
+
+  await page.goto('/rondas')
+  await siguientes.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('51–100 de 100', { exact: true })).toBeVisible()
+  await expect(siguientes).toHaveAttribute('aria-disabled', 'true')
+
+  total = 50
+  await page.goto('/rondas')
+  await expect(page.locator('tbody tr')).toHaveCount(50)
+  await expect(siguientes).toHaveCount(0)
+
+  expect(errores).toEqual([])
+})
+
 test('un tipo inventado muestra todas y uno sin rondas lo dice', async ({ page }) => {
   const errores = vigilarConsola(page)
   const todas = await rondas(page)

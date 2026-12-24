@@ -549,7 +549,8 @@ a.chip { min-height: 24px; }
 .timeline .tags { display: inline-flex; gap: 5px; margin-left: 6px; }
 .tags { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .round-detail { display: grid; gap: 18px; grid-template-columns: minmax(260px, 340px) 1fr; }
-@media (max-width: 900px) { .round-detail { grid-template-columns: 1fr; } }
+/* minmax(0, ...): con 1fr la columna no baja del ancho de la tabla de jugadores y el panel corta el resto */
+@media (max-width: 900px) { .round-detail { grid-template-columns: minmax(0, 1fr); } }
 
 .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; }
 .empty-state h1,
