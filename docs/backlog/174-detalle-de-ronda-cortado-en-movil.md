@@ -1,8 +1,8 @@
 # 174. El detalle de la ronda se corta en el telefono
 
-estado: disenado
+estado: en curso
 candado: -
-rama: -
+rama: claude/equipo-dev/174-detalle-de-ronda-cortado-en-movil
 tipo: bug
 epica: -
 area: frontend
