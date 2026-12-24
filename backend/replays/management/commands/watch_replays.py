@@ -13,12 +13,18 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from replays.ingest import find_match_folders, folder_is_settled, import_match_folder
-from replays.models import Match
+from replays.ingest import (
+    esta_al_dia,
+    find_match_folders,
+    folder_is_settled,
+    import_match_folder,
+    rondas_guardadas,
+)
+from replays.vigilante import _firma
 
 
 class Command(BaseCommand):
-    help = "Importa automaticamente cada partida nueva que aparezca en REPLAY_DIR."
+    help = "Importa automaticamente cada partida que aparezca o se complete en REPLAY_DIR."
 
     def add_arguments(self, parser) -> None:
         parser.add_argument("path", nargs="?", help="Carpeta a vigilar (default: REPLAY_DIR).")
@@ -51,17 +57,23 @@ class Command(BaseCommand):
             self.style.SUCCESS(f"Vigilando {root} cada {interval}s. Ctrl+C para salir.")
         )
         pending_notice: set[str] = set()
+        # sin esto, un .rec ilegible se reintentaria en cada vuelta
+        intentadas: dict[str, tuple[int, float]] = {}
 
         while self.running:
-            known = set(Match.objects.values_list("folder", flat=True))
+            guardadas = rondas_guardadas()
             for folder in find_match_folders(root):
-                if folder.name in known:
+                if esta_al_dia(folder, guardadas):
+                    continue
+                firma = _firma(folder)
+                if intentadas.get(folder.name) == firma:
                     continue
                 if not folder_is_settled(folder, settings.IMPORT_QUIET_SECONDS):
                     if folder.name not in pending_notice:
                         pending_notice.add(folder.name)
                         self.stdout.write(f"  {folder.name}: partida en curso, esperando...")
                     continue
+                intentadas[folder.name] = firma
                 pending_notice.discard(folder.name)
                 self.stdout.write(f"  importando {folder.name}...")
                 result = import_match_folder(folder)
