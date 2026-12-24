@@ -15,6 +15,7 @@ import {
 } from '../components/ui.jsx'
 import BarraRecorrido from '../components/BarraRecorrido.jsx'
 import MatrizDuelos from '../components/MatrizDuelos.jsx'
+import SitiosDePartida from '../components/SitiosDePartida.jsx'
 import { filasContraMedia, notaMedia } from '../mediaDelMapa.js'
 import { detalleMultikills, textoMultikills } from '../multikills.js'
 import { esTeamkill, marcasDeApertura } from '../aperturas.js'
@@ -179,6 +180,8 @@ function DetallePartida({ id }) {
       </div>
 
       <ContraTuMedia mios={mine} media={data.map_average} mapa={match.map} />
+
+      <SitiosDePartida sites={data.sites} mapa={match.map} />
 
       <StacksRivales stacks={data.rival_stacks} />
 

@@ -792,6 +792,7 @@ def match_detail(request: HttpRequest, pk: int) -> JsonResponse:
             "rival_stacks": agg.rival_stacks_de_partida(match.id),
             "my_totals": my_totals,
             "map_average": agg.media_del_mapa(match, baseline),
+            "sites": agg.sitios_de_partida(match, rounds),
         }
     )
 

@@ -353,6 +353,13 @@ def totals(qs: QuerySet[RoundPlayer], baseline: float | None = None) -> dict:
 MEDIA_MAPA_MIN_RONDAS = 15
 
 
+def _resto_del_mapa(match: Match) -> QuerySet[RoundPlayer]:
+    """Tus rondas en el mapa y la version de `match`, sin las de esa partida."""
+    return rondas_contables().filter(
+        round__match__map_slug=match.map_slug, round__match__map_id=match.map_id
+    ).exclude(round__match_id=match.id)
+
+
 def media_del_mapa(match: Match, baseline: float | None = None) -> dict:
     """Tus numeros en el mapa y la version de `match`, sin contar esa partida.
 
@@ -361,12 +368,45 @@ def media_del_mapa(match: Match, baseline: float | None = None) -> dict:
     contra las que cuentan. `baseline` tiene que ser el de los totales de la
     partida: con otro 1.00 los dos ratings no se podrian restar.
     """
-    resto = rondas_contables().filter(
-        round__match__map_slug=match.map_slug, round__match__map_id=match.map_id
-    ).exclude(round__match_id=match.id)
-    fila = totals(resto, baseline)
+    fila = totals(_resto_del_mapa(match), baseline)
     claves = ("matches", "rounds", "winrate", "kst_pct", "kpr", "rating")
     return {**{c: fila[c] for c in claves}, "min_rounds": MEDIA_MAPA_MIN_RONDAS}
+
+
+def sitios_de_partida(match: Match, rondas: list[dict]) -> dict:
+    """Los sitios y lados de una partida, con tu historial en cada uno sin contarla.
+
+    `rondas` son las del detalle, que ya trae la vista. El historial usa la
+    regla de `by_site_side`: el mismo sitio no puede decir dos winrates en dos
+    paginas. De la partida van conteos y no un porcentaje: con una a tres
+    rondas seria 0, 50 o 100.
+    """
+    filas: dict[tuple[str, str], dict] = {}
+    for r in rondas:
+        if not r["site"] or not r["my_side"]:
+            continue
+        fila = filas.setdefault((r["site"], r["my_side"]), {"rounds": 0, "won": 0, "lost": 0})
+        fila["rounds"] += 1
+        fila["won"] += r["my_team_won"] is True
+        fila["lost"] += r["my_team_won"] is False
+    historial = {
+        (g["round__site"], g["round__my_side"]): g
+        for g in (_por_sitio_y_lado(_resto_del_mapa(match)) if filas else ())
+    }
+    salida = []
+    for (sitio, lado), fila in filas.items():
+        previo = historial.get((sitio, lado), {"rounds": 0, "rounds_won": 0})
+        salida.append({
+            "site": sitio,
+            "side": lado,
+            **fila,
+            "history": {
+                "rounds": previo["rounds"],
+                "winrate": _pct(previo["rounds_won"], previo["rounds"]),
+                "low_sample": previo["rounds"] < MAPA_SITIO_MIN_RONDAS,
+            },
+        })
+    return {"min_rounds": MAPA_SITIO_MIN_RONDAS, "rows": salida}
 
 
 def group_by(qs: QuerySet[RoundPlayer], *fields: str, labels: tuple[str, ...] | None = None,
@@ -704,6 +744,21 @@ def by_site(min_rounds: int = 1, **filters) -> list[dict]:
 MAPA_SITIO_MIN_RONDAS = 15
 
 
+def _por_sitio_y_lado(qs: QuerySet[RoundPlayer], *campos: str) -> QuerySet:
+    """Rondas, ganadas y perdidas por sitio y lado (y `campos`), sin las que no traen alguno."""
+    return (
+        qs.exclude(round__site="")
+        .exclude(round__my_side="")
+        .order_by()
+        .values(*campos, "round__site", "round__my_side")
+        .annotate(
+            rounds=Count("id"),
+            rounds_won=Count("id", filter=Q(won=True)),
+            rounds_lost=Count("id", filter=Q(round__my_team_won=False)),
+        )
+    )
+
+
 def by_site_side(**filters) -> dict:
     """Tus rondas por mapa, sitio y lado: jugadas, ganadas, perdidas y winrate.
 
@@ -711,18 +766,6 @@ def by_site_side(**filters) -> dict:
     fila por sitio. El winrate usa la misma regla, asi que una ronda sin
     ganador cuenta en `rounds` y no esta ni en ganadas ni en perdidas.
     """
-    grupos = (
-        base_queryset(**filters)
-        .exclude(round__site="")
-        .exclude(round__my_side="")
-        .order_by()
-        .values(*_MAPA, "round__site", "round__my_side")
-        .annotate(
-            rounds=Count("id"),
-            rounds_won=Count("id", filter=Q(won=True)),
-            rounds_lost=Count("id", filter=Q(round__my_team_won=False)),
-        )
-    )
     filas = _etiquetar([
         {
             **{etiqueta: g[campo] for campo, etiqueta in zip(_MAPA, _MAPA_LABELS, strict=True)},
@@ -734,7 +777,7 @@ def by_site_side(**filters) -> dict:
             "winrate": _pct(g["rounds_won"], g["rounds"]),
             "low_sample": g["rounds"] < MAPA_SITIO_MIN_RONDAS,
         }
-        for g in grupos
+        for g in _por_sitio_y_lado(base_queryset(**filters), *_MAPA)
     ])
     filas.sort(key=lambda f: (-f["rounds"], f["map"], f["site"], f["side"]))
     return {"min_rounds": MAPA_SITIO_MIN_RONDAS, "rows": filas}
