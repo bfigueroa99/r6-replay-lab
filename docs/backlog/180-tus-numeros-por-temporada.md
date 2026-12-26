@@ -1,7 +1,7 @@
 # 180. Tus numeros por temporada
 
 estado: revisado
-candado: -
+candado: qa 2026-12-26 09:38 UTC
 rama: claude/equipo-dev/180-tus-numeros-por-temporada
 tipo: funcionalidad
 epica: temporada-y-modo
