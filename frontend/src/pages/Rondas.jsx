@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useNavigationType, useParams } from 're
 
 import { get, useApi } from '../api.js'
 import Filters from '../components/Filters.jsx'
+import Paginas from '../components/Paginas.jsx'
 import { DataTable, EmptyState, ErrorBox, Loading, Panel, ResultChip, SideChip } from '../components/ui.jsx'
 import {
   POR_PAGINA,
@@ -159,27 +160,7 @@ export default function Rondas({ filters, setFilters, runImport, importing }) {
             csvTodas={total > POR_PAGINA ? todasLasFilas : undefined}
           />
 
-          {total > POR_PAGINA ? (
-            <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
-              <button
-                className="btn small"
-                disabled={offset === 0}
-                onClick={() => setPagina({ clave, offset: Math.max(0, offset - POR_PAGINA) })}
-              >
-                Anteriores
-              </button>
-              <button
-                className="btn small"
-                disabled={offset + POR_PAGINA >= total}
-                onClick={() => setPagina({ clave, offset: offset + POR_PAGINA })}
-              >
-                Siguientes
-              </button>
-              <span className="note">
-                {offset + 1}–{Math.min(offset + POR_PAGINA, total)} de {total}
-              </span>
-            </div>
-          ) : null}
+          <Paginas offset={offset} total={total} porPagina={POR_PAGINA} onCambio={(o) => setPagina({ clave, offset: o })} />
         </Panel>
       ) : (
         <p className="note">Ninguna ronda con estos filtros. Cambia alguno o usa Limpiar.</p>
