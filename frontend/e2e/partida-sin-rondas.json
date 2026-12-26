@@ -124,5 +124,9 @@
     "kpr": null,
     "rating": null,
     "min_rounds": 15
+  },
+  "sites": {
+    "min_rounds": 15,
+    "rows": []
   }
 }
