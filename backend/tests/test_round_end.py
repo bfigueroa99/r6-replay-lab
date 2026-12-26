@@ -206,6 +206,90 @@ class RoundEndTests(SimpleTestCase):
         events.round_end(r)
         self.assertEqual(resultado(r), [(False, ""), (True, DISABLED_DEFUSER)])
 
+    # Sin un unico marcador que suba, la cabecera no dice quien gano la ronda.
+
+    def _mudo(self, eventos=(), **extra) -> LectorFalso:
+        r = LectorFalso(version=Y9S4, **extra)
+        r.match_feedback = list(eventos)
+        events.round_end(r)
+        self.assertEqual([t["won"] for t in r.teams].count(True), 1)
+        return r
+
+    def test_y9s4_marcador_mudo_y_un_equipo_muerto_gana_el_otro(self):
+        # la regla vieja le da el 0-0 al equipo 1 y el 1-1 al equipo 0: un caso de cada par
+        for score in ((0, 0), (1, 1)):
+            for caido in (0, 1):
+                with self.subTest(score=score, caido=caido):
+                    bajas = [kill(f"{'BA'[caido]}0", f"{'AB'[caido]}{n}") for n in range(5)]
+                    r = self._mudo(bajas, score=score)
+                    self.assertTrue(r.teams[caido ^ 1]["won"])
+                    self.assertEqual(r.teams[caido ^ 1]["winCondition"], KILLED_OPPONENTS)
+
+    def test_y9s4_marcador_mudo_cuenta_tambien_las_muertes_sin_autor(self):
+        # el feed trae como `Death` al que cae sin que nadie lo mate
+        solo = {"type": DEATH, "username": "A4"}
+        r = self._mudo([*(kill("B0", f"A{n}") for n in range(4)), solo], score=(1, 1))
+        self.assertEqual((r.teams[1]["won"], r.header["winnerSource"]), (True, "feed"))
+
+    def test_y9s4_marcador_mudo_un_equipo_sin_jugadores_no_esta_muerto(self):
+        r = LectorFalso(version=Y9S4)
+        r.header["players"] = [p for p in r.header["players"] if p["teamIndex"] == 1]
+        events.round_end(r)
+        self.assertEqual(r.header["winnerSource"], "unknown")
+
+    def test_y9s4_marcador_mudo_y_los_dos_muertos_no_desempata(self):
+        muertes = [{"type": DEATH, "username": f"{letra}{n}"} for letra in "AB" for n in range(5)]
+        self.assertEqual(self._mudo(muertes).header["winnerSource"], "unknown")
+
+    def test_y9s4_marcador_mudo_una_victima_repetida_no_es_un_equipo_muerto(self):
+        bajas = [kill("A0", "B0"), kill("A1", "B0"), *(kill("A0", f"B{n}") for n in (1, 2, 3))]
+        r = self._mudo(bajas)
+        self.assertEqual(r.header["winnerSource"], "unknown")
+        self.assertTrue(r.teams[1]["won"])
+
+    def test_y9s4_marcador_mudo_ataque_muerto_tras_un_plant_no_desempata(self):
+        # la bomba puede haber explotado con los atacantes ya muertos
+        plant = {"type": DEFUSER_PLANT_COMPLETE, "username": "A0"}
+        bajas = [kill("B0", f"A{n}") for n in range(5)]
+        self.assertEqual(self._mudo([plant, *bajas]).header["winnerSource"], "unknown")
+
+    def test_y9s4_marcador_mudo_un_plant_sin_autor_tampoco_desempata(self):
+        r = LectorFalso(version=Y9S4)
+        r.planted = True
+        r.match_feedback = [kill("B0", f"A{n}") for n in range(5)]
+        events.round_end(r)
+        self.assertEqual(r.header["winnerSource"], "unknown")
+
+    def test_y9s4_marcador_mudo_defensa_muerta_tras_un_plant_gana_el_ataque(self):
+        plant = {"type": DEFUSER_PLANT_COMPLETE, "username": "A0"}
+        bajas = [kill("A0", f"B{n}") for n in range(5)]
+        r = self._mudo([plant, *bajas])
+        self.assertEqual(r.header["winnerSource"], "feed")
+        self.assertEqual(resultado(r), [(True, DEFUSED_BOMB), (False, "")])
+
+    def test_y9s4_marcador_mudo_fuera_de_bomba_no_usa_el_feed(self):
+        r = LectorFalso(version=Y9S4)
+        r.header["gamemode"] = 1983085217  # SecureArea
+        r.match_feedback = [kill("A0", f"B{n}") for n in range(5)]
+        events.round_end(r)
+        self.assertEqual(r.header["winnerSource"], "unknown")
+        self.assertEqual(resultado(r), [(False, ""), (True, "")])
+
+    def test_y9s4_el_origen_del_ganador(self):
+        bajas = [kill("A0", f"B{n}") for n in range(5)]
+        for score, eventos, origen in (
+            ((0, 1), bajas, "score"),
+            ((0, 0), bajas, "feed"),
+            ((0, 0), [], "unknown"),
+        ):
+            with self.subTest(origen=origen):
+                self.assertEqual(self._mudo(eventos, score=score).header["winnerSource"], origen)
+
+    def test_previo_y9s4_no_anota_origen(self):
+        r = LectorFalso(version=Y9S3)
+        events.round_end(r)
+        self.assertNotIn("winnerSource", r.header)
+
     def test_kill_corregida_por_el_marcador_toma_el_autor_del_marcador(self):
         r = LectorFalso()
         r.match_feedback = [kill("B0", "A0", usernameFromScoreboard="B1")]

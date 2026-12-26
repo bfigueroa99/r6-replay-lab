@@ -113,6 +113,31 @@ def _get_player(cache: dict, profile_key: str, username: str, seen_at) -> Player
     return obj
 
 
+def avisos_de_ganador(rounds: list[dict]) -> list[str]:
+    """Que rondas no traen en el marcador quien las gano, con la etiqueta de la UI."""
+
+    def donde(origen: str) -> str:
+        nombres = [
+            f"R{r.get('roundNumber', 0) + 1}" for r in rounds if r.get("winnerSource") == origen
+        ]
+        if len(nombres) < 2:
+            return "".join(nombres)
+        return f"{', '.join(nombres[:-1])} y {nombres[-1]}"
+
+    avisos = []
+    if feed := donde("feed"):
+        avisos.append(
+            f"En {feed} el marcador del replay no dice quién ganó: se tomó la eliminación "
+            "que muestra el feed de bajas."
+        )
+    if supuestas := donde("unknown"):
+        avisos.append(
+            f"En {supuestas} el marcador del replay no dice quién ganó y el feed de bajas "
+            "tampoco: su resultado puede estar mal."
+        )
+    return avisos
+
+
 # --------------------------------------------------------------------- importacion
 
 
@@ -161,6 +186,7 @@ def _import(folder: Path, *, force: bool) -> ImportResult:
     warnings: list[str] = []
     if not my_profile:
         warnings.append("el replay no trae recordingProfileID; se usa el nombre del grabador")
+    warnings += avisos_de_ganador(rounds)
 
     played_at = _parse_ts(first.get("timestamp"))
 

@@ -375,6 +375,39 @@ def read_scoreboard_score(r) -> None:
 # ------------------------------------------------------------------ fin de ronda
 
 
+def ganador_por_marcador(teams: list[dict]) -> int | None:
+    """El unico equipo cuyo marcador sube en la ronda, `None` si no hay uno solo."""
+    suben = [i for i, t in enumerate(teams) if t["startingScore"] < t["score"]]
+    return suben[0] if len(suben) == 1 else None
+
+
+def ganador_por_eliminacion(r, planter: int) -> int | None:
+    """El rival del unico equipo que el feed muestra muerto entero, solo en bomba.
+
+    Se cuentan victimas distintas: el feed puede traer dos veces a la misma. Con
+    los atacantes muertos despues de un plant no se sabe si exploto la bomba.
+    """
+    if r.header.get("gamemode") != BOMB:
+        return None
+    victimas = set()
+    for u in r.match_feedback:
+        if u["type"] == KILL:
+            victimas.add(u.get("target", ""))
+        elif u["type"] == DEATH:
+            victimas.add(u.get("username", ""))
+    caidos = []
+    for i in range(len(r.teams)):
+        nicks = [p.get("username", "") for p in r.players if p.get("teamIndex", 0) == i]
+        if nicks and victimas.issuperset(nicks):
+            caidos.append(i)
+    if len(caidos) != 1:
+        return None
+    caido = caidos[0]
+    if (r.planted or planter > -1) and r.teams[caido].get("role") != DEFENSE:
+        return None
+    return caido ^ 1
+
+
 def round_end(r) -> None:
     """Determina quien gano la ronda y por que condicion."""
     planter = -1
@@ -387,11 +420,6 @@ def round_end(r) -> None:
         idx = p.get("teamIndex", 0)
         sizes[idx] = sizes.get(idx, 0) + 1
         roles[idx] = r.teams[idx].get("role", "")
-
-    if r.code_version >= Y9S4:
-        team0_won = r.teams[0]["startingScore"] < r.teams[0]["score"]
-        r.teams[0]["won"] = team0_won
-        r.teams[1]["won"] = not team0_won
 
     for u in r.match_feedback:
         kind = u["type"]
@@ -421,9 +449,19 @@ def round_end(r) -> None:
 
     if r.code_version >= Y9S4:
         # la cabecera es la misma fuente que el marcador de la partida: manda
-        # sobre el feed, que solo aporta la condicion si apunta al ganador
-        winner = 0 if r.teams[0]["won"] else 1
+        # sobre el feed, que solo aporta la condicion si apunta al ganador. Si no
+        # sube uno solo, desempata la eliminacion; sin ella queda uno supuesto y
+        # `winnerSource` lo dice, para que quien importa pueda avisar.
+        winner, source = ganador_por_marcador(r.teams), "score"
+        if winner is None:
+            winner, source = ganador_por_eliminacion(r, planter), "feed"
+        if winner is None:
+            winner = 0 if r.teams[0]["startingScore"] < r.teams[0]["score"] else 1
+            source = "unknown"
         loser = winner ^ 1
+        r.header["winnerSource"] = source
+        r.teams[winner]["won"] = True
+        r.teams[loser]["won"] = False
         if disabler > -1 and r.players[disabler].get("teamIndex", 0) == winner:
             r.teams[winner]["winCondition"] = DISABLED_DEFUSER
         elif planter > -1 and r.players[planter].get("teamIndex", 0) == winner:
