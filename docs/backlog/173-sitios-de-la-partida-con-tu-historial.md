@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-26 09:53 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -93,6 +93,27 @@ Skills del repo: statistical-analysis (denominador compartido y conteos en vez d
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0259Z-r6it49 escribio el codigo en 30932d6d y su sesion murio sin cerrar; la retomo dev 20261226T0931Z-cY3Cdu6, con dev e233e4e6 y la 180 adentro)
+Como el diseno: `_por_sitio_y_lado` sale de `by_site_side` (sus tests pasan sin tocarlos), `_resto_del_mapa` lo comparten `media_del_mapa` y `sitios_de_partida`, la clave
+`sites` en `/api/matches/<id>/`, `sitiosDePartida.js`, `SitiosDePartida.jsx` despues de «Contra tu media» y la fila en `metricas.md` (y en `## Muestra minima`). Sin migracion,
+`recompute` ni dependencias.
+
+- **Criterios:** una fila por sitio y lado, `test_una_fila_por_sitio_y_lado` y `test_las_filas_suman_las_rondas_con_sitio_y_lado`; historial sin esta partida y sin excluidas,
+  `test_la_propia_partida_no_entra_en_el_historial`, `test_las_excluidas_no_entran` y `test_una_excluida_se_compara_con_las_que_cuentan`; aviso y raya, `test_14_avisan_y_15_no`,
+  `test_sin_historial` y los vitest de `textoHistorial` y de las notas; una consulta, `test_una_consulta_mas` (`assertNumQueries(1)`) y `test_sin_sitio_en_ninguna_ronda`;
+  misma regla que *Por mapa y sitio*, `test_mismo_winrate_que_por_mapa_y_sitio`; pantalla, `sitios-de-partida.spec.js` (los tres casos de Bank y la partida sin sitios).
+- **En rojo antes:** no quedo registrado en la sesion que murio. Visto ahora con mutaciones: sin el `exclude` de esta partida en `_resto_del_mapa` caen 6 de 11 en
+  `test_sitios_de_partida`; contar como perdida la ronda sin ganador (`not my_team_won`) tira `test_una_fila_por_sitio_y_lado`.
+- **Al retomar:** dev trajo `test_partida_sin_rondas`, que fija el JSON del detalle que sirve el e2e: se le sumo `sites` vacio a `frontend/e2e/partida-sin-rondas.json`
+  (en `archivos:`).
+- **Desvios:** «53% de 40» sin espacio antes del %, como el resto de los textos del frontend (`companerosPorLado.js`, `cierreDeRonda.js`), y no «53 % de 40» del diseno.
+
+`verificar.sh`: VERDE 500601f94 (1781 tests backend, 663 vitest, 224 e2e); despues solo cambio esta ficha.
+
+Skills: no aplica (tabla con precedente en el repo).
+Skills del repo: verification-before-completion (verde a la vista arriba), test-driven-development (sin el rojo original: lo reemplazan las mutaciones de arriba).
+OMC: plan=— · revisión=0 hallazgos (pasada propia del diff contra el diseno, sin subagente) · verificación=—
 
 ## Revision
 
