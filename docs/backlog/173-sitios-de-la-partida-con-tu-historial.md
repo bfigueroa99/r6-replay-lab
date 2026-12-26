@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
 estado: en curso 2026-12-24
-candado: dev 2026-12-24 04:01 UTC
+candado: dev 2026-12-26 09:53 UTC
 rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F20 y R8 ([matchanalytics.eu](https://matchanalytics.eu/), «Best Site (with winrate)»)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_sitios_de_partida.py, frontend/src/sitiosDePartida.js, frontend/src/sitiosDePartida.test.js, frontend/src/components/SitiosDePartida.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/sitios-de-partida.spec.js, docs/metricas.md
-turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0259Z-r6it49
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0259Z-r6it49, dev 20261226T0931Z-cY3Cdu6
 
 ## PR
 
