@@ -1,7 +1,7 @@
 # 180. Tus numeros por temporada
 
-estado: revisado
-candado: qa 2026-12-26 09:38 UTC
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/180-tus-numeros-por-temporada
 tipo: funcionalidad
 epica: temporada-y-modo
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md A3, tramo 1
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_por_temporada.py, frontend/src/temporadas.js, frontend/src/temporadas.test.js, frontend/src/pages/Trends.jsx, frontend/e2e/por-temporada.spec.js, docs/metricas.md
-turnos: po 20261224T0129Z-r6it40, arquitecto 20261224T0212Z-r6it44, dev 20261224T0235Z-r6it47, revisor 20261224T0259Z-r6it49
+turnos: po 20261224T0129Z-r6it40, arquitecto 20261224T0212Z-r6it44, dev 20261224T0235Z-r6it47, revisor 20261224T0259Z-r6it49, qa 20261226T0931Z-cY3Cdu6
 
 ## PR
 
@@ -132,7 +132,30 @@ Hallazgo, no frena:
 Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo LOW (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
-## QA
+## QA 2026-12-26 sobre ed971c54 (qa 20261226T0931Z-cY3Cdu6)
+
+Con dev e233e4e6 (la #195) fusionado en la rama. Ejercitada la app, no el diff. Todos los criterios pasan: `aprobado`.
+
+- `check.sh` (con `verificar.sh`): VERDE ed971c545, 1770 tests backend, 656 vitest, 222 e2e.
+- Base sembrada (scratchpad, `factories.build_dataset` con 12 partidas de 7 rondas; versiones `Y11S3`, `Y11S3_Test`, `Y11S3.1`, `Y9S4` x2, `Y10S1` x2, `Y11S12`, `""`,
+  `y11s3`, `8111697` y `Unknown(9)` en una partida excluida; una `Y10S1` con `won=None`), `runserver` y `curl /api/trends/`: cinco filas en orden `Y11S12`, `Y11S3`, `Y10S1`,
+  `Y9S4`, Sin temporada; las partidas suman 11 (la excluida no entra); `Y10S1` da 2 partidas y 1 con resultado; `""`, `y11s3` y `8111697` van juntas a Sin temporada.
+- Bordes: `?until=foo`, `?page=-1` y `?map=` dan lo mismo que sin filtros; `?map=bank` deja 2 filas; `?side=Attack` cambia rondas, K/D y rating pero no Ganadas;
+  `?since=2030-01-01` da `[]`. Base vacia: 200 y `by_season: []`.
+- Recalculado a mano desde la base (SQL sobre `RoundPlayer` tuyas, sin excluidas): `Y11S3` 11 bajas / 21 muertes = 0,52 y `Y9S4` 8 / 14 = 0,57, iguales a la API;
+  rondas ganadas `Y11S3` 12 / 21 = 57,1 %.
+- validate-data sobre la fila de `metricas.md`: dice el denominador de cada columna; sin resultado en toda la fila, `_pct(0, 0)` da `None`, no divide por cero; K/D y rating
+  sobre conteos sumados, sin promedio de promedios; la tabla muestra las rondas, que son el `n`.
+- Chunk inicial de `vite build`: 206 825 B en dev y en la rama (0 %); el de Tendencias, 45 112 -> 46 288 B (+2,6 %).
+- accessibility-review en Chromium (Playwright, base sembrada): el panel tiene su encabezado «Por temporada» y una tabla con siete columnas; el orden de K/D se alcanza con
+  el teclado (`button.th-orden` con foco) y Enter deja `aria-sort="descending"`; contraste medido de la celda 14,2:1 y del aviso 16,0:1; consola sin errores. Sin
+  Critical ni Major.
+- Mutaciones propias: invertir año y temporada en la etiqueta (5 de 11 caen en `test_por_temporada`), mostrar la nota de una fila tambien con filtros y dejar la
+  etiqueta vacia sin «Sin temporada» (cae 1 vitest cada una).
+- Sin migracion, `recompute`, parser, Electron ni `.ps1`: no hay Verificar en el PC.
+
+Skills del repo: accessibility-review (0 Critical, 0 Major), validate-data (2 valores recalculados, iguales), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con los criterios y la salida de cada comando, sin subagente)
 
 ## Para el humano
 
