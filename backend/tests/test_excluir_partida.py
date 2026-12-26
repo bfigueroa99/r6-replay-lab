@@ -69,7 +69,7 @@ COMPARADAS = {
     "duels", "sessions", "compare", "player-detail", "export", "operators-by-site",
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
     "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
-    "rounds-by-site", "round-search", "maps-weekly", "first-kill",
+    "rounds-by-site", "round-search", "maps-weekly", "first-kill", "rival-clutches",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -143,7 +143,7 @@ class _ConPartidaX(TestCase):
                               side=side, kills=0, died=False, death_elapsed=None)
             make_round_player(rnd, username="repetido", is_me=False, team_index=1,
                               side="Defense" if side == "Attack" else "Attack",
-                              kills=0, died=True, death_elapsed=20.0)
+                              kills=0, died=True, death_elapsed=20.0, clutch_vs=1 if n == 1 else 0)
             make_event(rnd, 0, ME, "repetido", clock=160.0)
         self.otros_ids = list(
             Player.objects.filter(is_me=False).values_list("id", flat=True)
@@ -175,6 +175,7 @@ class _ConPartidaX(TestCase):
             "teammates": "/api/teammates/",
             "duels": "/api/duels/",
             "death-state": "/api/duels/death-state/",
+            "rival-clutches": "/api/duels/rival-clutches/",
             "sessions": "/api/sessions/",
             "compare matches": "/api/compare/?by=matches&n=2",
             "compare days": "/api/compare/?by=days&n=1",
@@ -255,7 +256,7 @@ class ExcluidaIgualQueSinImportarTests(_ConPartidaX):
         _excluir(self.client, self.x.pk)
         sin_x = self._capturar()
         for nombre in ("filters", "overview", "overview session", "teammates", "duels",
-                       "sessions", "coach", "trends", "operators", "positioning"):
+                       "sessions", "coach", "trends", "operators", "positioning", "rival-clutches"):
             self.assertNotEqual(_normalizar(con_x[nombre]), _normalizar(sin_x[nombre]), nombre)
 
     def test_la_partida_x_cambia_el_csv_por_partida(self):

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { useApi } from '../api.js'
 import CierreDeRonda from '../components/CierreDeRonda.jsx'
+import ClutchRival from '../components/ClutchRival.jsx'
 import EstadoAlMatar from '../components/EstadoAlMatar.jsx'
 import EstadoAlMorir from '../components/EstadoAlMorir.jsx'
 import VentajaTirada from '../components/VentajaTirada.jsx'
@@ -481,6 +482,7 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
       <EstadoAlMatar filters={filters} />
       <CierreDeRonda filters={filters} />
       <VentajaTirada filters={filters} />
+      <ClutchRival filters={filters} />
     </>
   )
 }
