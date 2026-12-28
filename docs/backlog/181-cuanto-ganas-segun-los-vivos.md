@@ -20,15 +20,15 @@ tirada» solo mira las rondas en que ibas arriba y junta en «uno» un 5v4 y un 
 
 ## Criterios de aceptacion
 
-- [ ] La API da, por estado `{tus vivos, vivos rivales}` con los dos lados mayores que 0, en cuantas rondas pasaste por ahi y cuantas ganaste, en total y por lado. Una ronda suma
+- [x] La API da, por estado `{tus vivos, vivos rivales}` con los dos lados mayores que 0, en cuantas rondas pasaste por ahi y cuantas ganaste, en total y por lado. Una ronda suma
       una sola vez a cada estado por el que paso. Test con una ronda contada a mano.
-- [ ] El recorrido del feed es el de *Ventaja numérica tirada*: `Kill`, `Death` y `PlayerLeave` restan un vivo, un teamkill tambien, y las bajas del mismo segundo se miden juntas
+- [x] El recorrido del feed es el de *Ventaja numérica tirada*: `Kill`, `Death` y `PlayerLeave` restan un vivo, un teamkill tambien, y las bajas del mismo segundo se miden juntas
       salvo las del ultimo reloj. Un trade simultaneo desde 5v5 va a 4v4 y no pasa por 5v4. Test.
-- [ ] Una ronda sin ganador no entra. Una partida excluida tampoco (`test_excluir_partida.py`). Todos los filtros globales aplican sobre tu fila. Test.
-- [ ] Panel con la tabla: tus vivos por un eje, los rivales por el otro, y en cada celda el % de rondas ganadas con su cuenta. Menos de 30 rondas en la celda se avisa, no se oculta; una celda
+- [x] Una ronda sin ganador no entra. Una partida excluida tampoco (`test_excluir_partida.py`). Todos los filtros globales aplican sobre tu fila. Test.
+- [x] Panel con la tabla: tus vivos por un eje, los rivales por el otro, y en cada celda el % de rondas ganadas con su cuenta. Menos de 30 rondas en la celda se avisa, no se oculta; una celda
       sin rondas lleva `—`. Se lee sin depender del color y con lector de pantalla (encabezados de fila y de columna). e2e con consola limpia.
-- [ ] La ayuda dice que haber pasado por un estado no es haberlo causado, y que una ronda cuenta en varias celdas: no suman el total.
-- [ ] Fila en `docs/metricas.md`, con la diferencia con *Ventaja numérica tirada* y con *Clutch: intentos y conversión*.
+- [x] La ayuda dice que haber pasado por un estado no es haberlo causado, y que una ronda cuenta en varias celdas: no suman el total.
+- [x] Fila en `docs/metricas.md`, con la diferencia con *Ventaja numérica tirada* y con *Clutch: intentos y conversión*.
 
 ## Fuera de alcance
 
@@ -114,6 +114,23 @@ Skills: no aplica (el repo ya resuelve el recorrido y la matriz). Skills del rep
 OMC: plan=— · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0333Z-r6it50; cortado el 24 por un limite de uso y terminado el 28) Como el diseno: `recorrido_de_vivos` en `metrics.py`, con `ventaja_maxima` encima; `win_by_alive`, `/api/duels/by-alive/`, el panel debajo de
+*Ventaja numérica tirada* y sus dos filas en `metricas.md`. Sin migracion, `recompute` ni dependencias. `thrown_advantage` usa `_equipos_y_feeds`: mismas consultas.
+
+- **En rojo antes:** los 20 tests nuevos y 4 de `test_excluir_partida.py`; el vitest, sin modulo. `test_ventaja_tirada.py` y `test_ventaja_tirada_en_detalle.py`, sin tocar, siguen en verde.
+- **Criterios:** estados y cuentas, `test_una_ronda_contada_a_mano`, `test_junta_rondas_ganadas_y_perdidas_en_la_misma_celda` y `test_por_lado_suma_el_total`; recorrido, `RecorridoDeVivosTests` (3000 feeds al azar contra
+  otra forma de contar); sin ganador, excluida y filtros, `test_sin_ganador_no_entra`, `test_una_excluida_no_entra`, `test_los_filtros_globales_aplican` y `win-by-alive` en `COMPARADAS` y `_rutas`; panel,
+  `ganas-segun-vivos.spec.js` y `ganasSegunVivos.test.js`.
+- **Contra un conteo aparte** en `sqlite3` puro, con 40 partidas y 360 rondas inventadas (343 con ganador y contables): los 25 estados iguales, 39 ms.
+- **Mutaciones:** no separar el ultimo reloj, sumar un lado vacio y no exigir ganador caen, cada una con su prueba.
+- **Encontrado por el e2e:** a 320 px la pagina se corria 44 px. Los `solo-lector` de las celdas son `position: absolute` y `.matriz-scroll` no era su contenedor, asi que no los recortaba. Va `position: relative` en linea en esa caja.
+- **Desvios:** si un lado arranca sin jugadores el recorrido viene vacio, y por eso el arranque se quita con `[1:]`; un vacio no pierde nada. La ayuda del panel suma «Debajo de cada porcentaje, cuántas rondas son», porque el numero va solo a la vista.
+
+Skills: no aplica. Skill de turno: statistical-analysis (denominador a la vista en cada celda, `*` por celda y la nota de que las celdas no son independientes).
+Skills del repo: test-driven-development (rojo arriba), systematic-debugging (el desborde: causa antes del arreglo), ux-copy (ayuda y estado vacio), modern-web-guidance (`responsive-table`: encabezados de fila y columna; las tarjetas
+apiladas no sirven para una tabla de dos ejes), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 

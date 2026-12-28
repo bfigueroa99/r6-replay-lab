@@ -36,7 +36,14 @@ function Matriz({ titulo, columnas, filas }) {
     // `minWidth: 0` deja que la caja se achique y se desplace la tabla, no la pagina
     <div style={{ flex: '0 1 auto', minWidth: 0 }}>
       <h3>{titulo}</h3>
-      <div className="matriz-scroll" ref={caja} {...atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo || titulo))}>
+      {/* `relative`: los `solo-lector` de las celdas son absolutos y, sin esto, la caja no los
+          recorta y a 320 px corren la pagina de costado */}
+      <div
+        className="matriz-scroll"
+        style={{ position: 'relative' }}
+        ref={caja}
+        {...atributosDeRegion(desplazable, etiquetaTabla(desplazable.titulo || titulo))}
+      >
         <table className="matriz">
           <thead>
             <tr>

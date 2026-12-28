@@ -353,7 +353,7 @@ def bajas_despues_de_caer(eventos: list[dict], team_of: dict) -> dict:
 
 
 def recorrido_de_vivos(eventos: list[dict], team_of: dict, equipo: int) -> list[tuple[int, int]]:
-    """Estados `(vivos de equipo, vivos rivales)` por los que paso la ronda, con el de arranque primero.
+    """Estados `(vivos de equipo, vivos rivales)` por los que paso la ronda, desde el arranque.
 
     Mismo recorrido que `estado_al_morir`, pero aca un `PlayerLeave` y un
     teamkill tambien restan: quien se fue no ayuda a convertir la ventaja.
