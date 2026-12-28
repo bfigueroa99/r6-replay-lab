@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
-estado: en curso 2026-12-24
-candado: dev 2026-12-28 05:03 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
@@ -123,9 +123,11 @@ OMC: plan=— · revisión=— · verificación=—
   otra forma de contar); sin ganador, excluida y filtros, `test_sin_ganador_no_entra`, `test_una_excluida_no_entra`, `test_los_filtros_globales_aplican` y `win-by-alive` en `COMPARADAS` y `_rutas`; panel,
   `ganas-segun-vivos.spec.js` y `ganasSegunVivos.test.js`.
 - **Contra un conteo aparte** en `sqlite3` puro, con 40 partidas y 360 rondas inventadas (343 con ganador y contables): los 25 estados iguales, 39 ms.
-- **Mutaciones:** no separar el ultimo reloj, sumar un lado vacio y no exigir ganador caen, cada una con su prueba.
+- **Mutaciones:** no separar el ultimo reloj (2 pruebas) y no exigir ganador (1) caen. Contar tambien un lado vacio no tira ninguna: la salida solo lista Ataque y Defensa, asi que ese filtro es de resguardo.
 - **Encontrado por el e2e:** a 320 px la pagina se corria 44 px. Los `solo-lector` de las celdas son `position: absolute` y `.matriz-scroll` no era su contenedor, asi que no los recortaba. Va `position: relative` en linea en esa caja.
 - **Desvios:** si un lado arranca sin jugadores el recorrido viene vacio, y por eso el arranque se quita con `[1:]`; un vacio no pierde nada. La ayuda del panel suma «Debajo de cada porcentaje, cuántas rondas son», porque el numero va solo a la vista.
+
+`verificar.sh`: VERDE beb29562f (1790 tests backend, 664 vitest, 225 e2e), con dev 8a9654eb adentro; despues solo cambio esta ficha.
 
 Skills: no aplica. Skill de turno: statistical-analysis (denominador a la vista en cada celda, `*` por celda y la nota de que las celdas no son independientes).
 Skills del repo: test-driven-development (rojo arriba), systematic-debugging (el desborde: causa antes del arreglo), ux-copy (ayuda y estado vacio), modern-web-guidance (`responsive-table`: encabezados de fila y columna; las tarjetas
