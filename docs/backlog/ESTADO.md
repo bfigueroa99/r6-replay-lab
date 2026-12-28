@@ -1,9 +1,9 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2026-12-28 05:12 UTC por release, qa, revisor, dev (sesion 20261224T0333Z-r6it50, cortada el 24 por un limite de uso y cerrada el 28; motivo: por estado: 1 entregado)
+actualizado: 2026-12-28 05:21 UTC por release, qa, revisor, dev (sesion 20261224T0259Z-r6it49, cortada el 24 por un limite de uso y cerrada el 28; motivo: por estado: 1 entregado)
 playbook: origin/dev@8a9654eb
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
-en vacio: TURNOS_EN_VACIO=0 de 1 en 48 h | 0 de 16 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
+en vacio: TURNOS_EN_VACIO=0 de 2 en 48 h | 0 de 17 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
 issues: ISSUES=bfigueroa99/r6-replay-lab: 0 abiertos | pedidos 0 | en curso 0 | esperando a una persona 0 | para cerrar o verificar 0 | ignorados 0 | sin confianza 0; triados en este turno: ninguno
 pausa: no
 
@@ -13,19 +13,19 @@ pausa: no
 |---|---|---|---|---|
 | claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial | docs/backlog/173-sitios-de-la-partida-con-tu-historial.md | implementado | 43 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial?expand=1) |
 | claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice | docs/backlog/176-ganador-inventado-si-el-marcador-no-lo-dice.md | entregado (PR pendiente de merge: #192, condicion c: pregunta abierta en Para el humano) | 43 | [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192) |
-| claude/equipo-dev/177-linea-de-vivos-de-la-ronda | docs/backlog/177-linea-de-vivos-de-la-ronda.md | en curso 2026-12-28 (candado: dev 2026-12-28 05:03 UTC) | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/177-linea-de-vivos-de-la-ronda?expand=1) |
+| claude/equipo-dev/177-linea-de-vivos-de-la-ronda | docs/backlog/177-linea-de-vivos-de-la-ronda.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/177-linea-de-vivos-de-la-ronda?expand=1) |
 | claude/equipo-dev/181-cuanto-ganas-segun-los-vivos | docs/backlog/181-cuanto-ganas-segun-los-vivos.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/181-cuanto-ganas-segun-los-vivos?expand=1) |
 
 COLA=4 (tope 4)  TOTAL=4 (tope 6)
-RESUMEN propuesto=3 disenado=2 en_curso=1 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=152 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=2 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=1 cola=4 total=4 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=154 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=2 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
-Las cuatro ramas fusionan sin conflicto con dev y de a pares.
+Las cuatro ramas fusionan sin conflicto con dev y de a pares. Tres esperan revision: la cola esta llena hasta que entren.
 
 1. `claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial`: implementada, espera revision de otro contexto que el de su dev. Libera a la 185.
 2. `claude/equipo-dev/181-cuanto-ganas-segun-los-vivos`: implementada, con dev 8a9654eb adentro; espera revision. Con la 173, libera a la 183.
-3. `claude/equipo-dev/177-linea-de-vivos-de-la-ronda`: en trabajo en otra sesion.
+3. `claude/equipo-dev/177-linea-de-vivos-de-la-ronda`: implementada, espera revision de otro contexto. Con la 173, libera a la 179; con la 173 y la 181, a la 184.
 4. `claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice`: [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192), espera la respuesta de la pregunta de abajo.
 
 ## Alcance
@@ -33,7 +33,7 @@ Las cuatro ramas fusionan sin conflicto con dev y de a pares.
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 28 (109, 136, 139, 140, 141, 142, 143, 144, 145, 146, 147, 149, 154, 155, 156, 157, 158, 159, 160, 161, 164, 165, 167, 168, 170, 172, 180, 83).
 - Epicas en curso: temporada-y-modo: 180 en dev, 190 en papel; revision-de-rondas: 159 y 168 en dev, 173 y 177 en cola; impacto: 181 en cola; rivales: 172 en dev, 183 en papel; exportar: 149 y 170 en dev, 184 en papel; datos: 161 en dev, 179 y 188 en papel.
 - Papel: PAPEL_TIPOS=funcionalidad:5 otros:6 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 4 ramas de trabajo.
-- `ALCANCE.md`: 153 ideas libres. Ideas nuevas de este turno: D25 (el azar en la lista por rival).
+- `ALCANCE.md`: 154 ideas libres. Ideas nuevas de este turno: G15 (el panel de rondas que faltan promete de mas si Siege ya roto las otras).
 - Investigacion: ultima entrada 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 180:54 172:0 167:1 161:1 170:1 168:1 160:1 165:1 164:0 149:1)
@@ -66,10 +66,10 @@ FRENADAS=6 (la 178 espera a la 176; la 179 espera a la 173, la 177; la 182 esper
 
 | rol | fecha-hora UTC | que hizo |
 |---|---|---|
-| release | 2026-12-26 10:42 | (sesion 20261226T0931Z-cY3Cdu6, siguiendo como Release tras la QA) 180 `aprobado` -> en dev: [PR #196](https://github.com/bfigueroa99/r6-replay-lab/pull/196) (8a9654eb), puerta a-f en verde, VERDE bd4b6faeb (1770, 656, 222) con dev e233e4e6 adentro. La rama no se pudo borrar (el proxy corta `push --delete`): sale en BORRAR. 176: P3, conflicto con dev en `test_ingest.py` resuelto (los dos lados sumaban contenido), VERDE 30053e961 (1772, 650, 220); [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192) vuelve a ser fusionable y sigue esperando la condicion c. Antes, 2026-12-24 (sesion 20261224T0333Z-r6it50): 172 en dev, [PR #195](https://github.com/bfigueroa99/r6-replay-lab/pull/195). |
-| qa | 2026-12-26 10:20 | (sesion 20261226T0931Z-cY3Cdu6, por estado: 1 revisado) 180 `revisado` -> `aprobado`: base sembrada con 11 formas de version, bordes de filtros y base vacia por `curl`; K/D de dos temporadas recalculado con SQL igual a la API; accesibilidad en Chromium (teclado, `aria-sort`, contraste 14:1), Critical 0, Major 0; chunk inicial sin cambios; tres mutaciones propias caen. |
-| revisor | 2026-12-24 04:00 | 180 `implementado` -> `revisado`, sin hallazgos que frenen (otra sesion). Antes, 03:27: (sesion 20261224T0235Z-r6it47) 172 `implementado` -> `revisado`: 480 rondas al azar evento por evento, 72 de 72 combinaciones de filtros iguales a una cuenta aparte. Un LOW que no frena: la fila de `metricas.md` dice que solo un 1v1 se ve de los dos lados, y no es exacto. VERDE 18b0594be (1746, 650, 220). Antes, (sesion 20261224T0233Z-r6it46) 175 `implementado` -> `revisado`: 300 casos al azar por el boton, el vigilante y `watch_replays` contra una cuenta aparte, 1529 lecturas y 0 diferencias. Dos MEDIUM que no frenan: la copia de un `.rec` (182) y la ultima ronda que se termina de escribir despues (T51). VERDE 044b4e177 (1743, 644, 213). |
-| dev | 2026-12-28 05:12 | (sesion 20261224T0333Z-r6it50, siguiendo) 181 `disenado` -> `implementado`: la tabla de rondas ganadas segun los vivos, en Duelos; el recorrido de *Ventaja numérica tirada* sale a su propia funcion y lo usan las dos. Los 25 estados, iguales a un conteo aparte sobre 343 rondas. El e2e encontro que a 320 px la pagina se corria 44 px; corregido. VERDE beb29562f (1790, 664, 225). La revisa otro contexto. |
+| release | 2026-12-26 10:42 | (sesion 20261226T0931Z-cY3Cdu6, siguiendo como Release tras la QA) 180 `aprobado` -> en dev: [PR #196](https://github.com/bfigueroa99/r6-replay-lab/pull/196) (8a9654eb), puerta a-f en verde, VERDE bd4b6faeb (1770, 656, 222) con dev e233e4e6 adentro. La rama no se pudo borrar (el proxy corta `push --delete`): sale en BORRAR. 176: P3, conflicto con dev en `test_ingest.py` resuelto (los dos lados sumaban contenido), VERDE 30053e961 (1772, 650, 220); [PR #192](https://github.com/bfigueroa99/r6-replay-lab/pull/192) vuelve a ser fusionable y sigue esperando la condicion c. Antes, 2026-12-24 (sesion 20261224T0333Z-r6it50): 172 en dev, [PR #195](https://github.com/bfigueroa99/r6-replay-lab/pull/195). Antes, 2026-12-24 03:39 (sesion 20261224T0259Z-r6it49): 175 en dev, [PR #194](https://github.com/bfigueroa99/r6-replay-lab/pull/194), VERDE 7796eaa7a (1744, 644, 218). |
+| qa | 2026-12-26 10:20 | (sesion 20261226T0931Z-cY3Cdu6, por estado: 1 revisado) 180 `revisado` -> `aprobado`: base sembrada con 11 formas de version, bordes de filtros y base vacia por `curl`; K/D de dos temporadas recalculado con SQL igual a la API; accesibilidad en Chromium (teclado, `aria-sort`, contraste 14:1), Critical 0, Major 0; chunk inicial sin cambios; tres mutaciones propias caen. Antes, 2026-12-24 03:35 (sesion 20261224T0259Z-r6it49): 175 `revisado` -> `aprobado`: una base que dev dejo a medias se completa sola y 13 rutas dan lo mismo que importando de una vez; un test nuevo para la espera de `watch_replays`. |
+| revisor | 2026-12-24 04:00 | (sesion 20261224T0259Z-r6it49) 180 `implementado` -> `revisado`: 300 consultas al azar contra una cuenta aparte, 0 diferencias, y «Por modo» igual que en dev; se agrego la prueba de que la API pasa los filtros. Un LOW. VERDE e615c1ee6 (1755, 650, 220). Antes, 03:27: (sesion 20261224T0235Z-r6it47) 172 `implementado` -> `revisado`: 480 rondas al azar evento por evento, 72 de 72 combinaciones de filtros iguales a una cuenta aparte. Un LOW que no frena: la fila de `metricas.md` dice que solo un 1v1 se ve de los dos lados, y no es exacto. VERDE 18b0594be (1746, 650, 220). Antes, (sesion 20261224T0233Z-r6it46) 175 `implementado` -> `revisado`: 300 casos al azar por el boton, el vigilante y `watch_replays` contra una cuenta aparte, 1529 lecturas y 0 diferencias. Dos MEDIUM que no frenan: la copia de un `.rec` (182) y la ultima ronda que se termina de escribir despues (T51). VERDE 044b4e177 (1743, 644, 213). |
+| dev | 2026-12-28 05:21 | (sesion 20261224T0259Z-r6it49, siguiendo) 177 `disenado` -> `implementado`: la tira de vivos arriba del feed de cada ronda; el mayor +N, igual al de la pestaña en 20.000 rondas al azar. VERDE b7f916ef5 (1772, 673, 225). La revisa otro contexto. El 24 habia empezado la 173, que termino otra sesion. Antes, 05:12: (sesion 20261224T0333Z-r6it50, siguiendo) 181 `disenado` -> `implementado`: la tabla de rondas ganadas segun los vivos, en Duelos; el recorrido de *Ventaja numérica tirada* sale a su propia funcion y lo usan las dos. Los 25 estados, iguales a un conteo aparte sobre 343 rondas. El e2e encontro que a 320 px la pagina se corria 44 px; corregido. VERDE beb29562f (1790, 664, 225). La revisa otro contexto. |
 | arquitecto | 2026-12-24 22:33 | (sesion 20261224T2227Z-r6v03) 186 y 187 `propuesto` -> `disenado`, con spikes; de la 186 sale la 189 (Ajustes dice por que fallo la copia); idea T55. Antes, (sesion 20261224T2219Z-r6v01) 183, 184 y 185 `propuesto` -> `disenado`; las tres esperan a ramas abiertas. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2026-12-26 11:15 | (sesion 20261226T0931Z-cY3Cdu6, siguiendo: papel corto) propone 190 (filtrar todo por temporada, tramo 2 de la 180); quita la 180 del papel (en dev); ideas A16 (comparar dos temporadas) y T56 (volver al orden propio de una tabla). |
@@ -94,6 +94,7 @@ FRENADAS=6 (la 178 espera a la 176; la 179 espera a la 173, la 177; la 182 esper
 - Verificar en el PC (171, ya en dev): `manage.py backup`, `recompute --dry-run` (0 filas si nunca hubo un teamkill estando solo), `recompute`.
 - Verificar en el PC (161, ya en dev): en Datos, «Rondas que faltan»: abrir una de la lista y comprobar en su carpeta que ese `.rec` no esta.
 - Verificar en el PC (167, ya en dev): en Compañeros, «A cuántos vengas», con una partida corta filtrada por fecha: las *Oportunidades* son las bajas de compañeros antes de la tuya en el feed.
+- Verificar en el PC (175, ya en dev): con la importacion automatica apagada, sacar de una partida sin importar su ultimo `.rec`, importarla y devolver el archivo: Datos dice 1 pendiente e «Importar replays» la completa.
 
 ## Para el equipo
 
