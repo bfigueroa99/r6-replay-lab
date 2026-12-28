@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
 estado: en curso 2026-12-24
-candado: dev 2026-12-24 04:00 UTC
+candado: dev 2026-12-28 05:03 UTC
 rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
