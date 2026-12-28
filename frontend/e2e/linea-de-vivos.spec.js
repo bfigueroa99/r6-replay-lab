@@ -37,17 +37,32 @@ test('la tira arranca con los jugadores de la ronda y llega al mismo +N que la p
   const fin = pasos.findIndex(([a, b]) => !a || !b)
   const conDuelo = pasos.slice(1, fin === -1 ? undefined : fin)
   expect(Math.max(...conDuelo.map(([a, b]) => a - b))).toBe(ronda.max_advantage)
-  await expect(tiraDe(page).locator('li').nth(1)).toHaveText(/^\d+v\d+ \d+ s$/)
+  await expect(tiraDe(page).locator('li').nth(1)).toHaveText(/^\d+v\d+ \d+s$/)
   expect(errores).toEqual([])
 })
 
-test('a 375 px la tira se lee entera y la página no se desplaza de costado', async ({ page, request }) => {
+test('a 375 px una ronda con diez salidas se lee entera y la página no se desplaza de costado', async ({ page, request }) => {
   const errores = vigilarConsola(page)
   await page.setViewportSize({ width: 375, height: 844 })
-  const { id, ronda } = await buscarRonda(request, (r) => r.events.filter((e) => e.kind === 'Kill').length >= 5)
-  await page.goto(`/partidas/${id}#ronda-${ronda.number + 1}`)
-  await expect(tiraDe(page).locator('li').last()).toBeVisible()
-  expect(await tiraDe(page).locator('li').count()).toBeGreaterThanOrEqual(5)
+  // las rondas del seed son cortas: la tira mas larga posible (5v5 hasta 1v0) entra por la ruta
+  const { id, datos } = await buscarRonda(request, () => true)
+  const [primera, ...resto] = datos.rounds
+  const molde = primera.players.find((p) => p.is_me)
+  const players = Array.from({ length: 10 }, (_, i) => ({
+    ...molde, username: `Jugador${i}`, player_id: null, is_me: i === 0, team_index: i < 5 ? 0 : 1,
+  }))
+  const caen = [5, 1, 6, 2, 7, 3, 8, 4, 9]
+  const events = caen.map((i, order) => ({
+    order, kind: 'Kill', actor: `Jugador${i < 5 ? 9 : 0}`, target: `Jugador${i}`, clock: 80 - order * 5,
+    clock_raw: `0:${80 - order * 5}`, elapsed: 100 + order * 5, headshot: false, traded: false,
+  }))
+  await page.route(`**/api/matches/${id}/`, (ruta) =>
+    ruta.fulfill({ json: { ...datos, rounds: [{ ...primera, players, events }, ...resto] } }),
+  )
+  await page.goto(`/partidas/${id}#ronda-${primera.number + 1}`)
+  await expect(tiraDe(page).locator('li')).toHaveText([
+    '5v5', '5v4 100s', '4v4 105s', '4v3 110s', '3v3 115s', '3v2 120s', '2v2 125s', '2v1 130s', '1v1 135s', '1v0 140s',
+  ])
 
   const afuera = await tiraDe(page).evaluate((tira) => {
     const panel = tira.closest('.panel')

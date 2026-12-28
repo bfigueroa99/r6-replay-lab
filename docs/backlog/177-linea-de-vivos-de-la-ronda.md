@@ -1,7 +1,7 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
-estado: en curso 2026-12-28
-candado: dev 2026-12-28 05:03 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/177-linea-de-vivos-de-la-ronda
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -20,14 +20,14 @@ cuando se dio vuelta sin leer el feed baja por baja ni contar vivos de memoria.
 
 ## Criterios de aceptacion
 
-- [ ] La tira empieza con los jugadores de cada equipo en esa ronda (tu equipo primero) y suma un paso por cada momento con salidas (baja, muerte sin autor,
+- [x] La tira empieza con los jugadores de cada equipo en esa ronda (tu equipo primero) y suma un paso por cada momento con salidas (baja, muerte sin autor,
       teamkill o abandono); las del mismo segundo van en un solo paso, como en la marca de ventaja tirada. Un jugador sale una sola vez. Casos en vitest.
-- [ ] Cada paso dice los vivos en texto («4v5») y el segundo jugado. El color (ventaja, parejo, desventaja) solo acompaña al texto.
-- [ ] Una salida sin reloj, o de alguien que no figura en la ronda, no rompe la tira ni inventa un segundo. Casos en vitest.
-- [ ] En una ronda sin bajas ni abandonos no hay tira. Una sin tu fila usa el equipo marcado como tuyo, como el feed.
-- [ ] En las rondas con ventaja tirada, el mayor +N de la tira coincide con la marca de la pestaña (ficha 140), o el diseño dice en que casos no y la
+- [x] Cada paso dice los vivos en texto («4v5») y el segundo jugado. El color (ventaja, parejo, desventaja) solo acompaña al texto.
+- [x] Una salida sin reloj, o de alguien que no figura en la ronda, no rompe la tira ni inventa un segundo. Casos en vitest.
+- [x] En una ronda sin bajas ni abandonos no hay tira. Una sin tu fila usa el equipo marcado como tuyo, como el feed.
+- [x] En las rondas con ventaja tirada, el mayor +N de la tira coincide con la marca de la pestaña (ficha 140), o el diseño dice en que casos no y la
       pagina no se contradice.
-- [ ] A 375 px la pagina no se desplaza de costado y la tira se lee entera. e2e con la app real y consola limpia.
+- [x] A 375 px la pagina no se desplaza de costado y la tira se lee entera. e2e con la app real y consola limpia.
 
 ## Fuera de alcance
 
@@ -93,6 +93,23 @@ Skills: no aplica. Skills del repo: ninguna (dataviz no: no hay grafico). Skill 
 OMC: plan=— (chica y de una forma obvia) · revisión=— · verificación=—
 
 ## Implementacion
+
+(dev 20261224T0259Z-r6it49, el 2026-12-28 sobre dev 8a9654eb: el turno se corto el 24 y siguio aca) Como el diseno: `lineaDeVivos.js`, `<LineaDeVivos>` arriba del feed, su estilo, los casos
+compartidos y la fila «Línea de vivos» de `metricas.md`. Solo frontend; sin migracion, `recompute` ni dependencias.
+
+- **En rojo antes:** el vitest, sin modulo. `test_casos_linea_de_vivos.py` paso de entrada, como tenia que ser: fija que los casos dicen lo mismo que `ventaja_maxima`, que no cambia.
+- **Criterios:** pasos, mismo segundo, salidas unicas, sin reloj y nicks ajenos, los 13 casos de `casosLineaDeVivos.json`; texto y segundo, y el +N igual al de la pestaña, `la tira arranca con los
+  jugadores de la ronda y llega al mismo +N que la pestaña`; sin eventos no hay tira, `una ronda sin eventos no tiene tira`; el telefono, `a 375 px una ronda con diez salidas se lee entera…`.
+- **Contra Python al azar:** 20.000 rondas (1 a 5 por equipo, relojes repetidos y en 0, abandonos, nicks ajenos, los dos equipos como tuyo): 0 diferencias entre el mayor +N de la tira y
+  `ventaja_maxima`.
+- **Mutaciones:** sin el reloj final, sin la regla de la preparacion, sin ordenar por `order`, sin juntar el mismo reloj y repitiendo el segundo final: cada una tira al menos un caso.
+- **Desvios:** el segundo va pegado («32s» y no «32 s»), como «duró 160s» y «Murio a los» en la misma pagina. El e2e del telefono intercepta una ronda 5v5 con nueve salidas: las del seed tienen
+  menos de cinco bajas y no probaban el caso largo.
+- **Conflicto posible:** la 173 suma un import y un panel en `MatchDetail.jsx`, en otras lineas.
+
+Skills: no aplica. Skill de turno: make-interfaces-feel-better (skillsf99): cifras tabulares, borde solo para el estado y sin animacion.
+Skills del repo: test-driven-development (rojo arriba), modern-web-guidance (`accessibility`: lista nativa con nombre, el color nunca solo), verification-before-completion.
+OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
 

@@ -522,8 +522,8 @@ function LineaDeVivos({ round }) {
             <b>
               {paso.mios}v{paso.suyos}
             </b>
-            {/* sin reloj no se pone nada: un «0 s» o un guion diria algo que el replay no dice */}
-            {paso.segundo === null ? null : <span> {paso.segundo} s</span>}
+            {/* sin reloj no se pone nada: un «0s» o un guion diria algo que el replay no dice */}
+            {paso.segundo === null ? null : <span> {paso.segundo}s</span>}
           </li>
         ))}
       </ol>
