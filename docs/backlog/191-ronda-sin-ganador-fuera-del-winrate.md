@@ -1,7 +1,7 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
 estado: propuesto
-candado: -
+candado: arquitecto 2027-01-02 03:52 UTC (r6it53)
 rama: -
 tipo: bug
 epica: datos-nuevos-del-parser
