@@ -200,7 +200,7 @@ modo y una version anterior a Y9S4). Antes se marcaron partidas excluidas, un pe
 - Segunda corrida: ni una celda distinta.
 - Iguales que antes: las 314 rondas con marcador legible, las 86 anteriores a Y9S4 y las 108 que decide el feed sin un plant sin autor.
 - Contra reimportar con esta rama: 885 de 918 rondas iguales. Las 33 distintas son todas el limite aceptado (plant sin autor, marcador mudo y un equipo muerto entero segun el feed); en 13 de ellas `recompute` cambia el
-  ganador guardado. 51 partidas difieren en el aviso: 30 tienen una de esas rondas; de las otras 21 se miraron tres, y es el mismo limite con igual ganador.
+  ganador guardado. 51 partidas difieren en el aviso: 30 tienen una de esas rondas y en las otras 21 es el mismo limite con igual ganador (comprobado en las 21).
 
 **Navegador** (1280 y 375 px, dos partidas con una ronda sin ganador y un plant sin autor): pestaña gris, chip «—», «Condición: el replay no dice quién ganó», el resumen lo repite, «2 de 8 · 1 sin ganador» y el
 aviso de la partida. Sin errores de consola ni respuestas 4xx o 5xx, tampoco en Resumen, Partidas, Rondas, Tendencias, Coach, Duelos, Operadores, Compañeros y Datos.
