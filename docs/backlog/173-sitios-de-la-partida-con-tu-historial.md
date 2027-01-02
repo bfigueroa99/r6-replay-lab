@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
-estado: revisado
-candado: qa 2027-01-02 04:15
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -141,7 +141,32 @@ Hallazgos que no frenan:
 Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
-## QA
+## QA 2027-01-02 sobre f10efa1d
+
+(qa 20270102T0414Z-r6it57; dev b18b801f adentro) **Aprobada**: los seis criterios con evidencia. `verificar.sh`: VERDE f10efa1d7 (1794 tests backend, 663 vitest, 224 e2e), salida 0.
+
+Tres bases aparte (vacia, armada con `factories.py` y `seed_demo`), `runserver` en cada una, `curl` y Chromium 1280, 640 y 360 px.
+
+- **C1, una fila por sitio y lado:** SQL propio sobre la base contra `/api/matches/<id>/` en todas las partidas: 29 de `seed_demo` (63 filas, 61 con historial) y 8 armadas (9 filas), 0
+  diferencias en orden, conteos, winrate y aviso. Con ronda sin ganador: 2 rondas, 0 ganadas, 1 perdida; las dos sin sitio o sin lado no salen.
+- **C2, historial sin esta partida ni excluidas:** la armada con 9 excluidas ganadas en el mismo sitio da 50 % de 16, sin contarlas. Cruce con *Por mapa y sitio*: esta partida + «De siempre» =
+  su fila en las 63 de `seed_demo`. Mutacion: con las excluidas adentro cae `test_las_excluidas_no_entran`.
+- **C3, 15 rondas y raya:** en pantalla «33% de 15» sin `*`, «0% de 12*» y «—». Mutaciones: `<=` en el umbral y `hayPocas` sin mirar las rondas caen.
+- **C4, sin veredicto ni color:** captura mirada; solo el chip de lado lleva color, como en el resto.
+- **C5, una consulta y sin panel:** `test_una_consulta_mas`; partida sin rondas y partida sin sitios: 0 paneles en los tres anchos.
+- **C6:** e2e en la corrida de arriba, consola limpia en todas las visitas, fila en `metricas.md` leida contra el codigo.
+- **Bordes:** ids 0, -1, `abc` y 99999 dan 404; `page=-1`, `until=foo` y `map=zzz` dan 200; nick repetido y nombre de sitio de 150 letras, sin desborde de pagina; ningun 500 en los tres logs.
+- **Mutaciones:** 5 de 5 caen (las tres de arriba, mezclar los lados del historial y la vista sin rondas).
+- **Chunk inicial:** 206,69 kB, igual que dev.
+
+Queda como idea en `ALCANCE.md`, sin frenar: los dos LOW de la revision, comprobados aca (la nota de la raya y «De siempre» fuera de la vista a 360 px). Borde sabido: una ronda en la que no hay fila
+tuya cuenta en la partida y no en ningun historial, como en *Por mapa y sitio*.
+
+Skills: cazar-bugs (funcion por funcion; su clase «consistencia» dio el cruce con *Por mapa y sitio*).
+Skills del repo: accessibility-review (0 Critical, 0 Major: contraste minimo 5,71; a 360 px la tabla es una region con nombre, foco visible y flechas; los `th` sin `scope` ya son T10 y T45),
+design-critique (1 menor: el orden de columnas a 360 px), validate-data (tasa con su `n`, sin division por cero ni promedio de promedios; a mano en `seed_demo`: Bank, A Executive en ataque 15/15 = 100 %,
+en defensa 0/12 = 0 %), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia de la receta 3, sin subagente)
 
 ## Para el humano
 
