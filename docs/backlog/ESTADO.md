@@ -14,7 +14,7 @@ pausa: no
 | claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador | docs/backlog/192-ronda-sin-ganador-legible-queda-sin-ganador.md | implementado | 0 | [compare](https://github.com/bfigueroa99/r6-replay-lab/compare/dev...claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador?expand=1) |
 
 COLA=1 (tope 4)  TOTAL=1 (tope 6)
-RESUMEN propuesto=3 disenado=7 en_curso=0 huerfanas=0 implementado=0 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=1 total=1 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=156 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=1 estancadas=0 pedidos_papel=0 pedidos=0
+RESUMEN propuesto=3 disenado=7 en_curso=0 huerfanas=0 implementado=1 revisado=0 con_hallazgos=0 aprobado=0 entregado=0 espera_humano=0 cola=1 total=1 tope_cola=4 tope_total=6 tope_propuesto=6 tope_disenado=3 ideas_libres=156 sin_merge=no pausa=no sin_rastro_48h=0 bloqueadas=0 estancadas=0 pedidos_papel=0 pedidos=0
 
 ## Orden de merge sugerido
 
