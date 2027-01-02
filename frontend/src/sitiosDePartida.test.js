@@ -22,6 +22,15 @@ describe('textoHistorial', () => {
   })
 })
 
+describe('historial sin ninguna ronda con ganador', () => {
+  it('es una raya con sus rondas, y no pide la nota del *', () => {
+    expect(textoHistorial(historial(3, null, true))).toBe('— de 3')
+    const sinGanador = [fila('A', 'Attack', historial(3, null, true))]
+    expect(hayPocas(sinGanador)).toBe(false)
+    expect(haySinHistorial(sinGanador)).toBe(false)
+  })
+})
+
 describe('filasSitios', () => {
   it('conserva el orden de la API y separa los lados de un sitio', () => {
     const filas = filasSitios({ rows: [fila('B', 'Defense', historial(1, 0, true)), fila('A', 'Attack', historial(0, null, true)), fila('A', 'Defense', historial(20, 50, false))] })

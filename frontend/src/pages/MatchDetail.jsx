@@ -21,6 +21,7 @@ import { detalleMultikills, textoMultikills } from '../multikills.js'
 import { esTeamkill, marcasDeApertura } from '../aperturas.js'
 import { textoDeRachas } from '../rachas.js'
 import { textoResumenPartida } from '../resumenPartida.js'
+import { textoRondas } from '../rondasGanadas.js'
 import { textoRonda } from '../textoRonda.js'
 import { filasTradesEquipo, textoTradesEquipo } from '../tradesEquipo.js'
 import { estadoDe, lineaDeVivos } from '../lineaDeVivos.js'
@@ -162,7 +163,7 @@ function DetallePartida({ id }) {
       ) : null}
 
       <div className="kpis" style={{ marginBottom: 18 }}>
-        <Mini label="Rondas ganadas" value={pct(mine.winrate)} sub={`${mine.rounds_won} de ${mine.rounds}`} />
+        <Mini label="Rondas ganadas" value={pct(mine.winrate)} sub={textoRondas(mine)} />
         <Mini label="Bajas / muertes" value={`${mine.kills} / ${mine.deaths}`} sub={`K/D ${fmt(mine.kd, 2)}`} />
         <Mini label="Headshots" value={pct(mine.hs_pct)} sub={`${mine.headshots} de ${mine.kills}`} />
         <Mini

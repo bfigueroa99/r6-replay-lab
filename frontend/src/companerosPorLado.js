@@ -22,16 +22,18 @@ export function filasPorLadoDeCompanero(data) {
 
 /** "58% (60)": partir por lado deja la mitad de la muestra, asi que el % no va sin su n. */
 export function textoCeldaLado(winrate, rounds) {
-  return rounds ? `${winrate.toFixed(0)}% (${rounds})` : '—'
+  if (!rounds) return '—'
+  // rondas sin ninguna con ganador: hay muestra, pero no winrate
+  return `${winrate === null ? '—' : `${winrate.toFixed(0)}%`} (${rounds})`
 }
 
-/** Tu propio numero por lado, la vara de la tabla; '' si no hay rondas en ninguno. */
+/** Tu propio numero por lado, la vara de la tabla; '' si ninguno tiene winrate. */
 export function textoTuLado(me) {
   const partes = [
     [me?.attack, 'en ataque'],
     [me?.defense, 'en defensa'],
   ]
-    .filter(([lado]) => lado?.rounds)
+    .filter(([lado]) => lado?.rounds && lado.winrate !== null)
     .map(([lado, donde]) => {
       const rating = lado.rating === null ? '' : ` (rating ${lado.rating.toFixed(2)})`
       return `${lado.winrate.toFixed(0)}% ${donde}${rating}`

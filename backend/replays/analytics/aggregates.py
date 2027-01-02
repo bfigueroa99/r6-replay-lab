@@ -773,7 +773,7 @@ MAPA_SITIO_MIN_RONDAS = 15
 
 
 def _por_sitio_y_lado(qs: QuerySet[RoundPlayer], *campos: str) -> QuerySet:
-    """Rondas, ganadas, perdidas y con ganador por sitio y lado (y `campos`), sin las que no traen alguno."""
+    """Conteos de tus rondas por sitio y lado (y `campos`), sin las que no traen alguno."""
     return (
         qs.exclude(round__site="")
         .exclude(round__my_side="")

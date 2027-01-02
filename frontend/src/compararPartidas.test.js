@@ -82,11 +82,17 @@ describe('filasDeComparacion', () => {
     expect(ataque).toMatchObject({ a: '4 de 6', b: '3 de 3', diferencia: '-33 pts', mejor: 'b' })
   })
 
-  it('una ronda sin ganador cuenta en el total y no en las ganadas', () => {
+  it('una ronda sin ganador no cuenta en el total ni en las ganadas', () => {
     expect(rondasPorLado([ronda('Defense', null), ronda('Defense', true)])).toEqual({
       Attack: { won: 0, total: 0 },
-      Defense: { won: 1, total: 2 },
+      Defense: { won: 1, total: 1 },
     })
+  })
+
+  it('un lado sin ninguna ronda con ganador es una raya, no 0 de 2', () => {
+    const sinGanador = partida({ rounds: [ronda('Attack', null), ronda('Attack', null)], my_totals: totales() })
+    const filas = filasDeComparacion(sinGanador, partida({ my_totals: totales() }))
+    expect(fila(filas, 'Attack')).toMatchObject({ a: '—', b: '1 de 1', diferencia: '', mejor: null })
   })
 
   it('partida sin tu fila devuelve guiones y no rompe', () => {

@@ -40,6 +40,10 @@ describe('textoCeldaLado', () => {
   it('un lado sin rondas es una raya, no un 0%', () => {
     expect(textoCeldaLado(null, 0)).toBe('—')
   })
+
+  it('un lado con rondas y ninguna con ganador dice cuántas son, sin 0%', () => {
+    expect(textoCeldaLado(null, 12)).toBe('— (12)')
+  })
 })
 
 describe('textoTuLado', () => {
@@ -51,6 +55,12 @@ describe('textoTuLado', () => {
 
   it('calla el lado sin rondas', () => {
     expect(textoTuLado({ attack: vacio, defense: lado(90, 49, 0.98) })).toBe(
+      'Tú, con todos: 49% en defensa (rating 0.98).',
+    )
+  })
+
+  it('calla el lado sin ninguna ronda con ganador', () => {
+    expect(textoTuLado({ attack: lado(12, null, 1.1), defense: lado(90, 49, 0.98) })).toBe(
       'Tú, con todos: 49% en defensa (rating 0.98).',
     )
   })
