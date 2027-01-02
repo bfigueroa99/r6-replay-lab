@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
 estado: revisado
-candado: -
+candado: qa 2027-01-02 04:15
 rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
