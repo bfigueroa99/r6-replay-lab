@@ -1,7 +1,7 @@
 # 176. Una ronda no tiene ganador si el marcador no lo dice
 
 estado: entregado (PR pendiente de merge: #192, condicion c: pregunta abierta en Para el humano)
-candado: -
+candado: release 2027-01-02 03:45 UTC
 rama: claude/equipo-dev/176-ganador-inventado-si-el-marcador-no-lo-dice
 tipo: bug
 epica: datos-nuevos-del-parser
