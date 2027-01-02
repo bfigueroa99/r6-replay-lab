@@ -1,7 +1,7 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
-estado: revisado
-candado: qa 2027-01-02 04:16
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/177-linea-de-vivos-de-la-ronda
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 3
 fuente: ALCANCE.md F13; `replica/features.csv`, «Como cambia la ventaja numerica dentro de la ronda» (should, partial)
 archivos: frontend/src/lineaDeVivos.js, frontend/src/lineaDeVivos.test.js, frontend/src/casosLineaDeVivos.json, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/linea-de-vivos.spec.js, backend/tests/test_casos_linea_de_vivos.py, docs/metricas.md
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0259Z-r6it49, revisor 20270102T0404Z-r6it55
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0259Z-r6it49, revisor 20270102T0404Z-r6it55, qa 20270102T0415Z-r6it59
 
 ## PR
 
@@ -141,9 +141,32 @@ Para QA: en `seed_demo` los segundos de la tira pueden bajar de un paso al sigui
 Skills: no aplica. Skill de turno: code-simplification (el modulo y el componente: nada que simplificar sin cambiar la regla). Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia en los dos ejes, sin subagente) · verificación=—
 
-## QA
+## QA 2027-01-02 sobre 95953a48 (qa 20270102T0415Z-r6it59)
 
-## Pendiente
+Con dev b18b801f adentro. Ejercitada la app, no el diff. Los seis criterios pasan: `aprobado`.
+
+- `check.sh` (con `verificar.sh`): VERDE 95953a484, 1785 tests backend, 673 vitest, 225 e2e.
+- **Base armada con `factories.py`** (scratchpad), `runserver` y Chromium, ronda por ronda: 3v3 con vuelta, «3v3, 2v3 10s, 2v1 30s, 1v1 90s» y `+1` en la pestaña; sin eventos, sin tira; sin tu fila,
+  «3v3, 3v2 60s, 2v2 62s» con el equipo marcado como tuyo; abandono en la preparacion, «2v2 0s»; sin reloj, pasos sin segundo; seis salidas con el reloj final, seis pasos y solo el primero con
+  segundo; siendo tu el equipo 1, los tuyos primero; un nick ajeno no saca a nadie; partida de un jugador y partida sin rondas, sin tira y sin romperse.
+- **Seed por la API:** 203 rondas, 0 diferencias entre el mayor +N de la tira y `max_advantage`, y 0 entre el ultimo paso y los que no figuran como salidos en el feed.
+- **Recalculado a mano** desde las filas de la base: partida 6 R1, 3v3, 2v3 (145), 2v2 (133), 2v1 (125), +1; partida 10 R3, lo mismo. Igual que la tira y que la API.
+- **Bordes de la API:** `until=foo`, `page=-1`, `offset=-1&limit=foo` y `map=` dan 200; partidas 99999 y -1, 404. Base vacia: estado vacio y «Esa partida no existe». Sin trazas en el servidor.
+- **Ancho:** a 1280, 640, 375 y 320 px la pagina no se desplaza y ningun paso queda afuera (nueve pasos: 2, 1, 2 y 3 filas). Consola limpia en las rondas.
+- **accessibility-review:** lista con nombre «Vivos, tu equipo primero» y un elemento por paso; no suma paradas de teclado y Enter en otra pestaña la cambia. Contraste medido: texto 12,9, segundo
+  5,2, bordes 4,5 o mas. Sin Critical ni Major.
+- **validate-data** sobre la fila de `metricas.md`: son conteos, sin tasas ni promedios; dice cuando falta el segundo y el limite de los abandonos desde Y9S1.
+- **Chunk inicial:** 206,7 -> 206,8 kB; el de `MatchDetail`, 24,0 -> 25,5 kB (+6 %).
+- **Mutaciones propias:** dar paso a una salida repetida o ajena (caen 3 vitest), cambiar los colores de ventaja y desventaja (cae 1) y sacar la regla del reloj final de `ventaja_maxima` (caen 2 casos
+  en Python).
+- **[LOW], no frena:** con dos jugadores del mismo nick en una ronda la tira cuenta uno solo («1v2» en un 2v2) y puede no coincidir con la pestaña, que cuenta por id. El import ya une los eventos por
+  nick (`players_by_name`), asi que esa ronda ya sale mal hoy. Va con el LOW de la revision a `ALCANCE.md` (T51).
+
+Sin migracion, `recompute`, parser, Electron ni `.ps1`: no hay Verificar en el PC.
+
+Skill de turno: error-handling-as-design (el dato que falta queda a la vista como ausente: sin reloj no hay «0s», sin equipo no hay tira).
+Skills del repo: accessibility-review (0 Critical, 0 Major), design-critique (nada nuevo de la tira), validate-data (2 valores recalculados, iguales), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia con los criterios y la salida de cada comando, sin subagente)
 
 ## Para el humano
 
