@@ -1,6 +1,6 @@
 # Estado del equipo de desarrollo autonomo
 
-actualizado: 2027-01-02 03:56 UTC por release (sesion 20270102T0345Z-r6it51; motivo: pedido)
+actualizado: 2027-01-02 04:03 UTC por arquitecto (sesion 20270102T0351Z-r6it53; motivo: pedido)
 playbook: origin/dev@b18b801f (pruebas: ok)
 rutina: TURNOS_SIN_RASTRO=no aplica: los turnos los lanza la rotacion bfigueroa99/turnos-loops, sin disparos fijos que contar (docs/backlog/README.md, Quien dispara)
 en vacio: TURNOS_EN_VACIO=0 de 1 en 48 h | 0 de 3 en 7 dias (turnos que no dejaron otro commit que ESTADO.md)
@@ -24,14 +24,14 @@ Las tres ramas fusionan sin conflicto con dev b18b801f. Las tres esperan revisio
 
 1. `claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial`: implementada, espera revision de otro contexto que el de su dev. Libera a la 185.
 2. `claude/equipo-dev/181-cuanto-ganas-segun-los-vivos`: implementada, con dev 8a9654eb adentro; espera revision. Con la 173, libera a la 183.
-3. `claude/equipo-dev/177-linea-de-vivos-de-la-ronda`: implementada, espera revision de otro contexto. Con la 173, libera a la 179; con la 173 y la 181, a la 184.
+3. `claude/equipo-dev/177-linea-de-vivos-de-la-ronda`: implementada, espera revision de otro contexto. Con la 173, libera a la 179; con la 173 y la 181, a la 184 y a la 191.
 
 ## Alcance
 
 - Funcionalidades que llegaron a `dev` en los ultimos 7 dias (`DEV_7D`): 1 (180), y un bug (176); tres funcionalidades esperan revision.
-- Epicas en curso: temporada-y-modo: 180 en dev, 190 en papel; revision-de-rondas: 159 y 168 en dev, 173 y 177 en cola; impacto: 181 en cola; datos-nuevos-del-parser: 176 en dev, 191 en papel; rivales: 172 en dev, 183 en papel; exportar: 149 y 170 en dev, 184 en papel; datos: 161 en dev, 179 y 188 en papel.
-- Papel: PAPEL_TIPOS=funcionalidad:5 otros:7 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
-- `ALCANCE.md`: 153 ideas libres. Ideas nuevas de este turno: ninguna (turno acotado a la P14).
+- Epicas en curso: temporada-y-modo: 180 en dev, 190 en papel; revision-de-rondas: 159 y 168 en dev, 173 y 177 en cola; impacto: 181 en cola; datos-nuevos-del-parser: 176 en dev, 191 y 192 en papel; rivales: 172 en dev, 183 en papel; exportar: 149 y 170 en dev, 184 en papel; datos: 161 en dev, 179 y 188 en papel.
+- Papel: PAPEL_TIPOS=funcionalidad:5 otros:8 (propuesto y disenado; la directiva pide 3 funcionalidades antes de tests sueltos). Cola: COLA_TIPOS=funcionalidad:3 de 3 ramas de trabajo.
+- `ALCANCE.md`: 153 ideas libres. Ideas nuevas de este turno: ninguna (turno acotado a la 191).
 - Investigacion: ultima entrada 2026-12-21.
 - Rotacion: ROTACION=saturadas (4 o mas de las ultimas 10): ninguna | sin entrega: ninguna
 - Ciclo: CICLO=1h de reclamo a dev, mediana de las ultimas 10 funcionalidades (ficha:horas 180:54 172:0 167:1 161:1 170:1 168:1 160:1 165:1 164:0 149:1)
@@ -56,9 +56,10 @@ Las tres ramas fusionan sin conflicto con dev b18b801f. Las tres esperan revisio
 | 188-datos-al-dia-tras-importar | propuesto | funcionalidad | datos | 3 | frontend | - |
 | 189-motivo-de-la-copia-que-falla-en-ajustes | propuesto | bug | - | 2 | backend | - |
 | 190-filtrar-por-temporada | propuesto | funcionalidad | temporada-y-modo | 2 | fullstack | - |
-| 191-ronda-sin-ganador-fuera-del-winrate | propuesto | bug | datos-nuevos-del-parser | 1 | fullstack | - |
+| 191-ronda-sin-ganador-fuera-del-winrate | disenado | bug | datos-nuevos-del-parser | 1 | fullstack | - |
+| 192-ronda-sin-ganador-legible-queda-sin-ganador | propuesto | bug | datos-nuevos-del-parser | 1 | fullstack | - |
 
-FRENADAS=5 (la 179 espera a la 173, la 177; la 182 espera a la 178; la 183 espera a la 173, la 181; la 184 espera a la 173, la 177, la 181; la 185 espera a la 173) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
+FRENADAS=6 (la 179 espera a la 173, la 177; la 182 espera a la 178; la 183 espera a la 173, la 181; la 184 espera a la 173, la 177, la 181; la 185 espera a la 173; la 191 espera a la 173, la 177, la 181) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
 ## Ultimo turno de cada rol
 
@@ -68,7 +69,7 @@ FRENADAS=5 (la 179 espera a la 173, la 177; la 182 espera a la 178; la 183 esper
 | qa | 2026-12-26 10:20 | (sesion 20261226T0931Z-cY3Cdu6, por estado: 1 revisado) 180 `revisado` -> `aprobado`: base sembrada con 11 formas de version, bordes de filtros y base vacia por `curl`; K/D de dos temporadas recalculado con SQL igual a la API; accesibilidad en Chromium (teclado, `aria-sort`, contraste 14:1), Critical 0, Major 0; chunk inicial sin cambios; tres mutaciones propias caen. Antes, 2026-12-24 03:35 (sesion 20261224T0259Z-r6it49): 175 `revisado` -> `aprobado`: una base que dev dejo a medias se completa sola y 13 rutas dan lo mismo que importando de una vez; un test nuevo para la espera de `watch_replays`. |
 | revisor | 2026-12-24 04:00 | (sesion 20261224T0259Z-r6it49) 180 `implementado` -> `revisado`: 300 consultas al azar contra una cuenta aparte, 0 diferencias, y «Por modo» igual que en dev; se agrego la prueba de que la API pasa los filtros. Un LOW. VERDE e615c1ee6 (1755, 650, 220). Antes, 03:27: (sesion 20261224T0235Z-r6it47) 172 `implementado` -> `revisado`: 480 rondas al azar evento por evento, 72 de 72 combinaciones de filtros iguales a una cuenta aparte. Un LOW que no frena: la fila de `metricas.md` dice que solo un 1v1 se ve de los dos lados, y no es exacto. VERDE 18b0594be (1746, 650, 220). Antes, (sesion 20261224T0233Z-r6it46) 175 `implementado` -> `revisado`: 300 casos al azar por el boton, el vigilante y `watch_replays` contra una cuenta aparte, 1529 lecturas y 0 diferencias. Dos MEDIUM que no frenan: la copia de un `.rec` (182) y la ultima ronda que se termina de escribir despues (T51). VERDE 044b4e177 (1743, 644, 213). |
 | dev | 2026-12-28 05:21 | (sesion 20261224T0259Z-r6it49, siguiendo) 177 `disenado` -> `implementado`: la tira de vivos arriba del feed de cada ronda; el mayor +N, igual al de la pestaña en 20.000 rondas al azar. VERDE b7f916ef5 (1772, 673, 225). La revisa otro contexto. El 24 habia empezado la 173, que termino otra sesion. Antes, 05:12: (sesion 20261224T0333Z-r6it50, siguiendo) 181 `disenado` -> `implementado`: la tabla de rondas ganadas segun los vivos, en Duelos; el recorrido de *Ventaja numérica tirada* sale a su propia funcion y lo usan las dos. Los 25 estados, iguales a un conteo aparte sobre 343 rondas. El e2e encontro que a 320 px la pagina se corria 44 px; corregido. VERDE beb29562f (1790, 664, 225). La revisa otro contexto. |
-| arquitecto | 2026-12-24 22:33 | (sesion 20261224T2227Z-r6v03) 186 y 187 `propuesto` -> `disenado`, con spikes; de la 186 sale la 189 (Ajustes dice por que fallo la copia); idea T55. Antes, (sesion 20261224T2219Z-r6v01) 183, 184 y 185 `propuesto` -> `disenado`; las tres esperan a ramas abiertas. |
+| arquitecto | 2027-01-02 04:03 | (sesion 20270102T0351Z-r6it53, pedido, acotado a la 191) 191 `propuesto` -> `disenado`, partida: lleva el denominador, con spike del backend (929 winrates comparados, 0 distintos); el ganador nulo y `recompute` van a la 192 `propuesto`, con el plant leido sin autor resuelto. Espera a la 173, la 177 y la 181. Antes, 2026-12-24 22:33: (sesion 20261224T2227Z-r6v03) 186 y 187 `propuesto` -> `disenado`, con spikes; de la 186 sale la 189 (Ajustes dice por que fallo la copia); idea T55. Antes, (sesion 20261224T2219Z-r6v01) 183, 184 y 185 `propuesto` -> `disenado`; las tres esperan a ramas abiertas. |
 | investigador | 2026-12-21 21:30 | (investigador 20261221T2112Z-crmpqE6, reloj) Familias 1, 2, 4 y 7 con cuatro subagentes. Senal alta en la 1: forks nicktstewart y prestonwillis10 de r6-dissect decodifican posiciones, plants atribuidos, bans y catalogo de Y11S4 (pregunta al humano por la regla de coordenadas). |
 | po | 2027-01-02 03:50 | (sesion 20270102T0345Z-r6it52, pedido, acotado a la P14) propone 191, prioridad 1: la ronda sin ganador sale del winrate, como decidio Benjamin. Lista medida en el codigo de dev (diez cuentas, tres del Coach, 1vX, once CSV) y `recompute` para lo importado; espera a la 176. No sigue como arquitecto: quien propone no disena. |
 
@@ -122,3 +123,4 @@ FRENADAS=5 (la 179 espera a la 173, la 177; la 182 espera a la 178; la 183 esper
 - 2027-01-02 03:44 UTC (**respuesta de Benjamin**, el humano, en la tarjeta de decision de su hilo del proyecto; la transcribe la sesion que la recibio): a «¿Como cuenta una ronda en la que no se sabe quien gano?» eligio **«Sacarla del winrate»**, cuya consecuencia decia: «Se fusiona el PR #192 en dev; un cambio posterior la deja fuera de ganadas y perdidas». Cierra la pregunta de la 176 y la condicion c de su PR, y confirma la P14, que deja de ser provisional.
 - 2027-01-02 03:50 (po 20270102T0345Z-r6it52): leido. La P14 es la ficha 191, prioridad 1, despues de la 176; incluye que `recompute` corrige lo ya importado sin los `.rec`.
 - 2027-01-02 03:56 (release 20270102T0345Z-r6it51): leido. La 176 esta en dev (PR #192, b18b801f); el cambio del winrate va en la 191.
+- 2027-01-02 04:03 (arquitecto 20270102T0351Z-r6it53): leido. Va en dos fichas: 191 (denominador, `disenado`) y despues 192 (ganador nulo y `recompute`, `propuesto`).
