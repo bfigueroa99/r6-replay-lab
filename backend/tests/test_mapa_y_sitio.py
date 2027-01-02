@@ -55,9 +55,9 @@ class MapaYSitioTests(TestCase):
         self._rondas(1, ganadas=1)
         rnd = make_round(self.match, self.numero, site=SITIO_A, won=None)
         make_round_player(rnd, won=False)
-        self.assertEqual(self._filas(agg.by_site_side()), [(SITIO_A, "Attack", 2, 1, 0, 50.0)])
+        self.assertEqual(self._filas(agg.by_site_side()), [(SITIO_A, "Attack", 2, 1, 0, 100.0)])
         # el mismo winrate que el CSV
-        self.assertEqual(agg.by_site()[0]["winrate"], 50.0)
+        self.assertEqual(agg.by_site()[0]["winrate"], 100.0)
 
     def test_sin_sitio_o_sin_lado_no_sale(self):
         self._rondas(1, site="")
@@ -126,5 +126,6 @@ class MapaYSitioTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.json(), {"min_rounds": 15, "rows": [{
             "slug": "club-house", "map_id": 0, "map": "Club House", "site": SITIO_A, "side": "Attack",
-            "rounds": 2, "rounds_won": 1, "rounds_lost": 1, "winrate": 50.0, "low_sample": True,
+            "rounds": 2, "rounds_won": 1, "rounds_lost": 1, "rounds_decided": 2, "winrate": 50.0,
+            "low_sample": True,
         }]})

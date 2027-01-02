@@ -126,14 +126,14 @@ class VersionesDeMapaCsvTests(TestCase):
             [f["map_version"] for f in filas], ["Consulate (Y7)", "Consulate (Y10)", "Bank"]
         )
         self.assertEqual([f["map"] for f in filas], ["Consulate"] * 2 + ["Bank"])
-        # la columna nueva va al final: las demas conservan su orden de antes
+        # las columnas nuevas van al final: las demas conservan su orden de antes
         cabecera = texto.splitlines()[0].split(",")
-        self.assertEqual(cabecera[-1], "map_version")
+        self.assertEqual(cabecera[-2:], ["map_version", "rounds_decided"])
         sin_version = [
             {k: v for k, v in r.items() if k != "map_version"}
             for r in agg.trend_by_match(limit=1000)
         ]
-        self.assertEqual(cabecera[:-1], export._columnas(sin_version))
+        self.assertEqual([c for c in cabecera if c != "map_version"], export._columnas(sin_version))
 
 
 CABECERA_POR_JUGADOR = [

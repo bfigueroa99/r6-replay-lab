@@ -13,7 +13,7 @@ const partida = (extra) => ({
 })
 
 const RECORDS = {
-  best_day: { day: '2026-09-02', value: 75, rounds: 20, rounds_won: 15 },
+  best_day: { day: '2026-09-02', value: 75, rounds: 23, rounds_decided: 20, rounds_won: 15 },
   biggest_clutch: { ...partida({ value: 3, round_label: 'R4' }), rounds: undefined },
   longest_round_streak: { ...partida({ value: 5, round_label: 'R3' }), rounds: undefined },
   most_kills_round: { ...partida({ value: 4, round_label: 'R2' }), rounds: undefined },

@@ -225,11 +225,16 @@ MULTIKILLS = {
 #: importar, pero una fila armada a mano puede no traerlo.
 _FUERA_DE_POSICION = Q(died=True, kills=0, was_traded=False)
 
+#: La unica definicion del denominador de «Rondas ganadas» (ficha 191). Se mira
+#: la ronda y no `won`, que guarda False para los diez cuando no hay ganador.
+_CON_GANADOR = Q(round__my_team_won__isnull=False)
+
 # Los alias no pueden repetir nombres de campos del modelo: si `kills` fuera a
 # la vez alias y campo, Django no podria resolver los filtros que usan `kills`.
 AGGREGATES = {
     "rounds": Count("id"),
     "rounds_won": Count("id", filter=Q(won=True)),
+    "rounds_decided": Count("id", filter=_CON_GANADOR),
     "kills_sum": Sum("kills"),
     "deaths": Count("id", filter=Q(died=True)),
     "headshots_sum": Sum("headshots"),
@@ -247,6 +252,8 @@ AGGREGATES = {
     "triple_plus_rounds": Count("id", filter=Q(kills__gte=3)),
     "won_after_opening_kill": Count("id", filter=Q(opening_kill=True, won=True)),
     "won_after_opening_death": Count("id", filter=Q(opening_death=True, won=True)),
+    "opening_kills_decided": Count("id", filter=Q(opening_kill=True) & _CON_GANADOR),
+    "opening_deaths_decided": Count("id", filter=Q(opening_death=True) & _CON_GANADOR),
     "avg_death_elapsed": Avg("death_elapsed"),
     "rating_points": Avg(rating_points_expr()),
 }
@@ -296,6 +303,11 @@ def derive(row: dict, baseline: float | None = None) -> dict:
     trade_kills = row.pop("trade_kills_sum", 0) or 0
     survived = row.pop("survived_rounds", 0) or 0
     traded = row.pop("traded_deaths", 0) or 0
+    # Sin el dato queda en 0 y el winrate vacio: caer a `rounds` contaria como
+    # perdidas las rondas sin ganador, y en silencio.
+    decididas = row.get("rounds_decided") or 0
+    ok_decididas = row.pop("opening_kills_decided", 0) or 0
+    od_decididas = row.pop("opening_deaths_decided", 0) or 0
     deaths = row.get("deaths") or 0
     ok = row.get("opening_kills") or 0
     od = row.get("opening_deaths") or 0
@@ -312,7 +324,8 @@ def derive(row: dict, baseline: float | None = None) -> dict:
             "trade_kills": trade_kills,
             "survived": survived,
             "traded": traded,
-            "winrate": _pct(row.get("rounds_won") or 0, rounds),
+            "rounds_decided": decididas,
+            "winrate": _pct(row.get("rounds_won") or 0, decididas),
             "kd": _ratio(kills, deaths),
             "kpr": _ratio(kills, rounds),
             "hs_pct": _pct(headshots, kills),
@@ -328,8 +341,12 @@ def derive(row: dict, baseline: float | None = None) -> dict:
             # Sobre rondas y no sobre muertes: la pregunta es cada cuanto te
             # pasa, y las rondas que sobreviviste tambien cuentan.
             "caught_out_pct": _pct(row.get("caught_out_rounds") or 0, rounds),
-            "winrate_after_opening_kill": _pct(row.get("won_after_opening_kill") or 0, ok),
-            "winrate_after_opening_death": _pct(row.get("won_after_opening_death") or 0, od),
+            "winrate_after_opening_kill": _pct(
+                row.get("won_after_opening_kill") or 0, ok_decididas
+            ),
+            "winrate_after_opening_death": _pct(
+                row.get("won_after_opening_death") or 0, od_decididas
+            ),
             "avg_death_elapsed": (
                 round(row["avg_death_elapsed"], 1) if row.get("avg_death_elapsed") else None
             ),
@@ -397,14 +414,17 @@ def sitios_de_partida(match: Match, rondas: list[dict]) -> dict:
     }
     salida = []
     for (sitio, lado), fila in filas.items():
-        previo = historial.get((sitio, lado), {"rounds": 0, "rounds_won": 0})
+        previo = historial.get(
+            (sitio, lado), {"rounds": 0, "rounds_won": 0, "rounds_decided": 0}
+        )
         salida.append({
             "site": sitio,
             "side": lado,
             **fila,
             "history": {
                 "rounds": previo["rounds"],
-                "winrate": _pct(previo["rounds_won"], previo["rounds"]),
+                "rounds_decided": previo["rounds_decided"],
+                "winrate": _pct(previo["rounds_won"], previo["rounds_decided"]),
                 "low_sample": previo["rounds"] < MAPA_SITIO_MIN_RONDAS,
             },
         })
@@ -432,6 +452,7 @@ def group_by(qs: QuerySet[RoundPlayer], *fields: str, labels: tuple[str, ...] | 
 def desglose_aperturas(qs: QuerySet[RoundPlayer]) -> dict:
     """Aperturas ganadas limpias o devueltas y perdidas vengadas o no, con su winrate."""
     fila = qs.aggregate(**APERTURAS_CON_TRADE)
+    decididas = qs.filter(_CON_GANADOR).aggregate(**APERTURAS_CON_TRADE)
     salida = {}
     for grupo in ("opening_kills_clean", "opening_kills_traded",
                   "opening_deaths_traded", "opening_deaths_untraded"):
@@ -439,9 +460,8 @@ def desglose_aperturas(qs: QuerySet[RoundPlayer]) -> dict:
         sufijo = grupo.replace("opening_kills_", "opening_kill_").replace(
             "opening_deaths_", "opening_death_"
         )
-        rondas = fila[grupo] or 0
-        salida[grupo] = rondas
-        salida[f"winrate_{sufijo}"] = _pct(fila[f"won_{sufijo}"] or 0, rondas)
+        salida[grupo] = fila[grupo] or 0
+        salida[f"winrate_{sufijo}"] = _pct(decididas[f"won_{sufijo}"] or 0, decididas[grupo])
     return salida
 
 
@@ -629,12 +649,18 @@ def personal_records(**filters) -> dict:
 
     dias = (
         qs.values(day=F("round__match__played_at__date"))
-        .annotate(rounds=Count("id"), rounds_won=Count("id", filter=Q(won=True)))
-        .filter(rounds__gte=RECORD_MIN_RONDAS_DIA)
+        .annotate(
+            rounds=Count("id"),
+            rounds_won=Count("id", filter=Q(won=True)),
+            rounds_decided=Count("id", filter=_CON_GANADOR),
+        )
+        .filter(rounds_decided__gte=RECORD_MIN_RONDAS_DIA)
     )
     dia = max(
         dias,
-        key=lambda fila: (fila["rounds_won"] / fila["rounds"], fila["rounds_won"], fila["day"]),
+        key=lambda fila: (
+            fila["rounds_won"] / fila["rounds_decided"], fila["rounds_won"], fila["day"]
+        ),
         default=None,
     )
 
@@ -647,8 +673,9 @@ def personal_records(**filters) -> dict:
         "best_day": (
             {
                 "day": dia["day"].isoformat(),
-                "value": _pct(dia["rounds_won"], dia["rounds"]),
+                "value": _pct(dia["rounds_won"], dia["rounds_decided"]),
                 "rounds": dia["rounds"],
+                "rounds_decided": dia["rounds_decided"],
                 "rounds_won": dia["rounds_won"],
             }
             if dia
@@ -747,7 +774,7 @@ MAPA_SITIO_MIN_RONDAS = 15
 
 
 def _por_sitio_y_lado(qs: QuerySet[RoundPlayer], *campos: str) -> QuerySet:
-    """Rondas, ganadas y perdidas por sitio y lado (y `campos`), sin las que no traen alguno."""
+    """Conteos de tus rondas por sitio y lado (y `campos`), sin las que no traen alguno."""
     return (
         qs.exclude(round__site="")
         .exclude(round__my_side="")
@@ -757,6 +784,7 @@ def _por_sitio_y_lado(qs: QuerySet[RoundPlayer], *campos: str) -> QuerySet:
             rounds=Count("id"),
             rounds_won=Count("id", filter=Q(won=True)),
             rounds_lost=Count("id", filter=Q(round__my_team_won=False)),
+            rounds_decided=Count("id", filter=_CON_GANADOR),
         )
     )
 
@@ -765,8 +793,8 @@ def by_site_side(**filters) -> dict:
     """Tus rondas por mapa, sitio y lado: jugadas, ganadas, perdidas y winrate.
 
     Vecina de `by_site` y no un cambio suyo: el Coach y el CSV `sites` leen una
-    fila por sitio. El winrate usa la misma regla, asi que una ronda sin
-    ganador cuenta en `rounds` y no esta ni en ganadas ni en perdidas.
+    fila por sitio. El winrate usa la misma regla: una ronda sin ganador cuenta
+    en `rounds` y no esta ni en ganadas, ni en perdidas, ni en el winrate.
     """
     filas = _etiquetar([
         {
@@ -776,7 +804,8 @@ def by_site_side(**filters) -> dict:
             "rounds": g["rounds"],
             "rounds_won": g["rounds_won"],
             "rounds_lost": g["rounds_lost"],
-            "winrate": _pct(g["rounds_won"], g["rounds"]),
+            "rounds_decided": g["rounds_decided"],
+            "winrate": _pct(g["rounds_won"], g["rounds_decided"]),
             "low_sample": g["rounds"] < MAPA_SITIO_MIN_RONDAS,
         }
         for g in _por_sitio_y_lado(base_queryset(**filters), *_MAPA)
@@ -793,29 +822,21 @@ def by_operator(min_rounds: int = 1, **filters) -> list[dict]:
     """
     qs = base_queryset(**filters).exclude(operator="")
     rows = group_by(qs, "operator", "side", labels=("operator", "side"), min_rounds=min_rounds)
-    decidida = Q(round__my_team_won__isnull=False)
     lados = {
         r["side"]: r
         for r in qs.values("side").annotate(
             rounds=Count("id"),
-            rounds_won=Count("id", filter=Q(won=True)),
+            rounds_won=AGGREGATES["rounds_won"],
+            rounds_decided=AGGREGATES["rounds_decided"],
             deaths=AGGREGATES["deaths"],
             untraded_deaths=AGGREGATES["untraded_deaths"],
         )
     }
-    # Una ronda sin ganador cuenta como perdida en `won`; sin ninguna decidida
-    # el delta no dice nada. Basta mirarlo en la fila: si el lado no tiene
-    # ninguna, ninguna de sus filas la tiene.
-    decididas = {
-        (r["operator"], r["side"]): r["n"]
-        for r in qs.filter(decidida).values("operator", "side").annotate(n=Count("id"))
-    }
     for row in rows:
         lado = lados.get(row["side"]) or {}
         row["presence_pct"] = _pct(row["rounds"], lado.get("rounds"))
-        base = _pct(lado.get("rounds_won") or 0, lado.get("rounds"))
-        con_ganador = decididas.get((row["operator"], row["side"]))
-        row["winrate_delta"] = _delta(row["winrate"], base) if con_ganador else None
+        base = _pct(lado.get("rounds_won") or 0, lado.get("rounds_decided"))
+        row["winrate_delta"] = _delta(row["winrate"], base)
         # El resto son tus demas operadores del lado, ponderado por muertes: el
         # total del lado contiene a la fila y la arrastraria hacia si misma.
         muertes = row.get("deaths") or 0
@@ -2218,7 +2239,8 @@ TRAMOS_DURACION = (("0-45", 0, 45), ("45-90", 45, 90), ("90-135", 90, 135), ("13
 FILA_PLANT = "plant"
 LADOS_DURACION = ("Attack", "Defense")
 CAMPOS_DURACION = (
-    "rounds", "rounds_won", "winrate", "rating", "kpr", "avg_duration_won", "avg_duration_lost",
+    "rounds", "rounds_won", "rounds_decided", "winrate", "rating", "kpr",
+    "avg_duration_won", "avg_duration_lost",
 )
 
 
@@ -2240,7 +2262,7 @@ def _promedios_de_duracion() -> dict:
 
 def _celda(raw: dict | None, baseline: float | None, *, con_metricas: bool = True) -> dict:
     if not raw or not raw.get("rounds"):
-        return {campo: 0 if campo in ("rounds", "rounds_won") else None
+        return {campo: 0 if campo in ("rounds", "rounds_won", "rounds_decided") else None
                 for campo in CAMPOS_DURACION}
     if not con_metricas:
         # Fila de posible plant: solo el conteo. Un winrate sobre un plant
@@ -2904,6 +2926,7 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
         .annotate(
             rounds=Count("id"),
             rounds_won=Count("id", filter=Q(won=True)),
+            rounds_decided=Count("id", filter=_CON_GANADOR),
             kills=Sum("kills"),
             # quien te venga: columnas de su fila, calculadas al importar (ficha 109)
             avenged=Count("id", filter=Q(avenged_me=True)),
@@ -2918,9 +2941,10 @@ def teammate_synergy(min_rounds: int = 10, **filters) -> list[dict]:
             "username": r["player__username"],
             "rounds": r["rounds"],
             "rounds_won": r["rounds_won"],
+            "rounds_decided": r["rounds_decided"],
             "kills": r["kills"] or 0,
             "kpr": _ratio(r["kills"] or 0, r["rounds"]),
-            "winrate": _pct(r["rounds_won"], r["rounds"]),
+            "winrate": _pct(r["rounds_won"], r["rounds_decided"]),
             "avenged": r["avenged"],
             "alive_not_avenged": r["alive_not_avenged"],
             "avenge_rate": _pct(r["avenged"], r["avenged"] + r["alive_not_avenged"]),
@@ -2989,6 +3013,7 @@ def teammate_synergy_by_side(min_rounds: int = 10, **filters) -> dict:
         return {
             "rounds": Count("id"),
             "won": Count("id", filter=Q(won=True)),
+            "decided": Count("id", filter=_CON_GANADOR),
             "points": Sum(rating_points_expr()),
         }
 
@@ -2998,7 +3023,7 @@ def teammate_synergy_by_side(min_rounds: int = 10, **filters) -> dict:
         return {
             "rounds": rounds,
             "rounds_won": won,
-            "winrate": _pct(won, rounds),
+            "winrate": _pct(won, row["decided"] if row else 0),
             "rating": _ratio(row["points"] / rounds, baseline) if rounds else None,
             "low_sample": 0 < rounds < min_rounds,
         }
@@ -3225,24 +3250,26 @@ def first_teammate_death(**filters) -> list[dict]:
                 clases[round_id] = "me" if mio < min(suyos) else "mate"
 
     grupos = {"me": "me_first", "mate": "mate_first", "none": "no_deaths"}
-    cuentas = {lado: {g: [0, 0] for g in grupos.values()} for lado in LADOS_PRIMERA_CAIDA}
-    for fila in mias.values("round_id", "side", "won"):
+    # [rondas, con ganador, ganadas]
+    cuentas = {lado: {g: [0, 0, 0] for g in grupos.values()} for lado in LADOS_PRIMERA_CAIDA}
+    for fila in mias.values("round_id", "side", "round__my_team_won"):
         clase = clases.get(fila["round_id"])
         if clase is None:
             continue
         lados = ["total"] + ([fila["side"]] if fila["side"] in ("Attack", "Defense") else [])
         for lado in lados:
-            par = cuentas[lado][grupos[clase]]
-            par[0] += 1
-            par[1] += 1 if fila["won"] else 0
+            cuenta = cuentas[lado][grupos[clase]]
+            cuenta[0] += 1
+            cuenta[1] += fila["round__my_team_won"] is not None
+            cuenta[2] += fila["round__my_team_won"] is True
 
     salida = []
     for lado in LADOS_PRIMERA_CAIDA:
-        fila = {"side": lado, "rounds": sum(n for n, _ in cuentas[lado].values())}
-        for grupo, (n, ganadas) in cuentas[lado].items():
+        fila = {"side": lado, "rounds": sum(n for n, _, _ in cuentas[lado].values())}
+        for grupo, (n, decididas, ganadas) in cuentas[lado].items():
             fila[grupo] = n
             fila[f"{grupo}_won"] = ganadas
-            fila[f"{grupo}_winrate"] = _pct(ganadas, n)
+            fila[f"{grupo}_winrate"] = _pct(ganadas, decididas)
         salida.append(fila)
     return salida
 
@@ -4357,7 +4384,12 @@ def teamkills(**filters) -> dict:
     rondas = set(tks.values_list("round_id", flat=True))
     con = mine.filter(round_id__in=rondas)
     sin = mine.exclude(round_id__in=rondas)
-    rounds_with, rounds_without = con.count(), sin.count()
+
+    def winrate(qs) -> float | None:
+        n = qs.aggregate(
+            won=Count("id", filter=Q(won=True)), decided=Count("id", filter=_CON_GANADOR)
+        )
+        return _pct(n["won"], n["decided"])
 
     rows: dict[int, dict] = {}
 
@@ -4381,10 +4413,10 @@ def teamkills(**filters) -> dict:
     return {
         "mine": hechos.count(),
         "suffered": sufridos.count(),
-        "rounds_with": rounds_with,
-        "rounds_without": rounds_without,
-        "winrate_with": _pct(con.filter(won=True).count(), rounds_with),
-        "winrate_without": _pct(sin.filter(won=True).count(), rounds_without),
+        "rounds_with": con.count(),
+        "rounds_without": sin.count(),
+        "winrate_with": winrate(con),
+        "winrate_without": winrate(sin),
         "by_teammate": sorted(rows.values(), key=lambda r: (-r["total"], r["username"])),
     }
 
@@ -4971,17 +5003,18 @@ def rounds_vs_operator(min_rounds: int = 10, **filters) -> dict:
     mias = {
         rid: (died, won, equipo)
         for rid, died, won, equipo in base_queryset(**filters).values_list(
-            "round_id", "died", "won", "team_index"
+            "round_id", "died", "round__my_team_won", "team_index"
         )
     }
     total = len(mias)
     base = {
         "rounds": total,
         "deaths": sum(1 for died, _, _ in mias.values() if died),
-        "rounds_won": sum(1 for _, won, _ in mias.values() if won),
+        "rounds_won": sum(1 for _, won, _ in mias.values() if won is True),
+        "rounds_decided": sum(1 for _, won, _ in mias.values() if won is not None),
     }
     base["death_rate"] = _pct(base["deaths"], total)
-    base["winrate"] = _pct(base["rounds_won"], total)
+    base["winrate"] = _pct(base["rounds_won"], base["rounds_decided"])
     if not mias:
         return {"base": base, "operators": []}
 
@@ -5004,9 +5037,10 @@ def rounds_vs_operator(min_rounds: int = 10, **filters) -> dict:
         if rondas < min_rounds:
             continue
         muertes = sum(1 for rid in rids if mias[rid][0])
-        ganadas = sum(1 for rid in rids if mias[rid][1])
+        ganadas = sum(1 for rid in rids if mias[rid][1] is True)
+        decididas = sum(1 for rid in rids if mias[rid][1] is not None)
         death_rate = _pct(muertes, rondas)
-        winrate = _pct(ganadas, rondas)
+        winrate = _pct(ganadas, decididas)
         salida.append(
             {
                 "operator": operador,
@@ -5015,6 +5049,7 @@ def rounds_vs_operator(min_rounds: int = 10, **filters) -> dict:
                 "death_rate": death_rate,
                 "death_rate_delta": _delta(death_rate, base["death_rate"]),
                 "rounds_won": ganadas,
+                "rounds_decided": decididas,
                 "winrate": winrate,
                 "winrate_delta": _delta(winrate, base["winrate"]),
             }
@@ -5040,7 +5075,7 @@ def _delta(valor: float | None, referencia: float | None) -> float | None:
 #: El ultimo campo solo lo tienen las proporciones: con el se calcula la banda
 #: de ruido. En las demas no se puede con esta informacion y queda en None.
 COMPARE_METRICS = (
-    ("winrate", "Rondas ganadas", "%", "up", "rounds"),
+    ("winrate", "Rondas ganadas", "%", "up", "rounds_decided"),
     ("rating", "Rating", "", "up", None),
     ("kd", "K/D", "", "up", None),
     ("kpr", "KPR", "", "up", None),
@@ -5115,7 +5150,9 @@ def _corte_por_periodo(actual, previo, baseline, campos, labels, min_rows) -> li
             if cur["winrate"] is None or prev["winrate"] is None
             else round(cur["winrate"] - prev["winrate"], 1)
         )
-        ruido = _ruido(cur["winrate"], cur["rounds"], prev["winrate"], prev["rounds"])
+        ruido = _ruido(
+            cur["winrate"], cur["rounds_decided"], prev["winrate"], prev["rounds_decided"]
+        )
         rating_delta = (
             None
             if cur["rating"] is None or prev["rating"] is None

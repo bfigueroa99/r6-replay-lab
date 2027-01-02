@@ -327,3 +327,87 @@ class EnlaceDeLasSenalesTests(TestCase):
         for key in ("operador-rival", "nemesis"):
             insight = find(payload, key)
             self.assertEqual((insight["filters"], insight["target"]), ({}, "/duelos"), key)
+
+
+class RondasSinGanadorTests(TestCase):
+    """Una ronda sin ganador no entra al winrate (ficha 191): un lado de la
+    comparacion sin ninguna con ganador no es un 0 %."""
+
+    def _partida(self, resultados, *, index: int, map_name: str = "Club House", side: str = "Attack"):
+        match = make_match(map_name=map_name, index=index)
+        for n, won in enumerate(resultados):
+            make_round_player(make_round(match, n, side=side, won=won), side=side, won=bool(won))
+
+    def test_sin_rondas_con_ganador_no_hay_senal_de_rondas_ni_de_sesion_ni_de_forma(self):
+        # dos partidas ganadas y cinco sin ganador, en la misma sesion
+        for i in range(2):
+            self._partida([True] * 16, index=i)
+        for i in range(2, 7):
+            self._partida([None] * 8, index=i)
+        self.assertFalse(keys(build_insights()) & {"bajon", "fatiga-sesion"})
+
+    def test_sin_rondas_finales_con_ganador_no_hay_senal_de_rondas_finales(self):
+        for i in range(8):
+            self._partida([True] * 6 + [None] * 2, index=i)
+        self.assertNotIn("rondas-finales", keys(build_insights()))
+
+    def test_las_senales_de_rondas_de_sesion_y_de_forma_dividen_por_las_que_tienen_ganador(self):
+        # las tardias van 2 de 4 con ganador: 50 % y no el 25 % de contar las otras cuatro
+        for i in range(2):
+            self._partida([True] * 16, index=i)
+        for i in range(2, 7):
+            self._partida([True, False, None, None, True, False, None, None], index=i)
+        payload = build_insights()
+        fatiga = find(payload, "fatiga-sesion")
+        self.assertEqual(fatiga["value"], 50.0)
+        # el texto dice de cuantas sale el 50 %; la muestra sigue siendo lo jugado
+        self.assertIn("100% de rondas ganadas sobre 32 rondas.", fatiga["detail"])
+        self.assertIn("50% sobre 20 rondas con ganador.", fatiga["detail"])
+        self.assertEqual(fatiga["sample"], 40)
+        self.assertEqual(find(payload, "bajon")["value"], 50.0)
+
+    def test_las_rondas_finales_dicen_cuantas_tienen_ganador(self):
+        for i in range(10):
+            self._partida([True] * 6 + [False, None], index=i)
+        insight = find(build_insights(), "rondas-finales")
+        self.assertIn("0% (10 rondas con ganador).", insight["detail"])
+        self.assertEqual(insight["sample"], 20)
+
+    def test_las_senales_por_fila_dicen_cuantas_rondas_tienen_ganador(self):
+        """Mapa, sitio, operador y spawn: las rondas del texto son las del porcentaje."""
+        def jugar(mapa, resultados, index, operador, spawn):
+            match = make_match(map_name=mapa, index=index)
+            for n, won in enumerate(resultados):
+                rnd = make_round(match, n, side="Attack", won=won, site=f"Sitio {mapa}")
+                make_round_player(
+                    rnd, side="Attack", won=bool(won), operator=operador, spawn=spawn
+                )
+
+        jugar("Bank", [True] * 20 + [None] * 4, 0, "Ace", "Norte")
+        jugar("Border", [False] * 14 + [None] * 6, 1, "Ash", "Sur")
+        jugar("Coastline", [True, False] * 10, 2, "Iana", "Este")
+        payload = build_insights()
+        for clave, texto in (
+            ("mapa-fuerte", "20 rondas con ganador, "),
+            ("sitio-debil", "14 rondas con ganador en ese sitio, "),
+            ("operador-debil", "14 rondas con ganador · 0% ganadas"),
+            ("spawn-debil", "14 rondas con ganador desde ese spawn."),
+        ):
+            with self.subTest(clave):
+                self.assertIn(texto, find(payload, clave)["detail"])
+        # la muestra sigue siendo lo jugado
+        self.assertEqual(find(payload, "sitio-debil")["sample"], 20)
+
+    def test_un_mapa_sin_ganador_en_un_lado_no_dice_cero(self):
+        self._partida([True] * 20, index=0, map_name="Bank")
+        self._partida([False] * 20, index=1, map_name="Border")
+        self._partida([None] * 5, index=2, map_name="Border", side="Defense")
+        insight = find(build_insights(), "mapa-debil")
+        self.assertIn("Ataque 0% · defensa —.", insight["detail"])
+
+    def test_aperturas_sin_ganador_no_dicen_cero_victorias(self):
+        match = make_match()
+        for n in range(24):
+            make_round_player(make_round(match, n, won=None), won=False, opening_death=True)
+        insight = find(build_insights(), "duelos-apertura")
+        self.assertEqual(insight["detail"], "Ganaste 0 de 24 primeros duelos.")

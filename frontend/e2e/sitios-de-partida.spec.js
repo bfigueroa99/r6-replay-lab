@@ -29,7 +29,7 @@ test('el detalle compara cada sitio de la partida con tu historial ahí', async 
     await expect(celdas('A Vault, A Gold Partition', lado).last()).toHaveText('—')
   }
   await expect(panel).toContainText('en Bank, sin contar esta partida')
-  await expect(panel).toContainText('* menos de 15 rondas: el winrate puede ser varianza.')
+  await expect(panel).toContainText('* menos de 15 rondas jugadas: el winrate puede ser varianza.')
   await expect(panel).toContainText('— es la primera vez que juegas ese sitio de ese lado')
   expect(errores).toEqual([])
 })

@@ -30,7 +30,7 @@ export default function SitiosDePartida({ sites, mapa }) {
             key: 'historial',
             label: 'De siempre',
             sortable: false,
-            help: `Tu winrate en ese sitio y lado, y de cuántas rondas sale. Un * marca menos de ${minimo}.`,
+            help: `Tu winrate en ese sitio y lado, y de cuántas rondas con ganador sale. Un * marca menos de ${minimo} rondas jugadas.`,
           },
         ]}
         rows={filas}
@@ -38,7 +38,7 @@ export default function SitiosDePartida({ sites, mapa }) {
         rowKey={(row) => row.clave}
       />
       {hayPocas(filas) ? (
-        <p className="note">* menos de {minimo} rondas: el winrate puede ser varianza.</p>
+        <p className="note">* menos de {minimo} rondas jugadas: el winrate puede ser varianza.</p>
       ) : null}
       {haySinHistorial(filas) ? (
         <p className="note">— es la primera vez que juegas ese sitio de ese lado, sin contar las excluidas.</p>

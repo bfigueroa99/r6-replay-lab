@@ -12,6 +12,7 @@ import Filters from '../components/Filters.jsx'
 import { Bar, DataTable, EmptyState, ErrorBox, Loading, Panel, SideChip, SinRondasFiltradas, pct } from '../components/ui.jsx'
 import { filasOperadoresQueTeAbren } from '../operadoresQueTeAbren.js'
 import { MUESTRA_CORTE } from '../muestra.js'
+import { deLasConGanador } from '../rondasGanadas.js'
 import {
   conPocaMuestra,
   conPocaMuestraPorOperador,
@@ -228,7 +229,7 @@ export default function Duelos({ filters, setFilters, runImport, importing }) {
           'lo que te condiciona sin matarte: un Mira que corta la entrada o un Jäger que se come ' +
           `tu utilidad. La comparación es contra tus ${faced.base.rounds ?? 0} rondas con estos ` +
           `filtros (mueres en el ${pct(faced.base.death_rate)}, ganas el ` +
-          `${pct(faced.base.winrate)}). Desde 10 rondas; con tan poca muestra, una diferencia ` +
+          `${pct(faced.base.winrate)}${deLasConGanador(faced.base)}). Desde 10 rondas; con tan poca muestra, una diferencia ` +
           'de 10 o 15 puntos todavía puede ser ruido.'
         }
       >

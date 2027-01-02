@@ -84,7 +84,7 @@ function TablaDeCambio({ filas, columna, minRows, csvName }) {
         {
           key: 'noise',
           label: 'Ruido',
-          help: 'La misma banda de la tabla de arriba, con las rondas de esta fila.',
+          help: 'La misma banda de la tabla de arriba, con las rondas con ganador de esta fila.',
           render: (row) => (row.noise === null ? <span className="dim">—</span> : `±${fmt(row.noise, 1)}`),
           csv: (row) => row.noise,
           dim: true,
@@ -187,7 +187,7 @@ function columnaCierre(key, label, conteo, help) {
   }
 }
 
-/** Winrate y rondas de un lado del tramo; el CSV lleva el winrate exacto. */
+/** Winrate de un lado del tramo y las rondas de las que sale; el CSV lleva el winrate exacto. */
 function columnaDuracion(lado, label) {
   return {
     key: lado,
@@ -198,7 +198,7 @@ function columnaDuracion(lado, label) {
       const celda = row[lado] || {}
       return celda.winrate === null || celda.winrate === undefined
         ? `(${celda.rounds || 0})`
-        : `${String(celda.winrate).replace('.', ',')} (${celda.rounds})`
+        : `${String(celda.winrate).replace('.', ',')} (${celda.rounds_decided})`
     },
   }
 }
@@ -1052,7 +1052,7 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
           hint={
             celdasConPocaMuestra(duracion).length
               ? `Ojo: alguna celda tiene menos de ${MUESTRA_CORTE} rondas; la diferencia puede ser varianza.`
-              : 'Winrate según cuánto duró la fase de acción. Llegar al final del reloj cae en 135 s o más: en ataque es derrota y en defensa victoria.'
+              : 'Winrate según cuánto duró la fase de acción y, entre paréntesis, de cuántas rondas con ganador sale. Llegar al final del reloj cae en 135 s o más: en ataque es derrota y en defensa victoria.'
           }
         >
           {hayDuracion(duracion) ? (

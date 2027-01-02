@@ -46,14 +46,14 @@ export function opcionesParaComparar(matches, actual) {
   return { mismoMapa, otras }
 }
 
-/** Rondas ganadas y jugadas por lado; una ronda sin ganador suma al total y no a las ganadas. */
+/** Rondas ganadas y con ganador por lado: una sin ganador no es ni ganada ni perdida. */
 export function rondasPorLado(rounds) {
   const lados = { Attack: { won: 0, total: 0 }, Defense: { won: 0, total: 0 } }
   for (const r of rounds || []) {
     const lado = lados[r.my_side]
-    if (!lado) continue
+    if (!lado || typeof r.my_team_won !== 'boolean') continue
     lado.total += 1
-    if (r.my_team_won === true) lado.won += 1
+    if (r.my_team_won) lado.won += 1
   }
   return lados
 }

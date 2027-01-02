@@ -74,6 +74,7 @@
   "my_totals": {
     "rounds": 0,
     "rounds_won": 0,
+    "rounds_decided": 0,
     "deaths": 0,
     "opening_kills": 0,
     "opening_deaths": 0,

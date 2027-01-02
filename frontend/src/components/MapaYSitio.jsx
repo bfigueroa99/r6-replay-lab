@@ -34,7 +34,7 @@ export default function MapaYSitio({ filters }) {
             {
               key: 'winrate',
               label: 'Winrate',
-              help: `Ganadas sobre rondas. Un * marca menos de ${minimo} rondas.`,
+              help: `Ganadas sobre rondas con ganador. Un * marca menos de ${minimo} rondas.`,
               render: (row) =>
                 row.low_sample ? (
                   <span style={{ color: 'var(--muted)' }}>

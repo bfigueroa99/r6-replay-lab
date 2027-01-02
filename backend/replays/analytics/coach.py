@@ -48,6 +48,15 @@ def _insight(
     }
 
 
+def _winrate_junto(filas: list[dict]) -> float | None:
+    """Rondas ganadas de varias filas juntas; `None` sin ninguna con ganador.
+
+    Nunca 0 por falta de datos: un 0 % inventado dispararia la senal solo.
+    """
+    decididas = sum(f["rounds_decided"] for f in filas)
+    return sum(f["rounds_won"] for f in filas) / decididas * 100 if decididas else None
+
+
 def build_insights(**filters) -> dict:
     """Devuelve los insights ordenados por severidad."""
     over = agg.overview(**filters)
@@ -109,6 +118,14 @@ def _opening_duels(overall, attack, defense) -> list[dict]:
     out = []
     duels = overall.get("opening_duels") or 0
     wr = overall.get("opening_winrate")
+    tras_ganarla = overall.get("winrate_after_opening_kill")
+    tras_perderla = overall.get("winrate_after_opening_death")
+    que_pasa_despues = ""
+    if tras_ganarla is not None and tras_perderla is not None:
+        que_pasa_despues = (
+            f" Cuando ganas la apertura la ronda se te va en {tras_ganarla:.0f}% de victorias; "
+            f"cuando la pierdes, {tras_perderla:.0f}%."
+        )
     if duels >= 20 and wr is not None:
         if wr < 45:
             out.append(
@@ -116,10 +133,8 @@ def _opening_duels(overall, attack, defense) -> list[dict]:
                     "duelos-apertura",
                     "alta" if wr < 38 else "media",
                     f"Pierdes el {100 - wr:.0f}% de los duelos de apertura",
-                    f"Ganaste {overall['opening_kills']} de {duels} primeros duelos. "
-                    f"Cuando ganas la apertura la ronda se te va en "
-                    f"{overall.get('winrate_after_opening_kill') or 0:.0f}% de victorias; "
-                    f"cuando la pierdes, {overall.get('winrate_after_opening_death') or 0:.0f}%.",
+                    f"Ganaste {overall['opening_kills']} de {duels} primeros duelos."
+                    f"{que_pasa_despues}",
                     "Deja de tomar el primer duelo sin apoyo: pide que alguien te siga a "
                     "distancia de trade, o cede el primer contacto y juega el refrag.",
                     metric="opening_winrate",
@@ -419,6 +434,21 @@ def _impact(overall) -> list[dict]:
     return out
 
 
+def _rondas_del_winrate(*filas: dict) -> str:
+    """De cuantas rondas sale el winrate de esas filas, para ponerlo junto al %.
+
+    Una ronda sin ganador no entra al porcentaje: si hay alguna se aclara, porque
+    la muestra de la senal (`sample`) sigue siendo todo lo jugado.
+    """
+    con_ganador = sum(f["rounds_decided"] for f in filas)
+    todas = sum(f["rounds"] for f in filas)
+    return f"{con_ganador} rondas" + (" con ganador" if con_ganador < todas else "")
+
+
+def _pct_o_raya(valor: float | None) -> str:
+    return "—" if valor is None else f"{valor:.0f}%"
+
+
 def _maps(overall, **filters) -> list[dict]:
     base = overall.get("winrate")
     if base is None:
@@ -435,8 +465,8 @@ def _maps(overall, **filters) -> list[dict]:
                 "media",
                 f"{worst['map']} es tu peor mapa ({worst['winrate']:.0f}%)",
                 f"{worst['rounds']} rondas jugadas, contra un {base:.0f}% general. "
-                f"Ataque {worst.get('attack_winrate') or 0:.0f}% · "
-                f"defensa {worst.get('defense_winrate') or 0:.0f}%.",
+                f"Ataque {_pct_o_raya(worst.get('attack_winrate'))} · "
+                f"defensa {_pct_o_raya(worst.get('defense_winrate'))}.",
                 f"Elige un solo sitio de {worst['map']} y apréndetelo completo: refuerzos, "
                 "rotaciones y dos ángulos de defensa. Es más rentable que estudiar el mapa entero.",
                 metric="winrate",
@@ -454,7 +484,8 @@ def _maps(overall, **filters) -> list[dict]:
                 "mapa-fuerte",
                 "positivo",
                 f"{best['map']} es tu mapa ({best['winrate']:.0f}%)",
-                f"{best['rounds']} rondas, {best['winrate'] - base:+.0f} puntos sobre tu promedio.",
+                f"{_rondas_del_winrate(best)}, {best['winrate'] - base:+.0f} puntos sobre tu "
+                "promedio.",
                 "Cuando puedas votar o banear, empuja para jugar este mapa.",
                 metric="winrate",
                 value=best["winrate"],
@@ -480,8 +511,8 @@ def _sites(overall, **filters) -> list[dict]:
             "sitio-debil",
             "media",
             f"{worst['site']} en {worst['map']}: {worst['winrate']:.0f}% de rondas ganadas",
-            f"{worst['rounds']} rondas en ese sitio, {base - worst['winrate']:.0f} puntos bajo "
-            "tu promedio.",
+            f"{_rondas_del_winrate(worst)} en ese sitio, {base - worst['winrate']:.0f} puntos "
+            "bajo tu promedio.",
             "Anota qué hacen distinto los equipos que te ganan ahí: por dónde entran y qué "
             "pared abren primero. Es el sitio con más retorno para estudiar.",
             metric="winrate",
@@ -513,7 +544,7 @@ def _operators(overall, **filters) -> list[dict]:
                 "operador-debil",
                 "media",
                 f"Con {worst['operator']} rindes por debajo de tu promedio",
-                f"{worst['rounds']} rondas · {worst['winrate']:.0f}% ganadas · "
+                f"{_rondas_del_winrate(worst)} · {worst['winrate']:.0f}% ganadas · "
                 f"{worst.get('kpr') or 0:.2f} kills por ronda (tu promedio: {base_kpr:.2f}).",
                 f"O te dedicas a aprender {worst['operator']} de verdad (utilidad incluida) o "
                 "lo saltas y te quedas con tu pool corto.",
@@ -548,9 +579,9 @@ def _operators(overall, **filters) -> list[dict]:
 
 def _spawns(overall, **filters) -> list[dict]:
     rows = [r for r in agg.by_spawn(min_rounds=8, **filters) if r.get("winrate") is not None]
-    if len(rows) < 3:
+    base = overall.get("winrate")
+    if base is None or len(rows) < 3:
         return []
-    base = overall.get("winrate") or 0
     worst = min(rows, key=lambda r: r["winrate"])
     if worst["winrate"] >= base - 18:
         return []
@@ -559,7 +590,7 @@ def _spawns(overall, **filters) -> list[dict]:
             "spawn-debil",
             "baja",
             f"Atacando desde {worst['spawn']} ({worst['map']}) ganas {worst['winrate']:.0f}%",
-            f"{worst['rounds']} rondas desde ese spawn.",
+            f"{_rondas_del_winrate(worst)} desde ese spawn.",
             "Cambia la ruta de entrada desde ese spawn: si siempre vas por el mismo lado, "
             "la defensa ya lo tiene resuelto.",
             metric="winrate",
@@ -647,10 +678,9 @@ def _round_flow(**filters) -> list[dict]:
     late = [r for r in rows if r["round_number"] >= 6]
     if not early or not late:
         return []
-    al_inicio = sum(r["rounds_won"] for r in early) / max(sum(r["rounds"] for r in early), 1) * 100
-    al_final = sum(r["rounds_won"] for r in late) / max(sum(r["rounds"] for r in late), 1) * 100
+    al_inicio, al_final = _winrate_junto(early), _winrate_junto(late)
     sample = sum(r["rounds"] for r in late)
-    if al_inicio - al_final < 15:
+    if al_inicio is None or al_final is None or al_inicio - al_final < 15:
         return []
     return [
         _insight(
@@ -658,7 +688,7 @@ def _round_flow(**filters) -> list[dict]:
             "media",
             f"Te caes en las rondas finales ({al_final:.0f}% vs {al_inicio:.0f}% al principio)",
             f"Primeras 3 rondas: {al_inicio:.0f}% ganadas. Ronda 7 en adelante: "
-            f"{al_final:.0f}% ({sample} rondas).",
+            f"{al_final:.0f}% ({_rondas_del_winrate(*late)}).",
             "Cuando el marcador está apretado, simplifica: menos jugadas nuevas, más "
             "ejecución del setup que ya te funcionó en la primera mitad.",
             metric="winrate",
@@ -688,15 +718,16 @@ def _sesiones(**filters) -> list[dict]:
 
     def resumen(filas):
         rondas = sum(r["rounds"] for r in filas)
-        ganadas = sum(r["rounds_won"] for r in filas)
         kills = sum(r["kills"] for r in filas)
-        return rondas, (ganadas / rondas * 100 if rondas else 0), (kills / rondas if rondas else 0)
+        return rondas, _winrate_junto(filas), (kills / rondas if rondas else 0)
 
     rondas_temprano, wr_temprano, kpr_temprano = resumen(temprano)
     rondas_tarde, wr_tarde, kpr_tarde = resumen(tarde)
     if min(rondas_temprano, rondas_tarde) < 30:
         return []
 
+    if wr_temprano is None or wr_tarde is None:
+        return []
     caida = wr_temprano - wr_tarde
     if caida < 10:
         return []
@@ -711,8 +742,8 @@ def _sesiones(**filters) -> list[dict]:
             "media" if caida >= 15 else "baja",
             f"De la {CORTE_SESION}a partida en adelante ganas {caida:.0f} puntos menos",
             f"Primeras {CORTE_SESION - 1} partidas de cada sesión: {wr_temprano:.0f}% de rondas "
-            f"ganadas sobre {rondas_temprano} rondas. De la {CORTE_SESION}a en adelante: "
-            f"{wr_tarde:.0f}% sobre {rondas_tarde}.{kpr}",
+            f"ganadas sobre {_rondas_del_winrate(*temprano)}. De la {CORTE_SESION}a en adelante: "
+            f"{wr_tarde:.0f}% sobre {_rondas_del_winrate(*tarde)}.{kpr}",
             f"Fíjate un tope de {CORTE_SESION - 1} partidas por sesión, o corta cuando notes que "
             "la segunda derrota seguida vino sin que pasara nada raro. Seguir jugando cansado "
             "cuesta más MMR que cualquier error mecánico.",
@@ -808,11 +839,10 @@ def _form(overall, **filters) -> list[dict]:
         return []
     recent = series[-5:]
     rounds = sum(r["rounds"] for r in recent)
-    won = sum(r["rounds_won"] for r in recent)
-    if not rounds:
+    wr = _winrate_junto(recent)
+    base = overall.get("winrate")
+    if wr is None or base is None:
         return []
-    wr = won / rounds * 100
-    base = overall.get("winrate") or 0
     if wr < base - 12:
         return [
             _insight(
