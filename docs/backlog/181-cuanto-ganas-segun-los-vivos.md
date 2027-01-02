@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
-estado: revisado
-candado: qa 2027-01-02 04:15
+estado: aprobado
+candado: release 2027-01-02 04:26
 rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md K1 ([nomiun, flaws of win probability](https://nomiun.substack.com/p/flaws-of-win-probability))
 archivos: backend/replays/analytics/metrics.py, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_ganas_segun_vivos.py, backend/tests/test_excluir_partida.py, frontend/src/ganasSegunVivos.js, frontend/src/ganasSegunVivos.test.js, frontend/src/components/GanasSegunVivos.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/ganas-segun-vivos.spec.js, docs/metricas.md
-turnos: po 20261224T0150Z-r6it42, arquitecto 20261224T0210Z-r6it43, dev 20261224T0333Z-r6it50, revisor 20270102T0404Z-r6it56
+turnos: po 20261224T0150Z-r6it42, arquitecto 20261224T0210Z-r6it43, dev 20261224T0333Z-r6it50, revisor 20270102T0404Z-r6it56, qa 20270102T0415Z-r6it58, release 20270102T0415Z-r6it58
 
 ## PR
 
@@ -161,6 +161,37 @@ Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=1 hallazgo (0 arreglados; estandares e intencion en pasadas propias, sin subagente) · verificación=—
 
 ## QA
+
+2027-01-02 sobre b2681d2c (qa 20270102T0415Z-r6it58; el codigo es el de 9dfd4907, con dev b18b801f adentro). Veredicto: **aprobado**.
+
+Base sembrada desde `factories.py`: 33 partidas y 244 rondas al azar y a mano, equipos de 4 y 5, teamkills, abandonos, bajas del mismo segundo, victima repetida, dos
+partidas excluidas, rondas sin ganador, una partida de un jugador y una ronda sin bajas. La cuenta aparte es `sqlite3` puro, sin importar la app.
+
+| criterio | evidencia |
+|---|---|
+| estados por ronda y por lado | 225 rondas (113 de ataque, 112 de defensa): los 25 estados iguales a la cuenta aparte, en rondas y en ganadas, en las tres tablas |
+| recorrido | partida hecha a mano: un trade del mismo segundo va de 5v5 a 4v4; un teamkill y un abandono restan; el ultimo reloj se mide de a una; la victima repetida no resta dos veces |
+| sin ganador, excluidas, filtros | fuera de la cuenta; `map=border` (70) y `map=oregon` (72) iguales a la cuenta aparte |
+| panel | Chromium a 1280, 768, 375 y 320 px: la pagina no se corre, consola limpia, encabezados de fila y de columna en el arbol de accesibilidad |
+| ayuda y nota | las dos a la vista en los cuatro anchos |
+| `metricas.md` | la fila dice el recorrido, el denominador, la muestra minima y las dos diferencias; nada de ella contradice lo medido |
+
+- **validate-data:** 5v4 = 55 de 95 = 57,9 y 2v2 = 16 de 28 = 57,1, iguales en la API. `winrate` = ganadas / rondas en cada celda, sin promedios de promedios y cada tasa con su cuenta. Listo para mostrar.
+- **Vecinos:** `/api/duels/thrown-advantage/` y el detalle de las 33 partidas, byte a byte iguales con el backend de dev sobre la misma base.
+- **Bordes:** base vacia `{"rounds": 0, "states": [], "sides": []}`; `until=foo`, `since=2026-13-45`, `page=-1`, `map=&side=`, `side=Foo`, `days=-1`, `map=%00` y mapa que no existe, 200 sin trazas. 12 ms.
+- **accessibility-review:** Critical 0, Major 0. Con solo el teclado a 320 px el foco llega a cada tabla (region con nombre, contorno de 2 px) y las flechas la desplazan. Contraste: 14,2:1 los
+  porcentajes, 5,7:1 las cuentas, encabezados y notas.
+- **Chunk inicial:** 206,7 kB en dev, 206,8 kB aca. `Duelos` pasa de 24,1 a 27,0 kB.
+- **Mutaciones:** separar las bajas del mismo segundo (4 caen), avisar con 30 rondas (2), dar a los lados las celdas del total (1). Quitar el abandono de la consulta del feed solo lo notaban
+  las pruebas de *Estado al morir*: se agrega `test_un_abandono_del_feed_resta_su_vivo_en_la_api`, que cae con esa mutacion.
+- **El LOW de la revision:** con la partida de un solo jugador, Duelos no llega a dibujar el panel, asi que ese texto no se ve. No frena.
+- **design-critique**, a `ALCANCE.md`: a 320 px, al desplazar la tabla se pierde la columna «Tus vivos»; y el Total ocupa todo el ancho y los lados no, asi que las columnas no quedan alineadas.
+
+`verificar.sh`: VERDE b2681d2c7 (1803 tests backend, 664 vitest, 225 e2e), antes de sumar la prueba; la corrida con ella, en el PR.
+
+Skill de turno: create-viz (skillsf99), su lista de exactitud: escalas iguales entre paneles, precision y etiquetas.
+Skills del repo: validate-data, accessibility-review (Critical 0, Major 0), design-critique (2 ideas), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente: los seis criterios VERIFIED)
 
 ## Para el humano
 

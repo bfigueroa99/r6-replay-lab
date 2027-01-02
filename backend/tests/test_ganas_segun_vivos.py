@@ -205,6 +205,11 @@ class GanasSegunVivosTests(TestCase):
             RoundPlayer.objects.filter(pk=fila.pk).update(team_index=1 - fila.team_index)
         self.assertEqual(set(self._celdas(agg.win_by_alive())), {(5, 5), (4, 5)})
 
+    def test_un_abandono_del_feed_resta_su_vivo_en_la_api(self):
+        rnd = self._ronda([(ME, "rival0")])
+        make_event(rnd, 1, "mate0", kind="PlayerLeave", clock=90.0)
+        self.assertEqual(set(self._celdas(self.client.get(URL).json())), {(5, 5), (5, 4), (4, 4)})
+
     def test_los_filtros_globales_aplican(self):
         oregon = make_match(map_name="Oregon", index=3)
         self._ronda([(ME, "rival0")])
