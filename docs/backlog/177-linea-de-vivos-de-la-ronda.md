@@ -1,7 +1,7 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
 estado: aprobado
-candado: -
+candado: release 2027-01-02 04:25
 rama: claude/equipo-dev/177-linea-de-vivos-de-la-ronda
 tipo: funcionalidad
 epica: revision-de-rondas
