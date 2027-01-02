@@ -18,6 +18,7 @@ class DeriveTests(TestCase):
             {
                 "rounds": 10,
                 "rounds_won": 6,
+                "rounds_decided": 8,
                 "kills_sum": 8,
                 "deaths": 4,
                 "headshots_sum": 4,
@@ -30,12 +31,15 @@ class DeriveTests(TestCase):
                 "kst_rounds": 9,
                 "clutch_rounds": 1,
                 "multikill_rounds": 2,
-                "won_after_opening_kill": 3,
+                "won_after_opening_kill": 2,
                 "won_after_opening_death": 0,
+                "opening_kills_decided": 2,
+                "opening_deaths_decided": 1,
                 "avg_death_elapsed": 61.234,
             }
         )
-        self.assertEqual(row["winrate"], 60.0)
+        # sobre las 8 con ganador; lo demas, sobre las 10
+        self.assertEqual(row["winrate"], 75.0)
         self.assertEqual(row["kd"], 2.0)
         self.assertEqual(row["kpr"], 0.8)
         self.assertEqual(row["hs_pct"], 50.0)

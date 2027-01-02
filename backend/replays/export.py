@@ -76,16 +76,21 @@ _PRIMERAS = (
     "rating", "kills", "deaths", "kd", "kpr",
 )
 
+#: Columnas que llegaron despues (ficha 191): cierran el CSV para no correr las
+#: de quien lo lee por posicion.
+_ULTIMAS = ("rounds_decided",)
+
 
 def _columnas(rows: list[dict]) -> list[str]:
-    """Union de claves: primero las identificatorias, despues el resto."""
+    """Union de claves: primero las identificatorias, despues el resto y al final las nuevas."""
     vistas: list[str] = []
     for row in rows:
         for clave in row:
             if clave not in vistas:
                 vistas.append(clave)
     primeras = [c for c in _PRIMERAS if c in vistas]
-    return primeras + [c for c in vistas if c not in primeras]
+    ultimas = [c for c in _ULTIMAS if c in vistas]
+    return primeras + [c for c in vistas if c not in primeras and c not in ultimas] + ultimas
 
 
 def _valor(valor) -> str:

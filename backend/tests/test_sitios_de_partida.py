@@ -108,7 +108,7 @@ class SitiosDePartidaTests(TestCase):
         self.assertEqual(historial.keys(), tabla.keys())
         for clave, fila in tabla.items():
             self.assertEqual(historial[clave], {c: fila[c] for c in ("rounds", "winrate", "low_sample")})
-        self.assertEqual(historial[A, "Attack"]["winrate"], 33.3)
+        self.assertEqual(historial[A, "Attack"]["winrate"], 50.0)
 
     def test_una_consulta_mas(self):
         esta = self._partida(*[(s, lado, True) for s in (A, B) for lado in ("Attack", "Defense")])
