@@ -66,6 +66,9 @@ const VENTANAS = [
   { by: 'days', n: 30, label: '30 días' },
 ]
 
+const ayudaDeCambio = (minimo) =>
+  `Verde si mejoraste, rojo si empeoraste, sin color si no pasa el ruido. El de rondas ganadas tampoco lleva color si faltan ganadores y en algún periodo quedan menos de ${minimo} rondas con ganador.`
+
 /** Mapas u operadores que cambiaron entre los dos periodos, del que mas subio al que mas cayo. */
 function TablaDeCambio({ filas, columna, minRows, csvName }) {
   if (!filas?.length) {
@@ -80,7 +83,7 @@ function TablaDeCambio({ filas, columna, minRows, csvName }) {
         { key: 'current_rounds', label: 'Rondas ahora' },
         { key: 'previous_winrate', label: 'Ganadas antes', digits: 0, suffix: '%' },
         { key: 'current_winrate', label: 'Ganadas ahora', digits: 0, suffix: '%' },
-        { key: 'delta', label: 'Cambio', render: (row) => <Delta metric={row} />, csv: (row) => row.delta },
+        { key: 'delta', label: 'Cambio', help: ayudaDeCambio(minRows), render: (row) => <Delta metric={row} />, csv: (row) => row.delta },
         {
           key: 'noise',
           label: 'Ruido',
@@ -416,7 +419,7 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
                 render: (row) => fmt(row.current, row.suffix === '' ? 2 : 0, row.suffix),
                 csv: (row) => row.current,
               },
-              { key: 'delta', label: 'Cambio', render: (row) => <Delta metric={row} /> },
+              { key: 'delta', label: 'Cambio', help: ayudaDeCambio(progreso.data.min_rounds), render: (row) => <Delta metric={row} /> },
               {
                 key: 'noise',
                 label: 'Ruido',
@@ -1051,7 +1054,7 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
           title="Rondas cortas y largas"
           hint={
             celdasConPocaMuestra(duracion).length
-              ? `Ojo: alguna celda tiene menos de ${MUESTRA_CORTE} rondas; la diferencia puede ser varianza.`
+              ? `Ojo: alguna celda tiene menos de ${MUESTRA_CORTE} rondas con ganador; la diferencia puede ser varianza.`
               : 'Winrate según cuánto duró la fase de acción y, entre paréntesis, de cuántas rondas con ganador sale. Llegar al final del reloj cae en 135 s o más: en ataque es derrota y en defensa victoria.'
           }
         >

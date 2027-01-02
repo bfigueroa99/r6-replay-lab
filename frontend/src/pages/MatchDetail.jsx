@@ -251,8 +251,10 @@ function DetallePartida({ id }) {
                 Sitio: <b>{round.site || 'desconocido'}</b> · marcador {round.score_before?.join('-')} →{' '}
                 {round.score_after?.join('-')} · duró {Math.round(round.duration)}s
                 <br />
-                Condición: {translateCondition(round.win_condition)}
-                {round.win_condition_certain ? '' : ' (inferida)'}
+                Condición:{' '}
+                {round.my_team_won === null
+                  ? 'el replay no dice quién ganó'
+                  : `${translateCondition(round.win_condition)}${round.win_condition_certain ? '' : ' (inferida)'}`}
                 {round.possible_plant ? ' · plant probable' : ''}
               </p>
               {round.summary?.length ? (

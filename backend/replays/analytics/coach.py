@@ -442,7 +442,8 @@ def _rondas_del_winrate(*filas: dict) -> str:
     """
     con_ganador = sum(f["rounds_decided"] for f in filas)
     todas = sum(f["rounds"] for f in filas)
-    return f"{con_ganador} rondas" + (" con ganador" if con_ganador < todas else "")
+    rondas = "1 ronda" if con_ganador == 1 else f"{con_ganador} rondas"
+    return rondas + (" con ganador" if con_ganador < todas else "")
 
 
 def _pct_o_raya(valor: float | None) -> str:

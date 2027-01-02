@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .constants import EVENT_NAMES
 from .errors import InvalidFolder
+from .events import mirar_ronda_siguiente
 from .header import (
     gamemode_name,
     map_name,
@@ -43,6 +44,7 @@ class MatchReader:
             reader = Reader.from_path(path)
             reader.read()
             self.rounds.append(reader)
+        mirar_ronda_siguiente(self.rounds)
         return self
 
     # ------------------------------------------------------------------ export

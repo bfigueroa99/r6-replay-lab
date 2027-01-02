@@ -224,6 +224,30 @@ def _baja(autor: str, victima: str) -> bytes:
     )
 
 
+def escribir_partida(
+    raiz: Path, rondas: list[tuple[tuple[int, int], tuple[int, int], bytes]], **extra: str
+) -> Path:
+    """Cada ronda es (marcador antes, marcador despues, feed), con el rival primero.
+
+    `extra` son pares de la cabecera que se pisan en todas las rondas.
+    """
+    carpeta = raiz / "Match-muda"
+    carpeta.mkdir()
+    for n, (antes, despues, feed) in enumerate(rondas):
+        props = {
+            "roundnumber": str(n),
+            "recordingprofileid": DEFAULT_PLAYERS[0]["profileid"],
+            "startingteamscore0": str(antes[0]),
+            "startingteamscore1": str(antes[1]),
+            "teamscore0": str(despues[0]),
+            "teamscore1": str(despues[1]),
+            **extra,
+        }
+        rec = build_rec(props, payload=feed + b"relleno")
+        (carpeta / f"Match-muda-R{n + 1:02d}.rec").write_bytes(rec)
+    return carpeta
+
+
 class AvisoDeGanadorTests(TestCase):
     """De los `.rec` a la base: que rondas no traen un ganador legible."""
 
@@ -232,22 +256,9 @@ class AvisoDeGanadorTests(TestCase):
     YO = DEFAULT_PLAYERS[0]["playername"]
 
     def _importar(self, rondas: list[tuple[tuple[int, int], tuple[int, int], bytes]]) -> Match:
-        """Cada ronda es (marcador antes, marcador despues, feed), con el rival primero."""
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        carpeta = Path(tmp.name) / "Match-muda"
-        carpeta.mkdir()
-        for n, (antes, despues, feed) in enumerate(rondas):
-            props = {
-                "roundnumber": str(n),
-                "recordingprofileid": DEFAULT_PLAYERS[0]["profileid"],
-                "startingteamscore0": str(antes[0]),
-                "startingteamscore1": str(antes[1]),
-                "teamscore0": str(despues[0]),
-                "teamscore1": str(despues[1]),
-            }
-            rec = build_rec(props, payload=feed + b"relleno")
-            (carpeta / f"Match-muda-R{n + 1:02d}.rec").write_bytes(rec)
+        carpeta = escribir_partida(Path(tmp.name), rondas)
         res = import_match_folder(carpeta)
         self.assertTrue(res.ok, res.message)
         return Match.objects.get()
@@ -265,17 +276,41 @@ class AvisoDeGanadorTests(TestCase):
         )
         self.assertEqual(
             list(partida.rounds.order_by("number").values_list("my_team_won", flat=True)),
-            [True, False, True, True],
+            [True, False, True, None],
         )
         self.assertEqual(
             partida.warnings,
             [
                 "En R2 y R3 el marcador del replay no dice quién ganó: se tomó la eliminación "
                 "que muestra el feed de bajas.",
-                "En R4 el marcador del replay no dice quién ganó y el feed de bajas tampoco: "
-                "su resultado puede estar mal.",
+                "En R4 el marcador del replay no dice quién ganó, y tampoco el feed de bajas ni "
+                "la ronda siguiente: no cuenta como ganada ni como perdida.",
             ],
         )
+        muda = partida.rounds.get(number=3)
+        self.assertEqual(
+            (muda.win_condition, muda.win_condition_certain, muda.possible_plant),
+            ("", False, False),
+        )
+        self.assertEqual([t["won"] for t in muda.teams], [False, False])
+        self.assertEqual(set(muda.players.values_list("won", "one_vx")), {(False, 0)})
+
+    def test_el_aviso_de_varias_sin_ganador_va_en_plural(self):
+        partida = self._importar([((0, 0), (0, 0), b""), ((0, 0), (1, 1), b"")])
+        self.assertEqual(
+            partida.warnings,
+            [
+                "En R1 y R2 el marcador del replay no dice quién ganó, y tampoco el feed de bajas "
+                "ni la ronda siguiente: no cuentan como ganadas ni como perdidas.",
+            ],
+        )
+
+    def test_una_ronda_que_decide_la_siguiente_no_lleva_aviso(self):
+        partida = self._importar([((0, 0), (0, 0), b""), ((1, 0), (1, 1), b"")])
+        primera, segunda = partida.rounds.order_by("number")
+        self.assertEqual((primera.my_team_won, segunda.my_team_won), (False, True))
+        self.assertEqual(primera.win_condition, "ObjectiveOrTime")
+        self.assertEqual(partida.warnings, [])
 
     def test_sin_rondas_mudas_no_hay_aviso(self):
         partida = self._importar([((0, 0), (0, 1), b""), ((0, 1), (1, 1), b"")])

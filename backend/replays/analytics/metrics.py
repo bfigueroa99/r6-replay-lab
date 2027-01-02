@@ -25,6 +25,8 @@ one_vx         1vX de r6-dissect, pero quien se fue (PlayerLeave) esta fuera de 
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from django.conf import settings
 
 #: Default si Django no esta configurado (los tests del parser corren sueltos).
@@ -486,12 +488,14 @@ def one_vx(eventos: list[dict], team_of: dict[str, int], ganador: int | None) ->
       `bajas_a_rivales`. r6-dissect lo suma: matar a tu ultimo compañero con
       los rivales ya muertos daba un 1v1 que nunca existio.
 
-    Sin abandonos ni teamkills da exactamente lo de r6-dissect, incluidas sus
-    rarezas: una baja repetida descuenta dos veces y sin ganador conocido
-    cuenta el equipo 0.
+    Sin abandonos ni teamkills da exactamente lo de r6-dissect, incluida una
+    rareza: una baja repetida descuenta dos veces. Sin ganador conocido nadie
+    tiene 1vX (r6-dissect se lo da al equipo 0): un clutch es una ronda ganada.
     """
     valor = dict.fromkeys(team_of, 0)
-    equipo = 0 if ganador is None else ganador
+    if ganador is None:
+        return valor
+    equipo = ganador
 
     # primer recorrido: quien sale y cuando; los eventos que no cuentan
     # (sobre alguien que ya se fue, o el abandono de un muerto) quedan fuera
@@ -544,6 +548,24 @@ def one_vx(eventos: list[dict], team_of: dict[str, int], ganador: int | None) ->
     x += sum(1 for nick, t in team_of.items() if t != equipo and nick not in salida)
     valor[ultimo] = x
     return valor
+
+
+def cierre(
+    winner: int | None, jugadores: Iterable[tuple[int, bool]], clock_end: float, is_bomb: bool
+) -> tuple[str, bool, bool]:
+    """Condicion de victoria, si es certera, y si hubo un posible plant.
+
+    `jugadores` son pares (equipo, murio). Unica implementacion: la usan el
+    import y `recompute`. Sin ganador no hay condicion ni plant que inferir.
+    """
+    if winner is None:
+        return "", False, False
+    del_perdedor = [murio for equipo, murio in jugadores if equipo == winner ^ 1]
+    if del_perdedor and all(del_perdedor):
+        return "KilledOpponents", True, False
+    # sin datos del defuser en las temporadas nuevas no podemos separar
+    # plant/defuse de tiempo agotado; se marca como no certero.
+    return "ObjectiveOrTime", False, bool(is_bomb and clock_end > 5)
 
 
 def analyse_round(round_data: dict, window: float | None = None) -> dict:
@@ -671,8 +693,6 @@ def analyse_round(round_data: dict, window: float | None = None) -> dict:
 
     # ---------------------------------------------------------------- resultado
     winner = equipo_ganador(teams)
-    loser = None if winner is None else winner ^ 1
-
     team_sizes: dict[int, int] = {}
     team_deaths: dict[int, int] = {}
     for m in metrics.values():
@@ -681,24 +701,13 @@ def analyse_round(round_data: dict, window: float | None = None) -> dict:
         if m["died"]:
             team_deaths[t] = team_deaths.get(t, 0) + 1
 
-    wiped = (
-        loser is not None
-        and team_sizes.get(loser, 0) > 0
-        and team_deaths.get(loser, 0) >= team_sizes.get(loser, 0)
-    )
     clock_end = float(round_data.get("clockEnd") or 0)
-    is_bomb = (round_data.get("gamemode") or {}).get("name") == BOMB_MODE
-
-    if wiped:
-        win_condition, certain = "KilledOpponents", True
-    elif winner is None:
-        win_condition, certain = "", False
-    else:
-        # sin datos del defuser en las temporadas nuevas no podemos separar
-        # plant/defuse de tiempo agotado; se marca como no certero.
-        win_condition, certain = "ObjectiveOrTime", False
-
-    possible_plant = bool(is_bomb and not wiped and clock_end > 5 and winner is not None)
+    win_condition, certain, possible_plant = cierre(
+        winner,
+        [(m["team_index"], m["died"]) for m in metrics.values()],
+        clock_end,
+        (round_data.get("gamemode") or {}).get("name") == BOMB_MODE,
+    )
 
     for m in metrics.values():
         m["won"] = winner is not None and m["team_index"] == winner

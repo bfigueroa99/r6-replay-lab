@@ -82,6 +82,14 @@ describe('celdasConPocaMuestra', () => {
     datos.rows[1].Defense = celda(29, 50)
     expect(celdasConPocaMuestra(datos)).toHaveLength(1)
   })
+
+  it('cuenta las rondas con ganador, las mismas del paréntesis', () => {
+    const conGanador = (n) => ({ rows: [fila('0-45', celda(40, 50, { rounds_decided: n }))] })
+    expect(celdasConPocaMuestra(conGanador(30))).toEqual([])
+    expect(celdasConPocaMuestra(conGanador(29))).toHaveLength(1)
+    // sin ninguna no hay porcentaje del que desconfiar
+    expect(celdasConPocaMuestra(conGanador(0))).toEqual([])
+  })
 })
 
 describe('respuesta ausente', () => {

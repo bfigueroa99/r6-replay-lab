@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 
+from . import ganador
 from .constants import (
     ATTACK,
     BATTLEYE,
@@ -334,6 +335,10 @@ def read_defuser_timer(r) -> None:
     if 0 <= r.last_defuser_player_index < len(r.players):
         username = r.players[r.last_defuser_player_index].get("username", "")
         _append(r, {"type": kind, "username": username})
+    elif kind == DEFUSER_PLANT_COMPLETE:
+        # el plant existio aunque no se sepa de quien: es lo unico que le queda a
+        # `recompute` para no darle la ronda a la defensa por un ataque muerto
+        _append(r, {"type": kind, "username": ""})
 
 
 # ------------------------------------------------------------------ scoreboard
@@ -375,43 +380,100 @@ def read_scoreboard_score(r) -> None:
 # ------------------------------------------------------------------ fin de ronda
 
 
-def ganador_por_marcador(teams: list[dict]) -> int | None:
-    """El unico equipo cuyo marcador sube en la ronda, `None` si no hay uno solo."""
-    suben = [i for i, t in enumerate(teams) if t["startingScore"] < t["score"]]
-    return suben[0] if len(suben) == 1 else None
-
-
-def ganador_por_eliminacion(r, planter: int) -> int | None:
-    """El rival del unico equipo que el feed muestra muerto entero, solo en bomba.
-
-    Se cuentan victimas distintas: el feed puede traer dos veces a la misma. Con
-    los atacantes muertos despues de un plant no se sabe si exploto la bomba.
-    """
+def _ganador_por_feed(r) -> int | None:
+    """La eliminacion del feed, solo en bomba: en otro modo no cierra la ronda."""
     if r.header.get("gamemode") != BOMB:
         return None
-    victimas = set()
+    muertos = set()
     for u in r.match_feedback:
         if u["type"] == KILL:
-            victimas.add(u.get("target", ""))
+            muertos.add(u.get("target", ""))
         elif u["type"] == DEATH:
-            victimas.add(u.get("username", ""))
-    caidos = []
-    for i in range(len(r.teams)):
-        nicks = [p.get("username", "") for p in r.players if p.get("teamIndex", 0) == i]
-        if nicks and victimas.issuperset(nicks):
-            caidos.append(i)
-    if len(caidos) != 1:
-        return None
-    caido = caidos[0]
-    if (r.planted or planter > -1) and r.teams[caido].get("role") != DEFENSE:
-        return None
-    return caido ^ 1
+            muertos.add(u.get("username", ""))
+    return ganador.por_eliminacion(
+        [(p.get("username", ""), p.get("teamIndex", 0)) for p in r.players],
+        muertos,
+        [t.get("role", "") for t in r.teams],
+        r.planted or any(u["type"] == DEFUSER_PLANT_COMPLETE for u in r.match_feedback),
+    )
+
+
+def _equipo_de(r, username: str) -> int | None:
+    i = r.player_index_by_username(username)
+    return r.players[i].get("teamIndex", 0) if i > -1 else None
+
+
+def declarar_ganador(r, winner: int | None, source: str) -> None:
+    """Anota quien gano una ronda de Y9S4 o posterior y de donde salio.
+
+    El feed solo aporta la condicion, y solo si apunta al ganador. Con `None`
+    nadie gano y no hay condicion que decir.
+    """
+    r.header["winnerSource"] = source
+    for i, t in enumerate(r.teams):
+        t["won"] = i == winner
+        t["winCondition"] = ""
+    if winner is None:
+        return
+
+    loser = winner ^ 1
+    planto = desactivo = None
+    bajas = 0
+    for u in r.match_feedback:
+        kind = u["type"]
+        if kind in (KILL, DEATH):
+            victima = u.get("target" if kind == KILL else "username", "")
+            bajas += _equipo_de(r, victima) == loser
+        elif kind == DEFUSER_PLANT_COMPLETE:
+            autor = u.get("username", "")
+            planto = _equipo_de(r, autor) if autor else None
+        elif kind == DEFUSER_DISABLE_COMPLETE:
+            equipo = _equipo_de(r, u.get("username", ""))
+            desactivo = desactivo if equipo is None else equipo
+
+    if desactivo == winner:
+        condicion = DISABLED_DEFUSER
+    elif planto == winner:
+        condicion = DEFUSED_BOMB
+    elif r.header.get("gamemode") == BOMB:
+        # sin jugadores del perdedor se asume un equipo de cinco
+        del_perdedor = sum(1 for p in r.players if p.get("teamIndex", 0) == loser) or 5
+        condicion = KILLED_OPPONENTS if bajas >= del_perdedor else TIME
+    else:
+        condicion = ""
+    r.teams[winner]["winCondition"] = condicion
+
+
+def mirar_ronda_siguiente(rondas: list) -> None:
+    """Resuelve las rondas sin ganador con el marcador inicial de la siguiente.
+
+    La siguiente es la `N + 1` exacta: con un archivo que falta en el medio no
+    se sabe quien gano cada una. Los nombres tienen que venir en el mismo orden
+    en las dos cabeceras, por si los indices de los equipos se cruzaran.
+    """
+    por_numero = {r.header.get("roundNumber", 0): r for r in rondas}
+    for r in rondas:
+        if r.header.get("winnerSource") != "unknown":
+            continue
+        siguiente = por_numero.get(r.header.get("roundNumber", 0) + 1)
+        if siguiente is None or _nombres(siguiente) != _nombres(r):
+            continue
+        winner = ganador.por_ronda_siguiente(_iniciales(r), _iniciales(siguiente))
+        if winner is not None:
+            declarar_ganador(r, winner, "next")
+
+
+def _nombres(r) -> list[str]:
+    return [t.get("name", "") for t in r.teams]
+
+
+def _iniciales(r) -> list[int]:
+    return [t.get("startingScore", 0) for t in r.teams]
 
 
 def round_end(r) -> None:
     """Determina quien gano la ronda y por que condicion."""
     planter = -1
-    disabler = -1
     deaths: dict[int, int] = {}
     sizes: dict[int, int] = {}
     roles: dict[int, str] = {}
@@ -436,41 +498,26 @@ def round_end(r) -> None:
                 t = r.players[i].get("teamIndex", 0)
                 deaths[t] = deaths.get(t, 0) + 1
         elif kind == DEFUSER_PLANT_COMPLETE:
-            planter = r.player_index_by_username(u.get("username", ""))
+            # "" es un plant sin autor: no es de quien la cabecera dejo sin nombre
+            autor = u.get("username", "")
+            planter = r.player_index_by_username(autor) if autor else -1
         elif kind == DEFUSER_DISABLE_COMPLETE:
             i = r.player_index_by_username(u.get("username", ""))
-            if i > -1:
-                disabler = i
-                if r.code_version < Y9S4:
-                    t = r.players[i].get("teamIndex", 0)
-                    r.teams[t]["won"] = True
-                    r.teams[t]["winCondition"] = DISABLED_DEFUSER
-                    return
+            if i > -1 and r.code_version < Y9S4:
+                t = r.players[i].get("teamIndex", 0)
+                r.teams[t]["won"] = True
+                r.teams[t]["winCondition"] = DISABLED_DEFUSER
+                return
 
     if r.code_version >= Y9S4:
         # la cabecera es la misma fuente que el marcador de la partida: manda
-        # sobre el feed, que solo aporta la condicion si apunta al ganador. Si no
-        # sube uno solo, desempata la eliminacion; sin ella queda uno supuesto y
-        # `winnerSource` lo dice, para que quien importa pueda avisar.
-        winner, source = ganador_por_marcador(r.teams), "score"
+        # sobre el feed. Si no sube uno solo, desempata la eliminacion; sin ella
+        # la ronda queda sin ganador hasta que `mirar_ronda_siguiente` la mire.
+        winner = ganador.por_marcador(_iniciales(r), [t.get("score", 0) for t in r.teams])
+        source = "score"
         if winner is None:
-            winner, source = ganador_por_eliminacion(r, planter), "feed"
-        if winner is None:
-            winner = 0 if r.teams[0]["startingScore"] < r.teams[0]["score"] else 1
-            source = "unknown"
-        loser = winner ^ 1
-        r.header["winnerSource"] = source
-        r.teams[winner]["won"] = True
-        r.teams[loser]["won"] = False
-        if disabler > -1 and r.players[disabler].get("teamIndex", 0) == winner:
-            r.teams[winner]["winCondition"] = DISABLED_DEFUSER
-        elif planter > -1 and r.players[planter].get("teamIndex", 0) == winner:
-            r.teams[winner]["winCondition"] = DEFUSED_BOMB
-        elif r.header.get("gamemode") == BOMB:
-            if deaths.get(loser, 0) >= sizes.get(loser, 5):
-                r.teams[winner]["winCondition"] = KILLED_OPPONENTS
-            else:
-                r.teams[winner]["winCondition"] = TIME
+            winner, source = _ganador_por_feed(r), "feed"
+        declarar_ganador(r, winner, source if winner is not None else "unknown")
         return
 
     if planter > -1:

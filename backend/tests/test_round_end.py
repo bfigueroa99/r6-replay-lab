@@ -212,7 +212,8 @@ class RoundEndTests(SimpleTestCase):
         r = LectorFalso(version=Y9S4, **extra)
         r.match_feedback = list(eventos)
         events.round_end(r)
-        self.assertEqual([t["won"] for t in r.teams].count(True), 1)
+        ganadores = 0 if r.header["winnerSource"] == "unknown" else 1
+        self.assertEqual([t["won"] for t in r.teams].count(True), ganadores)
         return r
 
     def test_y9s4_marcador_mudo_y_un_equipo_muerto_gana_el_otro(self):
@@ -243,9 +244,7 @@ class RoundEndTests(SimpleTestCase):
 
     def test_y9s4_marcador_mudo_una_victima_repetida_no_es_un_equipo_muerto(self):
         bajas = [kill("A0", "B0"), kill("A1", "B0"), *(kill("A0", f"B{n}") for n in (1, 2, 3))]
-        r = self._mudo(bajas)
-        self.assertEqual(r.header["winnerSource"], "unknown")
-        self.assertTrue(r.teams[1]["won"])
+        self.assertEqual(self._mudo(bajas).header["winnerSource"], "unknown")
 
     def test_y9s4_marcador_mudo_ataque_muerto_tras_un_plant_no_desempata(self):
         # la bomba puede haber explotado con los atacantes ya muertos
@@ -273,7 +272,7 @@ class RoundEndTests(SimpleTestCase):
         r.match_feedback = [kill("A0", f"B{n}") for n in range(5)]
         events.round_end(r)
         self.assertEqual(r.header["winnerSource"], "unknown")
-        self.assertEqual(resultado(r), [(False, ""), (True, "")])
+        self.assertEqual(resultado(r), [(False, ""), (False, "")])
 
     def test_y9s4_el_origen_del_ganador(self):
         bajas = [kill("A0", f"B{n}") for n in range(5)]
@@ -341,9 +340,15 @@ class DefuserTimerTests(SimpleTestCase):
             ],
         )
 
-    def test_defuser_con_id_desconocido_no_agrega_eventos(self):
+    def test_defuser_con_id_desconocido_agrega_el_plant_sin_autor(self):
         r = LectorFalso(telemetria=bloque_timer(b"0.00", bytes([9, 9, 9, 9])) + b"\0")
         events.read_defuser_timer(r)
-        self.assertEqual(r.match_feedback, [])
         # el plant existio aunque el autor no se pueda atribuir
+        self.assertEqual(feed(r), [(DEFUSER_PLANT_COMPLETE, "")])
         self.assertIs(r.planted, True)
+
+    def test_una_desactivacion_sin_autor_no_agrega_nada(self):
+        r = LectorFalso(telemetria=bloque_timer(b"0.00", bytes([9, 9, 9, 9])) + b"\0")
+        r.planted = True
+        events.read_defuser_timer(r)
+        self.assertEqual(r.match_feedback, [])

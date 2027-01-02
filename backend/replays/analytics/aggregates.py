@@ -5129,6 +5129,17 @@ def _veredicto(delta, ruido, direccion) -> str | None:
     return "mejor" if mejoro else "peor"
 
 
+def _pocas_con_ganador(actual: dict, previo: dict, minimo: int) -> bool:
+    """Si al winrate de algun periodo le faltan ganadores para llegar a `minimo`.
+
+    Los minimos de la comparacion cuentan rondas jugadas, y el winrate sale solo
+    de las que tienen ganador: con una por periodo la banda daria 0 y cualquier
+    cambio pareceria seguro. Un periodo mas corto que `minimo` no entra aca: lo
+    avisa `enough_sample`.
+    """
+    return any(f["rounds_decided"] < min(minimo, f["rounds"]) for f in (actual, previo))
+
+
 def _corte_por_periodo(actual, previo, baseline, campos, labels, min_rows) -> list[dict]:
     """Winrate y rating de cada grupo en los dos periodos, con su veredicto.
 
@@ -5150,6 +5161,7 @@ def _corte_por_periodo(actual, previo, baseline, campos, labels, min_rows) -> li
             if cur["winrate"] is None or prev["winrate"] is None
             else round(cur["winrate"] - prev["winrate"], 1)
         )
+        pocas = _pocas_con_ganador(cur, prev, min_rows)
         ruido = _ruido(
             cur["winrate"], cur["rounds_decided"], prev["winrate"], prev["rounds_decided"]
         )
@@ -5167,7 +5179,7 @@ def _corte_por_periodo(actual, previo, baseline, campos, labels, min_rows) -> li
                 "previous_winrate": prev["winrate"],
                 "delta": delta,
                 "noise": ruido,
-                "verdict": _veredicto(delta, ruido, "up"),
+                "verdict": None if pocas else _veredicto(delta, ruido, "up"),
                 "current_rating": cur["rating"],
                 "previous_rating": prev["rating"],
                 "rating_delta": rating_delta,
@@ -5280,6 +5292,9 @@ def compare_periods(
     for clave, label, sufijo, direccion, campo_muestra in COMPARE_METRICS:
         ahora, antes = fila_actual.get(clave), fila_previa.get(clave)
         delta = None if (ahora is None or antes is None) else round(ahora - antes, 2)
+        pocas = campo_muestra == "rounds_decided" and _pocas_con_ganador(
+            fila_actual, fila_previa, min_rounds
+        )
         ruido = (
             _ruido(ahora, fila_actual.get(campo_muestra), antes, fila_previa.get(campo_muestra))
             if campo_muestra
@@ -5295,7 +5310,7 @@ def compare_periods(
                 "previous": antes,
                 "delta": delta,
                 "noise": ruido,
-                "verdict": _veredicto(delta, ruido, direccion),
+                "verdict": None if pocas else _veredicto(delta, ruido, direccion),
             }
         )
 
@@ -5874,7 +5889,10 @@ def data_health(**filters) -> dict:
         # que no estan en la muestra que se esta mirando
         "matches": qs.values("round__match_id").distinct().count(),
         "rounds_without_site": rounds.filter(site="").count(),
-        "rounds_uncertain_win_condition": rounds.filter(win_condition_certain=False).count(),
+        # sin ganador no hay condicion que inferir: esas no van en la nota del Inicio
+        "rounds_uncertain_win_condition": rounds.filter(
+            win_condition_certain=False, my_team_won__isnull=False
+        ).count(),
         "rounds_possible_plant": rounds.filter(possible_plant=True).count(),
         "trade_window": trade_window(),
         "assists_available": qs.filter(assists__gt=0).exists(),
