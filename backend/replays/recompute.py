@@ -4,9 +4,9 @@ Los trades se guardan calculados al importar, asi que cambiar
 `TRADE_WINDOW_SECONDS` no mueve nada por si solo. `clutch_vs` y `clutch_kills`
 tambien se rehacen aca: las partidas importadas antes de que existieran las
 columnas las tienen en 0. `one_vx` se rehace porque quien se fue (`PlayerLeave`) ya no
-cuenta como vivo (ficha 69) ni un teamkill como baja (ficha 171). Todo lo que hace falta para rehacer el calculo esta en la
-base: los eventos con su reloj y los jugadores con su equipo. No hay que abrir
-un solo `.rec`.
+cuenta como vivo (ficha 69) ni un teamkill como baja (ficha 171). Todo lo que
+hace falta para rehacer el calculo esta en la base: los eventos con su reloj y
+los jugadores con su equipo. No hay que abrir un solo `.rec`.
 
 Tambien rehace `Match.won` con la regla del tipo de partida: una partida
 importada con un `.rec` faltante pudo quedar como victoria o derrota con un
@@ -27,7 +27,8 @@ Las reglas no se reimplementan aca: se llama a las mismas
 `metrics.bajas_a_rivales`, `metrics.annotate_trades` (tambien marca la
 apertura devuelta y el vengador), `metrics.quien_te_venga`, `metrics.clutch_vs`,
 `metrics.clutch_kills`, `metrics.one_vx`, `metrics.cierre`, `pydissect.ganador`,
-`ingest.avisos_de_ganador` y `reglas_partida.resultado` que usa el import. Duplicarlas significaria numeros distintos segun por donde pasaste.
+`ingest.avisos_de_ganador` y `reglas_partida.resultado` que usa el import.
+Duplicarlas significaria numeros distintos segun por donde pasaste.
 """
 
 from __future__ import annotations
@@ -57,12 +58,11 @@ from .analytics.reglas_partida import regla_para, resultado
 from .ingest import SIN_MARCADOR, avisos_de_ganador
 from .models import Event, Match, Round, RoundPlayer
 
-PLANT_COMPLETE = "DefuserPlantComplete"
 #: Con cualquiera de estos hubo plant: desactivar empieza con la bomba plantada.
-HUBO_PLANT = (PLANT_COMPLETE, "DefuserDisableStart", "DefuserDisableComplete")
+HUBO_PLANT = ("DefuserPlantComplete", "DefuserDisableStart", "DefuserDisableComplete")
 
-#: Campos que se recalculan: el resultado, las bajas, los que dependen de la ventana de trade (con la
-#: apertura devuelta y quien te venga) y el clutch.
+#: Campos que se recalculan: el resultado, las bajas, los que dependen de la ventana
+#: de trade (con la apertura devuelta y quien te venga) y el clutch.
 CAMPOS = (
     "kills", "headshots", "was_traded", "trade_kills", "untraded_death", "kst", "clutch_vs",
     "one_vx", "opening_kill_traded", "clutch_kills", "avenged_me", "alive_not_avenged_me", "won",

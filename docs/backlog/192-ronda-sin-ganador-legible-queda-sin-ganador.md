@@ -165,6 +165,28 @@ OMC: plan=APPROVE (pasada propia, sin subagentes, modo deliberado, 2 vueltas: la
 
 ## Implementacion
 
+(dev 20270102T0622Z-r6it64) Como el diseno. Cambiaron los ocho tests que decia el diseno y ninguno mas de los que habia.
+
+**Repetido sobre este codigo** (399 partidas al azar, 1605 rondas de diez jugadores, `.rec` sinteticos, bases propias): importadas con dev y despues `recompute`, contra importadas con esta rama. Iguales 1598;
+las siete restantes, y las 26 partidas cuyo aviso difiere, tienen un plant sin autor (el limite aceptado). `--dry-run` no escribio nada (volcado identico) y anuncio lo mismo que despues se escribio: 324 rondas
+cambian y 174 quedan sin ganador. Segunda corrida: 0 cambios.
+
+**Sumado por lo que dejo la revision de la 191:**
+- Progreso: *Rondas ganadas* no da veredicto si a un periodo le faltan ganadores y le quedan menos de 20 rondas con ganador (10 en cada fila de mapa u operador). El numero y la banda salen igual. Sin ganadores
+  faltantes nada cambia: el periodo corto lo sigue cubriendo el aviso de muestra insuficiente. Vale tambien para «Tu forma contra tu historial». Tests: `PocasRondasConGanadorTests`.
+- Los dos LOW: el Coach dice «1 ronda con ganador», y el aviso de «Rondas cortas y largas» cuenta las rondas con ganador.
+
+**Desvios y bordes:**
+- Un plant sin autor no se le atribuye a un jugador sin nombre en la cabecera (en las dos ramas de version): antes ese evento no existia.
+- `recompute` rehace tambien una ronda sin jugadores guardados, como `--force`.
+- Si `Round.teams` no dice cual es el tuyo, se usa `Match.my_team_index`, para no dar por perdida una ronda ganada.
+
+**Queda como idea, sin hacer:** los minimos de las senales del Coach (mapa 15, operador 12, sitio y spawn 8, sesion 30) y los avisos «pocas rondas» de las demas tablas siguen en rondas jugadas.
+
+Skills: no aplica. Skills del repo: test-driven-development (`test_ganador` en rojo por el modulo que faltaba; cuatro de Progreso y Coach y uno de vitest en rojo antes del arreglo), ux-copy,
+verification-before-completion. De turno: ux-copy (skillsf99).
+OMC: plan=— · revisión=0 hallazgos abiertos (pasada propia, sin subagente) · verificación=—
+
 ## Revision
 
 ## QA
