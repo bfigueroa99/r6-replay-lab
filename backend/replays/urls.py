@@ -35,6 +35,7 @@ urlpatterns = [
     path("duels/closing/", views.closing_kills, name="closing"),
     path("duels/rival-clutches/", views.rival_clutches, name="rival-clutches"),
     path("duels/thrown-advantage/", views.thrown_advantage, name="thrown-advantage"),
+    path("duels/by-alive/", views.win_by_alive, name="win-by-alive"),
     path("sessions/", views.sessions, name="sessions"),
     path("compare/", views.compare, name="compare"),
     path("players/<int:pk>/", views.player_detail, name="player-detail"),

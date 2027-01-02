@@ -70,6 +70,7 @@ COMPARADAS = {
     "site-after-loss", "operators-pool", "operators-after-result", "death-state",
     "thrown-advantage", "kill-state", "closing", "defense-opener", "spawn-after-result", "lost-alive",
     "rounds-by-site", "round-search", "maps-weekly", "first-kill", "rival-clutches",
+    "win-by-alive",
 }
 
 #: Rutas que muestran partidas o inventario, no numeros agregados.
@@ -176,6 +177,7 @@ class _ConPartidaX(TestCase):
             "duels": "/api/duels/",
             "death-state": "/api/duels/death-state/",
             "rival-clutches": "/api/duels/rival-clutches/",
+            "win-by-alive": "/api/duels/by-alive/",
             "sessions": "/api/sessions/",
             "compare matches": "/api/compare/?by=matches&n=2",
             "compare days": "/api/compare/?by=days&n=1",
@@ -256,7 +258,8 @@ class ExcluidaIgualQueSinImportarTests(_ConPartidaX):
         _excluir(self.client, self.x.pk)
         sin_x = self._capturar()
         for nombre in ("filters", "overview", "overview session", "teammates", "duels",
-                       "sessions", "coach", "trends", "operators", "positioning", "rival-clutches"):
+                       "sessions", "coach", "trends", "operators", "positioning", "rival-clutches",
+                       "win-by-alive"):
             self.assertNotEqual(_normalizar(con_x[nombre]), _normalizar(sin_x[nombre]), nombre)
 
     def test_la_partida_x_cambia_el_csv_por_partida(self):
