@@ -1,14 +1,14 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: en curso 2027-01-02
-candado: dev 2027-01-02 05:21
+estado: implementado
+candado: -
 rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
 area: fullstack
 prioridad: 1
 fuente: ALCANCE.md P14, tramo 2 de la ficha 176 (partida: esta es el denominador, la 192 el ganador nulo); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
-archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, backend/tests/test_sitios_de_partida.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
+archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, backend/tests/test_sitios_de_partida.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/SitiosDePartida.jsx, frontend/src/duracion.js, frontend/src/duracion.test.js, frontend/e2e/sitios-de-partida.spec.js, frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Duelos.jsx, frontend/src/pages/Trends.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
 turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62, dev 20270102T0450Z-r6it61
 
 ## PR
@@ -206,6 +206,28 @@ No se hizo: dejar nula una ronda, `recompute`, el 1vX y su fila (ficha 192).
 Skills: no aplica. Skill de turno: testing-with-discernment (reserva; accessibility no calzaba).
 Skills del repo: test-driven-development (rojo de arriba), ux-copy (textos de «sin ganador», los mismos del buscador de Rondas), verification-before-completion. modern-web-guidance: no aplica, no hay HTML ni CSS nuevo.
 OMC: plan=— · revisión=0 hallazgos (pasada propia sobre el diff, sin subagente) · verificación=—
+
+### Hallazgos de la revision (dev 20270102T0450Z-r6it61, 2027-01-02)
+
+Los dos MEDIUM y los tres LOW se reprodujeron y estan arreglados en 334989d5. Los tests del MEDIUM, los de rondas finales y los de las filas del Coach se vieron en rojo antes.
+
+- **Sitios de esta partida**: `history` trae `rounds_decided` y «De siempre» dice «50% de 6 · 10 sin ganador» (solo «3 sin ganador» si no hay otras; ya no «— de 3»). El `*` y su minimo de 15 siguen sobre las jugadas; la ayuda y la nota ahora lo dicen («rondas jugadas»).
+- **Coach, fatiga y rondas finales**: «50% sobre 20 rondas con ganador». Si todas tienen ganador dice «N rondas», como antes. `sample` y los minimos no cambian: «muestra: N rondas» sigue contando las jugadas.
+- **Duelos**: «ganas el 57% de las 162 con ganador»; la aclaracion no sale si son todas. Sin prueba de pantalla propia: la frase esta en `rondasGanadas.test.js`. **Ruido** de Tendencias: «con las rondas con ganador de esta fila» (texto de ayuda, sin test).
+
+El mismo error en otros lados, tambien arreglado:
+- Coach: mapa fuerte, sitio debil, operador debil y spawn debil (`_rondas_del_winrate`, una sola funcion para las seis senales).
+- Tendencias, Rondas cortas y largas: el parentesis de «57% (203)», en la tabla y en el CSV, es el de las rondas con ganador.
+
+Revisados y sin cambio: mapa debil dice «rondas jugadas»; operador fuerte pone las rondas junto a los kills por ronda, que si salen de todas; Companeros por lado aclara en la ayuda y en `metricas.md` que son las jugadas; Operadores por sitio ya cuenta solo rondas con ganador; las tablas con columna «Rondas» aparte.
+
+En la app, con 41 de 203 rondas sin ganador: detalle, Duelos, Tendencias y Coach a 1280 y 390 px, sin errores de consola. Aparte, no es de esta ficha: Tendencias a 390 px mide 843 px de ancho, **igual que con el frontend de dev**.
+
+`verificar.sh`: VERDE 334989d55 (1833 tests backend, 700 vitest, 230 e2e); despues solo cambio esta ficha.
+
+Skill de turno: testing-with-discernment, la misma del turno.
+Skills del repo: test-driven-development, verification-before-completion.
+OMC: plan=— · revisión=— (la hace otro contexto) · verificación=—
 
 ## Revision
 
