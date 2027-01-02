@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
-estado: implementado
-candado: revisor 2027-01-02 04:04
+estado: revisado
+candado: -
 rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 3
 fuente: ALCANCE.md F20 y R8 ([matchanalytics.eu](https://matchanalytics.eu/), «Best Site (with winrate)»)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/tests/test_sitios_de_partida.py, frontend/src/sitiosDePartida.js, frontend/src/sitiosDePartida.test.js, frontend/src/components/SitiosDePartida.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/sitios-de-partida.spec.js, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
-turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0259Z-r6it49, dev 20261226T0931Z-cY3Cdu6
+turnos: po 20261223T2302Z-r6it29, arquitecto 20261224T0004Z-r6it32, dev 20261224T0259Z-r6it49, dev 20261226T0931Z-cY3Cdu6, revisor 20270102T0404Z-r6it54
 
 ## PR
 
@@ -116,6 +116,30 @@ Skills del repo: verification-before-completion (verde a la vista arriba), test-
 OMC: plan=— · revisión=0 hallazgos (pasada propia del diff contra el diseno, sin subagente) · verificación=—
 
 ## Revision
+
+2027-01-02 sobre abd8c581 (revisor 20270102T0404Z-r6it54), con dev b18b801f (la #192 de la 176) fusionado sin conflictos. Diff leido antes que esta ficha. **Aprobar**, sin CRITICAL, HIGH ni MEDIUM.
+
+- **Cuenta aparte** en la app con `seed_demo`, desde las rondas del JSON de cada detalle: 29 partidas, 63 filas (61 con historial), 0 diferencias en orden, rondas, ganadas, perdidas, winrate y aviso.
+- **Mutaciones:** 8 de 8 caen (version del mapa, la propia partida, orden jugado, ronda sin lado, 14 contra 15, la consulta de mas sin filas, la ronda sin ganador como perdida, otro denominador).
+- **Recorrido de clics** (click-path-audit): partida anterior y volver atras cambian las filas por las de esa partida; excluirla y volver a contarla no mueve el panel, como dice `metricas.md`. Consola limpia.
+- **Criterios:** los seis cubiertos por los tests que nombra Implementacion. El diff toca fuera de `archivos:` solo el comentario de `test_excluir_partida.py`, que el diseno pedia.
+- **Con la 191:** cuando la ronda sin ganador salga del winrate, «De siempre» cambia junto con *Por mapa y sitio*; la 191 ya lo lista. No se toca aca.
+
+Hallazgos que no frenan:
+
+- [bug] [LOW] frontend/src/components/SitiosDePartida.jsx:43
+  Que pasa: la nota de la raya dice «es la primera vez que juegas ese sitio de ese lado» aunque lo hayas jugado en otra version del mapa.
+  Por que es cierto: el historial filtra por `map_id`; con rondas en ese sitio y lado solo en la version vieja da 0 y sale la raya (`test_no_mezcla_versiones_del_mapa_ni_lados` fija ese filtro).
+  Arreglo sugerido: decir lo de `metricas.md`, «— no hay otra ronda tuya en ese sitio y lado de este mapa, sin contar las excluidas».
+- [estilo] [LOW] frontend/src/components/SitiosDePartida.jsx:17
+  Que pasa: a 360 px de ancho «Perdidas» y «De siempre», la comparacion que da sentido al panel, quedan fuera de la vista.
+  Por que es cierto: captura a 360 x 800 con la ultima partida de `seed_demo`; se llega desplazando la tabla y la pagina no desborda (0 px), pero las notas del * y la raya hablan de una columna que no se ve.
+  Arreglo sugerido: poner «De siempre» despues de Lado.
+
+`verificar.sh`: VERDE abd8c5819 (1794 tests backend, 663 vitest, 224 e2e); despues solo cambio esta ficha.
+
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
