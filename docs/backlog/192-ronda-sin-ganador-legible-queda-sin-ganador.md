@@ -1,8 +1,8 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
-estado: disenado
-candado: -
-rama: -
+estado: en curso 2027-01-02
+candado: dev 2027-01-02 06:23 UTC
+rama: claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador
 tipo: bug
 epica: datos-nuevos-del-parser
 area: fullstack
