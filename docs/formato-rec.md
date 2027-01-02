@@ -80,6 +80,15 @@ Desde Y9S4 el ganador de la ronda sale de comparar `teamscore` con
 `startingteamscore`, y manda sobre el kill feed: un defuse o un plant solo
 aporta la condicion de victoria si apunta al mismo equipo.
 
+El marcador no alcanza si no sube para ninguno de los dos o si sube para ambos.
+Ahi, y solo en bomba, desempata el feed: si muestra a un unico equipo muerto
+entero, gana el otro. Si tampoco, la ronda conserva un ganador supuesto (el
+equipo 0 si su marcador subio, si no el 1) y la partida avisa en cuales paso.
+El desempate tiene un limite: con un plant leido y los atacantes muertos no se
+usa, porque la bomba pudo explotar, pero en temporadas nuevas el plant casi nunca
+se lee, asi que una ronda ganada por la bomba con el ataque muerto puede salir
+como ganada por la defensa.
+
 `teamname1` suele venir como `"YOUR TEAM"`: es el equipo del que grabo.
 
 ### La telemetria
