@@ -1,7 +1,7 @@
 # 177. Cuantos quedaban vivos en cada momento de la ronda
 
-estado: implementado
-candado: revisor 2027-01-02 04:04
+estado: revisado
+candado: -
 rama: claude/equipo-dev/177-linea-de-vivos-de-la-ronda
 tipo: funcionalidad
 epica: revision-de-rondas
@@ -9,7 +9,7 @@ area: frontend
 prioridad: 3
 fuente: ALCANCE.md F13; `replica/features.csv`, «Como cambia la ventaja numerica dentro de la ronda» (should, partial)
 archivos: frontend/src/lineaDeVivos.js, frontend/src/lineaDeVivos.test.js, frontend/src/casosLineaDeVivos.json, frontend/src/pages/MatchDetail.jsx, frontend/src/styles.css, frontend/e2e/linea-de-vivos.spec.js, backend/tests/test_casos_linea_de_vivos.py, docs/metricas.md
-turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0259Z-r6it49
+turnos: po 20261224T0123Z-r6it38, arquitecto 20261224T0128Z-r6it39, dev 20261224T0259Z-r6it49, revisor 20270102T0404Z-r6it55
 
 ## PR
 
@@ -112,6 +112,34 @@ Skills del repo: test-driven-development (rojo arriba), modern-web-guidance (`ac
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+### Revision 2027-01-02 sobre 5a01c2d1 (revisor 20270102T0404Z-r6it55)
+
+Veredicto: **aprobar**. Primero el diff a ciegas, con `revision.md`; despues esta ficha. Rama fusionada con dev b18b801f (trae la 176), sin conflictos.
+
+- [bug] [LOW] `frontend/src/lineaDeVivos.js:41`
+  Que pasa: un abandono en la preparacion cuyo reloj coincide con el ultimo de la ronda gasta el `finalVisto`, y la primera baja con ese reloj sale sin su segundo.
+  Como reproducirlo: 2v2, `PlayerLeave B1` a 30 (preparacion), `Kill` de A1 a 100, `Kill` de B2 a 30: el ultimo paso queda «1v0» sin «150s». Falta un dato, no se inventa ninguno, y los vivos y el
+  +N salen bien. Pide un abandono en la preparacion (solo los traen los `.rec` anteriores a Y9S1) y la coincidencia del segundo.
+  Arreglo sugerido: que la salida a la que `segundoDe` le da 0 por irse en la preparacion no marque `finalVisto`, con ese caso en `casosLineaDeVivos.json`. No frena la entrega.
+
+Lo que se comprobo:
+
+- **Regla:** contra `ventaja_maxima`, 20.000 rondas al azar con una semilla propia (relojes repetidos, en 0 y cruzados, abandonos, nicks ajenos, los dos equipos) y las 203 rondas de `seed_demo`
+  por la API: 0 diferencias en el mayor +N. Una ronda sin salidas da `[]` y la API da `max_advantage` nulo.
+- **Nick contra jugador:** el servidor recorre por `player_id` y la tira por nick; los dos salen del mismo `.rec` (`ingest.py`, `players_by_name`), asi que no se separan con un cambio de nick.
+- **Tests:** siete mutaciones del modulo (reloj final, repetir el segundo final, preparacion, juntar, orden, `Death`, equipo vacio): cada una tira al menos un caso.
+- **Criterios:** 1, 3 y 5, los casos compartidos y el e2e del +N; 2, el texto «4v5» y su segundo, con contraste sobre el fondo de 5,2 (segundo) y 4,5 o mas (bordes); 4, `ronda sin bajas ni
+  abandonos: sin tira` y el e2e sin eventos, y sin tu fila usa `myTeam`, como el feed; 6, el e2e a 375 px. Ademas, a mano en la app real a 1280, 375 y 320 px: sin desplazamiento de costado, la tira
+  cambia con cada pestaña y la consola queda limpia.
+- **Reglas:** el diff no sale de `archivos:`; la fila de `metricas.md` esta y dice lo que hace el codigo; sin dependencias, red, `print` ni `console.log`.
+- **Cruce con la cola:** `git merge-tree` con la 173 y la 181, sin conflictos.
+- **Puerta:** verificar.sh VERDE 5a01c2d1 (1785 tests backend, 673 vitest, 225 e2e).
+
+Para QA: en `seed_demo` los segundos de la tira pueden bajar de un paso al siguiente (idea T7: los relojes del seed no van en orden). No es un bug de la tira.
+
+Skills: no aplica. Skill de turno: code-simplification (el modulo y el componente: nada que simplificar sin cambiar la regla). Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo (0 arreglados; pasada propia en los dos ejes, sin subagente) · verificación=—
 
 ## QA
 
