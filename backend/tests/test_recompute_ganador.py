@@ -189,6 +189,44 @@ class RecomputeGanadorTests(TestCase):
         recompute()
         self.assertIsNone(Round.objects.get(number=2).my_team_won)
 
+    def test_con_los_equipos_cruzados_no_usa_la_ronda_siguiente(self):
+        siguiente = Round.objects.get(number=3)
+        nombres = [t["name"] for t in siguiente.teams]
+        siguiente.teams = [
+            {**t, "name": n} for t, n in zip(siguiente.teams, reversed(nombres), strict=True)
+        ]
+        siguiente.save()
+        recompute()
+        self.assertIsNone(Round.objects.get(number=2).my_team_won)
+
+    def test_una_muerte_sin_autor_cuenta_para_la_eliminacion(self):
+        antes = Match.objects.get().warnings
+        Event.objects.filter(round__number=1, kind="Kill").update(
+            kind="Death", actor_name=YO, target_name=""
+        )
+        recompute()
+        # la siguiente da el mismo ganador: que lo decidio el feed se ve en el aviso
+        self.assertIs(Round.objects.get(number=1).my_team_won, False)
+        self.assertEqual(Match.objects.get().warnings, antes)
+
+    def test_fuera_de_bomba_no_usa_el_feed(self):
+        Match.objects.update(gamemode="SecureArea")
+        recompute()
+        self.assertFalse([a for a in Match.objects.get().warnings if "eliminación" in a])
+
+    def test_una_desactivacion_empezada_tambien_dice_que_hubo_plant(self):
+        Event.objects.filter(kind="DefuserPlantComplete").update(kind="DefuserDisableStart")
+        recompute()
+        self.assertIsNone(Round.objects.get(number=3).my_team_won)
+
+    def test_una_partida_excluida_se_corrige_y_sigue_excluida(self):
+        importada = foto()
+        como_la_regla_vieja()
+        Match.objects.update(excluded=True)
+        recompute()
+        self.assertEqual(foto(), importada)
+        self.assertTrue(Match.objects.get().excluded)
+
     def test_el_1vx_de_una_ronda_sin_marcadores_sale_de_lo_que_muestra_la_app(self):
         # como `seed_demo`: sin `score_after` ni `won`, solo `my_team_won`
         rnd = Round.objects.get(number=3)
