@@ -120,6 +120,17 @@ class DuracionTests(TestCase):
         self.assertEqual(celda["avg_duration_won"], 50.0)
         self.assertIsNone(celda["avg_duration_lost"])
 
+    def test_cada_celda_dice_de_cuantas_rondas_con_ganador_sale_su_winrate(self):
+        for numero, gano in enumerate((True, False, None, None, None)):
+            _ronda(self.match, numero, "Attack", gano=gano, fin=160)
+        datos = agg.by_round_length()
+        for celda in (_fila(datos, "0-45")["Attack"], _fila(datos, "0-45")["total"],
+                      datos["summary"]["total"]):
+            self.assertEqual(
+                (celda["rounds"], celda["rounds_decided"], celda["winrate"]), (5, 2, 50.0)
+            )
+        self.assertEqual(_fila(datos, "0-45")["Defense"]["rounds_decided"], 0)
+
     def test_el_resumen_junta_los_cuatro_tramos_sin_plant(self):
         _ronda(self.match, 0, "Attack", gano=True, fin=160)    # 20 s
         _ronda(self.match, 1, "Attack", gano=True, fin=20)     # 160 s
