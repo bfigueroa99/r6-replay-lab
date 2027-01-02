@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.test import TestCase
 
 from replays.analytics import aggregates as agg
-from replays.analytics.coach import build_insights
+from replays.analytics.coach import _rondas_del_winrate, build_insights
 
 from .factories import ME, make_event, make_match, make_round, make_round_player
 
@@ -397,6 +397,15 @@ class RondasSinGanadorTests(TestCase):
                 self.assertIn(texto, find(payload, clave)["detail"])
         # la muestra sigue siendo lo jugado
         self.assertEqual(find(payload, "sitio-debil")["sample"], 20)
+
+    def test_con_una_sola_ronda_con_ganador_va_en_singular(self):
+        self.assertEqual(
+            _rondas_del_winrate({"rounds": 9, "rounds_decided": 1}), "1 ronda con ganador"
+        )
+        self.assertEqual(
+            _rondas_del_winrate({"rounds": 9, "rounds_decided": 2}), "2 rondas con ganador"
+        )
+        self.assertEqual(_rondas_del_winrate({"rounds": 9, "rounds_decided": 9}), "9 rondas")
 
     def test_un_mapa_sin_ganador_en_un_lado_no_dice_cero(self):
         self._partida([True] * 20, index=0, map_name="Bank")

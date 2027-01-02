@@ -150,6 +150,16 @@ class QuerysetTests(TestCase):
         self.assertEqual(health["rounds"], 6)
         self.assertFalse(health["assists_available"])
 
+    def test_una_ronda_sin_ganador_no_infiere_su_condicion(self):
+        """La nota del Inicio cuenta condiciones inferidas: sin ganador no hay ninguna."""
+        match = make_match(map_name="Villa", index=1)
+        for n, won in enumerate((True, None)):
+            rnd = make_round(match, n, won=won)
+            rnd.win_condition_certain = False
+            rnd.save(update_fields=["win_condition_certain"])
+            make_round_player(rnd, won=bool(won))
+        self.assertEqual(agg.data_health(map="villa")["rounds_uncertain_win_condition"], 1)
+
     def test_salud_de_datos_respeta_los_filtros(self):
         """Rondas y partidas tienen que hablar de la misma muestra."""
         otra = make_match(map_name="Villa", index=1)

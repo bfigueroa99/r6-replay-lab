@@ -113,6 +113,47 @@ class RuidoTests(TestCase):
         self.assertIsNotNone(metrica(d, "winrate")["noise"])
 
 
+class PocasRondasConGanadorTests(TestCase):
+    """El winrate se juzga con las rondas que tienen ganador, no con las jugadas."""
+
+    def _comparar(self, con_ganador: int, sin_ganador: int) -> dict:
+        """Dos partidas iguales en todo: en la vieja se pierde siempre y en la nueva se gana."""
+        for i, gano in enumerate((False, True)):
+            match = make_match(index=i, played_at=AHORA - timedelta(days=10 - i))
+            for n in range(con_ganador + sin_ganador):
+                rnd = make_round(match, n, won=gano if n < con_ganador else None)
+                make_round_player(rnd, kills=1 + i, won=bool(rnd.my_team_won))
+        return agg.compare_periods(by="matches", n=1)
+
+    def test_con_una_sola_ronda_con_ganador_no_hay_veredicto(self):
+        d = self._comparar(1, 24)
+        winrate = metrica(d, "winrate")
+        self.assertEqual((winrate["current"], winrate["delta"]), (100.0, 100.0))
+        for cambio in (winrate, d["by_map"][0], d["by_operator"][0]):
+            # la banda es 0: sin el minimo, cualquier cambio la pasa
+            self.assertEqual((cambio["noise"], cambio["verdict"]), (0.0, None))
+        # lo que no sale de quien gano se sigue juzgando
+        self.assertTrue(d["enough_sample"])
+        self.assertEqual(metrica(d, "kpr")["verdict"], "mejor")
+
+    def test_el_total_pide_veinte_con_ganador_y_cada_fila_diez(self):
+        d = self._comparar(19, 1)
+        self.assertIsNone(metrica(d, "winrate")["verdict"])
+        self.assertEqual(d["by_map"][0]["verdict"], "mejor")
+
+    def test_con_veinte_con_ganador_hay_veredicto(self):
+        self.assertEqual(metrica(self._comparar(20, 5), "winrate")["verdict"], "mejor")
+
+    def test_cada_fila_pide_diez_con_ganador(self):
+        self.assertIsNone(self._comparar(9, 11)["by_map"][0]["verdict"])
+
+    def test_si_no_falta_ningun_ganador_nada_cambia(self):
+        # menos de 20 rondas jugadas: lo cubre el aviso de muestra insuficiente, como siempre
+        d = self._comparar(12, 0)
+        self.assertFalse(d["enough_sample"])
+        self.assertEqual(metrica(d, "winrate")["verdict"], "mejor")
+
+
 class PorDiasTests(TestCase):
     def setUp(self):
         partida(0, cuando=AHORA - timedelta(days=40), ganadas=1)

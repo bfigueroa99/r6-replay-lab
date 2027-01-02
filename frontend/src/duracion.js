@@ -62,11 +62,14 @@ export function resumenDeDuracion(byRoundLength) {
   }))
 }
 
-/** Celdas de los cuatro tramos con poca muestra; la fila de plant no cuenta. */
+/**
+ * Celdas de los cuatro tramos con poca muestra; la fila de plant no cuenta. La
+ * muestra son las rondas con ganador, que son las del winrate y su parentesis.
+ */
 export function celdasConPocaMuestra(byRoundLength, minimo) {
   const celdas = (byRoundLength?.rows || [])
     .filter((fila) => fila.length !== 'plant')
-    .flatMap((fila) => LADOS.map((lado) => fila[lado]))
+    .flatMap((fila) => LADOS.map((lado) => ({ ...fila[lado], rounds: fila[lado]?.rounds_decided })))
   return filasConPocaMuestra(celdas, minimo)
 }
 
