@@ -77,8 +77,8 @@ NO_AGREGADOS = {
     "health",  # inventario: cuenta todas las importadas
     "operator-catalog",  # catalogo del parser mas lo visto, para la ruleta
     "match-list",  # muestra la partida, marcada
-    # muestra la partida completa; su unico agregado, `map_average`, se prueba
-    # con excluidas en test_media_del_mapa.py
+    # muestra la partida completa; sus dos agregados, `map_average` y `sites`, se
+    # prueban con excluidas en test_media_del_mapa.py y test_sitios_de_partida.py
     "match-detail",
     "unknown",  # etiquetado de mapas y operadores desconocidos
     "settings",  # configuracion (GET y POST)
