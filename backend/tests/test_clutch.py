@@ -197,9 +197,11 @@ class OneVxTests(TestCase):
         # la baja a B1 llega con A3 solo; B0, B2, B3 y B4 siguen en la ronda
         self.assertEqual(con_valor(one_vx(eventos, CINCO, 0)), {"A3": 5})
 
-    def test_sin_ganador_cuenta_el_equipo_cero_como_r6_dissect(self):
+    def test_sin_ganador_nadie_tiene_1vx(self):
         eventos = escenario_companero_que_se_fue()
-        self.assertEqual(one_vx(eventos, CINCO, None), one_vx(eventos, CINCO, 0))
+        # r6-dissect se lo da al equipo 0, que aca tendria a A4
+        self.assertEqual(con_valor(one_vx(eventos, CINCO, 0)), {"A4": 2})
+        self.assertEqual(one_vx(eventos, CINCO, None), dict.fromkeys(CINCO, 0))
         # con el equipo 1 como ganador el ultimo en pie es B4, frente a A4
         self.assertEqual(con_valor(one_vx(eventos, CINCO, 1)), {"B4": 1})
 

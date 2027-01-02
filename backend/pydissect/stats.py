@@ -55,7 +55,8 @@ def player_round_stats(reader) -> list[dict]:
     """kills / muertes / asistencias / hs% / 1vX por jugador en la ronda."""
     stats: list[dict] = []
     index: dict[str, int] = {}
-    winning_team = 1 if reader.teams[1].get("won") else 0
+    # r6-dissect supone el equipo 0 si ninguno gano; aca nadie tiene 1vX
+    winning_team = next((i for i in (1, 0) if reader.teams[i].get("won")), None)
 
     for i, p in enumerate(reader.players):
         sb = reader.scoreboard[i] if i < len(reader.scoreboard) else {}
@@ -97,6 +98,8 @@ def player_round_stats(reader) -> list[dict]:
             last_death = i
 
     # --- 1vX del ultimo sobreviviente del equipo ganador
+    if winning_team is None:
+        return stats
     winners_alive = [
         i
         for i, p in enumerate(reader.players)

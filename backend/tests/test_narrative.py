@@ -302,6 +302,13 @@ class CierreTests(TestCase):
         r = ronda([jugador(YO, yo=True)], [], win_condition="", win_condition_certain=False)
         self.assertIn("no expone cómo se cerró", describe_round(r)[-1])
 
+    def test_sin_ganador_dice_que_no_se_sabe(self):
+        r = ronda([jugador(YO, yo=True)], [], my_team_won=None,
+                  win_condition="", win_condition_certain=False)
+        self.assertEqual(describe_round(r)[-1], "El replay no dice quién ganó esta ronda.")
+        r["my_team_won"] = False
+        self.assertIn("no expone cómo se cerró", describe_round(r)[-1])
+
     def test_plant_probable_se_marca_como_probable(self):
         r = ronda(
             [jugador(YO, yo=True)],

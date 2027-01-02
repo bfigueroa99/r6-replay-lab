@@ -5874,7 +5874,10 @@ def data_health(**filters) -> dict:
         # que no estan en la muestra que se esta mirando
         "matches": qs.values("round__match_id").distinct().count(),
         "rounds_without_site": rounds.filter(site="").count(),
-        "rounds_uncertain_win_condition": rounds.filter(win_condition_certain=False).count(),
+        # sin ganador no hay condicion que inferir: esas no van en la nota del Inicio
+        "rounds_uncertain_win_condition": rounds.filter(
+            win_condition_certain=False, my_team_won__isnull=False
+        ).count(),
         "rounds_possible_plant": rounds.filter(possible_plant=True).count(),
         "trade_window": trade_window(),
         "assists_available": qs.filter(assists__gt=0).exists(),

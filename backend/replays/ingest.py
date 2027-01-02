@@ -113,27 +113,38 @@ def _get_player(cache: dict, profile_key: str, username: str, seen_at) -> Player
     return obj
 
 
+#: Lo que tienen en comun los avisos de `avisos_de_ganador`, los de antes y los de
+#: hoy: con esto `recompute` los encuentra para rehacerlos.
+SIN_MARCADOR = "el marcador del replay no dice quién ganó"
+
+
 def avisos_de_ganador(rounds: list[dict]) -> list[str]:
     """Que rondas no traen en el marcador quien las gano, con la etiqueta de la UI."""
 
-    def donde(origen: str) -> str:
-        nombres = [
-            f"R{r.get('roundNumber', 0) + 1}" for r in rounds if r.get("winnerSource") == origen
-        ]
+    def numeros(origen: str) -> list[int]:
+        return [r.get("roundNumber", 0) for r in rounds if r.get("winnerSource") == origen]
+
+    def donde(rondas: list[int]) -> str:
+        nombres = [f"R{n + 1}" for n in rondas]
         if len(nombres) < 2:
             return "".join(nombres)
         return f"{', '.join(nombres[:-1])} y {nombres[-1]}"
 
     avisos = []
-    if feed := donde("feed"):
+    if feed := numeros("feed"):
         avisos.append(
-            f"En {feed} el marcador del replay no dice quién ganó: se tomó la eliminación "
+            f"En {donde(feed)} {SIN_MARCADOR}: se tomó la eliminación "
             "que muestra el feed de bajas."
         )
-    if supuestas := donde("unknown"):
+    if sin_ganador := numeros("unknown"):
+        no_cuenta = (
+            "no cuenta como ganada ni como perdida"
+            if len(sin_ganador) == 1
+            else "no cuentan como ganadas ni como perdidas"
+        )
         avisos.append(
-            f"En {supuestas} el marcador del replay no dice quién ganó y el feed de bajas "
-            "tampoco: su resultado puede estar mal."
+            f"En {donde(sin_ganador)} {SIN_MARCADOR}, y tampoco el feed de bajas ni la ronda "
+            f"siguiente: {no_cuenta}."
         )
     return avisos
 

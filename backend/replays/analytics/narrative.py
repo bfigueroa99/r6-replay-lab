@@ -219,6 +219,8 @@ def _mi_ronda(players: list[dict]) -> str | None:
 
 def _cierre(rnd: dict) -> str | None:
     """Como termino, sin afirmar lo que el replay no dice."""
+    if rnd.get("my_team_won", True) is None:
+        return "El replay no dice quién ganó esta ronda."
     if rnd.get("win_condition") == "KilledOpponents":
         return "La ronda se cerró por eliminación."
     if not rnd.get("win_condition_certain"):
