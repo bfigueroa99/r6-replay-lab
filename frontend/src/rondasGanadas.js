@@ -12,3 +12,11 @@ export function textoRondas({ rounds, rounds_decided: conGanador, rounds_won: ga
   if (sinGanador > 0 && !conGanador) return aparte
   return `${ganadas} de ${conGanador}${sinGanador > 0 ? ` · ${aparte}` : ''}`
 }
+
+/**
+ * Lo que sigue a "ganas el 54%" cuando la frase ya dijo cuantas rondas son:
+ * nada si todas tienen ganador, y si no, de cuantas sale el porcentaje.
+ */
+export function deLasConGanador({ rounds, rounds_decided: conGanador } = {}) {
+  return conGanador && conGanador < rounds ? ` de las ${conGanador} con ganador` : ''
+}

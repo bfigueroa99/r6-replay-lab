@@ -423,6 +423,7 @@ def sitios_de_partida(match: Match, rondas: list[dict]) -> dict:
             **fila,
             "history": {
                 "rounds": previo["rounds"],
+                "rounds_decided": previo["rounds_decided"],
                 "winrate": _pct(previo["rounds_won"], previo["rounds_decided"]),
                 "low_sample": previo["rounds"] < MAPA_SITIO_MIN_RONDAS,
             },
@@ -2238,7 +2239,8 @@ TRAMOS_DURACION = (("0-45", 0, 45), ("45-90", 45, 90), ("90-135", 90, 135), ("13
 FILA_PLANT = "plant"
 LADOS_DURACION = ("Attack", "Defense")
 CAMPOS_DURACION = (
-    "rounds", "rounds_won", "winrate", "rating", "kpr", "avg_duration_won", "avg_duration_lost",
+    "rounds", "rounds_won", "rounds_decided", "winrate", "rating", "kpr",
+    "avg_duration_won", "avg_duration_lost",
 )
 
 
@@ -2260,7 +2262,7 @@ def _promedios_de_duracion() -> dict:
 
 def _celda(raw: dict | None, baseline: float | None, *, con_metricas: bool = True) -> dict:
     if not raw or not raw.get("rounds"):
-        return {campo: 0 if campo in ("rounds", "rounds_won") else None
+        return {campo: 0 if campo in ("rounds", "rounds_won", "rounds_decided") else None
                 for campo in CAMPOS_DURACION}
     if not con_metricas:
         # Fila de posible plant: solo el conteo. Un winrate sobre un plant

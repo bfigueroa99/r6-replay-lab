@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { textoRondas } from './rondasGanadas.js'
+import { deLasConGanador, textoRondas } from './rondasGanadas.js'
 
 const fila = (rounds, rounds_decided, rounds_won) => ({ rounds, rounds_decided, rounds_won })
 
@@ -22,5 +22,17 @@ describe('textoRondas', () => {
 
   it('sin rondas queda como siempre', () => {
     expect(textoRondas(fila(0, 0, 0))).toBe('0 de 0')
+  })
+})
+
+describe('deLasConGanador', () => {
+  it('aclara de cuántas sale el porcentaje solo si no son todas', () => {
+    expect(deLasConGanador(fila(203, 164, 87))).toBe(' de las 164 con ganador')
+    expect(deLasConGanador(fila(203, 203, 87))).toBe('')
+  })
+
+  it('sin ninguna con ganador el porcentaje es una raya y no aclara nada', () => {
+    expect(deLasConGanador(fila(3, 0, 0))).toBe('')
+    expect(deLasConGanador({})).toBe('')
   })
 })

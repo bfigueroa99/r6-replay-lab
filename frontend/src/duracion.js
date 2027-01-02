@@ -21,14 +21,15 @@ export function etiquetaDuracion(length) {
 }
 
 /**
- * "57% (203)". Sin rondas, guion: un 0 % diria que perdiste todo. La fila de
+ * "57% (203)": entre parentesis, las rondas con ganador, que son las del
+ * porcentaje. Sin rondas, guion: un 0 % diria que perdiste todo. La fila de
  * posible plant trae rondas pero no winrate, y muestra solo el conteo.
  */
 export function textoCelda(celda) {
   const rondas = celda?.rounds || 0
   if (!rondas) return '—'
   if (celda.winrate === null || celda.winrate === undefined) return `— (${rondas})`
-  return `${Math.round(celda.winrate)}% (${rondas})`
+  return `${Math.round(celda.winrate)}% (${celda.rounds_decided})`
 }
 
 /** Una fila por tramo, en el orden del backend; los vacios no se ocultan. */

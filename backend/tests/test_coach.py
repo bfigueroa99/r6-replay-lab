@@ -358,8 +358,45 @@ class RondasSinGanadorTests(TestCase):
         for i in range(2, 7):
             self._partida([True, False, None, None, True, False, None, None], index=i)
         payload = build_insights()
-        self.assertEqual(find(payload, "fatiga-sesion")["value"], 50.0)
+        fatiga = find(payload, "fatiga-sesion")
+        self.assertEqual(fatiga["value"], 50.0)
+        # el texto dice de cuantas sale el 50 %; la muestra sigue siendo lo jugado
+        self.assertIn("100% de rondas ganadas sobre 32 rondas.", fatiga["detail"])
+        self.assertIn("50% sobre 20 rondas con ganador.", fatiga["detail"])
+        self.assertEqual(fatiga["sample"], 40)
         self.assertEqual(find(payload, "bajon")["value"], 50.0)
+
+    def test_las_rondas_finales_dicen_cuantas_tienen_ganador(self):
+        for i in range(10):
+            self._partida([True] * 6 + [False, None], index=i)
+        insight = find(build_insights(), "rondas-finales")
+        self.assertIn("0% (10 rondas con ganador).", insight["detail"])
+        self.assertEqual(insight["sample"], 20)
+
+    def test_las_senales_por_fila_dicen_cuantas_rondas_tienen_ganador(self):
+        """Mapa, sitio, operador y spawn: las rondas del texto son las del porcentaje."""
+        def jugar(mapa, resultados, index, operador, spawn):
+            match = make_match(map_name=mapa, index=index)
+            for n, won in enumerate(resultados):
+                rnd = make_round(match, n, side="Attack", won=won, site=f"Sitio {mapa}")
+                make_round_player(
+                    rnd, side="Attack", won=bool(won), operator=operador, spawn=spawn
+                )
+
+        jugar("Bank", [True] * 20 + [None] * 4, 0, "Ace", "Norte")
+        jugar("Border", [False] * 14 + [None] * 6, 1, "Ash", "Sur")
+        jugar("Coastline", [True, False] * 10, 2, "Iana", "Este")
+        payload = build_insights()
+        for clave, texto in (
+            ("mapa-fuerte", "20 rondas con ganador, "),
+            ("sitio-debil", "14 rondas con ganador en ese sitio, "),
+            ("operador-debil", "14 rondas con ganador · 0% ganadas"),
+            ("spawn-debil", "14 rondas con ganador desde ese spawn."),
+        ):
+            with self.subTest(clave):
+                self.assertIn(texto, find(payload, clave)["detail"])
+        # la muestra sigue siendo lo jugado
+        self.assertEqual(find(payload, "sitio-debil")["sample"], 20)
 
     def test_un_mapa_sin_ganador_en_un_lado_no_dice_cero(self):
         self._partida([True] * 20, index=0, map_name="Bank")

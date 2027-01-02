@@ -11,7 +11,7 @@ import {
   textoCelda,
 } from './duracion.js'
 
-const celda = (rounds = 0, winrate = null, extra = {}) => ({ rounds, winrate, ...extra })
+const celda = (rounds = 0, winrate = null, extra = {}) => ({ rounds, rounds_decided: rounds, winrate, ...extra })
 const fila = (length, ataque = celda(), defensa = celda(), total = celda()) => ({
   length, Attack: ataque, Defense: defensa, total,
 })
@@ -43,6 +43,10 @@ describe('textoCelda', () => {
     expect(textoCelda(celda(0, null))).toBe('—')
     expect(textoCelda(undefined)).toBe('—')
     expect(textoCelda(celda(3, 0))).toBe('0% (3)')
+  })
+
+  it('entre paréntesis van las rondas con ganador, que son las del porcentaje', () => {
+    expect(textoCelda(celda(10, 50, { rounds_decided: 6 }))).toBe('50% (6)')
   })
 
   it('la fila de posible plant muestra solo el conteo', () => {

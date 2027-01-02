@@ -90,7 +90,10 @@ class SitiosDePartidaTests(TestCase):
         esta = self._partida((A, "Attack", True))
         self._partida((A, "Defense", True))
         [fila] = self._sitios(esta)["rows"]
-        self.assertEqual(fila["history"], {"rounds": 0, "winrate": None, "low_sample": True})
+        self.assertEqual(
+            fila["history"],
+            {"rounds": 0, "rounds_decided": 0, "winrate": None, "low_sample": True},
+        )
 
     def test_sin_sitio_en_ninguna_ronda(self):
         esta = self._partida(("", "Attack", True), ("", "Defense", False))
@@ -107,8 +110,20 @@ class SitiosDePartidaTests(TestCase):
         tabla = {(f["site"], f["side"]): f for f in agg.by_site_side()["rows"]}
         self.assertEqual(historial.keys(), tabla.keys())
         for clave, fila in tabla.items():
-            self.assertEqual(historial[clave], {c: fila[c] for c in ("rounds", "winrate", "low_sample")})
+            self.assertEqual(
+                historial[clave],
+                {c: fila[c] for c in ("rounds", "rounds_decided", "winrate", "low_sample")},
+            )
         self.assertEqual(historial[A, "Attack"]["winrate"], 50.0)
+
+    def test_el_historial_dice_de_cuantas_rondas_con_ganador_sale(self):
+        esta = self._partida((A, "Attack", True))
+        self._partida(*[(A, "Attack", g) for g in [True] * 3 + [False] * 3 + [None] * 10])
+        [fila] = self._sitios(esta)["rows"]
+        self.assertEqual(
+            fila["history"],
+            {"rounds": 16, "rounds_decided": 6, "winrate": 50.0, "low_sample": False},
+        )
 
     def test_una_consulta_mas(self):
         esta = self._partida(*[(s, lado, True) for s in (A, B) for lado in ("Attack", "Defense")])
