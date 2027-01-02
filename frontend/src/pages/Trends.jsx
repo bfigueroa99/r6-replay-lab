@@ -24,7 +24,7 @@ import { DataTable, EmptyState, ErrorBox, Loading, Panel, SideChip, SinRondasFil
 import { MUESTRA_CORTE, filasConPocaMuestra } from '../muestra.js'
 import { PARTIDAS_CORTE, conPocasPartidas, filasProrrogaPorLado } from '../prorrogaPorLado.js'
 import { conPocasPartidas as pocasTrasDerrotas, filasTrasDerrotas } from '../trasDerrotas.js'
-import { vistaSinRondas } from '../tipoPartida.js'
+import { hayFiltros, vistaSinRondas } from '../tipoPartida.js'
 import { ETIQUETAS_LADO, enlaceDeRonda, filasPorLado, hayPerdidas } from '../perdidasVivo.js'
 import { filasUltimaDeMitad } from '../ultimaDeMitad.js'
 import { fechaCorta } from '../ultimaVez.js'
@@ -35,6 +35,7 @@ import { filasDeCierre, hayCierres } from '../cierres.js'
 import { filasDeCambio, filasDePartidas } from '../remontadas.js'
 import { MUESTRA_PARTIDAS, filasDeMargen, hayMargen } from '../margen.js'
 import { filasPorModo, hayVariosModos } from '../modoDeJuego.js'
+import { filasPorTemporada, notaDeTemporadas } from '../temporadas.js'
 import { MIN_PARTIDAS_LADO, filasLadoInicialMapa } from '../ladoInicialMapa.js'
 import {
   celdasConPocaMuestra,
@@ -343,6 +344,8 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
   const duracion = data.by_round_length
   const porHora = data.by_hour ?? []
   const porModo = filasPorModo(data.by_gamemode)
+  const porTemporada = filasPorTemporada(data.by_season)
+  const notaTemporadas = notaDeTemporadas(porTemporada, hayFiltros(filters))
   const porDia = data.by_weekday ?? []
   const matas = data.kills_by_time || []
   const muertes = data.deaths_by_time || []
@@ -1100,6 +1103,39 @@ export default function Trends({ filters, setFilters, runImport, importing }) {
       <MapaYSitio filters={filters} />
 
       <PerdidasVivo filters={filters} />
+
+      <Panel
+        title="Por temporada"
+        hint={
+          filasConPocaMuestra(porTemporada).length
+            ? `Ojo: alguna fila tiene menos de ${MUESTRA_CORTE} rondas; la diferencia puede ser varianza.`
+            : 'Tus números en cada temporada del juego, según la versión que grabó el replay: una partida del día del cambio puede quedar en la anterior.'
+        }
+      >
+        <DataTable
+          columns={[
+            { key: 'temporada', label: 'Temporada', left: true, sortable: false },
+            { key: 'matches', label: 'Partidas' },
+            {
+              key: 'match_winrate',
+              label: 'Ganadas',
+              digits: 0,
+              suffix: '%',
+              help: 'Partidas ganadas sobre las que tienen resultado.',
+            },
+            { key: 'rounds', label: 'Rondas' },
+            { key: 'winrate', label: 'Rondas ganadas', digits: 0, suffix: '%' },
+            { key: 'kd', label: 'K/D', digits: 2 },
+            { key: 'rating', label: 'Rating', digits: 2 },
+          ]}
+          rows={porTemporada}
+          initialSort={{ key: 'orden', dir: 'asc' }}
+          rowKey={(r) => r.season || 'sin-temporada'}
+          empty="Sin partidas con estos filtros."
+          csvName="por-temporada"
+        />
+        {notaTemporadas ? <p className="note">{notaTemporadas}</p> : null}
+      </Panel>
 
       {hayVariosModos(porModo) ? (
         <Panel
