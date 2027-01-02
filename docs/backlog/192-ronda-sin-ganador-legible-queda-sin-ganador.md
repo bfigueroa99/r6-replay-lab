@@ -1,7 +1,7 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
-estado: en curso 2027-01-02
-candado: dev 2027-01-02 06:23 UTC
+estado: implementado
+candado: -
 rama: claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -20,14 +20,14 @@ Lo ya importado se corrige sin los `.rec`.
 
 ## Criterios de aceptacion
 
-- [ ] **La ronda queda sin ganador.** Donde la 176 deja un ganador supuesto (`winnerSource: "unknown"`) se mira el marcador inicial de la ronda siguiente, si es la `N + 1` de esa partida: si subió
+- [x] **La ronda queda sin ganador.** Donde la 176 deja un ganador supuesto (`winnerSource: "unknown"`) se mira el marcador inicial de la ronda siguiente, si es la `N + 1` de esa partida: si subió
       uno solo, ganó ese, sin aviso. Si no, `my_team_won` queda nulo, `RoundPlayer.won` en falso para los diez, sin `win_condition`, sin posible plant y con `one_vx` en 0 para todos (hoy, sin
       ganador, el 1vX se le da al equipo 0). **No cambia** lo que decide el marcador de la ronda, lo que decide el feed (aunque la ronda siguiente diga otra cosa) ni un replay anterior a Y9S4. El
       aviso deja de decir «su resultado puede estar mal» y dice que esas rondas no cuentan como ganadas ni perdidas; el detalle de la ronda dice que no se sabe quién ganó. Tests.
-- [ ] **Lo ya importado se corrige sin los `.rec`.** `manage.py recompute` deja cada ronda Y9S4+ igual que `import_replays --force`: ganador o nulo, `won` de los jugadores, `one_vx`,
+- [x] **Lo ya importado se corrige sin los `.rec`.** `manage.py recompute` deja cada ronda Y9S4+ igual que `import_replays --force`: ganador o nulo, `won` de los jugadores, `one_vx`,
       condición, posible plant y aviso. `--dry-run` dice cuántas rondas cambian y cuántas quedan sin ganador, y no escribe; correrlo dos veces no cambia nada. Una ronda sin los dos marcadores guardados no se toca. Test
       que compara los dos caminos, con la única diferencia aceptada (plant sin autor ya importado, abajo) fijada aparte.
-- [ ] `docs/formato-rec.md`, la fila de `recompute` del README, la ayuda del comando y la fila 1vX de `docs/metricas.md` («cuenta el primer equipo») dicen la regla nueva.
+- [x] `docs/formato-rec.md`, la fila de `recompute` del README, la ayuda del comando y la fila 1vX de `docs/metricas.md` («cuenta el primer equipo») dicen la regla nueva.
 
 ## Datos ya importados
 
@@ -182,6 +182,8 @@ cambian y 174 quedan sin ganador. Segunda corrida: 0 cambios.
 - Si `Round.teams` no dice cual es el tuyo, se usa `Match.my_team_index`, para no dar por perdida una ronda ganada.
 
 **Queda como idea, sin hacer:** los minimos de las senales del Coach (mapa 15, operador 12, sitio y spawn 8, sesion 30) y los avisos «pocas rondas» de las demas tablas siguen en rondas jugadas.
+
+`verificar.sh`: VERDE bfc88756b (1867 tests backend, 701 vitest, 230 e2e).
 
 Skills: no aplica. Skills del repo: test-driven-development (`test_ganador` en rojo por el modulo que faltaba; cuatro de Progreso y Coach y uno de vitest en rojo antes del arreglo), ux-copy,
 verification-before-completion. De turno: ux-copy (skillsf99).
