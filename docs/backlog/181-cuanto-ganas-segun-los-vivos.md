@@ -1,7 +1,7 @@
 # 181. Cuanto ganas segun los vivos de cada equipo
 
-estado: implementado
-candado: revisor 2027-01-02 04:04
+estado: revisado
+candado: -
 rama: claude/equipo-dev/181-cuanto-ganas-segun-los-vivos
 tipo: funcionalidad
 epica: impacto
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 2
 fuente: ALCANCE.md K1 ([nomiun, flaws of win probability](https://nomiun.substack.com/p/flaws-of-win-probability))
 archivos: backend/replays/analytics/metrics.py, backend/replays/analytics/aggregates.py, backend/replays/views.py, backend/replays/urls.py, backend/tests/test_ganas_segun_vivos.py, backend/tests/test_excluir_partida.py, frontend/src/ganasSegunVivos.js, frontend/src/ganasSegunVivos.test.js, frontend/src/components/GanasSegunVivos.jsx, frontend/src/pages/Duelos.jsx, frontend/e2e/ganas-segun-vivos.spec.js, docs/metricas.md
-turnos: po 20261224T0150Z-r6it42, arquitecto 20261224T0210Z-r6it43, dev 20261224T0333Z-r6it50
+turnos: po 20261224T0150Z-r6it42, arquitecto 20261224T0210Z-r6it43, dev 20261224T0333Z-r6it50, revisor 20270102T0404Z-r6it56
 
 ## PR
 
@@ -135,6 +135,30 @@ apiladas no sirven para una tabla de dos ejes), verification-before-completion.
 OMC: plan=— · revisión=0 hallazgos (pasada propia con `revision.md`, sin subagente) · verificación=—
 
 ## Revision
+
+### 2027-01-02 sobre 9dfd4907 (72b1568d con dev b18b801f adentro; merge sin conflictos)
+
+Veredicto: **aprobar**. Un hallazgo LOW, que no frena. A ciegas primero, despues la ficha.
+
+- [bug] [LOW] frontend/src/components/GanasSegunVivos.jsx:78
+  Que pasa: si en todas las rondas filtradas un equipo no tiene jugadores, el panel dice «No hay rondas con ganador con estos filtros.», y si las hay.
+  Como reproducirlo: una ronda ganada con una sola fila (la tuya) da `{"rounds": 1, "states": [], "sides": [{"side": "Attack", "rounds": 1, "states": []}]}`; `tablas` devuelve `[]` y sale ese texto.
+  Arreglo sugerido: con `data.rounds > 0` y sin estados, decir que ninguna ronda tuvo jugadores en los dos equipos. Ningun numero sale mal.
+
+Comprobado en este turno:
+- **`ventaja_maxima` no cambia:** la de dev contra la nueva, con 60.000 feeds al azar vistos desde los dos equipos: 0 diferencias. Ningun estado se repite dentro de una ronda.
+- **Cuentas:** SQL aparte sobre 180 rondas inventadas (135 con ganador; equipos de 4 y 5): los 25 estados iguales, en rondas y en ganadas.
+- **Mutaciones**, las cuatro caen: el total sumado siempre a Ataque (3 fallas), contar toda ronda como ganada (2), fijar el equipo en 0 (1) y dejar el arranque dentro de `ventaja_maxima` (6).
+- **Consultas:** tres fijas, sin N+1; el plan entra por indice a las rondas y a los eventos. 7 ms con esas 180 rondas.
+- **Pantalla** (Chromium, 25 celdas): a 1280, 768 y 320 px la pagina no se corre; a 320 las tres cajas son regiones con nombre distinto; consola limpia. Solo lectura: un POST da 403.
+- **Criterios:** los seis cubiertos por los tests que lista Implementacion, leidos uno por uno. La ayuda y la nota del panel dicen lo que pide el quinto, y `metricas.md` tiene las dos diferencias que pide el sexto.
+- **Alcance:** el diff solo toca `archivos:`. Sin dependencias, migracion, `print` ni `console.log`. El desvio del `[1:]` es correcto: sin arranque medible, el recorrido viene vacio.
+
+`verificar.sh`: VERDE 9dfd4907 (1803 tests backend, 664 vitest, 225 e2e); despues solo cambio esta ficha.
+
+Skill de turno: query-discipline (numero de consultas y plan).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=1 hallazgo (0 arreglados; estandares e intencion en pasadas propias, sin subagente) · verificación=—
 
 ## QA
 
