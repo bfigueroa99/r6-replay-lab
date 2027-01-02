@@ -1,7 +1,7 @@
 # 173. Los sitios de la partida, contra tu historial en cada uno
 
 estado: implementado
-candado: -
+candado: revisor 2027-01-02 04:04
 rama: claude/equipo-dev/173-sitios-de-la-partida-con-tu-historial
 tipo: funcionalidad
 epica: revision-de-rondas
