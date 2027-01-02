@@ -1,7 +1,7 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: implementado
-candado: revisor 2027-01-02 05:09
+estado: con hallazgos
+candado: -
 rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 1
 fuente: ALCANCE.md P14, tramo 2 de la ficha 176 (partida: esta es el denominador, la 192 el ganador nulo); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, backend/tests/test_sitios_de_partida.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
-turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61
+turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62
 
 ## PR
 
@@ -28,7 +28,7 @@ tiene ganador, aunque sea supuesto): deja todo listo para que la 192 no cuente e
       que divida por todas lo tiene que romper.
 - [x] **Lo demás no se mueve.** Rondas, K/D, KPR, KST, rating, supervivencia, aperturas ganadas y presencia siguen sobre todas las rondas. Sin rondas
       sin ganador, ningún número cambia: `seed_demo` y sus e2e quedan iguales. Test.
-- [x] **Se ve sobre cuántas.** «N de M» (Inicio, detalle, Mejor día y Comparar partidas) usa las rondas con ganador como M, y el Inicio y el detalle suman «· K sin ganador» si hay alguna.
+- [ ] **Se ve sobre cuántas.** «N de M» (Inicio, detalle, Mejor día y Comparar partidas) usa las rondas con ganador como M, y el Inicio y el detalle suman «· K sin ganador» si hay alguna.
       Los CSV ganan `rounds_decided` y conservan los nombres y el orden de las columnas que ya tienen. Una partida sin ninguna ronda con ganador deja un hueco en los gráficos, no un
       punto en 0 %. Compañeros «Por lado» no revienta con rondas y winrate vacío. vitest y e2e.
 - [x] `docs/metricas.md` dice la regla nueva en las filas de la lista de abajo, menos la de 1vX (ficha 192).
@@ -208,6 +208,39 @@ Skills del repo: test-driven-development (rojo de arriba), ux-copy (textos de «
 OMC: plan=— · revisión=0 hallazgos (pasada propia sobre el diff, sin subagente) · verificación=—
 
 ## Revision
+
+2027-01-02 sobre 37882904, con dev 6fcf6d3a adentro (revisor 20270102T0509Z-r6it62). Veredicto: **corregir antes de entregar**, por el primer hallazgo. Ningún winrate divide por el denominador viejo; lo que queda
+viejo son dos textos que dicen de cuántas rondas sale el porcentaje. Con los datos de hoy no se ve (toda ronda tiene ganador): se vería con la 192.
+
+- [bug] [MEDIUM] frontend/src/sitiosDePartida.js:21, backend/replays/analytics/aggregates.py:421 (`sitios_de_partida`) y backend/replays/analytics/coach.py:733 (`_sesiones`)
+  Que pasa: el porcentaje ya sale de las rondas con ganador, pero el «de N» o «sobre N» de al lado sigue contando todas.
+  Como reproducirlo: (a) un sitio con 3 ganadas, 3 perdidas y 10 sin ganador, visto desde otra partida: `history` da `rounds: 16, winrate: 50.0` y «De siempre» dice «50% de 16»; son 3 de 6. La ayuda de la columna dice «de
+  cuántas rondas sale», y `metricas.md` («Sitios de esta partida») también. Es el «N de M» del detalle que pide el tercer criterio. (b) Dos partidas de 16 ganadas y cinco de G P – – G P – – en una sesión: el Coach dice «De la
+  3a en adelante: 50% sobre 40»; son 20 con ganador.
+  Arreglo sugerido: (a) `history` suma `rounds_decided` (`_por_sitio_y_lado` ya lo cuenta) y `textoHistorial` lo usa de M, con las sin ganador aparte como `textoRondas`; el `— de N` y el `*`, a decidir con eso, sin cambiar el
+  mínimo. (b) Decir las rondas con ganador en la frase; `sample` y el mínimo de 30 siguen en `rounds`.
+  Tests a agregar: en `test_sitios_de_partida.py`, (a) con `history["rounds_decided"] == 6`; en `sitiosDePartida.test.js`, que con 16 rondas y 6 con ganador el texto no diga «50% de 16»; en `test_coach.py`, sobre
+  `test_las_senales_de_rondas_de_sesion_y_de_forma_dividen_por_las_que_tienen_ganador`, `assertIn("50% sobre 20", find(payload, "fatiga-sesion")["detail"])`. Los tres fallan hoy.
+- [estilo] [LOW] coach.py:679 (`rondas-finales`, «50% (N rondas)»), Duelos.jsx:230 («contra tus N rondas … ganas el X%») y Trends.jsx:87 (ayuda de Ruido, «con las rondas de esta fila»)
+  Que pasa: el mismo roce, más suave: N cuenta rondas jugadas y no dice que el porcentaje salga de ellas; la ayuda de Ruido debería decir «con ganador». No frena; conviene en la misma pasada.
+
+Qué se comprobó, con método distinto al del guardia:
+- **Una ronda sin ganador no puede valer lo mismo que una perdida.** `seed_demo` con ganadores al azar y 47 de 203 rondas marcadas; la misma base con esas rondas nulas, ganadas y perdidas. Todas las rutas sin parámetro, con
+  cinco variantes de filtros, los detalles, los perfiles, Comparar períodos y los 15 CSV: 4463 números dependen del resultado. Los que dan igual nulo que perdida son conteos de ganadas, y los cortes por la ronda
+  anterior, donde sin ganador no abre par. Ningún winrate, salvo una banda de ruido que coincide al redondear (18,8). Entran la 173 (sitios) y la 181 (`by-alive`, que ya pide ganador); la 177 no trae porcentajes.
+- **Cuenta fila a fila:** 308 filas con ganadas, rondas con ganador y winrate: 0 no cierran.
+- **Mutaciones propias:** siete denominadores vueltos a la regla vieja (sitios de la partida, por lado, contra un operador, primero en caer, vs. tu lado, banda de un corte, Coach): caen los siete.
+- **En la app** (Chromium, 1280 px), con 47 de 203 sin ganador y con las 203: 12 pantallas abren sin errores en consola ni NaN. Inicio «97 de 156 · 47 sin ganador», los mismos números que Rondas.
+- **`metricas.md`** contra el código, fila por fila: coincide, salvo «Sitios de esta partida» (arriba). 1vX queda para la 192. Archivos del diff: todos en `archivos:`. Sin `print`, `console.log` ni tildes en identificadores.
+
+Para la 192, no es hallazgo (los mínimos están fuera de alcance aquí): las filas y los avisos siguen contando rondas jugadas. Con 10 rondas por período y una sola con ganador en cada uno, 100 % contra 0 % da banda 0,0 y veredicto
+«mejor». Solo importa si faltan muchos ganadores juntos.
+
+`verificar.sh`: VERDE ee8fa2e9e (1830 tests backend, 696 vitest, 230 e2e); después solo cambió esta ficha.
+
+Skill de turno: cazar-bugs (su clase «Consistencia», el mismo número por dos caminos, llevó a comparar el texto con la cuenta).
+Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
 
 ## QA
 
