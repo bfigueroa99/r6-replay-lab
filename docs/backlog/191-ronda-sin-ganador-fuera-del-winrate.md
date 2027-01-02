@@ -1,7 +1,7 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: revisado
-candado: qa 2027-01-02 05:53 UTC (20270102T0553Z-r6it63)
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -285,7 +285,30 @@ Dos LOW que no frenan:
 Skill de turno: data-visualization (a medias). Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasada propia, sin subagentes) · verificación=—
 
-## QA
+## QA 2027-01-02 sobre 22cb157b
+
+(qa 20270102T0553Z-r6it63) Veredicto: **aprobar**. Con dev 6fcf6d3a adentro. Tres bases: vacía, `seed_demo`, y una mezcla de las dos cosas: la de demo con ganadores al azar y 45 rondas más una partida entera sin ganador, más dos partidas de
+`factories.py` (solo yo; dos rivales con el mismo nick; sin bajas). En la mezcla, 52 de mis 209 rondas no tienen ganador, repartidas en los dos lados, todos los mapas y todos los operadores.
+
+- **El denominador es uno:** 127 comparaciones contra una cuenta en SQL aparte (Inicio y sus dos lados, CSV de mapas, operadores, rondas, partidas y compañeros, «De siempre» de cada sitio y la banda de Comparar períodos): 0 distintas.
+  A mano: Inicio 91 / 157 = 58,0 % (con la regla vieja, 43,5 %); últimas 5 contra las 5 anteriores, 7/12 = 58,3 % y 17/26 = 65,4 %, banda 17,0. `test_ronda_sin_ganador.py` en verde.
+- **Lo demás no se mueve:** `seed_demo` servida por dev y por la rama, 88 respuestas (rutas, 29 detalles, jugadores y 15 CSV): iguales, salvo `rounds_decided`, última columna de 11 CSV.
+- **Se ve sobre cuántas:** en Chromium, Inicio «91 de 157 · 52 sin ganador»; una partida «2 de 3 · 4 sin ganador»; la que no tiene ninguna, «7 sin ganador» y un hueco en la tendencia, con su KPR dibujado. Compañeros y Comparar, sin errores.
+- **`docs/metricas.md`:** las filas de la lista dicen «con ganador»; la de 1vX no cambia (ficha 192).
+- **Bordes:** 32 rutas y 15 CSV, cada uno con 13 juegos de parámetros (`until=foo`, `page=-1`, filtros vacíos, `days` enorme, `min_rounds=abc`, mapa inexistente...), y todos los detalles y perfiles, en las tres bases: 1921 respuestas, ninguna 500
+  ni `NaN`; 404 solo en los ids que no existen.
+- **Mutaciones:** cinco (banda, sinergia, orden del CSV, 0 % del Coach, «N de M»): caen las cinco.
+- **Accesibilidad**, 11 pantallas a 1280 y 390 px: sin errores en consola, contraste mínimo de los textos nuevos 5,21:1, foco visible en todo el recorrido con Tab, ningún control sin nombre. 0 Critical, 0 Major. Tendencias a 390 px mide 915 px con esta
+  base, **igual con el código de dev**: no es de esta ficha.
+- **Tamaño:** chunk inicial 207,1 kB contra 206,7 kB en dev.
+
+Queda sin frenar el LOW de la revisión: con una sola ronda con ganador el Coach diría «1 rondas con ganador».
+
+`verificar.sh`: VERDE 22cb157b0 (1834 tests backend, 700 vitest, 230 e2e).
+
+Skill de turno: explore-data (el perfil de nulos por lado, mapa y operador dijo que al azar casi no había cortes sin ninguna decidida; por eso se agregó la partida entera).
+Skills del repo: validate-data (denominador, `n` y dos valores a mano: sin hallazgos), accessibility-review (0 Critical, 0 Major), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente: los cuatro criterios VERIFIED)
 
 ## Verificar en el PC
 
