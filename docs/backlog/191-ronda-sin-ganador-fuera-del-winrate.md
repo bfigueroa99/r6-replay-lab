@@ -1,41 +1,37 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: propuesto
-candado: arquitecto 2027-01-02 03:52 UTC (r6it53)
+estado: disenado
+candado: -
 rama: -
 tipo: bug
 epica: datos-nuevos-del-parser
 area: fullstack
 prioridad: 1
-fuente: ALCANCE.md P14, tramo 2 de la ficha 176; Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
-archivos: -
-turnos: po 20270102T0345Z-r6it52
+fuente: ALCANCE.md P14, tramo 2 de la ficha 176 (partida: esta es el denominador, la 192 el ganador nulo); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
+archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
+turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53
 
 ## PR
 
 ## Que gana quien usa la app
 
-Si el replay no dice quién ganó una ronda, la app deja de inventarlo: la ronda se sigue contando en tus bajas, muertes y rating, pero no como ganada ni como perdida, y la partida
-dice cuáles son. «Rondas ganadas» pasa a ser ganadas / rondas **con ganador** en todas las pantallas; hoy la mayoría divide por todas y unas pocas ya no.
+«Rondas ganadas» pasa a ser ganadas / rondas **con ganador** en todas las pantallas (hoy la mayoría divide por todas y unas pocas ya no), y se ve cuántas quedaron sin ganador. Es el paso previo a la 192,
+que deja de inventar el ganador que el replay no dice: sin este, esas rondas contarían como perdidas.
 
 ## Criterios de aceptacion
 
-- [ ] **La ronda queda sin ganador.** Donde la 176 deja un ganador supuesto (`winnerSource: "unknown"`), antes se mira el marcador inicial de la ronda siguiente si es la `N + 1` de esa
-      partida: si subio uno solo, gano ese. Si no, `my_team_won` queda nulo, `RoundPlayer.won` en falso para los diez, sin `win_condition`, sin posible plant y con `one_vx` en 0 para todos
-      (hoy, sin ganador, el 1vX se le da al equipo 0). Lo que deciden el marcador, el feed o un replay anterior a Y9S4 no cambia. El aviso de la partida deja de decir «su resultado puede
-      estar mal» y dice que esas rondas no cuentan como ganadas ni perdidas. Tests.
+Partida por el arquitecto el 2027-01-02: aca va el denominador; el ganador nulo, `recompute`, el 1vX y sus documentos son la ficha 192. Sola no mueve ningun numero de una base importada (hoy toda ronda
+tiene ganador, aunque sea supuesto): deja todo listo para que la 192 no cuente esas rondas como perdidas.
+
 - [ ] **El denominador es uno.** En cada lugar de «Donde se cuenta mal hoy», winrate = ganadas / rondas con ganador, y vacío (no 0 %) si no hay ninguna. Un test recorre todas las rutas y
       todos los CSV con rondas sin ganador en la base y comprueba cada winrate de ronda contra una cuenta aparte, como hace `test_excluir_partida.py` con las excluidas: una ruta nueva
       que divida por todas lo tiene que romper.
-- [ ] **Lo demás no se mueve.** Rondas, K/D, KPR, KST, rating (salvo el +0,7 de un 1vX que se cae), supervivencia, aperturas ganadas y presencia siguen sobre todas las rondas. Sin rondas
+- [ ] **Lo demás no se mueve.** Rondas, K/D, KPR, KST, rating, supervivencia, aperturas ganadas y presencia siguen sobre todas las rondas. Sin rondas
       sin ganador, ningún número cambia: `seed_demo` y sus e2e quedan iguales. Test.
 - [ ] **Se ve sobre cuántas.** «N de M» (Inicio, detalle, Mejor día y Comparar partidas) usa las rondas con ganador como M, y el Inicio y el detalle suman «· K sin ganador» si hay alguna.
       Los CSV ganan `rounds_decided` y conservan los nombres y el orden de las columnas que ya tienen. Una partida sin ninguna ronda con ganador deja un hueco en los gráficos, no un
       punto en 0 %. Compañeros «Por lado» no revienta con rondas y winrate vacío. vitest y e2e.
-- [ ] **Lo ya importado se corrige sin los `.rec`.** `manage.py recompute` deja cada ronda Y9S4+ igual que `import_replays --force`: ganador o nulo, `won` de los jugadores, `one_vx`,
-      condición, posible plant y aviso. `--dry-run` dice cuántas rondas cambian y no escribe; correrlo dos veces no cambia nada. Una ronda sin los dos marcadores guardados no se toca. Test
-      que compara los dos caminos.
-- [ ] `docs/metricas.md`, `docs/formato-rec.md` y la fila de `recompute` del README dicen la regla nueva, en las filas de la lista de abajo.
+- [ ] `docs/metricas.md` dice la regla nueva en las filas de la lista de abajo, menos la de 1vX (ficha 192).
 
 ## Donde se cuenta mal hoy
 
@@ -78,20 +74,14 @@ ronda, tira de rondas, resumen copiado, y todo winrate de **partida** (`Match.wo
 
 ## Datos ya importados
 
-- Los winrates se calculan al consultar: el denominador nuevo rige solo, sin migración ni `recompute`. Lo que está guardado es **quién ganó**.
-- Hoy toda ronda importada tiene ganador, también las supuestas. Sin `recompute` siguen así, las leídas antes de la 176 y las leídas con ella.
-- No hace falta abrir los `.rec`: `Round.score_before` y `score_after` traen los dos marcadores, `Match.code_version` la versión, `Round.teams` y `RoundPlayer` los roles y equipos, y `Event` las bajas y el
-  plant leído. Con eso se repite la regla de la 176 más la ronda siguiente. `recompute` hoy toma el ganador de `Round.teams[].won` y solo rehace `one_vx`: hay que sumarle el resto.
-- Un borde: si se leyo un plant completo pero no su autor, `pydissect` marca `planted` sin guardar un evento, y desde la base no se ve. El arquitecto dice que hace `recompute` ahi.
-- De paso corrige lo que la 176 dejó para `--force`: rondas viejas cuyo ganador desempata el feed.
-- Solo cambian las rondas donde no sube exactamente un marcador. Es reversible: `import_replays --force` relee si los `.rec` siguen ahí.
+Los winrates se calculan al consultar: el denominador nuevo rige solo, sin migración ni `recompute`. Corregir **quién ganó** en lo ya importado es la ficha 192.
 
 ## Fuera de alcance
 
+- Dejar una ronda sin ganador, `recompute`, el 1vX sin ganador y el texto del aviso: ficha 192.
 - El resultado de la **partida** y su marcador.
 - Desempatar por una desactivación leída (idea P15) y releer una partida desde la app (G11).
 - Cambiar los mínimos de muestra: las filas y los avisos siguen contando rondas, salvo Mejor día y la banda de ruido, donde el `n` es del winrate.
-- Correr `recompute` solo al actualizar la app: lo corre el usuario, como siempre.
 
 ## Notas del PO
 
@@ -107,6 +97,89 @@ ronda, tira de rondas, resumen copiado, y todo winrate de **partida** (`Match.wo
 
 ## Diseno
 
+Implementar despues de que #173, #177 y #181 se mergeen: pisan `aggregates.py`, `MatchDetail.jsx`, `metricas.md` y `partida-sin-rondas.json`. La 176 ya esta en `dev` (#192, b18b801f).
+
+Comprobado contra `dev` b18b801f con un spike descartado del backend (`aggregates.py` y `export.py`): las diez cuentas de la tabla, la banda, el Coach y `companerosPorLado` son como dice la ficha. No se
+corrio nada del frontend, ni los cambios del Coach.
+
+### Backend
+
+`aggregates.py`, una sola definicion: `_CON_GANADOR = Q(round__my_team_won__isnull=False)` antes de `AGGREGATES`.
+
+1. `AGGREGATES` suma `rounds_decided`, `opening_kills_decided` y `opening_deaths_decided` (`Count("id", filter=...)` con `_CON_GANADOR`). Son conteos: `_fold` los suma solo.
+2. `derive`: `winrate = _pct(rounds_won, rounds_decided)`. Los dos winrates tras apertura dividen por los otros dos conteos, que salen de la fila con `pop` (no van a la respuesta ni al CSV). La fila
+   siempre lleva `rounds_decided`; si no vino, 0 y winrate `None`: nunca caer a `rounds` en silencio.
+3. `desglose_aperturas`: los denominadores salen de la misma agregacion sobre `qs.filter(_CON_GANADOR)`.
+4. `personal_records`, `best_day`: minimo, orden y valor con `rounds_decided`, y la clave en la respuesta.
+5. `by_site_side` (con la 173 es `_por_sitio_y_lado`, que tambien alimenta `sitios_de_partida`), `teammate_synergy`, `teammate_synergy_by_side` y `teamkills`: su conteo `_CON_GANADOR`, y divide por el.
+6. `by_operator`: la base del lado con `rounds_decided`; se borran `decidida` y `decididas`, que ya sobran.
+7. `first_teammate_death` y `rounds_vs_operator` cuentan en Python: leen `round__my_team_won` en vez de `won` (ganada = `is True`, decidida = `is not None`). La segunda expone `rounds_decided` en base y filas.
+8. `COMPARE_METRICS` (winrate) y `_ruido` en `_corte_por_periodo`: la muestra es `rounds_decided`.
+
+Los minimos (`enough_sample`, `min_rows`, `low_sample`) siguen contando `rounds`, salvo Mejor dia.
+
+`export.py`: `_ULTIMAS = ("rounds_decided",)` y `_columnas` la pone siempre al final. Sin eso caeria en el medio y correria las columnas de quien lee el CSV por posicion.
+
+`coach.py`:
+- `_round_flow`, `_sesiones` y `_form` dividen por la suma de `rounds_decided` y devuelven `[]` si un lado de la comparacion no tiene ninguna. No conservar `max(suma, 1)`: daria 0 % y una senal falsa.
+  `_form` sin winrate base, `[]`. Lo mismo `_spawns`, que hoy hace `overall.get("winrate") or 0`. `sample` y los minimos siguen en `rounds`.
+- `_maps`: un lado sin winrate se escribe «—», no «0%». `_opening_duels`: la frase de los dos winrates sale solo si existen los dos.
+- `_sides`, `_sites` y `_operators` heredan; comprobar que una fila con winrate `None` se salta y no se compara (`None < x` revienta).
+
+### Frontend
+
+- `rondasGanadas.js`: `textoRondas(fila)` da `«N de M»` con M = `rounds_decided`, mas ` · K sin ganador` si `rounds > rounds_decided`; con 0 decididas y K > 0, solo `K sin ganador`; sin rondas, lo que
+  muestra hoy. Lo usan el `Stat3` «Rondas ganadas» de `Dashboard.jsx` y el `Mini` de `MatchDetail.jsx`. `records.js` dice `N de M` con `rounds_decided`.
+- `compararPartidas.js`, `rondasPorLado`: `total` suma solo rondas con ganador; cambia su comentario.
+- `companerosPorLado.js`: `textoCeldaLado` con winrate `null` y rondas da `— (n)`; `textoTuLado` salta el lado sin winrate. `sitiosDePartida.js` (173), `textoHistorial`: mismo caso, `— de N`, sin `toFixed`.
+- `MapaYSitio.jsx`: la ayuda pasa a «Ganadas sobre rondas con ganador».
+- Graficos: nada que cambiar por lectura del codigo (ningun `connectNulls`, `null` deja hueco).
+- `partida-sin-rondas.json`: suma `rounds_decided: 0` donde la respuesta lo trae.
+
+### `docs/metricas.md`
+
+Rondas ganadas define el denominador; las demas lo nombran. Lista: la de «Donde se cuenta mal hoy», menos 1vX, mas la fila de la 173. La seccion Progreso (banda de ruido) dice que el `n` del winrate es de rondas
+con ganador. Seccion Datos: `rounds_decided`, ultima columna de los CSV que traen winrate de rondas.
+
+### Tests
+
+Backend, `test_ronda_sin_ganador.py`, sobre `_ConPartidaX` de `test_excluir_partida.py`:
+- `test_ningun_winrate_cuenta_las_rondas_sin_ganador`. A cada partida le agrega **al final** 4 rondas sin ganador (los dos lados, una apertura ganada y una perdida por lado, sin eventos ni bajas, solo con jugadores
+  que ya estan en esa partida). Captura todas las rutas, los detalles, `compare/?against=rest&n=2` y todos los CSV; borra esas rondas, captura otra vez y exige el mismo valor en cada winrate de ronda.
+  Identificar las filas por sus claves y el mapa por `map_id`, no por la etiqueta. `opening_winrate` queda afuera: es de duelos. En el spike: 929 winrates comparados (583 no nulos), 0 distintos con el arreglo; con el
+  codigo viejo, rojo en casi todas las rutas. Que falle tambien si compara pocos no nulos (menos de 400), para que no pase vacio.
+- **Ese test no ve cuatro cuentas** (revertida cada una, siguio verde): Mejor dia, el winrate de las rondas **con** teamkill, las **filas** de `rounds_vs_operator` y la banda de `_corte_por_periodo`. Cada una
+  lleva su test directo: `test_mejor_dia_pide_veinte_rondas_con_ganador`, `test_teamkills_divide_por_rondas_con_ganador`, `test_contra_un_operador_divide_por_rondas_con_ganador`,
+  `test_la_banda_de_un_corte_usa_las_rondas_con_ganador`.
+- `test_sin_ninguna_ronda_con_ganador_el_winrate_queda_vacio`: toda la base sin ganador, ninguna ruta revienta y ningun winrate es 0.
+- `test_lo_demas_sigue_sobre_todas_las_rondas`: `rounds`, KPR, KST, supervivencia y aperturas incluyen las agregadas.
+- `test_coach.py`: `test_sin_rondas_con_ganador_no_hay_senal_de_rondas_ni_de_sesion_ni_de_forma` y `test_un_mapa_sin_ganador_en_un_lado_no_dice_cero`.
+
+Cambian porque fijan la regla o las claves viejas (son cinco, no tres): `DeriveTests.test_porcentajes_y_ratios`, `test_csv_de_partidas_dice_la_version` (pedia `map_version` ultima: ahora penultima), `test_api_rounds_by_site`,
+`test_una_ronda_sin_ganador_cuenta_en_rondas_y_no_en_perdidas` (50.0 -> 100.0, y el nombre sigue valiendo) y `test_el_detalle_de_una_partida_sin_rondas_responde_200` (por el JSON). Ningun otro de los 1783.
+
+vitest: `rondasGanadas.test.js` (todas con ganador, algunas, ninguna, sin rondas), `records`, `companerosPorLado` y `sitiosDePartida` con winrate `null`, y «una ronda sin ganador cuenta en el total y no en las ganadas» de
+`compararPartidas.test.js`, que pasa a no contar en el total. e2e: los de siempre, sin cambiar un numero (`seed_demo` no trae rondas sin ganador); no hace falta pantalla nueva.
+
+### Orden
+
+1. Test guardia en rojo; `aggregates.py`; los cuatro directos. 2. `export.py` y los cinco tests que cambian. 3. Coach. 4. Frontend y vitest. 5. `metricas.md`, `npm run build`, puerta completa.
+
+### Que puede romperse
+
+- Una cuenta nueva de la 173 o la 181 que divida por todas: la ve el guardia, salvo que caiga en los puntos ciegos de arriba. Buscar `_pct(` con `rounds_won` o `won` al terminar.
+- Una fila armada a mano sin `rounds_decided` da winrate vacio. Es a proposito.
+- Costo: tres conteos mas por agregacion. `/api/trends/` con `seed_demo`, el mejor de 9: 239 ms antes, 261 ms despues.
+
+### Verificacion manual
+
+Con `seed_demo`, Inicio y un detalle se ven igual que antes. Despues, en una copia de la base, dejar nulo `my_team_won` de dos rondas de una partida (y `won` en falso a sus jugadores): el detalle dice «N de M · 2 sin
+ganador» y Compañeros, Comparar y Tendencias abren sin errores en consola. Orden de magnitud: con 35 de 203 rondas sin ganador, el Inicio pasa de 36,9 % a 44,6 % (75 de 168).
+
+Skills: no aplica (el repo ya trae el precedente, `test_excluir_partida.py`).
+Skills del repo: statistical-analysis (denominador y `n` de la banda), testing-strategy (reparto de arriba). De turno: validate-data (denominador, doble calculo y mutaciones, de donde salen los cuatro tests directos).
+OMC: plan=APPROVE (pasada propia, sin subagentes, 2 vueltas: la primera confiaba en el guardia solo, y las mutaciones mostraron cuatro cuentas que no ve) · revisión=— · verificación=—
+
 ## Implementacion
 
 ## Revision
@@ -115,7 +188,7 @@ ronda, tira de rondas, resumen copiado, y todo winrate de **partida** (`Match.wo
 
 ## Verificar en el PC
 
-`manage.py backup`, `recompute --dry-run` (dice cuántas rondas quedan sin ganador; si dice 0, el problema no pasa en tus replays), `recompute`, y mirar una partida con aviso.
+(nada propio: con los datos de hoy ningun numero cambia; el recorrido con `recompute` esta en la 192)
 
 ## Para el humano
 
