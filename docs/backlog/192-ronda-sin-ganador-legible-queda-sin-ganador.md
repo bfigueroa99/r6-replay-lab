@@ -1,7 +1,7 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
 estado: propuesto
-candado: -
+candado: arquitecto 2027-01-02 04:43 UTC (r6it60)
 rama: -
 tipo: bug
 epica: datos-nuevos-del-parser
