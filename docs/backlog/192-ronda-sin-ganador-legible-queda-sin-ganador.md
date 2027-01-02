@@ -1,7 +1,7 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
-estado: revisado
-candado: qa 2027-01-02 07:10
+estado: aprobado
+candado: -
 rama: claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -226,7 +226,30 @@ Un ganador cambiado a mano en `/admin/` se pisa con lo que dice el replay, igual
 Skills: no aplica. Skills del repo: verification-before-completion. De turno: django-patterns (skillsf99), nada que cambiar; react-patterns saltada (el diff es casi todo backend).
 OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasadas propias de estandares, intencion y seguridad, sin subagentes) · verificación=—
 
-## QA
+## QA 2027-01-02 sobre 0c2dbff5
+
+(qa 20270102T0710Z-r6it66) Veredicto: **aprobar**. Generador propio de `.rec` sintéticos 5v5 (150 partidas, 851 rondas, con operadores y roles, marcador mudo o doble, archivos que faltan, plants con y sin autor, partidas anteriores a
+Y9S4) y un oráculo escrito aparte, que no usa `ganador.py`. Ningún `.rec` real.
+
+1. **La ronda queda sin ganador.** Import con esta rama contra el oráculo: 0 distintas en ganador y en `won` de las filas de jugador (340 por marcador, 222 por feed, 180 por la ronda siguiente, 49 sin ganador). Las 49, sin condición, sin
+   posible plant y con 1vX en 0. Las 60 rondas anteriores a Y9S4, iguales que con dev. Donde el ganador no cambia, ningún 1vX se mueve. Aviso en singular y plural, visto en la pantalla.
+2. **Lo importado se corrige sin los `.rec`.** Base importada con dev y después `recompute`: `--dry-run` deja el archivo idéntico (md5) y anuncia lo que después se escribe (141 rondas, 109 partidas con aviso, 45 sin ganador); segunda
+   corrida, nada. Contra importar con esta rama, 840 de 851 rondas iguales; las 11 distintas y los 21 avisos distintos son el límite aceptado. En la base de `seed_demo` no toca ningún ganador ni aviso.
+   Cortado en el último paso, la base queda como estaba; sin marcadores o sin equipos, la ronda no se toca, y sin jugadores o sin eventos no revienta.
+3. **Documentos.** `formato-rec.md`, la fila de `recompute` del README, la ayuda del comando y la fila 1vX de `metricas.md` dicen la regla nueva.
+
+- **Números a mano** contra `/api/overview/`: 364 ganadas y 438 perdidas = 45,4 % sobre 802 (con las 49 como perdidas sería 42,8 %); condición inferida, 427 rondas (476 si contaran las que no tienen ganador).
+- **API:** 15 rutas con 7 juegos de parámetros (`until=foo`, `days=0`, filtros vacíos, mapa inexistente), `page=-1` y `page=foo`, los 150 detalles y los CSV, en base vacía, importada y recalculada: ningún 500.
+- **Navegador**, 1280 y 375 px: la pestaña se abre con teclado, «Condición: el replay no dice quién ganó» (contraste 5,71:1), el resumen lo repite (10,67:1), «2 de 7 · 1 sin ganador». Sin errores de consola en 10 pantallas. 0 Critical, 0 Major.
+- **Mutaciones:** cinco (salto de 2, 1vX al equipo 0, avisos sin rehacer, plant sin autor sin guardar, veredicto con pocas): caen las cinco.
+- **Tamaño:** chunk inicial 207,1 kB contra 206,9 kB en dev.
+- **Los dos LOW de la revisión:** el README volvió a CRLF (0c2dbff5, el diff es de una línea); el texto crudo del plant queda como idea F37 de `ALCANCE.md`.
+
+`verificar.sh`: VERDE 0c2dbff51 (1872 tests backend, 701 vitest, 230 e2e).
+
+Skill de turno: error-handling-as-design (por ella se probó el corte a mitad de `recompute` y las rondas incompletas).
+Skills del repo: validate-data (dos valores a mano, sin hallazgos), accessibility-review (0 Critical, 0 Major), verification-before-completion.
+OMC: plan=— · revisión=— · verificación=PASS (pasada propia, sin subagente: los tres criterios VERIFIED)
 
 ## Verificar en el PC
 
