@@ -23,6 +23,7 @@ import { textoDeRachas } from '../rachas.js'
 import { textoResumenPartida } from '../resumenPartida.js'
 import { textoRonda } from '../textoRonda.js'
 import { filasTradesEquipo, textoTradesEquipo } from '../tradesEquipo.js'
+import { estadoDe, lineaDeVivos } from '../lineaDeVivos.js'
 import { filasDeFases, hayBajas, notaDeFases } from '../fasesRonda.js'
 import { separadorAntes, textoStackRival } from '../stacksRivales.js'
 import { pestanasDeRondas } from '../prorrogaDetalle.js'
@@ -256,6 +257,7 @@ function DetallePartida({ id }) {
               {round.summary?.length ? (
                 <p className="resumen">{round.summary.join(' ')}</p>
               ) : null}
+              <LineaDeVivos round={round} />
               <Timeline round={round} />
             </div>
 
@@ -505,6 +507,29 @@ function FasesDeLaRonda({ phases }) {
         rowKey={(row) => row.key}
       />
       {nota ? <p className="note">{nota}</p> : null}
+    </>
+  )
+}
+
+function LineaDeVivos({ round }) {
+  const pasos = lineaDeVivos(round, myTeam(round))
+  if (!pasos.length) return null
+  return (
+    <>
+      <p className="note" id="linea-vivos-titulo">
+        Vivos, tu equipo primero
+      </p>
+      <ol className="linea-vivos" aria-labelledby="linea-vivos-titulo">
+        {pasos.map((paso, i) => (
+          <li key={i} className={estadoDe(paso)}>
+            <b>
+              {paso.mios}v{paso.suyos}
+            </b>
+            {/* sin reloj no se pone nada: un «0s» o un guion diria algo que el replay no dice */}
+            {paso.segundo === null ? null : <span> {paso.segundo}s</span>}
+          </li>
+        ))}
+      </ol>
     </>
   )
 }
