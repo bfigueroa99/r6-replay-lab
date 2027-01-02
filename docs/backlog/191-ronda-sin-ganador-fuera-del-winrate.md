@@ -1,7 +1,7 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: implementado
-candado: revisor 2027-01-02 05:34
+estado: revisado
+candado: -
 rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 1
 fuente: ALCANCE.md P14, tramo 2 de la ficha 176 (partida: esta es el denominador, la 192 el ganador nulo); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, backend/tests/test_sitios_de_partida.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/SitiosDePartida.jsx, frontend/src/duracion.js, frontend/src/duracion.test.js, frontend/e2e/sitios-de-partida.spec.js, frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Duelos.jsx, frontend/src/pages/Trends.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
-turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62, dev 20270102T0450Z-r6it61
+turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62, dev 20270102T0450Z-r6it61, revisor 20270102T0534Z-r6it62
 
 ## PR
 
@@ -28,7 +28,7 @@ tiene ganador, aunque sea supuesto): deja todo listo para que la 192 no cuente e
       que divida por todas lo tiene que romper.
 - [x] **Lo demás no se mueve.** Rondas, K/D, KPR, KST, rating, supervivencia, aperturas ganadas y presencia siguen sobre todas las rondas. Sin rondas
       sin ganador, ningún número cambia: `seed_demo` y sus e2e quedan iguales. Test.
-- [ ] **Se ve sobre cuántas.** «N de M» (Inicio, detalle, Mejor día y Comparar partidas) usa las rondas con ganador como M, y el Inicio y el detalle suman «· K sin ganador» si hay alguna.
+- [x] **Se ve sobre cuántas.** «N de M» (Inicio, detalle, Mejor día y Comparar partidas) usa las rondas con ganador como M, y el Inicio y el detalle suman «· K sin ganador» si hay alguna.
       Los CSV ganan `rounds_decided` y conservan los nombres y el orden de las columnas que ya tienen. Una partida sin ninguna ronda con ganador deja un hueco en los gráficos, no un
       punto en 0 %. Compañeros «Por lado» no revienta con rondas y winrate vacío. vitest y e2e.
 - [x] `docs/metricas.md` dice la regla nueva en las filas de la lista de abajo, menos la de 1vX (ficha 192).
@@ -263,6 +263,27 @@ Para la 192, no es hallazgo (los mínimos están fuera de alcance aquí): las fi
 Skill de turno: cazar-bugs (su clase «Consistencia», el mismo número por dos caminos, llevó a comparar el texto con la cuenta).
 Skills del repo: verification-before-completion.
 OMC: plan=— · revisión=2 hallazgos (0 arreglados; pasada propia de los dos ejes, sin subagentes) · verificación=—
+
+### Segunda pasada
+
+2027-01-02 sobre e99b7c66 (código 334989d5), con dev 6fcf6d3a adentro (revisor 20270102T0534Z-r6it62, el mismo contexto de la primera: el playbook separa implementar, revisar y probar, y `independencia.sh --puedo revisor` da sí).
+Veredicto: **aprobar**.
+
+- **Hallazgos de la primera pasada:** resueltos los dos textos MEDIUM y los tres LOW. «De siempre» dice «40% de 10 · 3 sin ganador*», igual que la API (13 jugadas, 10 con ganador); Duelos, «ganas el 52% de las 157 con ganador».
+  `metricas.md` dice lo mismo que el código en las tres filas que cambiaron.
+- **Lo que se sumó:** 60 bases con ganadores al azar (de 0 a 36 % sin ganador) contra una cuenta aparte sobre las filas. Mapa fuerte, sitio, operador y spawn débil, y rondas finales: 232 textos, 182 con rondas sin ganador, 0 distintos.
+  Rondas cortas y largas: 720 celdas (jugadas, con ganador y winrate), 0 distintas; la tabla y el CSV bajado en el navegador dicen los mismos paréntesis (93, 64, 157). La fatiga de sesión no salió con esas bases: la cubre su test.
+- **Mutaciones:** tres; cayeron dos. Quitar `rounds_decided` de la API de duración dejaba verde la suite de backend: se agregó `test_cada_celda_dice_de_cuantas_rondas_con_ganador_sale_su_winrate`, que ahora la ve.
+- **En la app**, con 46 de 203 sin ganador: detalle (dos), Duelos, Tendencias, Coach y Comparar a 1280 y 390 px, sin errores en consola. A 390 px solo Tendencias pasa del ancho (843 px); según el dev es igual en `dev`, y aquí no se volvió a medir.
+
+Dos LOW que no frenan:
+- [estilo] [LOW] coach.py:445 (`_rondas_del_winrate`): con una sola ronda con ganador diría «1 rondas con ganador». Hace falta una fila de 8 o más jugadas con una sola decidida. Arreglo sugerido: singular.
+- [estilo] [LOW] Trends.jsx:1054: el aviso «alguna celda tiene menos de 30 rondas» cuenta las jugadas y el paréntesis ya no: una celda puede decir «(28)» sin aviso. El mínimo está fuera de alcance; bastaría «rondas jugadas», como en Sitios.
+
+`verificar.sh`: VERDE 3e585f35a (1834 tests backend, 700 vitest, 230 e2e); después solo cambió esta ficha.
+
+Skill de turno: data-visualization (a medias). Skills del repo: verification-before-completion.
+OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasada propia, sin subagentes) · verificación=—
 
 ## QA
 
