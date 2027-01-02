@@ -48,7 +48,7 @@ Nada en cola.
 | 189-motivo-de-la-copia-que-falla-en-ajustes | propuesto | bug | - | 2 | backend | - |
 | 190-filtrar-por-temporada | propuesto | funcionalidad | temporada-y-modo | 2 | fullstack | - |
 | 191-ronda-sin-ganador-fuera-del-winrate | disenado | bug | datos-nuevos-del-parser | 1 | fullstack | - |
-| 192-ronda-sin-ganador-legible-queda-sin-ganador | disenado | bug | datos-nuevos-del-parser | 1 | fullstack | arquitecto 2027-01-02 04:43 UTC (r6it60) |
+| 192-ronda-sin-ganador-legible-queda-sin-ganador | disenado | bug | datos-nuevos-del-parser | 1 | fullstack | - |
 
 FRENADAS=2 (la 182 espera a la 178; la 192 espera a la 191) | disenado que esperan a una ficha que no esta en dev: no cuentan en disenado= de RESUMEN
 
