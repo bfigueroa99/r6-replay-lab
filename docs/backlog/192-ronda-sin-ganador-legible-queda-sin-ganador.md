@@ -1,7 +1,7 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
 estado: implementado
-candado: -
+candado: revisor 2027-01-02 06:50
 rama: claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 1
 fuente: segundo tramo de la ficha 191 (ALCANCE.md P14); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
 archivos: backend/pydissect/ganador.py (nuevo), backend/pydissect/events.py, backend/pydissect/match.py, backend/pydissect/stats.py, backend/replays/analytics/metrics.py, backend/replays/analytics/narrative.py, backend/replays/analytics/aggregates.py, backend/replays/ingest.py, backend/replays/recompute.py, backend/replays/management/commands/recompute.py, backend/tests/test_ganador.py (nuevo), backend/tests/test_recompute_ganador.py (nuevo), backend/tests/test_round_end.py, backend/tests/test_ingest.py, backend/tests/test_clutch.py, backend/tests/test_narrative.py, backend/tests/test_api.py, frontend/src/pages/MatchDetail.jsx, docs/formato-rec.md, docs/metricas.md, README.md
-turnos: arquitecto 20270102T0351Z-r6it53 (partio la 191), arquitecto 20270102T0442Z-r6it60, dev 20270102T0622Z-r6it64
+turnos: arquitecto 20270102T0351Z-r6it53 (partio la 191), arquitecto 20270102T0442Z-r6it60, dev 20270102T0622Z-r6it64, revisor 20270102T0649Z-r6it65
 
 ## PR
 
