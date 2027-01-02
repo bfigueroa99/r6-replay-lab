@@ -149,8 +149,8 @@ Comprobado en este turno:
 - **`ventaja_maxima` no cambia:** la de dev contra la nueva, con 60.000 feeds al azar vistos desde los dos equipos: 0 diferencias. Ningun estado se repite dentro de una ronda.
 - **Cuentas:** SQL aparte sobre 180 rondas inventadas (135 con ganador; equipos de 4 y 5): los 25 estados iguales, en rondas y en ganadas.
 - **Mutaciones**, las cuatro caen: el total sumado siempre a Ataque (3 fallas), contar toda ronda como ganada (2), fijar el equipo en 0 (1) y dejar el arranque dentro de `ventaja_maxima` (6).
-- **Consultas:** tres fijas, sin N+1; el plan entra por indice a las rondas y a los eventos. 7 ms con esas 180 rondas.
-- **Pantalla** (Chromium, 25 celdas): a 1280, 768 y 320 px la pagina no se corre; a 320 las tres cajas son regiones con nombre distinto; consola limpia. Solo lectura: un POST da 403.
+- **Consultas:** tres fijas, sin N+1. El plan recorre entera la tabla de jugadores por ronda, como ya hacia `thrown_advantage`, y entra por indice a los eventos y a las rondas. 7 ms con esas 180 rondas.
+- **Pantalla** (Chromium, 25 celdas): a 1280, 768 y 320 px la pagina no se corre; a 320 las tres cajas son regiones con nombre distinto; consola limpia. La vista es `require_GET`.
 - **Criterios:** los seis cubiertos por los tests que lista Implementacion, leidos uno por uno. La ayuda y la nota del panel dicen lo que pide el quinto, y `metricas.md` tiene las dos diferencias que pide el sexto.
 - **Alcance:** el diff solo toca `archivos:`. Sin dependencias, migracion, `print` ni `console.log`. El desvio del `[1:]` es correcto: sin arranque medible, el recorrido viene vacio.
 
