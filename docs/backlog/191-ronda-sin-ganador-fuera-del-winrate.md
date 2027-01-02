@@ -1,7 +1,7 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
 estado: revisado
-candado: -
+candado: qa 2027-01-02 05:53 UTC (20270102T0553Z-r6it63)
 rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -9,7 +9,7 @@ area: fullstack
 prioridad: 1
 fuente: ALCANCE.md P14, tramo 2 de la ficha 176 (partida: esta es el denominador, la 192 el ganador nulo); Benjamin eligio «Sacarla del winrate» el 2027-01-02 03:44 UTC (`## Para el equipo` de ESTADO.md)
 archivos: backend/replays/analytics/aggregates.py, backend/replays/analytics/coach.py, backend/replays/export.py, backend/tests/test_ronda_sin_ganador.py (nuevo), backend/tests/test_aggregates.py, backend/tests/test_export.py, backend/tests/test_mapa_y_sitio.py, backend/tests/test_coach.py, backend/tests/test_sitios_de_partida.py, frontend/src/rondasGanadas.js (nuevo), frontend/src/rondasGanadas.test.js (nuevo), frontend/src/records.js, frontend/src/records.test.js, frontend/src/compararPartidas.js, frontend/src/compararPartidas.test.js, frontend/src/companerosPorLado.js, frontend/src/companerosPorLado.test.js, frontend/src/sitiosDePartida.js (de la 173), frontend/src/sitiosDePartida.test.js (de la 173), frontend/src/components/SitiosDePartida.jsx, frontend/src/duracion.js, frontend/src/duracion.test.js, frontend/e2e/sitios-de-partida.spec.js, frontend/src/components/MapaYSitio.jsx, frontend/src/pages/Duelos.jsx, frontend/src/pages/Trends.jsx, frontend/src/pages/Dashboard.jsx, frontend/src/pages/MatchDetail.jsx, frontend/e2e/partida-sin-rondas.json, docs/metricas.md
-turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62, dev 20270102T0450Z-r6it61, revisor 20270102T0534Z-r6it62
+turnos: po 20270102T0345Z-r6it52, arquitecto 20270102T0351Z-r6it53, dev 20270102T0450Z-r6it61, revisor 20270102T0509Z-r6it62, dev 20270102T0450Z-r6it61, revisor 20270102T0534Z-r6it62, qa 20270102T0553Z-r6it63
 
 ## PR
 
