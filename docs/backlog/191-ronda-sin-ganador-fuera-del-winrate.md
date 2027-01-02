@@ -1,8 +1,8 @@
 # 191. Una ronda sin ganador legible no entra al winrate
 
-estado: disenado
-candado: -
-rama: -
+estado: en curso 2027-01-02
+candado: dev 2027-01-02 04:50
+rama: claude/equipo-dev/191-ronda-sin-ganador-fuera-del-winrate
 tipo: bug
 epica: datos-nuevos-del-parser
 area: fullstack
