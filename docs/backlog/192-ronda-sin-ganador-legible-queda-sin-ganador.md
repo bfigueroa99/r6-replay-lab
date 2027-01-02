@@ -1,7 +1,7 @@
 # 192. Una ronda sin ganador legible queda sin ganador
 
-estado: implementado
-candado: revisor 2027-01-02 06:50
+estado: revisado
+candado: -
 rama: claude/equipo-dev/192-ronda-sin-ganador-legible-queda-sin-ganador
 tipo: bug
 epica: datos-nuevos-del-parser
@@ -189,7 +189,42 @@ Skills: no aplica. Skills del repo: test-driven-development (`test_ganador` en r
 verification-before-completion. De turno: ux-copy (skillsf99).
 OMC: plan=— · revisión=0 hallazgos abiertos (pasada propia, sin subagente) · verificación=—
 
-## Revision
+## Revision 2027-01-02 sobre fa2b2106
+
+(revisor 20270102T0649Z-r6it65) El codigo se miro antes que el diseno y la implementacion. dev no se movio desde la rama. Veredicto: **aprobar**. Ningun CRITICAL, HIGH ni MEDIUM.
+
+**`recompute` sobre una base importada con dev** (generador propio: 150 partidas, 918 rondas de diez jugadores, `.rec` sinteticos con marcador mudo, doble o en cero, huecos, plants sin autor, teamkills, otro
+modo y una version anterior a Y9S4). Antes se marcaron partidas excluidas, un perfil de Ubisoft, y mapas y operadores corregidos a mano. Ningun `.rec` real.
+- `--dry-run`: la base quedo byte a byte igual y anuncio lo mismo que despues se escribio (257 rondas, 2025 filas de jugador, 129 partidas con aviso, 109 rondas sin ganador).
+- Al aplicar solo cambiaron las columnas del resultado de la ronda, `won` y `one_vx` de los jugadores y `warnings`. Las exclusiones, el perfil, los nombres corregidos, los eventos y los marcadores, iguales.
+- Segunda corrida: ni una celda distinta.
+- Iguales que antes: las 314 rondas con marcador legible, las 86 anteriores a Y9S4 y las 108 que decide el feed sin un plant sin autor.
+- Contra reimportar con esta rama: 885 de 918 rondas iguales. Las 33 distintas son todas el limite aceptado (plant sin autor, marcador mudo y un equipo muerto entero segun el feed); en 13 de ellas `recompute` cambia el
+  ganador guardado. 51 partidas difieren en el aviso: 30 tienen una de esas rondas; de las otras 21 se miraron tres, y es el mismo limite con igual ganador.
+
+**Navegador** (1280 y 375 px, dos partidas con una ronda sin ganador y un plant sin autor): pestaña gris, chip «—», «Condición: el replay no dice quién ganó», el resumen lo repite, «2 de 8 · 1 sin ganador» y el
+aviso de la partida. Sin errores de consola ni respuestas 4xx o 5xx, tampoco en Resumen, Partidas, Rondas, Tendencias, Coach, Duelos, Operadores, Compañeros y Datos.
+
+**Tests sumados** (eca16149, los cinco pasan): equipos cruzados, muerte sin autor, modo que no es bomba, desactivacion empezada y partida excluida, los cinco en `recompute`. Quitar del codigo cada una de las cuatro
+primeras reglas dejaba los tests de ganador, import y `recompute` en verde; ahora cae uno por regla.
+
+**Hallazgos, ninguno frena:**
+
+- [estilo] LOW README.md
+  Que pasa: el archivo entero paso de CRLF a LF, y el diff muestra 966 lineas por una sola cambiada.
+  Como reproducirlo o por que es cierto: `git diff --stat origin/dev...` contra el mismo diff con `--ignore-space-at-eol`. Cualquier otra rama que toque el README chocaria.
+  Arreglo sugerido: devolverle los CRLF, o decir en el PR que el cambio es solo de fin de linea.
+- [estilo] LOW frontend/src/pages/MatchDetail.jsx:568
+  Que pasa: el plant sin autor sale en la linea de tiempo como «DefuserPlantComplete», en ingles y sin nombre.
+  Como reproducirlo o por que es cierto: abrir una ronda con ese evento. El texto crudo ya salia para los plants con autor; lo nuevo es la fila sin nadie.
+  Arreglo sugerido: una ficha aparte que traduzca los eventos del defuser («Plantaron el desactivador»).
+
+Un ganador cambiado a mano en `/admin/` se pisa con lo que dice el replay, igual que al reimportar. La app no ofrece esa correccion, asi que no es hallazgo.
+
+`verificar.sh`: VERDE eca161497 (1872 tests backend, 701 vitest, 230 e2e).
+
+Skills: no aplica. Skills del repo: verification-before-completion. De turno: django-patterns (skillsf99), nada que cambiar; react-patterns saltada (el diff es casi todo backend).
+OMC: plan=— · revisión=2 hallazgos LOW (0 arreglados; pasadas propias de estandares, intencion y seguridad, sin subagentes) · verificación=—
 
 ## QA
 
